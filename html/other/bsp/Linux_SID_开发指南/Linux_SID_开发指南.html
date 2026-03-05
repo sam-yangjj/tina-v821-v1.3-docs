@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_SID_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_SPINAND_UBI离线烧录_开发指南" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_RTC_开发指南" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_SID_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">术语、定义、缩略语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id11">模块描述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id13">模块功能</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#chip-id">Chip ID功能</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#soc-version">SoC Version功能</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#efuse">Efuse功能</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id18">一些状态位</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id20">模块位置</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#device-tree">模块device tree配置说明</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">模块源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id25">内核配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sid">SID驱动</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sysinfo">sysinfo驱动</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id29">模块设计</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id31">结构框图</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id33">关键数据定义</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id35">常量及宏定义</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#key">key的名称定义</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id38">关键数据结构</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#soc-ver-map">soc_ver_map</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#soc-ver-reg">soc_ver_reg</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id42">全局变量</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id44">模块流程设计</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#soc">SoC信息读取流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#efuse-key">Efuse Key读取流程</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id48">接口设计</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id50">接口函数</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#s32-sunxi-get-platform-s8-buf-s32-size"><code class="docutils literal notranslate"><span class="pre">s32</span> <span class="pre">sunxi_get_platform(s8</span> <span class="pre">*buf,</span> <span class="pre">s32</span> <span class="pre">size)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#int-sunxi-get-soc-chipid-u8-chipid"><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_soc_chipid(u8</span> <span class="pre">*chipid)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#int-sunxi-get-serial-u8-serial"><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_serial(u8</span> <span class="pre">*serial)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-get-soc-chipid-str-char-serial"><code class="docutils literal notranslate"><span class="pre">sunxi_get_soc_chipid_str(char</span> <span class="pre">*serial)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#int-sunxi-get-soc-ft-zone-str-char-serial"><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_soc_ft_zone_str(char</span> <span class="pre">*serial)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#int-sunxi-get-soc-rotpk-status-str-char-status"><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_soc_rotpk_status_str(char</span> <span class="pre">*status)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#int-sunxi-soc-is-secure-void"><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_soc_is_secure(void)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#unsigned-int-sunxi-get-soc-bin-void"><code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">sunxi_get_soc_bin(void)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#unsigned-int-sunxi-get-soc-ver-void"><code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">sunxi_get_soc_ver(void)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#s32-sunxi-efuse-readn-void-key-name-void-buf-u32-n"><code class="docutils literal notranslate"><span class="pre">s32</span> <span class="pre">sunxi_efuse_readn(void</span> <span class="pre">*key_name,</span> <span class="pre">void</span> <span class="pre">*buf,</span> <span class="pre">u32</span> <span class="pre">n)</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id62">内部函数</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#static-s32-sunxi-sid-get-base-struct-device-node-pnode-void-iomem-base-s8-compatible-u32-sec"><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">s32</span> <span class="pre">sunxi_sid_get_base(struct</span> <span class="pre">device_node</span> <span class="pre">**pnode,</span> <span class="pre">void</span> <span class="pre">__iomem</span> <span class="pre">**base,</span> <span class="pre">s8</span> <span class="pre">*compatible,</span> <span class="pre">u32</span> <span class="pre">sec)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#static-void-sunxi-sid-put-base-struct-device-node-pnode-void-iomem-base-u32-sec"><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">void</span> <span class="pre">sunxi_sid_put_base(struct</span> <span class="pre">device_node</span> <span class="pre">*pnode,</span> <span class="pre">void</span> <span class="pre">__iomem</span> <span class="pre">*base,</span> <span class="pre">u32</span> <span class="pre">sec)</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#static-u32-sid-rd-bits-s8-name-u32-offset-u32-shift-u32-mask-u32-sec"><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">u32</span> <span class="pre">sid_rd_bits(s8</span> <span class="pre">*name,</span> <span class="pre">u32</span> <span class="pre">offset,</span> <span class="pre">u32</span> <span class="pre">shift,</span> <span class="pre">u32</span> <span class="pre">mask,</span> <span class="pre">u32</span> <span class="pre">sec)</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id67">可测试性</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#sysfs">sysfs调试接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id70">动态调试接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id72">应用层调用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_SID_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-sid">
+<h1>Linux_SID_开发指南<a class="headerlink" href="#linux-sid" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍Linux内核中基于Sunxi硬件平台的SID模块驱动的详细设计，为软件编码和维护提供基础。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>内核版本为Linux-5.4及之后的平台。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>SID驱动、Efuse驱动、Sysinfo驱动的维护、应用开发人员等。</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>术语、定义、缩略语<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<p>Table:术语表</p>
+<p>+—————-+——————————————————-+
+| 术语或缩略     | 描述                                                  |
++================+=======================================================+
+| Efuse          | Electronic Fuse，电子熔丝                             |
++—————-+——————————————————-+
+| SID            | Security ID，特指AW SoC中的SID模块                    |
++—————-+——————————————————-+
+| Sysinfo        | 一个字符型设备驱动，用于方便用户空间获取、调试SID信息 |
++—————-+——————————————————-+
+| sunxi          | 指Allwinner的一系列SOC硬件平台。                      |
++—————-+——————————————————-+</p>
+</section>
+</section>
+<section id="id11">
+<span id="id12"></span><h2>模块描述<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h2>
+<section id="id13">
+<span id="id14"></span><h3>模块功能<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>SID提供的功能可以分为四大部分：ChipID、SoC Version、Efuse功能，以及一些状态位。</p>
+<section id="chip-id">
+<span id="id15"></span><h4>Chip ID功能<a class="headerlink" href="#chip-id" title="此标题的永久链接"></a></h4>
+<p>对于全志的SoC来说，ChipID用于该SoC的唯一标识，如A83的ChipID用于标识任一颗A83 SoC在所有的A83中是唯一的（目前仅保证同一型号SoC中的ChipID唯一）。</p>
+<p>ChipID由4个word（16个byte）组成，共128bit，通常放在Efuse（见2.1.3节）的起始4个word。</p>
+</section>
+<section id="soc-version">
+<span id="id16"></span><h4>SoC Version功能<a class="headerlink" href="#soc-version" title="此标题的永久链接"></a></h4>
+<p>严格讲SoC Version包含两部分信息：</p>
+<ol class="arabic">
+<li><p>Bonding ID，表示不同封装。</p></li>
+<li><p>Version，表示改版编号。</p>
+<div class="note docutils">
+<p>这两个信息所在的寄存器不一定都在SID模块内部，且各平台位置不一，但软件上为了统一管理，都归属为SID模块。</p>
+</div>
+<p>BSP会返回这两个信息的组合值，由应用去判断和做出相应的处理。</p>
+</li>
+</ol>
+</section>
+<section id="efuse">
+<span id="id17"></span><h4>Efuse功能<a class="headerlink" href="#efuse" title="此标题的永久链接"></a></h4>
+<p>对软件来说，Efuse中提供了一个可编程的永久存储空间，特点是每一位只能写一次（从0写为1）。</p>
+<p>Efuse接口方式：Efuse容量大于512bit采用SRAM方式。带有SRAM的硬件结构示意图如下：</p>
+<p><img alt="带有SRAM的SID模块硬件结构" src="../../../_images/pic11.png" /></p>
+</section>
+<section id="id18">
+<span id="id19"></span><h4>一些状态位<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h4>
+<p>Secure Enable标志位。</p>
+<ol class="arabic simple">
+<li><p>标明当前系统的Security属性是否打开，即是否运行了SecureBoot和SecureOS。</p></li>
+<li><p>芯片SecureEnable状态位通常保存在SID模块的<code class="docutils literal notranslate"><span class="pre">0xa0</span></code>寄存器（Secure Mode Status Register）。</p></li>
+</ol>
+</section>
+</section>
+<section id="id20">
+<span id="id21"></span><h3>模块位置<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h3>
+<p>SID是一个比较独立的模块，在Linux内核中没有依赖其他子系统，在Sunxi平台存放在<code class="docutils literal notranslate"><span class="pre">{SDK}/bsp/drivers/sid/</span></code>目录中。
+SID为其他模块提供API的调用方式。关系如下图：</p>
+<p><img alt="SID与其他模块的关系" src="../../../_images/pic21.png" /></p>
+<ul class="simple">
+<li><p>TV、Thermal、GMAC的校准参数保存在SID中</p></li>
+<li><p>Nand、SMP、VE需要读取SoC Version</p></li>
+<li><p>CE和HDMI会用到SID中的一些Key</p></li>
+<li><p>Sysinfo比较特殊。它是为了方便用户空间获取、调试SID信息，而专门设计的一个字符型设备驱动</p></li>
+</ul>
+</section>
+<section id="device-tree">
+<span id="id22"></span><h3>模块device tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h3>
+<p>在soc级的<strong>dtsi</strong>文件中配置了寄存器基地址等共性信息。soc级的<strong>dtsi</strong>文件的路径为：<code class="docutils literal notranslate"><span class="pre">${SDK}/bsp/configs/{linux-ver}/{CHIP}.dtsi</span></code>。其中<code class="docutils literal notranslate"><span class="pre">{CHIP}</span></code>为研发代号，如<code class="docutils literal notranslate"><span class="pre">sun50iw10p1</span></code>。</p>
+<p>以<code class="docutils literal notranslate"><span class="pre">sun50iw10p1</span></code>为例，需要在<code class="docutils literal notranslate"><span class="pre">sun50iw10p1.dtsi</span></code>中包含如下配置：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>	sid@3006000 {
+		compatible = &quot;allwinner,sun50iw10p1-sid&quot;, &quot;allwinner,sunxi-sid&quot;;
+		reg = &lt;0x0 0x03006000 0 0x1000&gt;;
+		#address-cells = &lt;1&gt;;
+		#size-cells = &lt;1&gt;;
+		non-secure-maxoffset = &lt;0x80&gt;;
+		non-secure-maxlen = &lt;0x20&gt;;
+
+		secure_status {
+			reg = &lt;0x0 0&gt;;
+			offset = &lt;0xa0&gt;;
+			size = &lt;0x4&gt;;
+		};
+		chipid {
+			reg = &lt;0x0 0&gt;;
+			offset = &lt;0x200&gt;;
+			size = &lt;0x10&gt;;
+		};
+		rotpk {
+			reg = &lt;0x0 0&gt;;
+			offset = &lt;0x140&gt;;
+			size = &lt;0x20&gt;;
+		};
+	};
+
+	sram_ctrl: sram_ctrl@3200000 {
+		compatible = &quot;allwinner,sram_ctrl&quot;;
+		reg = &lt;0x0 0x03200000 0 0x184&gt;;
+		soc_ver {
+			offset = &lt;0x24&gt;;
+			mask = &lt;0x7&gt;;
+			shift = &lt;0&gt;;
+		};
+	};
+
+</pre></div>
+</div>
+<p>在dts的sid节点下增加子节点<code class="docutils literal notranslate"><span class="pre">secure_status</span></code>, <code class="docutils literal notranslate"><span class="pre">chipid</span></code>, <code class="docutils literal notranslate"><span class="pre">rotpk</span></code>，就可以用sysfs节点<code class="docutils literal notranslate"><span class="pre">key_info</span></code>来访问：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>console:/ <span class="c1"># echo secure_status &gt; /sys/class/sunxi_info/key_info; cat /sys/class/sunxi_info/key_info</span>
+console:/ <span class="c1"># 1</span>
+</pre></div>
+</div>
+<p>sram_ctrl节点用于soc_version功能的配置，直接使用即可，无需更改</p>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>模块源码结构<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>SID驱动的源码如下：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/bsp/
+├── include/
+│   └── sunxi-sid.h
+<span class="p">|</span>── drivers/smc/
+<span class="p">|</span>   └── sunxi-sysinfo.c
+└── drivers/sid/
+    ├── Kconfig
+    ├── Makefile
+    └── sunxi-sid.c
+</pre></div>
+</div>
+</section>
+<section id="id25">
+<span id="id26"></span><h3>内核配置<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<section id="sid">
+<span id="id27"></span><h4>SID驱动<a class="headerlink" href="#sid" title="此标题的永久链接"></a></h4>
+<p>SID驱动的内核配置项为<code class="docutils literal notranslate"><span class="pre">CONFIG_AW_SID</span></code>。此配置项一般默认打开，不需要重新配置。</p>
+<p>若要配置，可在SDK根目录执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Allwinner BSP
+└─&gt; Device Drivers
+	└─&gt; SID Drivers
+		└─&gt; Allwinner SID Support
+</pre></div>
+</div>
+</section>
+<section id="sysinfo">
+<span id="id28"></span><h4>sysinfo驱动<a class="headerlink" href="#sysinfo" title="此标题的永久链接"></a></h4>
+<p>若要在用户空间通过sysfs访问efuse里的值，则需要打开sysinfo驱动。对应的配置项为<code class="docutils literal notranslate"><span class="pre">CONFIG_AW_SYS_INFO</span></code>，驱动代码为<code class="docutils literal notranslate"><span class="pre">drivers/smc/sunxi-sysinfo.c</span></code>。</p>
+<p>若要配置，可在SDK根目录执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Allwinner BSP
+└─&gt; Device Drivers
+	└─&gt; SMC Drivers
+		└─&gt; Allwinner System Info Driver
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id29">
+<span id="id30"></span><h2>模块设计<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h2>
+<section id="id31">
+<span id="id32"></span><h3>结构框图<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<p>SID驱动内部的功能划分如下图所示：</p>
+<p><img alt="SID驱动的内部结构" src="../../../_images/pic31.png" /></p>
+<p>总体上，SID驱动内部可以分为两大部分：</p>
+<ol class="arabic simple">
+<li><p>SID Register RW，封装了对寄存器按位读取的接口，以及获取指定compatible的模块基地址等。</p></li>
+<li><p>SID Api，以API的方式提供一些功能接口：获取Key、获取SoC Version、获取SecureEnable、获取ChipID等。</p></li>
+</ol>
+</section>
+<section id="id33">
+<span id="id34"></span><h3>关键数据定义<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h3>
+<section id="id35">
+<span id="id36"></span><h4>常量及宏定义<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<section id="key">
+<span id="id37"></span><h5>key的名称定义<a class="headerlink" href="#key" title="此标题的永久链接"></a></h5>
+<p>在获取Key的时候，调用者需要知道Key的名称，以此作为索引的依据。Key名称详见<code class="docutils literal notranslate"><span class="pre">sunxi-sid.h</span></code>：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define EFUSE_CHIPID_NAME            &quot;chipid&quot;</span>
+<span class="cp">##define EFUSE_BROM_CONF_NAME         &quot;brom_conf&quot;</span>
+<span class="cp">##define EFUSE_BROM_TRY_NAME          &quot;brom_try&quot;</span>
+<span class="cp">##define EFUSE_THM_SENSOR_NAME        &quot;thermal_sensor&quot;</span>
+<span class="cp">##define EFUSE_FT_ZONE_NAME           &quot;ft_zone&quot;</span>
+<span class="cp">##define EFUSE_TV_OUT_NAME            &quot;tvout&quot;</span>
+<span class="cp">##define EFUSE_OEM_NAME               &quot;oem&quot;</span>
+
+<span class="cp">##define EFUSE_WR_PROTECT_NAME        &quot;write_protect&quot;</span>
+<span class="cp">##define EFUSE_RD_PROTECT_NAME        &quot;read_protect&quot;</span>
+<span class="cp">##define EFUSE_IN_NAME                &quot;in&quot;</span>
+<span class="cp">##define EFUSE_ID_NAME                &quot;id&quot;</span>
+<span class="cp">##define EFUSE_ROTPK_NAME             &quot;rotpk&quot;</span>
+<span class="cp">##define EFUSE_SSK_NAME               &quot;ssk&quot;</span>
+<span class="cp">##define EFUSE_RSSK_NAME              &quot;rssk&quot;</span>
+<span class="cp">##define EFUSE_HDCP_HASH_NAME         &quot;hdcp_hash&quot;</span>
+<span class="cp">##define EFUSE_HDCP_PKF_NAME          &quot;hdcp_pkf&quot;</span>
+<span class="cp">##define EFUSE_HDCP_DUK_NAME          &quot;hdcp_duk&quot;</span>
+<span class="cp">##define EFUSE_EK_HASH_NAME           &quot;ek_hash&quot;</span>
+<span class="cp">##define EFUSE_SN_NAME                &quot;sn&quot;</span>
+<span class="cp">##define EFUSE_NV1_NAME               &quot;nv1&quot;</span>
+<span class="cp">##define EFUSE_NV2_NAME               &quot;nv2&quot;</span>
+<span class="cp">##define EFUSE_BACKUP_KEY_NAME        &quot;backup_key&quot;</span>
+<span class="cp">##define EFUSE_RSAKEY_HASH_NAME       &quot;rsakey_hash&quot;</span>
+<span class="cp">##define EFUSE_RENEW_NAME             &quot;renewability&quot;</span>
+<span class="cp">##define EFUSE_OPT_ID_NAME            &quot;operator_id&quot;</span>
+<span class="cp">##define EFUSE_LIFE_CYCLE_NAME        &quot;life_cycle&quot;</span>
+<span class="cp">##define EFUSE_JTAG_SECU_NAME         &quot;jtag_security&quot;</span>
+<span class="cp">##define EFUSE_JTAG_ATTR_NAME         &quot;jtag_attr&quot;</span>
+<span class="cp">##define EFUSE_CHIP_CONF_NAME         &quot;chip_config&quot;</span>
+<span class="cp">##define EFUSE_RESERVED_NAME          &quot;reserved&quot;</span>
+<span class="cp">##define EFUSE_RESERVED2_NAME         &quot;reserved2&quot;</span>
+<span class="cm">/* For KeyLadder */</span><span class="w"></span>
+<span class="cp">##define EFUSE_KL_SCK0_NAME           &quot;keyladder_sck0&quot;</span>
+<span class="cp">##define EFUSE_KL_KEY0_NAME           &quot;keyladder_master_key0&quot;</span>
+<span class="cp">##define EFUSE_KL_SCK1_NAME           &quot;keyladder_sck1&quot;</span>
+<span class="cp">##define EFUSE_KL_KEY1_NAME           &quot;keyladder_master_key1&quot;</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>并非<code class="docutils literal notranslate"><span class="pre">sunxi-sid.h</span></code>里的所有key都能访问。一般可以访问的已经在dts定义。</p>
+</div>
+</section>
+</section>
+<section id="id38">
+<span id="id39"></span><h4>关键数据结构<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h4>
+<section id="soc-ver-map">
+<span id="id40"></span><h5>soc_ver_map<a class="headerlink" href="#soc-ver-map" title="此标题的永久链接"></a></h5>
+<p>用于管理多个SoC的Version信息，方便用查表的方式实现SoC Version API。其中有两个分量：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">id</span></code>，即BondingID；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rev[]</span></code>，用于保存BondingID和Version的各种组合值。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##define SUNXI_VER_MAX_NUM	8</span>
+<span class="n">struct</span> <span class="n">soc_ver_map</span> <span class="p">{</span>
+	<span class="n">u32</span> <span class="nb">id</span><span class="p">;</span>
+	<span class="n">u32</span> <span class="n">rev</span><span class="p">[</span><span class="n">SUNXI_VER_MAX_NUM</span><span class="p">];</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>对于一个SoC定义一个<code class="docutils literal notranslate"><span class="pre">soc_ver_map</span></code>结构数组，使用<code class="docutils literal notranslate"><span class="pre">id</span></code>和不同Version在<code class="docutils literal notranslate"><span class="pre">rev[]</span></code>中查找对应的组合值。</p>
+</section>
+<section id="soc-ver-reg">
+<span id="id41"></span><h5>soc_ver_reg<a class="headerlink" href="#soc-ver-reg" title="此标题的永久链接"></a></h5>
+<p>SoC Version、BondingID、SecureEnable的存储位置因SoC而异，所以定义了一个结构来记录这类信息的位置，包括属于那个模块（基地址）、偏移、掩码、位移等。定义见<code class="docutils literal notranslate"><span class="pre">sunxi-sid.c</span></code>：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define SUNXI_SOC_ID_INDEX		1</span>
+<span class="cp">##define SUNXI_SECURITY_ENABLE_INDEX	2</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">soc_ver_reg</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">u32</span><span class="w"> </span><span class="n">offset</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">u32</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">u32</span><span class="w"> </span><span class="n">shift</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="k">struct</span><span class="w"> </span><span class="nc">soc_ver_map</span><span class="w"> </span><span class="n">ver_map</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>每个SoC会定义一个<code class="docutils literal notranslate"><span class="pre">soc_ver_reg</span></code>数组，目前各元素的定义如下：</p>
+<ol class="arabic simple">
+<li><p>SoC Version信息在寄存器中的位置。</p></li>
+<li><p>BondingID信息在寄存器中的位置。</p></li>
+<li><p>SecureEnable信息在寄存器中的位置。</p></li>
+</ol>
+</section>
+</section>
+<section id="id42">
+<span id="id43"></span><h4>全局变量<a class="headerlink" href="#id42" title="此标题的永久链接"></a></h4>
+<p>定义几个static全局变量，用于保存解析后的ChipID、SoC_Ver等信息。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_soc_chipid</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+<span class="k">static</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_serial</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_soc_secure</span><span class="p">;</span><span class="w"></span>
+<span class="k">static</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_soc_bin</span><span class="p">;</span><span class="w"></span>
+<span class="k">static</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_soc_ver</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id44">
+<span id="id45"></span><h3>模块流程设计<a class="headerlink" href="#id44" title="此标题的永久链接"></a></h3>
+<section id="soc">
+<span id="id46"></span><h4>SoC信息读取流程<a class="headerlink" href="#soc" title="此标题的永久链接"></a></h4>
+<p>本节中，这里把SoC Ver、ChipID、SecureEnable信息统称为“SoC信息”，因为他们的读取过程非常相似。都是遵循以下流程：</p>
+<p><img alt="SoC信息读取流程" src="../../../_images/pic4.png" /></p>
+</section>
+<section id="efuse-key">
+<span id="id47"></span><h4>Efuse Key读取流程<a class="headerlink" href="#efuse-key" title="此标题的永久链接"></a></h4>
+<p>在读取Efuse中Key的时候，需要判断是否存在、以及访问权限，过程稍微复杂些，用以下流程图进行简单说明。</p>
+<p><img alt="Efuse Key的读取流程" src="../../../_images/pic5.png" /></p>
+</section>
+</section>
+</section>
+<section id="id48">
+<span id="id49"></span><h2>接口设计<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h2>
+<section id="id50">
+<span id="id51"></span><h3>接口函数<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<section id="s32-sunxi-get-platform-s8-buf-s32-size">
+<span id="id52"></span><h4><code class="docutils literal notranslate"><span class="pre">s32</span> <span class="pre">sunxi_get_platform(s8</span> <span class="pre">*buf,</span> <span class="pre">s32</span> <span class="pre">size)</span></code><a class="headerlink" href="#s32-sunxi-get-platform-s8-buf-s32-size" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取SoC平台的名称，实际上是一个BSP研发代号，如<code class="docutils literal notranslate"><span class="pre">sun8iw11</span></code>。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">buf</span></code>: 用于保存平台名称的缓冲区。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>:  <code class="docutils literal notranslate"><span class="pre">buf</span></code>的大小。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>返回<code class="docutils literal notranslate"><span class="pre">buf</span></code>中平台名称的实际拷贝长度（如果<code class="docutils literal notranslate"><span class="pre">size</span></code>小于名称长度，返回<code class="docutils literal notranslate"><span class="pre">size</span></code>）。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="int-sunxi-get-soc-chipid-u8-chipid">
+<span id="id53"></span><h4><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_soc_chipid(u8</span> <span class="pre">*chipid)</span></code><a class="headerlink" href="#int-sunxi-get-soc-chipid-u8-chipid" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取SoC的ChipID（从Efuse中读到的原始内容，包括数据内容和顺序）。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chipid</span></code>：用于保存ChipID的缓冲区。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>会返回<code class="docutils literal notranslate"><span class="pre">0</span></code>，无实际意义。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="int-sunxi-get-serial-u8-serial">
+<span id="id54"></span><h4><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_serial(u8</span> <span class="pre">*serial)</span></code><a class="headerlink" href="#int-sunxi-get-serial-u8-serial" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取SoC的序列号（由ChipID加工而来)。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">serial</span></code>：用于保存序列号的缓冲区。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>会返回<code class="docutils literal notranslate"><span class="pre">0</span></code>，无实际意义。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sunxi-get-soc-chipid-str-char-serial">
+<span id="id55"></span><h4><code class="docutils literal notranslate"><span class="pre">sunxi_get_soc_chipid_str(char</span> <span class="pre">*serial)</span></code><a class="headerlink" href="#sunxi-get-soc-chipid-str-char-serial" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取SoC的ChipID的第一个字节，要求转换为字符串格式。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">serial</span></code>：用于打印ChipID第一个字节的缓冲区。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>只会返回<code class="docutils literal notranslate"><span class="pre">8</span></code>（4个字节的十六进制打印长度），无实际意义。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="int-sunxi-get-soc-ft-zone-str-char-serial">
+<span id="id56"></span><h4><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_soc_ft_zone_str(char</span> <span class="pre">*serial)</span></code><a class="headerlink" href="#int-sunxi-get-soc-ft-zone-str-char-serial" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取FZ ZONE的最后一个字节，要求转换为字符串格式。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">serial</span></code>：用于打印ChipID第一个字节的缓冲区。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>只会返回<code class="docutils literal notranslate"><span class="pre">8</span></code>（4个字节的十六进制打印长度），无实际意义。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="int-sunxi-get-soc-rotpk-status-str-char-status">
+<span id="id57"></span><h4><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_get_soc_rotpk_status_str(char</span> <span class="pre">*status)</span></code><a class="headerlink" href="#int-sunxi-get-soc-rotpk-status-str-char-status" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取rotpk的状态，是否烧码。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span></code>：用于记录是否烧码的缓冲区；<code class="docutils literal notranslate"><span class="pre">0</span></code>，未烧；<code class="docutils literal notranslate"><span class="pre">1</span></code>，已烧。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">%d</span></code>的长度，无实际意义。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="int-sunxi-soc-is-secure-void">
+<span id="id58"></span><h4><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_soc_is_secure(void)</span></code><a class="headerlink" href="#int-sunxi-soc-is-secure-void" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取整个系统的Secure状态，即安全系统是否启用。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>无。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>，未启用安全系统；<code class="docutils literal notranslate"><span class="pre">1</span></code>，启用。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="unsigned-int-sunxi-get-soc-bin-void">
+<span id="id59"></span><h4><code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">sunxi_get_soc_bin(void)</span></code><a class="headerlink" href="#unsigned-int-sunxi-get-soc-bin-void" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：用于芯片分bin，部分SoC平台才支持。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>无。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>: fail。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code>: normal。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">2</span></code>: faster。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">3</span></code>: fastest。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="unsigned-int-sunxi-get-soc-ver-void">
+<span id="id60"></span><h4><code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">sunxi_get_soc_ver(void)</span></code><a class="headerlink" href="#unsigned-int-sunxi-get-soc-ver-void" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取SoC的版本信息。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>无。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>返回一个十六进制的编号，需要调用者去判断版本号然后做出相应的处理。详情参看dts的<code class="docutils literal notranslate"><span class="pre">sid</span></code>节点。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="s32-sunxi-efuse-readn-void-key-name-void-buf-u32-n">
+<span id="id61"></span><h4><code class="docutils literal notranslate"><span class="pre">s32</span> <span class="pre">sunxi_efuse_readn(void</span> <span class="pre">*key_name,</span> <span class="pre">void</span> <span class="pre">*buf,</span> <span class="pre">u32</span> <span class="pre">n)</span></code><a class="headerlink" href="#s32-sunxi-efuse-readn-void-key-name-void-buf-u32-n" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：读取Efuse中的一个key信息。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">key_name</span></code> - Key的名称，定义详见<code class="docutils literal notranslate"><span class="pre">sunxi-sid.h</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">buf</span></code> - 用于保存Key值的缓冲区。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code> - buf的大小。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>: success。</p></li>
+<li><p>other: fail。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id62">
+<span id="id63"></span><h3>内部函数<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h3>
+<section id="static-s32-sunxi-sid-get-base-struct-device-node-pnode-void-iomem-base-s8-compatible-u32-sec">
+<span id="id64"></span><h4><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">s32</span> <span class="pre">sunxi_sid_get_base(struct</span> <span class="pre">device_node</span> <span class="pre">**pnode,</span> <span class="pre">void</span> <span class="pre">__iomem</span> <span class="pre">**base,</span> <span class="pre">s8</span> <span class="pre">*compatible,</span> <span class="pre">u32</span> <span class="pre">sec)</span></code><a class="headerlink" href="#static-s32-sunxi-sid-get-base-struct-device-node-pnode-void-iomem-base-s8-compatible-u32-sec" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：从dts中获取指定模块的寄存器基地址。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pnode</span></code> - 用于保存获取到的模块node信息。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">base</span></code> - 用于保存获取到的寄存器基地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code> - 模块名称，用于匹配dts中的模块。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>: success。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">other</span></code>: fail。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="static-void-sunxi-sid-put-base-struct-device-node-pnode-void-iomem-base-u32-sec">
+<span id="id65"></span><h4><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">void</span> <span class="pre">sunxi_sid_put_base(struct</span> <span class="pre">device_node</span> <span class="pre">*pnode,</span> <span class="pre">void</span> <span class="pre">__iomem</span> <span class="pre">*base,</span> <span class="pre">u32</span> <span class="pre">sec)</span></code><a class="headerlink" href="#static-void-sunxi-sid-put-base-struct-device-node-pnode-void-iomem-base-u32-sec" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：释放一个模块的基地址。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pnode</span></code> - 保存模块node信息。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">base</span></code> - 该模块的寄存器基地址。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="static-u32-sid-rd-bits-s8-name-u32-offset-u32-shift-u32-mask-u32-sec">
+<span id="id66"></span><h4><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">u32</span> <span class="pre">sid_rd_bits(s8</span> <span class="pre">*name,</span> <span class="pre">u32</span> <span class="pre">offset,</span> <span class="pre">u32</span> <span class="pre">shift,</span> <span class="pre">u32</span> <span class="pre">mask,</span> <span class="pre">u32</span> <span class="pre">sec)</span></code><a class="headerlink" href="#static-u32-sid-rd-bits-s8-name-u32-offset-u32-shift-u32-mask-u32-sec" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：从一个模块的寄存器中，读取指定位置的bit信息。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code> - 模块名称，用于匹配DTS中的模块。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">offset</span></code> - 寄存器相当于基地址的偏移。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">shift</span></code> - 该bit在寄存器中的位移。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mask</span></code> - 该bit的掩码值。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>：fail。</p></li>
+<li><p>other：获取到的实际bit信息。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id67">
+<span id="id68"></span><h2>可测试性<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h2>
+<section id="sysfs">
+<span id="id69"></span><h3>sysfs调试接口<a class="headerlink" href="#sysfs" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/sys/class/sunxi_info/sys_info</span></code>
+此节点文件可以打印出一些SoC信息，包括版本信息、ChipID等。</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>cat /sys/class/sunxi_info/sys_info<span class="o">)=</span>
+<span class="c1">## cat /sys/class/sunxi_info/sys_info</span>
+sunxi_platform    : sun50iw10p1                        // 当前硬件平台信息
+sunxi_secure      : secure 			      // 当前系统是否安全固件
+sunxi_chipid      : <span class="m">00000000000000000000000000000000</span>  // 当前板卡对应的chipid
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">/sys/class/sunxi_info/key_info</span></code>
+此节点用于获取指定名称的Key信息。方法是先写入一个Key名称，然后就可以读取到Key的内容。</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span><span class="nb">echo</span> chipid &gt; /sys/class/sunxi_info/key_info<span class="o">)=</span>
+<span class="c1">## echo chipid &gt; /sys/class/sunxi_info/key_info</span>
+
+<span class="o">(</span>cat /sys/class/sunxi_info/key_info<span class="o">)=</span>
+<span class="c1">## cat /sys/class/sunxi_info/key_info</span>
+0xf1c1b200: 0x00000400
+0xf1c1b204: 0x00000000
+0xf1c1b208: 0x00000000
+0xf1c1b20c: 0x00000000
+</pre></div>
+</div>
+</section>
+<section id="id70">
+<span id="id71"></span><h3>动态调试接口<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h3>
+<p>SID驱动使用动态调试接口（比如<code class="docutils literal notranslate"><span class="pre">pr_debug()</span></code>）来打印部分调试信息。若要查看这部分打印信息，请按如下步骤执行：</p>
+<ol class="arabic simple">
+<li><p>打开内核配置中的<code class="docutils literal notranslate"><span class="pre">CONFIG_DYNAMIC_DEBUG</span></code>宏。</p></li>
+<li><p>在小机端，使能指定的debug信息：</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>挂载debugfs：<span class="o">)=</span>
+<span class="c1">## 挂载debugfs：</span>
+mount -t debugfs none /sys/kernel/debug/
+
+
+<span class="o">(</span>打开指定文件的动态debug（+p表示打开，-p表示关闭）：<span class="o">)=</span>
+<span class="c1">## 打开指定文件的动态debug（+p表示打开，-p表示关闭）：</span>
+<span class="nb">echo</span> <span class="s2">&quot;file sunxi-sid.c +p&quot;</span> &gt; /sys/kernel/debug/dynamic_debug/control
+
+
+<span class="o">(</span>打开指定行的动态debug：<span class="o">)=</span>
+<span class="c1">## 打开指定行的动态debug：</span>
+<span class="nb">echo</span> <span class="s2">&quot;file sunxi-sid.c line 154 +p&quot;</span> &gt; /sys/kernel/debug/dynamic_debug/control
+</pre></div>
+</div>
+</section>
+<section id="id72">
+<span id="id73"></span><h3>应用层调用示例<a class="headerlink" href="#id72" title="此标题的永久链接"></a></h3>
+<p>应用层可通过设备节点<code class="docutils literal notranslate"><span class="pre">/dev/sunxi_soc_info</span></code>读取efuse信息,具体使用可参考下述demo</p>
+<p>Table:ioctl命令含义表</p>
+<p>+————————————+——————————————————-+
+| cmd                                | 含义                                                  |
++====================================+=======================================================+
+| CHECK_SOC_SECURE_ATTR              | read soc secure attr informations                     |
++————————————+——————————————————-+
+| CHECK_SOC_VERSION                  | read soc version informations                         |
++————————————+——————————————————-+
+| CHECK_SOC_BONDING                  | read soc bonding informations                         |
++————————————+——————————————————-+
+| CHECK_SOC_CHIPID                   | read chipid informations                              |
++————————————+——————————————————-+
+| CHECK_SOC_CHIPID_ORIGIN            | read origin chipid informations                       |
++————————————+——————————————————-+
+| CHECK_SOC_FT_ZONE                  | read ft_zone informations                             |
++————————————+——————————————————-+</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+
+<span class="n">enum</span> <span class="p">{</span>
+        <span class="n">CHECK_SOC_SECURE_ATTR</span><span class="p">,</span>
+        <span class="n">CHECK_SOC_VERSION</span><span class="p">,</span>
+        <span class="n">CHECK_SOC_BONDING</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
+        <span class="n">CHECK_SOC_CHIPID</span><span class="p">,</span>
+        <span class="n">CHECK_SOC_FT_ZONE</span><span class="p">,</span>
+        <span class="n">CHECK_SOC_CHIPID_ORIGIN</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
+<span class="p">};</span>
+	
+<span class="o">//</span><span class="n">打开设备节点</span>
+
+<span class="n">fd</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;/dev/sunxi_soc_info&quot;</span><span class="p">,</span><span class="n">O_RDONLY</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">fd</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">){</span>
+	<span class="n">printf</span><span class="p">(</span><span class="s2">&quot;open /dev/sunxi_soc_info failed!&quot;</span><span class="p">);</span>
+	<span class="k">return</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="o">//</span><span class="n">通过ioctl读取efuse信息</span>
+<span class="n">ret</span> <span class="o">=</span> <span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="n">cmd</span><span class="p">,</span><span class="n">buf</span><span class="p">);</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+	<span class="n">printf</span><span class="p">(</span><span class="s2">&quot;ioctl err!</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">);</span>
+	<span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span>
+	<span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id74"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<p>1.若系统无法访问efuse信息,应如何处理？</p>
+<p>答案：针对部分产品，当启用安全系统后，Non-Secure空间将无法访问大部分的Efuse信息，这个时候需要通过SMC指令来读取这些Key信息。此时不能再使用普通的寄存器读接口，而需要调用SMC接口：<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_smc_readl(phys_addr_t</span> <span class="pre">addr)</span></code>。目前，<code class="docutils literal notranslate"><span class="pre">sunxi_smc_readl()</span></code>的实现在<code class="docutils literal notranslate"><span class="pre">bsp/drivers/smc/sunxi-smc.c</span></code>。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_RTC_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_SPINAND_UBI离线烧录_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

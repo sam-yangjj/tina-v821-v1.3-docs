@@ -1,0 +1,607 @@
+---
+title: Tina Linux 快启Boot0
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.11.28
+  author: AWA1832 
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2024.01.03
+  author: AWA2155 
+  desc: |
+        添加spinand快起
+- ver: 1.2
+  date: 2024.10.23
+  author: AWA2256 
+  desc: |
+        添加产品适用范围,增加RSICV启动流程
+---
+
+# Linux_快启Boot0_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍sunxi平台快启引导流程，配置选项，flash中的存储分布。
+
+
+(目标读者)=
+### 目标读者
+
+sunxi平台启动相关的开发/维护人员。
+
+
+(适用范围)=
+### 适用范围
+
+| 适用版本  |
+| :-------: |
+| brandy2.0 |
+
+| 产品名称 | 支持快启的存储方案 |
+| :------: | :----------------: |
+|  V851s   |    SPINOR、eMMC    |
+|  V853s   |    SPINOR、eMMC    |
+|   T527   |   SPINAND、eMMC    |
+|   V821   |    SPINOR、eMMC    |
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+无。
+
+
+(软件术语)=
+#### 软件术语
+
+无。
+
+
+
+
+(boot编译)=
+## boot编译
+
+以V821快起方案为例。
+
+1. boot0编译
+
+```shell
+进入文件夹编译
+cd spl
+make p=sun300iw1p1 	       --配置平台
+make　boot0                --编译boot0
+make　fes                  --编译fes
+```
+
+2. uboot编译
+
+```bash
+cd u-boot-2018
+make sun300iw1p1_v821_defconfig  //mmc,根据需要选择
+make -j14
+make sun300iw1p1_v821_nor_defconfig  //nor,根据需要选择
+make -j14
+```
+
+3. 快速编译
+
+快速编译为打开到指定目录即可编译，需要进行source 和lunch操作后才可使用
+
+```bash
+mboot  --编译uboot和boot0
+muboot --编译uboot
+mboot0 --编译boot0
+```
+
+4. 打包
+
+boot0编译产生的文件不依赖其它生成文件，编译成功后即可打包
+
+```bash
+pack --tina环境，在sdk的根目录位置使用
+p --tina环境，快速打包命令，可以在sdk的任意位置使用
+```
+
+
+
+
+(启动引导流程)=
+## 启动引导流程
+
+
+(启动流程框图)=
+### 启动流程框图
+
+sunxi平台的启动引导流程框图如下，相较于非快启方案的启动流程中，在正常启动流程中裁剪了uboot。
+
+正常启动流程-ARM：
+
+![正常启动流程-ARM](img/image-20221215102149471.png){width=12cm, height=8cm}
+
+快速启动流程-ARM：
+
+![快启流程-ARM](img/image-20221215102225012.png){width=12cm, height=8cm}
+
+正常启动流程-RISCV：
+
+![正常启动流程-RISCV](img/image-20241030195548152.png){width=12cm, height=8cm}
+
+快速启动流程-RSICV:
+
+![快速启动流程-RSICV](img/kuaisuqidongliucheng-RISCV.png)
+
+
+(存储分布)=
+## 存储分布
+
+
+(SPINOR方案)=
+### SPINOR方案
+
+* boot0: sunxi平台第一级bootloader，初始化NVM，DRAM，引导内核，引导E907。
+* isp param: 仅快起平台用到的分区，存放isp 相关参数。
+* boot param:dram flash经常改变的参数。
+* bootpackage：存放E907和内核dtb。
+* MBR:主引导记录。
+* kernel:MBR表后的第一个分区。
+
+![norflash 存储分区](img/image-20221215102341362.png){width=12cm, height=8cm}
+
+
+(eMMC方案)=
+### eMMC方案
+
+* boot0: sunxi平台第一级bootloader，初始化NVM，DRAM，引导内核，引导E907。
+* boot0_b: boot0分区备份。
+* uboot: 即boot_package,存放E907和内核dtb。
+* boot0_b:uboot分区备份。
+* secure storage：存放安全密钥，快起方案未使用。
+* isp param: 仅快起平台用到的分区，存放isp 相关参数。
+* MBR:主引导记录。
+* kernel:MBR表后的第一个分区。
+
+![image-20230208155348152](img/image-20230208155348152.png){width=16cm, height=12cm}
+
+
+(SPINAND方案)=
+### SPINAND方案
+
+* boot0: sunxi平台第一级bootloader，初始化NVM，DRAM，引导内核，引导E907。
+* uboot: 即boot_package,存放E907和内核dtb，不包含uboot.bin。
+* boot: 存放内核镜像boot.img，占用n个block。
+* boot_backup: 存放内核镜像boot.img，作为备份。
+* secure storage：存放安全密钥。
+* boot_param：保存spi、flash等参数。
+* MBR:主引导记录。
+
+![SPINAND快起存储布局](img/SPINANDkuaiqicunchubuju.png){width=16cm, height=12cm}
+
+
+(模块功能及其配置)=
+## 模块功能及其配置
+
+
+(SPINOR分区配置)=
+### SPINOR分区配置
+
+
+(分区的一致性配置)=
+#### 分区的一致性配置
+
+此处的分区配置为逻辑分区的分区配置，需要保证以下三个地方的分区配置一致。
+
+1. device仓库中的配置文件sys_partition.fex的分区配置与内核设备树board.dts的partitions保持一致,且设备树中的root指向根文件系统，sunxi平台已在打包时做检查，若分区不一致将会打包失败。以v851s nor方案为例，需要保持一致的内容如下：
+
+```c
+//device/config/chips/v851s/configs/fastboot_mpp/linux/sys_partition_nor.fex
+[partition_start]
+[partition]
+    name         = boot
+    size         = 7040
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs
+    size         = 13312
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs_data
+    size         = 1024
+    user_type    = 0x8000
+
+//device/config/chips/v851s/configs/fastboot_mpp/linux/board.dts
+       	chosen {
+		bootargs = "earlyprintk=sunxi-uart,0x02500000 clk_ignore_unused initcall_debug=0 console=ttyS0,115200 loglevel=1 lpj=240000 root=/dev/mtdblock2 rootwait init=/files/pseudo_init rdinit=/rdinit partitions=boot@mtdblock1:rootfs@mtdblock2:rootfs_data@mtdblock3:UDISK@mtdblock4 coherent_pool=16K androidboot.hardware=sun8iw21p1 boot_type=3 androidboot.boot_type=3 gpt=1 mbr_offset=2080768 bootreason=unknow";
+	}; 
+```
+
+
+
+2. 第一个分区必须为boot分区
+
+如下为boot0引导kernel时所需要的信息，CFG_SPINOR_LOGICAL_OFFSE，则需要与sys_partition.fex相对应，例如kernel的分区备份在第二个分区时候，则第二个分区的偏移CFG_SPINOR_KERNEL_BACKUP_OFFSET = 第一个分区的偏移 + 分区表 = 7040 + 0x20 = 1BA0。
+
+```c
+//lichee/brandy-2.0/spl/board/sun8iw21p1/spinorfastboot.mk
+CFG_BOOT0_LOAD_KERNEL=y
+CFG_KERNEL_BOOTIMAGE=y
+CFG_KERNEL_CHECKSUM=n #y will check kernel checksum in bimage, but slower
+CFG_SPINOR_KERNEL_OFFSET=0x20 #first partition, 0x20  4064+0x20 = 4096 sector = 2.0M
+CFG_SPINOR_LOGICAL_OFFSET=4064 #逻辑起始地址
+CFG_KERNEL_LOAD_ADDR=0x40007800 #内核的加载地址
+CFG_SUNXI_FDT_ADDR=0x41d00000
+CFG_SPINOR_KERNEL_BACKUP_OFFSET=0x1BA0 # Adjusted according to sys_partition file
+```
+
+
+(ISP_PARAM分区数据结构说明)=
+#### ISP_PARAM分区数据结构说明
+
+```c
+typedef struct tagsensor_isp_config_s {
+	int sign; //id0: 0xAA66AA66, id1: 0xBB66BB66
+	int crc; //checksum, crc32 check, if crc = 0, do check
+	int ver; //version, 0x01
+	int light_enable; //adc en, 1:use LIGHT_SENSOR_ATTR_S
+	//ADC mode, 0:the brighter the u16LightValue more, 1:the brighter the u16LightValue smaller
+	int adc_mode;
+	//adc threshold: 1,adc_mode=0:smaller than it enter night mode, greater than it or equal enter day mode
+	unsigned short light_def;
+	//adc_mode=1:greater than it enter night mode, smaller than it or equal enter day mode;
+	unsigned char ircut_state; //1:hold, 0:use ir_mode
+	unsigned char res[4072];
+	 /* noteFastboot specific for switching filesystems and systems */
+	unsigned char switch_system_flag;  //用于分区备份的切换
+} SENSOR_ISP_CONFIGS_S;
+```
+
+
+(SPINAND分区配置)=
+### SPINAND分区配置
+
+
+(分区一致性配置)=
+#### 分区一致性配置
+
+spi nand快启方案的sys_partition.fex中boot与boot_backup分区为物理分区，因此内核设备树中的cmdline设置ubi分区时，需要去掉这两个分区，其余分区的顺序与分区表保持一致。以T527 spi nand方案为例：
+
+```shell
+//device/config/chips/t527/configs/demo_linux_aiot_fastboot_spinand/buildroot/sys_partition.fex
+
+[partition_start]
+[partition]
+    name         = boot #名称必须保持与uboot/kernel中定义的boot mtd分区名称一致(即boot)
+    size         = 49600
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = boot_backup #名称必须保持与uboot/kernel中定义的boot mtd分区名称一致(即									boot_backup)
+    size         = 49600  #size必须与boot保持一致
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs
+    size         = 525760
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+
+/device/config/chips/t527/configs/demo_linux_aiot_fastboot_spinand/board.dts
+    	chosen {
+		bootargs = "ubi.mtd=sys earlycon=uart8250,mmio32,0x02500000 clk_ignore_unused initcall_debug=0 console=ttyAS0,115200 loglevel=8 root=ubi0_1 rootfstype=ubifs,rw init=/init partitions=mbr@ubi0_0:rootfs@ubi0_1:UDISK@ubi0_2: cma=64M snum=00e7572d10810751d51 mac_addr= wifi_mac= bt_mac= specialstr= gpt=1 androidboot.hardware=sun55iw3p1 boot_type=5 androidboot.boot_type=5 gpt=1 disp_reserve=4096000,0xbbef4000 androidboot.dramfreq=924 aw-ubi-spinand.ubootblks=24 androidboot.dramsize=4096";
+	};
+```
+
+
+(内核物理分区尺寸一致性配置)=
+#### 内核物理分区尺寸一致性配置
+
+boot0加载内核备份镜像时，需要从`nandfastboot.mk`中读取`CFG_BIMAGE_SIZE`参数来指定内核备份分区所处的偏移，因此`CFG_BIMAGE_SIZE`参数、uboot和kernel的boot mtd分区大小三者必须保持一致，uboot和kernel的boot与boot_backup的mtd分区大小通过`CONFIG_BIMAGE_SIZE`指定。以T527 spi nand方案为例：
+
+nandfastboot.mk配置：
+
+```makefile
+/brandy/brandy-2.0/spl/board/sun55iw3p1/nandfastboot.mk
+CFG_BIMAGE_SIZE=0x01900000 #25MByte
+```
+
+uboot与kernel配置：
+
+```makefile
+CONFIG_BIMAGE_SIZE=25 #25MByte
+```
+
+另外，实际内核大小、sys_partinion.fex中的boot size、CONFIG_BIMAGE_SIZE三者大小关系应保持为：
+
+```shell
+实际内核大小 ≤ boot size ＜ CONFIG_BIMAGE_SIZE
+```
+
+如果实际编译出来的内核大于20MB，应将`CONFIG_BIMAGE_SIZE`修改为稍大于实际内核大小，且必须保证`CONFIG_BIMAGE_SIZE`以block大小对齐。
+
+
+(FDT功能)=
+### FDT功能
+
+使用FDT功能需要打开以下宏,此处使用的时标准fdt的开源代码，操作的设备树为内核设备树。
+
+```makefile
+//board/sun8iw21p1/commonfastboot.mk
+CFG_SUNXI_FDT=y
+```
+
+
+
+
+(GPADC功能)=
+### GPADC功能
+
+需要打开以下两个宏，
+
+```makefile
+CFG_SUNXI_PHY_KEY=y
+CFG_GPADC_KEY=y
+```
+
+获取电压的API。
+
+```c
+int sunxi_read_gpadc_vol(int channel)
+```
+
+参数：
+
+> channel:adc通道，与硬件IO相关
+
+返回值：
+
+> 电压值
+
+
+
+
+(ISP IR&&LED配置)=
+### ISP IR&&LED配置
+
+isp控制读取光敏电阻的引脚IO配置存放于update_ispparm.c文件。
+
+```c
+//spl/common/update_ispparm.c
+struct Camera_Param camera_param[] = {
+	[enum_camera0] = {
+		.sign = CAMERA1_SIGN,
+		.addr = CFG_ISPPARAM_LOAD_ADDR,
+		.adc_channel = CAMERA1_ADC_CHANNEL, //读取adc的通道
+		.gpio_info = {
+			[enum_ir_cut0] = {
+				.port = SUNXI_GPIO_D,  //port 口
+				.port_num = 18, //port pin脚
+				.mul_sel = SUNXI_GPIO_OUTPUT,  //功能配置
+				.pull = SUNXI_GPIO_PULL_DISABLE, //上拉模式
+				.drv_level  = SUNXI_GPIO_DRV_LEVEL1, //驱动模式
+				.data = OUPUT_LOW_LEVEL, //初始化数据，此处表示初始化为低电平
+ ...
+			},}},}
+```
+
+当打开设备树配置功能时，可通过内核设备树进行配置，设备树的配置优先级高于update_ispparm.c中的配置，节点如下：
+
+```dtd
+//arch/arm/boot/dts/sun8iw21p1.dtsi
+isp_boot0_gpio:isp_boot0_gpio@0 {
+    device_type = "isp_boot0_gpio";
+    /* port:0x3--D  0xFF--no use
+    * pin:0x5--5
+    * mul_sel:0x1
+    * pull:0xffffffff -- default
+    * drv_level:0xffffffff
+    * data:0x0
+    */
+    camera0_cut0 = <0x54 0x3 0x12 0x1 0x0 0x1 0x0>;
+    camera0_cut1 = <0x54 0x3 0x8 0x1 0x0 0x1 0x0>;
+    camera0_led = <0x54 0xFF 0xFF 0x1 0x0 0x1 0x0>;
+    camera1_cut0 = <0x54 0x3 0x12 0x1 0x0 0x1 0x0>;
+    camera1_cut1 = <0x54 0x3 0x8 0x1 0x0 0x1 0x0>;
+    camera1_led = <0x54 0xFF 0xFF 0x1 0x0 0x1 0x0>;
+};
+```
+
+
+
+
+(系统备份功能)=
+### 系统备份功能
+
+系统备份功能即flash中存在两个kernel和两个rootfs，即sys_partiton.fex文件中存在以下内容。
+
+```makefile
+[partition_start] 
+[partition]
+    name         = boot
+    size         = 7040
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = boot_backup
+    size         = 7040
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs
+    size         = 8192
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs_backup
+    size         = 11264
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+```
+
+同理，与之对应的内核设备树要有相关节点配置信息。
+
+
+(spinor boot0加载kernel备份)=
+#### spinor boot0加载kernel备份
+
+boot0的配置文件中 CFG_SPINOR_KERNEL_BACKUP_OFFSET和CFG_SPINOR_KERNEL_OFFSET与sys_partition.fex相对应,boot0才能够正常加载kernel备份，切换rootfs备份。
+
+```c
+//lichee/brandy-2.0/spl/board/sun8iw21p1/spinorfastboot.mk
+CFG_BOOT0_LOAD_KERNEL=y
+CFG_KERNEL_BOOTIMAGE=y
+CFG_KERNEL_CHECKSUM=n #y will check kernel checksum in bimage, but slower
+CFG_SPINOR_KERNEL_OFFSET=0x20 #first partition, 0x20  4064+0x20 = 4096 sector = 2.0M
+CFG_SPINOR_LOGICAL_OFFSET=4064 #逻辑起始地址
+CFG_KERNEL_LOAD_ADDR=0x40007800 #内核的加载地址
+CFG_SUNXI_FDT_ADDR=0x41d00000
+CFG_SPINOR_KERNEL_BACKUP_OFFSET=0x1BA0 # Adjusted according to sys_partition file
+
+```
+
+
+(spinand boot0加载kernel备份)=
+#### spinand boot0加载kernel备份
+
+spinand默认读取boot分区的内核镜像，当读取失败时再去加载boot_backup分区的内核备份镜像，因此boot0的快启配置文件中`CFG_BIMAGE_SIZE`应与uboot、kernel对boot mtd分区划分的大小必须保持一致，详见5.2节。
+
+
+(烧录方式)=
+### 烧录方式
+
+
+(支持的烧录方式)=
+#### 支持的烧录方式
+
+sunxi平台的快起方案支持usb烧录，卡烧录，以及离线烧录，卡烧录和usb烧录都需要uboot完成，当完成烧录之后，uboot并不存在flash中。
+
+
+(让芯片进入USB烧录的方式)=
+#### 让芯片进入USB烧录的方式
+
+* 启动时，在键盘中输入2。
+* 通过按住物理按键fel键后上电。
+
+
+
+
+(卡启动)=
+### 卡启动
+
+卡为emmc介质，制作启动卡使用的的固件务必选择emmc的固件，以防止启动失败。制作启动卡使用phoenixCard的PC工具，工具使用教程和获取方式见APST。
+
+
+(FAQ)=
+## FAQ
+
+
+(为什么在boot0增加打印启动过程无法看到)=
+### 为什么在boot0增加打印启动过程无法看到
+
+快起方案为了缩短启动时间，将printf函数的打印关闭，使用printf函数无法在启动时打印，可使用以下三种方式的任意一种都可以放开打印。
+
+* 编写代码时将printf替换为pr_emerg。
+* 打包时，修改sys_config.fex文件中的debug_mode，置为1。
+* 启动时，在键盘中输入D，只有一瞬间的捕获键盘输入的时间，可能需要重复几次才可成功。
+
+
+(在spinand快启方案中,sys_partition.fex中配置的分区哪些分区属于mtd分区,哪些属于ubi分区)=
+### 在spinand快启方案中,sys_partition.fex中配置的分区哪些分区属于mtd分区,哪些属于ubi分区
+
+boot以及boot_backup属于mtd分区，其他的分区属于ubi分区。
+
+
+(spinand快启烧录完成后，flash中有uboot吗)=
+### spinand快启烧录完成后，flash中有uboot吗
+
+没有。spinand快启方案输出的boot_package.fex并不包括uboot，所以烧录时不会烧录uboot，烧录完成后flash虽然存在uboot分区，但参考快起的boot_package.cfg，该分区仅包含optee、dtb等重要启动文件或参数，并不包含uboot。
+
+
+(spinand快启的boot0是哪个，如何打包进最终烧录镜像)=
+### spinand快启的boot0是哪个，如何打包进最终烧录镜像
+
+spinand快启的boot0对应的`boot0_nandfastboot_sunxxiwxxp1.bin`，打包快启的boot0需要修改打包脚本，以T527 spi nand快启方案为例，参考如下补丁：
+
+```diff
+diff --git a/pack b/pack
+index e364ef5..0d4ea27 100755
+--- a/pack
++++ b/pack
+@@ -241,6 +241,7 @@
+ ${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/boot0_nand_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/boot0_nand.fex
+ ${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/boot0_sdcard_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/boot0_sdcard.fex
+ ${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/boot0_${LICHEE_BOOT0_BIN_NAME}_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/boot0_${LICHEE_BOOT0_BIN_NAME}.fex
++${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/boot0_nandfastboot_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/boot0_nandfastboot_${PACK_CHIP}.fex
+ ${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/boot0_spinor_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/boot0_spinor.fex
+ ${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/fes1_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/fes1.fex
+ ${LICHEE_CHIP_CONFIG_DIR}/\${BIN_PATH}/fes1_uart_${PACK_CHIP}.bin:${LICHEE_PACK_OUT_DIR}/fes1_uart.fex
+@@ -648,6 +649,9 @@
+ 	for file in ${boot_file_list_2[@]} ; do
+ 		eval cp -v -f $(echo $file | sed -e 's/:/ /g') 2>/dev/null
+ 	done
++	if [[ ${LICHEE_BOARD} == *fastboot*spinand* ]] ; then
++		mv -v ${LICHEE_PACK_OUT_DIR}/boot0_nandfastboot_${PACK_CHIP}.fex ${LICHEE_PACK_OUT_DIR}/boot0_nand.fex
++	fi
+ 
+ 	if ! [ -z ${LICHEE_BOOT0_BIN_NAME} ]; then
+ 		if [[ ${LICHEE_FLASH} == default ]] ; then
+```
+
+
+(spinand快启方案，内核启动时报无法分配页表错误)=
+### spinand快启方案，内核启动时报无法分配页表错误
+
+![spinandkuaiqifenpeiyebiaoshibai.jpg](img/spinandkuaiqifenpeiyebiaoshibai.jpg){width=16cm, height=12cm}
+
+问题原因：如果正常启动情况下没有这个问题，那么原因就是快启时，在内核设备树中未定义memory节点去预留内存。
+
+解决办法：（1）在正常启动方案下，进入uboot命令行，使用fdt命令将内核设备树打印出来。
+
+​                   （2）找到打印出来的设备树中的memory节点信息，将其复制到内核设备树中。
+
+
+(spinand快启方案，编译boot0时报超尺寸限制错误)=
+### spinand快启方案，编译boot0时报超尺寸限制错误
+
+![boot0daxiaoxianzhibaocuo.jpg](img/boot0daxiaoxianzhibaocuo.jpg){width=16cm, height=12cm}
+
+这是因为boot0对生成的bin有大小限制，更改CFG_SYS_INIT_RAM_SIZE这个配置项即可,参考如下：
+
+```c
+diff --git a/board/sun8iw21p1/common.mk b/board/sun8iw21p1/common.mk
+index 2b2a1f1e..0cc85585 100755
+--- a/board/sun8iw21p1/common.mk
++++ b/board/sun8iw21p1/common.mk
+@@ -8,7 +8,7 @@ ARCH = arm
+ PLATFORM = sun8iw21p1
+
+ CFG_BOOT0_RUN_ADDR=0x20000
+-CFG_SYS_INIT_RAM_SIZE=0x10000
++CFG_SYS_INIT_RAM_SIZE=0x30000
+ CFG_FES1_RUN_ADDR=0x28000
+ CFG_SBOOT_RUN_ADDR=0x20480
+ CFG_SUNXI_GPIO_V2=y
+```
+
+或者在`nandfastboot.mk`中重新定义一个`CFG_SYS_INIT_RAM_SIZE`变量，大于`common.mk`的即可。

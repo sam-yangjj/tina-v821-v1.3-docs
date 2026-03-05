@@ -1,0 +1,1647 @@
+# Linux_SPINAND_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+​	介绍Sunxi SPINand mtd/ubi 驱动设计, 方便相关驱动和应用开发人员
+
+
+(适用范围)=
+### 适用范围
+
+​	本设计适用于所有sunxi平台
+
+
+(相关人员)=
+### 相关人员
+
+​	Nand模块开发人员，及应用开发人员等
+
+
+
+
+(术语、缩略语及概念)=
+## 术语、缩略语及概念
+
+**MTD：**（Memory Technology device）是用于访问存储设备的linux子系统。本模块是MTD子系统的flash驱动部分
+
+**UBI：**UBI子系统是基于MTD子系统的，在MTD上实现nand特性的管理逻辑，向上屏蔽nand的特性
+
+**坏块(Bad Block)：**制作工艺和nand本身的物理性质导致在出厂和正常使用过程中都会产生坏块
+
+
+
+
+(流程设计)=
+## 流程设计
+
+
+(体系结构)=
+### 体系结构
+
+NAND MTD/UBI驱动主要包括5大组件，如下图：
+
+
+
+![UBI架构](figures/UBIjiagou1.png)
+
+**说明：**
+
+MTD standard interface:对接MTD层通用读写接口
+
+FLASH bad block manager:驱动层对flash坏块的管理
+
+FLASH SPL:主要是实现读写boot0、boot1，可用于ioctl对boot0、boot1的升级
+
+SECURESTORAGE：主要是给上层提供私有数据的管理
+
+SPI：HOST端控制器层的实现
+
+
+
+
+(源码结构)=
+### 源码结构
+
+
+(Linux4.9/5.4)=
+#### Linux4.9/5.4
+
+kernel源码目录：linux-4.9/drivers/mtd/awnand/spinand
+
+```shell
+.
+├── Kconfig
+├── Makefile
+├── physic
+│   ├── bbt.c
+│   ├── cache.c
+│   ├── core.c
+│   ├── ecc.c
+│   ├── id.c
+│   ├── Makefile
+│   ├── ops.c
+│   └── physic.h
+├── secure-storage.c
+├── sunxi-common.c
+├── sunxi-core.c
+├── sunxi-debug.c
+├── sunxi-nftl-core.c
+└── sunxi-spinand.h
+
+```
+
+内核目录下
+
+```c
+`-- include
+	`-- linux
+		`-- mtd
+			|-- aw-spinand.h
+```
+
+
+
+
+(Linux5.4-ansc/5.10/5.15)=
+#### Linux5.4-ansc/5.10/5.15
+
+bsp源码目录：bsp/drivers/mtd/awnand/spinand
+
+```shell
+├── Kconfig
+├── Makefile
+└── spinand
+    ├── Kconfig
+    ├── Makefile
+    ├── physic
+    │   ├── bbt.c
+    │   ├── cache.c
+    │   ├── core.c
+    │   ├── ecc.c
+    │   ├── id.c
+    │   ├── Makefile
+    │   ├── ops.c
+    │   └── physic.h
+    ├── secure-storage.c
+    ├── sunxi-common.c
+    ├── sunxi-core.c
+    ├── sunxi-debug.c
+    ├── sunxi-nftl-core.c
+    └── sunxi-spinand.h
+```
+
+头文件在：bsp/include/linux/mtd/
+
+```shell
+├── aw-spinand.h
+└── aw-spinand-nftl.h
+```
+
+
+(模块配置)=
+## 模块配置
+
+
+(uboot模块配置)=
+### uboot模块配置
+
+
+(uboot-2018)=
+#### uboot-2018
+
+```
+Device Drivers-->Sunxi flash support-->
+[*]Support sunxi nand devices
+[*]Support sunxi nand ubifs devices
+[*]Support COMM NAND V1 interface
+```
+
+![Support_sunxi_nand](./figures/Support_sunxi_nand.png)
+
+如果内核是 Linux5.10 或 Linux 5.15，则应配置成 Single Plane（不打开 enable simulate multiplane，之前的内核版本则需要打开） ，如下所示：
+
+```
+Device Drivers → MTD Support
+[ ] enable simulate multiplane
+```
+
+![defconfig_nand_single_plane](./figures/defconfig_nand_single_plane.png)
+
+
+(uboot-2023)=
+#### uboot-2023
+
+首先要打开AW_SPI和SPI_MEM配置
+
+```
+Allwinner uboot BSP ---> Device Drivers --->
+[*] SUNXI SPI driver
+```
+
+```
+Device Drivers  --->
+	[*] SPI Support  --->
+		[*]   SPI memory extension
+```
+
+接着打开uboot-bsp仓库中的spinand配置
+
+```
+Allwinner uboot BSP ---> Device Drivers --->
+[*] SUNXI awnand driver                                                                                                   
+[*] Allwinner MTD SPINAND Device Support
+```
+
+![uboot2023_support_spinand](./figures/uboot2023_support_spinand.png)
+
+如果内核是 Linux5.10 或 Linux 5.15，则应配置成 Single Plane（不打开 enable simulate multiplane，之前的内核版本则需要打开） ，如下所示：
+
+```
+Allwinner uboot BSP ---> Device Drivers --->
+[*]   enable simulate multiplane
+```
+
+![uboot2023_spinand_twoplane](./figures/uboot2023_spinand_twoplane.png)
+
+
+(kernel模块配置)=
+### kernel模块配置
+
+
+(Linux4.9)=
+#### Linux4.9
+
+```
+Device Drivers->Memory Technology Device (AW_MTD) support
+<*> Allwinner MTD SPINAND Device Support
+-*- Enable UBI - Unsorted block images --->
+```
+
+![MTD_SPINAND_UBI](./figures/MTD_SPINAND_UBI.png)
+
+```
+File systems->Miscellaneous filesystems->
+<*> UBIFS fils system support
+```
+
+![UBIFS](./figures/UBIFS.png)
+
+
+(Linux5.4)=
+#### Linux5.4
+
+```
+Device Drivers->Memory Technology Device (AW_MTD) support
+sunxi-nand --->
+    <*> AWNAND CHOICE (Allwinner MTD SPINAND Device Support) --->
+        (X) Allwinner MTD SPINAND Device Support
+        () Allwinner MTD RAWNAND Device Support
+-*- Enable UBI - Unsorted block images --->
+
+```
+
+![sunxi-nand_UBI](./figures/sunxi-nand_UBI.png)
+
+![AWNAND_CHOICE](./figures/AWNAND_CHOICE.png)
+
+![SPINAND_Support](./figures/SPINAND_Support.png)
+
+```
+Device Drivers->SPI support
+[*] SPI support --->
+    <*> SUNXI SPI Controller
+
+```
+
+![SUNXI_SPI_Controller](./figures/SUNXI_SPI_Controller.png)
+
+```
+Device Drivers->DMA Engine support
+[*] DMA Engine support --->
+    <*> Allwinner A31 SoCs DMA support
+```
+
+![A31_DMA_support](./figures/A31_DMA_support.png)
+
+```
+Device Drivers->SOC (System On Chip)
+<*> Allwinner sunxi sid support
+```
+
+![sid_support](./figures/sid_support.png)
+
+```
+File systems->Miscellaneous filesystems->
+<*> UBIFS fils system support
+```
+
+![Support_UBIFS](./figures/Support_UBIFS.png)
+
+
+
+
+(Linux5.4-ansc/5.10/5.15)=
+#### Linux5.4-ansc/5.10/5.15
+
+```
+Allwinner BSP > Device Drivers > Memory Technology Device (AW_MTD) support > AW_MTD_NAND
+<*> Allwinner MTD SPINAND Device Support  --->
+```
+
+![menuconfig_bsp_MTD](./figures/menuconfig_bsp_mtd_spinand.png)
+
+![menuconfig_bsp_single_plane](./figures/menuconfig_bsp_single_plane.png)
+
+```
+Allwinner BSP->Device Drivers->SPI Drivers
+<> SPI Support for Allwinner SoCs
+
+```
+
+![SPI_Support](./figures/SPI_Support.png)
+
+```
+Allwinner BSP > Device Drivers > SPI NG Drivers
+<*> SPI NG Driver Support for Allwinner SoCs
+```
+
+![SPI_Support](./figures/menuconfig_bsp_spi-ng.png)
+
+```
+Allwinner BSP->Device Drivers->DMA Drivers
+<*> DMA Support for Allwinner SoCs
+```
+
+![DMA_Support](./figures/DMA_Support.png)
+
+```
+Device Drivers -> Memory Technology Device (MTD) support
+<*> Caching block device access to MTD devices
+```
+
+![menuconfig_MTD](./figures/menuconfig_Device_Drivers_MTD.png)
+
+```
+Device Drivers -> Memory Technology Device (MTD) support -> Enable UBI
+<*> MTD devices emulation driver (gluebi)
+
+```
+
+![menuconfig_UBI](./figures/menuconfig_Device_Drivers_UBI.png)
+
+
+```
+File systems->Miscellaneous filesystems
+<*> UBIFS file system support
+```
+
+![UBIFS_Support](./figures/UBIFS_Support.png)
+
+```
+General setup
+[ ] Initial RAM filesystem and RAM disk (initramfs/initrd) support
+```
+
+![menuconfig_gengeral_setup_ram](./figures/menuconfig_gengeral_setup_ram.png)
+
+
+(env.cfg)=
+#### env.cfg
+
+在env.cfg中添加修改下值，setargs_nand_ubi先copy一份setargs_nand再添加对应变量
+
+路径：device/config/chips/平台（T113-i）/configs/evb1_auto_nand/bsp/env.cfg
+
+```
+nand_root=ubi0_4 #这里指定rootfs所对应的ubi卷号，卷号由rootfs分区在sys_partition.fex中的位置确定，mbr为ubi0_0，以此类推计算rootfs卷号
+mtd_name=sys
+rootfstype=ubifs,rw
+setargs_nand_ubi=setenv bootargs ubi.mtd=${mtd_name} rootfstype=${rootfstype}
+```
+
+
+
+
+(关键数据定义与接口说明)=
+## 关键数据定义与接口说明
+
+
+(关键数据定义)=
+### 关键数据定义
+
+
+(flash 设备信息数据结构)=
+#### flash 设备信息数据结构
+
+```c
+struct aw_spinand_phy_info {
+	const char *Model;
+	unsigned char NandID[MAX_ID_LEN];
+	unsigned int DieCntPerChip;
+	unsigned int BlkCntPerDie;
+	unsigned int PageCntPerBlk;
+	unsigned int SectCntPerPage;
+	unsigned int OobSizePerPage;
+##define BAD_BLK_FLAG_MARK			0x03
+##define BAD_BLK_FLAG_FRIST_1_PAGE		0x00
+##define BAD_BLK_FLAG_FIRST_2_PAGE		0x01
+##define BAD_BLK_FLAG_LAST_1_PAGE		0x02
+##define BAD_BLK_FLAG_LAST_2_PAGE		0x03
+	int BadBlockFlag;
+##define SPINAND_DUAL_READ			BIT(0)
+##define SPINAND_QUAD_READ			BIT(1)
+##define SPINAND_QUAD_PROGRAM			BIT(2)
+##define SPINAND_QUAD_NO_NEED_ENABLE		BIT(3)
+##define SPINAND_ONEDUMMY_AFTER_RANDOMREAD	BIT(8)
+	int OperationOpt;
+	int MaxEraseTimes;
+##define HAS_EXT_ECC_SE01			BIT(0)
+##define HAS_EXT_ECC_STATUS			BIT(1)
+	enum ecc_status_shift ecc_status_shift;
+	int EccFlag;
+	enum ecc_limit_err EccType;
+	enum ecc_oob_protected EccProtectedType;
+};
+```
+
+**说明：**
+
+* Model：flash的model名字
+* NandID：flash的id码
+* DieCntPerChip：每chip的die个数
+* BlkCntPerDie：每die有多少个block
+* PageCntPerBlk：每block有多少个page
+* SectCntPerPage：每page有多少个扇区
+* OobSizePerPage：每page的obb大小
+* BadBlockFlag：坏块标志存放在每个block的那个page中
+  1. BAD_BLK_FLAG_FRIST_1_PAGE
+  2. BAD_BLK_FLAG_FIRST_2_PAGE
+  3. BAD_BLK_FLAG_LAST_1_PAGE
+  4. BAD_BLK_FLAG_LAST_2_PAGE
+* OperationOpt：支持的操作
+  1. SPINAND_DUAL_READ
+  2. SPINAND_QUAD_READ
+  3. SPINAND_QUAD_PROGRAM
+  4. SPINAND_QUAD_NO_NEED_ENABLE
+  5. SPINAND_ONEDUMMY_AFTER_RANDOMREAD
+* MaxEraseTimes：最大擦除数据
+* EccFlag：特性物料读ecc status所需EccFlag不同
+  * GD5F1GQ4UCYIG通过0Fh + C0h获取ecc status，则无需配置EccFlag
+  * MX35LF1GE4AB通过7Ch + one dummy byte 获取ecc status，则配置EccFlag = HAS_EXT_ECC_STATUS
+* EccType：设置ecc值对应的状态关系
+* EccProtectedType：在spare去选择受ecc保护的16byte作为oob区
+
+例（MX35LF2GE4AD）：
+
+```c
+{
+        .Model          = "MX35LF2GE4AD",
+        .NandID         = {0xc2, 0x26, 0x03, 0xff, 0xff, 0xff, 0xff, 0xff},
+        .DieCntPerChip  = 1,
+        .SectCntPerPage = 4,
+        .PageCntPerBlk  = 64,
+        .BlkCntPerDie   = 2048,
+        .OobSizePerPage = 64,
+        .OperationOpt   = SPINAND_QUAD_READ | SPINAND_QUAD_PROGRAM |
+                SPINAND_DUAL_READ,
+        .MaxEraseTimes  = 65000,
+        .EccFlag        = HAS_EXT_ECC_STATUS,
+        .EccType        = BIT4_LIMIT5_TO_8_ERR9_TO_15,
+        .EccProtectedType = SIZE16_OFF4_LEN4_OFF8,
+        .BadBlockFlag = BAD_BLK_FLAG_FIRST_2_PAGE,
+},
+```
+
+
+
+
+
+
+(flash chip 数据结构)=
+#### flash chip 数据结构
+
+```c
+struct aw_spinand_chip {
+        struct aw_spinand_chip_ops *ops;
+        struct aw_spinand_ecc *ecc;
+        struct aw_spinand_cache *cache;
+        struct aw_spinand_info *info;
+        struct aw_spinand_bbt *bbt;
+        struct spi_device *spi;
+        unsigned int rx_bit;
+        unsigned int tx_bit;
+        unsigned int freq;
+        void *priv;
+};
+```
+
+此结构定义了flash chip层的物理模型数据结构以及chip层对flash的操作接口。
+
+* aw_spinand_chip_ops：flash 读、写、擦等操作接口
+
+* aw_spinand_ecc：flash ecc读、写和校验操作接口
+
+* aw_spinand_cache：对缓存page的管理，提高读写效率
+* aw_spinand_info：flash ID、page size等信息及获取信息的操作接口
+* aw_spinand_bbt：flash 坏块表及管理等操作接口
+* spi_device：spi父设备的操作结构体
+* rx_bit：读状态操作标志
+* tx_bit：写状态操作标志
+
+
+
+
+(aw_spinand_chip_request)=
+#### aw_spinand_chip_request
+
+```c
+struct aw_spinand_chip_request {
+        unsigned int block;
+        unsigned int page;
+        unsigned int pageoff;
+        unsigned int ooblen;
+        unsigned int datalen;
+        void *databuf;
+        void *oobbuf;
+
+        unsigned int oobleft;
+        unsigned int dataleft;
+};
+```
+
+操作目标结构体，改结构体填充我们待操作的block的那个page的多少偏移的数据databuf/oobbuf
+
+* block：待操作块
+* page：待操作页
+* pageoff：操作偏移
+* ooblen：操作oob长度
+* datalen：操作数据长度
+* databuf：操作目标数据
+* oobbuf：操作目标oob
+
+
+
+
+(ubi_ec_hdr)=
+#### ubi_ec_hdr
+
+```c
+struct ubi_ec_hdr {
+        __be32  magic;
+        __u8    version;
+        __u8    padding1[3];
+        __be64  ec; /* Warning: the current limit is 31-bit anyway! */
+        __be32  vid_hdr_offset;
+        __be32  data_offset;
+        __be32  image_seq;
+        __u8    padding2[32];
+        __be32  hdr_crc;
+} __packed;
+```
+
+**@magic:** erase counter header magic number (%UBI_EC_HDR_MAGIC)
+
+**@version:** version of UBI implementation which is supposed to accept this UBI image
+
+**@padding1:** reserved for future, zeroes
+
+**@ec:** the erase counter
+
+**@vid_hdr_offset:** where the VID header starts
+
+**@data_offset:** where the user data start
+
+**@image_seq:** image sequence number
+
+**@padding2:** reserved for future, zeroes
+
+**@hdr_crc:** erase counter header CRC checksum
+
+EC: Erase Count，记录块的擦除次数，在ubiattach的时候指定一个mtd，如果PEB上没有EC，则用平均的EC值，写入EC值只有在擦除的时候才会增加1
+
+
+
+
+(ubi_vid_hdr)=
+#### ubi_vid_hdr
+
+```c
+struct ubi_vid_hdr {
+        __be32  magic;
+        __u8    version;
+        __u8    vol_type;
+        __u8    copy_flag;
+        __u8    compat;
+        __be32  vol_id;
+        __be32  lnum;
+        __u8    padding1[4];
+        __be32  data_size;
+        __be32  used_ebs;
+        __be32  data_pad;
+        __be32  data_crc;
+        __u8    padding2[4];
+        __be64  sqnum;
+        __u8    padding3[12];
+        __be32  hdr_crc;
+} __packed;
+```
+
+**@magic:** volume identifier header magic number (%UBI_VID_HDR_MAGIC)
+
+**@version:** UBI implementation version which is supposed to accept this UBI image (%UBI_VERSION)
+
+**@vol_type:** volume type (%UBI_VID_DYNAMIC or %UBI_VID_STATIC)
+
+**@copy_flag:** if this logical eraseblock was copied from another physical eraseblock (for wear-leveling reasons)
+
+**@compat:** compatibility of this volume(%0, %UBI_COMPAT_DELETE, %UBI_COMPAT_IGNORE, %UBI_COMPAT_PRESERVE, or %UBI_COMPAT_REJECT）
+
+**@vol_id:** ID of this volume
+
+**@lnum:** logical eraseblock number
+
+**@padding1:** reserved for future, zeroes
+
+**@data_size:** how many bytes of data this logical eraseblock contains
+
+**@used_ebs:** total number of used logical eraseblocks in this volume
+
+**@data_pad:** how many bytes at the end of this physical eraseblock are not used
+
+**@data_crc:** CRC checksum of the data stored in this logical eraseblock
+
+**@padding2:** reserved for future, zeroes
+
+**@sqnum:** sequence number
+
+**@padding3:** reserved for future, zeroes
+
+**@hdr_crc:** volume identifier header CRC checksum
+
+
+
+**参数说明**
+
+**@sqnum**是创建此VID头时的全局序列计数器的值。每次UBI写一个新的VID头到flash时，全局序列计数器都会增加，比如当它将一个逻辑的eraseblock映射到一个新的物理的eraseblock时。全局序列计数器是一个无符号64位整数，我们假设它永远不会溢出。@sqnum(序列号)用于区分新旧版本的逻辑擦除块。
+
+有两种情况，可能有多个物理eraseblock对应同一个逻辑eraseblock，即在卷标识头中有相同的**@vol_id**和**@lnum**值。假设我们有一个逻辑的擦除块L，它被映射到物理的擦除块P。
+
+1. 因为UBI可以异步擦除物理上的擦除块，所以可能出现以下情况:L被异步擦除，所以P被安排擦除，然后L被写入，即。映射到另一个物理的擦除块P1，所以P1被写入，然后不干净的重启发生。结果-有两个物理的eraseblock P和P1对应同一个逻辑的eraseblock L。但是P1的序列号更大，所以UBI在连接flash时选择P1。
+
+2. UBI不时地将逻辑擦除块移动到其他物理擦除块，以达到损耗均衡的目的。例如，如果UBI将L从P移动到P1，在P被物理擦除之前会发生不干净的重启，有两个物理擦除块P和P1对应于L, UBI必须在flash连接时选择其中一个。**@sqnum**字段表示哪个PEB是原始的(显然P的**@sqnum**更低)和副本。但是选择具有更高序列号的物理擦除块是不够的，因为不干净的重新引导可能发生在复制过程的中间，因此P中的数据被损坏（P->P1没复制完）。仅仅选择序号较低的物理擦除块是不够的，因为那里的数据可能很旧(考虑在复制之后向P1添加更多数据的情况)。此外，不干净的重启可能发生在擦除P刚刚开始的时候，所以它会导致不稳定的P，“大部分”是OK的，但仍然有不稳定的情况。
+
+UBI使用**@copy_flag**字段表示这个逻辑擦除块是一个副本。UBI还计算数据的CRC，当数据被移动时，并将其存储在副本(P1)的**@data_crc**字段。因此，当UBI需要从两个(P或P1)中选择一个物理擦除块时，会检查新块(P1)的**@copy_flag**。如果它被清除，情况就简单了，新的就会被选中。如果设置了该值，则检查副本(P1)的数据CRC。如果CRC校验和是正确的，这个物理擦除块被选中(P1)。否则，将选择较老的P。
+
+如果是静态卷，**@data_crc**字段包含逻辑擦除块内容的CRC校验和。对于动态卷，它不包含CRC校验和规则。唯一的例外情况是，当物理擦除块的数据被磨损均衡子系统移动时，磨损均衡子系统计算数据CRC，并将其存储在**@data_crc**字段中。
+
+**@used_ebs**字段仅用于静态卷，它表示该卷的数据需要多少个擦除块。对于动态卷，这个字段不被使用并且总是包含0。
+
+**@data_pad**在创建卷时使用对齐参数计算。因此，@data_pad字段有效地减少了该卷的逻辑擦除块的大小。当一个人在UBI卷上使用面向块的软件(比如，cramfs)时，这是非常方便的。
+
+
+
+**LEB与PEB**
+
+MULTIPLANE方案，data区域为504个扇区，非MULTIPLANE方案，data区域为248个扇区
+
+![PEB-LEB](figures/PEB-LEB.png)
+
+
+
+
+
+
+(关键接口说明)=
+### 关键接口说明
+
+
+(MTD层接口)=
+#### MTD层接口
+
+
+(aw_spinand_erase)=
+##### aw_spinand_erase
+
+```c
+static int aw_spinand_erase(struct mtd_info *mtd, struct erase_info *instr)
+
+```
+
+**description：**mtd erase interface
+
+**@mtd：** MTD device structure
+
+**@instr：** erase operation descrition structure
+
+**return：**success return 0， fail return fail code
+
+
+
+
+
+
+(aw_spinand_read)=
+##### aw_spinand_read
+
+```c
+static int aw_spinand_read(struct mtd_info *mtd, loff_t from, size_t len,size_t *retlen, u_char *buf)
+
+```
+
+**description：**mtd read interface
+
+**@mtd：**MTD device structure
+
+**@from：** offset to read from MTD device
+
+**@len：** data len
+
+**@retlen：** had read data len
+
+**@buf：** data buffer
+
+**return：**success return max_bitflips， fail return fail code
+
+
+
+
+(aw_spinand_read_oob)=
+##### aw_spinand_read_oob
+
+```c
+static int aw_spinand_read_oob(struct mtd_info *mtd, loff_t from, struct mtd_oob_ops *ops)
+
+```
+
+**description：**mtd read data with oob
+
+**@mtd：** MTD device structure
+
+**@ops：** oob eperation descrition structure
+
+**return：**success return max_bitflips， fail return fail code
+
+
+
+
+(aw_spinand_write)=
+##### aw_spinand_write
+
+```c
+static int aw_spinand_write(struct mtd_info *mtd, loff_t to, size_t len, size_t *retlen, const u_char *buf)
+
+```
+
+**description：**mtd write data interface
+
+**@to：** offset to MTD device
+
+**@len：** want write data len
+
+**@retlen：**return the writen len
+
+**@buf：** data buffer
+
+**return：** success return 0, fail return code fail
+
+
+
+
+(aw_spinand_write_oob)=
+##### aw_spinand_write_oob
+
+```c
+static int aw_spinand_write_oob(struct mtd_info *mtd, loff_t to, struct mtd_oob_ops *ops)
+
+```
+
+**description：**write data with oob
+
+**@mtd：**MTD device structure
+
+**@to：**offset to MTD device
+
+**@ops：**oob operation descrition structure
+
+**return：** success return 0, fail return code fail
+
+
+
+
+(aw_spinand_block_isbad)=
+##### aw_spinand_block_isbad
+
+```c
+static int aw_spinand_block_isbad(struct mtd_info *mtd, loff_t ofs)
+
+```
+
+**description：**check block is badblock or not
+
+**@mtd：**MTD device structure
+
+**@ofs:** offset the mtd device start (align to simu block size)
+
+**return：** true if the block is bad, or false if the block is good
+
+
+
+
+(aw_spinand_block_markbad)=
+##### aw_spinand_block_markbad
+
+```c
+static int aw_spinand_block_markbad(struct mtd_info *mtd, loff_t ofs)
+
+```
+
+**description：**mark block at the given offset as bad block
+
+**@mtd：**MTD device structure
+
+**@ofs：** offset the mtd device start
+
+**return：**success to mark return 0, or fail return fail code.
+
+
+
+
+
+
+(物理层接口)=
+#### 物理层接口
+
+
+(aw_spinand_chip_read_single_page)=
+##### aw_spinand_chip_read_single_page
+
+```c
+static int aw_spinand_chip_read_single_page(struct aw_spinand_chip *chip,
+                struct aw_spinand_chip_request *req)
+
+```
+
+**description：**Read physics on a page
+
+**@chip：**See 3.3.2
+
+**@req：** See 3.3.3
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(aw_spinand_chip_write_single_page)=
+##### aw_spinand_chip_write_single_page
+
+```c
+static int aw_spinand_chip_write_single_page(struct aw_spinand_chip *chip,
+                struct aw_spinand_chip_request *req)
+```
+
+**description：**Write physics on a page
+
+**@chip：**See 3.3.2
+
+**@req：** See 3.3.3
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(aw_spinand_chip_erase_single_block)=
+##### aw_spinand_chip_erase_single_block
+
+```c
+static int aw_spinand_chip_erase_single_block(struct aw_spinand_chip *chip,
+                struct aw_spinand_chip_request *req)
+```
+
+**description：**Erase physics on a block
+
+**@chip：**See 3.3.2
+
+**@req：** See 3.3.3
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(aw_spinand_chip_isbad_single_block)=
+##### aw_spinand_chip_isbad_single_block
+
+```c
+static int aw_spinand_chip_isbad_single_block(struct aw_spinand_chip *chip,
+                struct aw_spinand_chip_request *req)
+```
+
+**description：**Set to bad block
+
+**@chip：**See 3.3.2
+
+**@req：** See 3.3.3
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(aw_spinand_chip_markbad_single_block)=
+##### aw_spinand_chip_markbad_single_block
+
+```c
+static int aw_spinand_chip_markbad_single_block(struct aw_spinand_chip *chip,
+                struct aw_spinand_chip_request *req)
+```
+
+**description：**Set to bad block
+
+**@chip：**See 3.3.2
+
+**@req：** See 3.3.3
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(Uboot应用接口)=
+#### Uboot应用接口
+
+
+(sunxi_flash_nand_probe)=
+##### sunxi_flash_nand_probe
+
+```c
+static int sunxi_flash_nand_probe(void)
+```
+
+**description：**MTD layer and SPINAND || RAWNAND initialization，Set the storage type。
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_nand_init)=
+##### sunxi_flash_nand_init
+
+```c
+static int sunxi_flash_nand_init(int boot_mode, int res)
+```
+
+**description：**MTD layer and SPINAND || RAWNAND initialization。
+
+**boot_mode：**Working mode
+
+**res：**The default is 0
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_nand_exit)=
+##### sunxi_flash_nand_exit
+
+```c
+int spinand_mtd_exit(void)
+```
+
+**description：**Release registration is a resource for applications.
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+
+
+(sunxi_flash_nand_write)=
+##### sunxi_flash_nand_write
+
+```c
+static int sunxi_flash_nand_write(uint start_block, uint nblock, void *buffer)
+```
+
+**description：**mtd write data interface.
+
+**start_block：**want write start block
+
+**nblock：**want write block count
+
+**buffer：**data buffer
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+
+
+(sunxi_flash_nand_read)=
+##### sunxi_flash_nand_read
+
+```c
+static int sunxi_flash_nand_read(uint start_block, uint nblock, void *buffer)
+```
+
+**description：**mtd readdata interface.
+
+**start_block：**want read start block
+
+**nblock：**want read block count
+
+**buffer：**data buffer
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_nand_erase)=
+##### sunxi_flash_nand_erase
+
+```c
+static int sunxi_flash_nand_erase(int erase, void *mbr_buffer)
+```
+
+**description：**erase boot || partition data.
+
+**erase：**erase flag
+
+**buffer：**The default is NULL
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+
+
+(sunxi_flash_nand_force_erase)=
+##### sunxi_flash_nand_force_erase
+
+```c
+int spinand_mtd_force_erase(void)
+```
+
+**description：**erase boot & partition data.
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_nand_flush)=
+##### sunxi_flash_nand_flush
+
+```c
+int ubi_nand_flush(void)
+```
+
+**description：**Flush physical cache data to flash.
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_nand_download_spl)=
+##### sunxi_flash_nand_download_spl
+
+```c
+static int sunxi_flash_nand_download_spl(unsigned char *buf, int len, unsigned int ext)
+```
+
+**description：**write boot0.
+
+**buf：**boot0 data buffer
+
+**len：**boot0 data len
+
+**ext：**storage type
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+
+
+(sunxi_flash_nand_download_toc)=
+##### sunxi_flash_nand_download_toc
+
+```c
+static int sunxi_flash_nand_download_toc(unsigned char *buf, int len,  unsigned int ext)
+```
+
+**description：**write uboot.
+
+**buf：**uboot data buffer
+
+**len：**uboot data len
+
+**ext：**storage type
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(功能开发)=
+## 功能开发
+
+**在ubi卷上模拟mtdblock设备，挂载块设备文件系统**
+
+1. 在sys_partition*.fex中添加分区（大小要求对齐到504扇区）；
+2. 在内核配置中打开CONFIG_MTD_BLOCK、CONFIG_MTD_UBI_GLUEBI；
+3. 编译、打包、烧录固件；
+4. 对应的块设备为/dev/mtdblock* ，具体序号可以从后往前对应sys_partition*.fex文件中的分区
+5. 如果sys_partition*.fex中没有指定downloadfile，挂载前需要格式化：mkfs.vfat /dev/mtdblock12
+6. 挂载分区：mkdir /mnt/test1 & mount -t vfat /dev/mtd12 /mnt/test1；
+
+
+
+
+(功能概述)=
+### 功能概述
+
+主要介绍boot、内核态、用户态访问flash时的流程说明。
+
+
+
+
+(开发流程)=
+### 开发流程
+
+
+(BOOT0 读取数据)=
+#### BOOT0 读取数据
+
+```c
+/* 头文件依赖 */
+##include <spinand_boot0.h>
+
+__s32 SpiNand_Read(__u32 sector_num, void *buffer, __u32 N)
+```
+
+参数说明：
+
+**sector_num：**起始扇区，一个扇区等于512byte
+
+**buffer：**存放数据的缓存
+
+**N：**要读取的page数
+
+
+
+
+(uboot shell使用)=
+#### uboot shell使用
+
+mem_addr：内存地址，0x40000000之后可以随便选取 如：0x45000000，0x46000000
+
+part_name：分区文件名，boot-resource、env、boot、rootfs
+
+size：可以省略，默认读取整个分区文件
+
+1. sunxi_flash read  <mem_addr> <part_name> [size]   读取 flash 中的分区文件到内存中
+
+   例：使用sunxi_flash read 命令将 boot 分区读入到 0x49000000中，然后使用 md 命令读取 0x49000000 中的内容。
+
+   ![sunxi flash read](figures/tupian42.png)
+
+   
+
+   验证方法：
+
+   1. 0x49000000读入前与读入后数据有没有发生变化
+   2. 在 **out/pack_out** 目录下找到对应的分区文件，使用 **hexdump -Cv boot.fex -n 500**命令输出分区文件的数据，对比一致即读入成功。
+
+![hexdump](figures/tupian43.png)
+
+
+
+
+
+2. sunxi_flash write <mem_addr> <part_name> [size]   将内存中的数据，写入到分区中
+
+​		例：
+
+​			1）使用 mm 命令修改内存内容
+
+![mm - md](figures/tupian44.png)
+
+
+
+​		2）使用 sunxi_flash write 0x44000000 env 将内存中的数据写入 env 分区
+
+![sunxi flash write](figures/tupian45.png)
+
+
+
+​		3）重新将 env 分区读入内存中，对比一致表示写入成功
+
+![sunxi flash read2](figures/tupian46.png)
+
+
+
+
+
+
+(内核态访问flash)=
+#### 内核态访问flash
+
+**代码示例**
+
+```c
+/* 头文件依赖 */
+##include <linux/fs.h>
+##include <linux/uaccess.h>
+
+char part_name = "/dev/ubo0_0";
+struct file *fp;
+mm_segment_t fs;
+
+fp = filp_open(part_name, 0_RDONLT, 0444);
+if (IS_ERR(fp)) {
+    printk("open %s error\n", part_name);
+	return -1;
+}
+
+fs =get_fs();
+set_fs(KERNEL_DS);
+
+ret = vfs_read(fp, buf, len, pos);
+ret = vfs_write(fp, buf, len, pos);
+
+filp_close(fp, NULL);
+set_fs(fs);
+```
+
+下面注意说明一下vfs_write接口
+
+```c
+vfs_write(struct file *file, const char __user *buf, size_t count, loff_t *pos)
+```
+
+**file：**传入filp_open的返回值
+
+**buf：**要写入的数据buf
+
+**count：**要写入的数据大小，byte为单位
+
+**pos：**要写入的数据偏移，byte为单位
+
+
+
+
+(用户态访问flash)=
+#### 用户态访问flash
+
+**代码示例**
+
+```c
+##include <stdio.h>
+##include <fcntl.h>
+##include <unistd.h>
+##include <string.h>
+##include <sys/ioctl.h>
+##include <linux/mtd/mtd-user.h>
+
+##define DEVICE "/dev/mtdblock0" // 替换为实际的 mtdblock 设备节点
+##define BUFFER_SIZE 4096
+
+int main() {
+    int fd;
+    char buffer[BUFFER_SIZE];
+
+    // 打开 mtdblock 设备
+    fd = open(DEVICE, O_RDWR);
+    if (fd < 0) {
+        perror("Failed to open mtdblock device");
+        return 1;
+    }
+
+    // 读取数据
+    ssize_t bytes_read = read(fd, buffer, BUFFER_SIZE);
+    if (bytes_read < 0) {
+        perror("Failed to read from mtdblock device");
+        close(fd);
+        return 1;
+    }
+    printf("Read %zd bytes from %s\n", bytes_read, DEVICE);
+
+    // 打印读取的数据
+    for (ssize_t i = 0; i < bytes_read; i++) {
+        printf("%02x ", (unsigned char)buffer[i]);
+    }
+    printf("\n");
+
+    // 写入数据
+    const char *data_to_write = "Hello MTD!";
+    ssize_t bytes_written = write(fd, data_to_write, strlen(data_to_write));
+    if (bytes_written < 0) {
+        perror("Failed to write to mtdblock device");
+        close(fd);
+        return 1;
+    }
+    printf("Wrote %zd bytes to %s\n", bytes_written, DEVICE);
+
+    // 关闭设备
+    close(fd);
+    return 0;
+}
+```
+
+参数介绍
+
+- **`DEVICE`**: 设备节点的路径，例如 `/dev/mtdblock0`。根据系统中的实际设备进行修改。
+- **`open()`**: 用于打开设备文件。参数 `O_RDWR` 表示以读写方式打开设备。
+- **`read(fd, buffer, BUFFER_SIZE)`**:
+  - **`fd`**: `open()` 返回的文件描述符。
+  - **`buffer`**: 存储读取数据的缓冲区。
+  - **`BUFFER_SIZE`**: 要读取的字节数。
+- **`write(fd, data_to_write, strlen(data_to_write))`**:
+  - **`fd`**: `open()` 返回的文件描述符。
+  - **`data_to_write`**: 要写入的数据。
+  - **`strlen(data_to_write)`**: 要写入的字节数。
+
+
+
+
+
+
+(在ubi卷上模拟mtdblock设备，挂载块设备文件系统)=
+#### 在ubi卷上模拟mtdblock设备，挂载块设备文件系统
+
+1. 在sys_partition*.fex中添加分区（大小要求对齐到504扇区）；
+2. 在内核配置中打开CONFIG_MTD_BLOCK、CONFIG_MTD_UBI_GLUEBI；
+3. 编译、打包、烧录固件；
+4. 对应的块设备为/dev/mtdblock* ，具体序号可以从后往前对应sys_partition*.fex文件中的分区
+5. 如果sys_partition*.fex中没有指定downloadfile，挂载前需要格式化：mkfs.vfat /dev/mtdblock12
+6. 挂载分区：mkdir /mnt/test1 & mount -t vfat /dev/mtd12 /mnt/test1；
+
+
+
+
+
+
+(注意事项)=
+### 注意事项
+
+1. **设备节点**: 确保使用正确的设备节点路径，设备节点可能因系统配置而异。
+2. **权限**: 确保你有足够的权限访问 `mtdblock` 设备，通常需要 root 权限。
+3. **数据对齐**: MTD 设备的读写通常需要特定的对齐，具体取决于硬件特性。
+4. **数据持久性**: 在写入数据之前，了解设备的擦除块和页面大小，以避免损坏数据。
+5. **错误处理**: 在实际应用中，建议在每个系统调用后添加错误处理代码，以处理可能的失败情况。
+
+
+
+
+
+
+(日志分析)=
+## 日志分析
+
+```shell
+ sunxi:sunxi-spinand:[INFO]: AW SPINand MTD Layer Version: 2.7 20240110
+ sunxi:sunxi-spinand-phy:[INFO]: AW SPINand Phy Layer Version: 1.13 20231109
+ sunxi:sunxi-spinand-phy:[INFO]: detect munufacture from id table: GD
+ sunxi:sunxi-spinand-phy:[INFO]: detect spinand id: ffffd1c8 ffffffff
+ sunxi:sunxi-spinand-phy:[INFO]: ========== arch info ==========
+ sunxi:sunxi-spinand-phy:[INFO]: Model:               GD5F1GQ4UBYIG
+ sunxi:sunxi-spinand-phy:[INFO]: Munufacture:         GD
+ sunxi:sunxi-spinand-phy:[INFO]: DieCntPerChip:       1
+ sunxi:sunxi-spinand-phy:[INFO]: BlkCntPerDie:        1024
+ sunxi:sunxi-spinand-phy:[INFO]: PageCntPerBlk:       64
+ sunxi:sunxi-spinand-phy:[INFO]: SectCntPerPage:      4
+ sunxi:sunxi-spinand-phy:[INFO]: OobSizePerPage:      64
+ sunxi:sunxi-spinand-phy:[INFO]: BadBlockFlag:        0x0
+ sunxi:sunxi-spinand-phy:[INFO]: OperationOpt:        0x7
+ sunxi:sunxi-spinand-phy:[INFO]: MaxEraseTimes:       50000
+ sunxi:sunxi-spinand-phy:[INFO]: EccFlag:             0x1
+ sunxi:sunxi-spinand-phy:[INFO]: EccType:             10
+ sunxi:sunxi-spinand-phy:[INFO]: EccProtectedType:    4
+ sunxi:sunxi-spinand-phy:[INFO]: ========================================
+ sunxi:sunxi-spinand-phy:[INFO]:
+ sunxi:sunxi-spinand-phy:[INFO]: ========== physical info ==========
+ sunxi:sunxi-spinand-phy:[INFO]: TotalSize:    128 M
+ sunxi:sunxi-spinand-phy:[INFO]: SectorSize:   512 B
+ sunxi:sunxi-spinand-phy:[INFO]: PageSize:     2 K
+ sunxi:sunxi-spinand-phy:[INFO]: BlockSize:    128 K
+ sunxi:sunxi-spinand-phy:[INFO]: OOBSize:      64 B
+ sunxi:sunxi-spinand-phy:[INFO]: ========================================
+ sunxi:sunxi-spinand-phy:[INFO]:
+ sunxi:sunxi-spinand-phy:[INFO]: ========== logical info ==========
+ sunxi:sunxi-spinand-phy:[INFO]: TotalSize:    128 M
+ sunxi:sunxi-spinand-phy:[INFO]: SectorSize:   512 B
+ sunxi:sunxi-spinand-phy:[INFO]: PageSize:     2 K
+ sunxi:sunxi-spinand-phy:[INFO]: BlockSize:    128 K
+ sunxi:sunxi-spinand-phy:[INFO]: OOBSize:      64 B
+ sunxi:sunxi-spinand-phy:[INFO]: ========================================
+ sunxi:sunxi-spinand-phy:[INFO]: block lock register: 0x00
+ sunxi:sunxi-spinand-phy:[INFO]: feature register: 0x11
+ sunxi:sunxi-spinand-phy:[INFO]: sunxi physic nand init end
+ Creating 4 MTD partitions on "nand":
+ 0x000000000000-0x000000100000 : "boot0"
+ 0x000000100000-0x000000500000 : "uboot"
+ 0x000000500000-0x000000600000 : "secure_storage"
+ 0x000000600000-0x000008000000 : "sys"
+ sunxi:sunxi-spinand-phy:[INFO]: phy blk 1023 is bad
+ sunxi:sunxi-spinand:[INFO]: not find boot_param in flash
+ sunxi:sunxi-spinand:[INFO]: Try sample param is sample mode:1 right_delay:35
+ ......
+ ubi0: attaching mtd3
+ ubi0: scanning is finished
+ ubi0: attached mtd3 (name "sys", size 122 MiB)
+ ubi0: PEB size: 131072 bytes (128 KiB), LEB size: 126976 bytes
+ ubi0: min./max. I/O unit sizes: 2048/2048, sub-page size 2048
+ ubi0: VID header offset: 2048 (aligned 2048), data offset: 4096
+ ubi0: good PEBs: 975, bad PEBs: 1, corrupted PEBs: 0
+ ubi0: user volume: 9, internal volumes: 1, max. volumes count: 128
+ ubi0: max/mean erase counter: 2/1, WL threshold: 4096, image sequence number: 0
+ ubi0: available PEBs: 12, total reserved PEBs: 963, PEBs reserved for bad PEB handling: 19
+ ubi0: background thread "ubi_bgt0d" started, PID 268
+ ubi: mtd3 is already attached to ubi0
+```
+
+`Model`：flash型号
+
+`Munufacture`:         厂家型号
+
+`DieCntPerChip`：每个芯片有多少个die
+
+`BlkCntPerDie`：每个die有多少个block
+
+`PageCntPerBlk`：每个block有多少个page
+
+`SectCntPerPage`：每个page有多少个扇区
+
+`OobSizePerPage`：每个page oob区域大小
+
+`MaxEraseTimes`：最大擦除次数
+
+`TotalSize`：flash size
+
+`SectorSize`：每个扇区大小
+
+`PageSize`：页大小
+
+`BlockSize`：块大小
+
+`phy blk 1023 is bad`：1023为坏块
+
+`sample mode:1 right_delay:35`：代码spi控制器的采样模式，由于电路的传输延时和nor设备接受命令后的响应延时，我们在读取数据时，发送完成命令后，需要delay一段时间，再发送clock进行数据读出，确保数据的准确性，启动对应的采样模式（sample_mode）和采样延时（sample_delay），要烧写时try出来，然后启动更新到设备树的。
+
+`4 sunxipart partitions`：一个4个mtd分区，对应的起始地址、结束地址和分区名字
+
+```
+    起始地址        结束地址        分区名
+ 0x000000000000-0x000000100000 : "boot0"
+ 0x000000100000-0x000000500000 : "uboot"
+ 0x000000500000-0x000000600000 : "secure_storage"
+ 0x000000600000-0x000008000000 : "sys"
+```
+
+
+
+
+(调试方法)=
+## 调试方法
+
+挂载debug调试节点
+
+```
+mount -t debugfs none /sys/kernel/debug/
+```
+
+
+
+查看spinand工作频率
+
+```
+echo freq > /sys/kernel/debug/spinand/param
+cat /sys/kernel/debug/spinand/status
+100000000   //100M
+```
+
+
+
+查看spinand工作模式
+
+```
+echo mode > /sys/kernel/debug/spinand/param
+cat /sys/kernel/debug/spinand/status
+QUAD      //4线
+```
+
+
+
+查看spinand flash相关信息
+
+```
+echo info > /sys/kernel/debug/spinand/param
+cat /sys/kernel/debug/spinand/status
+
+========== arch info ==========
+Model:               GD5F1GQ4UBYIG
+DieCntPerChip:       1
+BlkCntPerDie:        1024
+PageCntPerBlk:       64
+SectCntPerPage:      4
+OobSizePerPage:      64
+BadBlockFlag:        0x0
+OperationOpt:        0x7
+MaxEraseTimes:       50000
+EccFlag:             0x1
+EccType:             10
+EccProtectedType:    4
+===============================
+```
+
+
+
+
+
+
+(FAQ)=
+## FAQ
+
+
+(dram全盘扫描)=
+### dram全盘扫描
+
+使用DragonHD工具全盘扫描dram，排查是否为dram稳定性问题。
+
+![DragonHD tool](figures/wps36.jpg)
+
+
+
+![DragonHD tool](figures/wps35.jpg)
+
+
+
+
+(启动失败)=
+### 启动失败
+
+根据启动阶段划分启动失败场景：
+
+	1.Brom启动boot0失败: 罕见，boot0烧写的有问题
+	2.boot0读uboot失败：比较少见，建议做dram全盘扫描实验
+	3.uboot启动失败
+		* uboot nand驱动初始化失败
+	    * uboot加载、校验kernel, env等逻辑分区失败
+	4.kernel启动失败
+	    * kernel启动时异常崩溃
+	    * kernel挂载文件系统异常
+
+
+(brom启动boot0失败)=
+#### brom启动boot0失败
+
+* 现象：串口无boot0运行标志打印"HELLO! SBOOT is starting!"或 "HELLO! BOOT0 is starting"
+* 建议：
+  1. 做dram全盘扫描实验，排除烧写时dram稳定性问题
+  2. 请FAE检查boot_select配置
+  3. 有可能是boot0大小过大，做裁剪boot0大小实验
+  4. 若仍无法定位，交由全志工程师分析处理
+
+
+(boot0读uboot失败)=
+#### boot0读uboot失败
+
+* 现象：串口出现打印“Can't find a good Boot1 copy in nand.” 或 “Can't find a good Boot1 copy in spi nand.”
+
+* 建议：做dram全盘扫描实验，排除dram稳定性问题，若仍无法定位，交由全志工程师分析处理。
+
+
+
+
+
+
+(Ubifs scanning时间过长)=
+### Ubifs scanning时间过长
+
+​	1、优先考虑spi 的工作频率，工作线宽，cpu的频率，通过指令测试读性能是否正常。
+
+```
+##time dd if=/dev/mtd3 of=/dev/null bs=4096 count=10240
+命令分析：
+    time：		 命令常用于测量一个命令的运行时间。
+	dd：			 用指定大小的块拷贝一个文件，并在拷贝的同时进行指定的转换。
+	if=文件名：    输入文件名，缺省为标准输入。即指定源文件。< if=input file >
+	/dev/mtd3：	 物理分区，根据你实际使用情况选择，对它的读取会产生IO
+	of=文件名：	   输出文件名，缺省为标准输出。即指定目的文件。< of=output file >
+	/dev/null：   是一个伪设备，相当于回收站，of到该设备不会产生IO（也可以指定存在的文件，但会产生IO）
+	bs=bytes：    同时设置读入/输出的块大小为bytes个字节。
+	count=blocks：仅拷贝blocks个块，块大小等于ibs指定的字节数。
+```
+
+​	2、检查内存适配器，导致attach较长的主要原因可能是是内存分配器的不同，我们内部默认配置是用slub，slob分配时容易引起内存碎片，导致性能问题。slub分配器是slab分配器的进化版。
+
+​	解决办法：改为用slub内存分配器，.config文件修改 CONFIG_SLUB=y
+
+
+(Flash分区与使用说明大小不一致)=
+### Flash分区与使用说明大小不一致
+
+**问题描述：**
+
+1. rootfs分区设置为96MB，按512扇区计算，size设置为196608，但是挂载后实际只有86.8MB。为什么变小了？计算有问题吗？怎么计算的？
+2. cat /proc/mtd 擦除块为什么是0x3F000，但是boot分区是0x40000
+
+
+
+![分区信息](figures/wps42.png)
+
+
+
+
+
+**问题一：**
+
+df显示的是文件系统大小，文件系统本身需要额外的空间存储元数据，导致实际空间会比风区大小少。
+
+ubifs文件系统本身会占用一些空间来管理数据。3个LEB + 5%日志 + LPT (LPT消耗是动态，按分区比例的）大概会少了10%左右，有损耗是正常的，文件系统ubifs格式要求的。
+
+
+
+![UBIFS数量类型及损耗说明](figures/wps43.png)
+
+
+
+**问题二：**
+
+**逻辑擦除块（LEB）与物料擦除块（PEB）**
+
+![PEB-LEB](figures/wps44.png)
+
+
+
+mtd4 - 12 走的是UBI架构，所以擦除单位是LEB：0x3F000，mtd0 - 3的擦除单位是PEB：0x40000
+
+
+
+
+(fat 挂载在mtdblock设备上，sync数据没有写下)=
+### fat 挂载在mtdblock设备上，sync数据没有写下
+
+问题描述：fat 挂载在mtdblock设备上，sync数据没有写下（sync后断电，重启后文件数据不存在）
+
+原因：
+
+​	1.sync不保证数据落盘
+
+​	2.可以使用fsync保证数据落盘s

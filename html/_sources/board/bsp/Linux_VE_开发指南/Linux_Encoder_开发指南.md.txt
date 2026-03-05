@@ -1,0 +1,921 @@
+---
+title: Linux Encoder
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2023.07.25
+  author: AWA1908
+  desc: |
+    初始版本。
+---
+
+# Linux_Encoder_开发指南
+
+
+(1. 概述)=
+## 1. 概述
+
+
+(1.1 编写目的)=
+### 1.1 编写目的
+
+介绍视频编码库对外API接口及相关的数据结构，指导基于视频编码库的开发、使用。
+
+
+(1.2 适用范围)=
+### 1.2 适用范围
+
+适用于公司带有VE编码模块的各个芯片平台的Android系统SDK和Linux SDK。
+
+
+(1.3 目标读者)=
+### 1.3 目标读者
+
+基于视频编码库开发和使用的相关人员。
+
+
+(2. 模块介绍)=
+## 2. 模块介绍
+
+
+(2.1 功能介绍)=
+### 2.1 功能介绍
+
+  视频编码库是一个提供视频编码功能的库，编译输出的库文件为libvencoder.so。基于视频编码库，应用程序可以在Allwinner的各个IC平台上实现高效的、多种压缩格式的视频编码功能，所支持的压缩格式为：JPEG、H264、H265。
+
+
+(2.2 相关术语介绍)=
+### 2.2 相关术语介绍
+
+- QP：量化参数；
+- Exif：可交换图像文件格式，用于记录照片的属性信息和拍摄数据，通常作为jpeg图片的附件信息。
+
+
+(3. 接口和流程设计)=
+## 3. 接口和流程设计
+
+
+(3.1 接口函数)=
+### 3.1 接口函数
+
+| 视频编码库APIs                         |                         |
+| --------------------------------- | ----------------------- |
+| VideoEncCreate                    | 创建一个视频编码器               |
+| VideoEncDestroy                   | 销毁视频编码器                 |
+| VideoEncInit                      | 初始化视频编码器                |
+| VideoEncUnInit                    | 去初始化视频编码器               |
+| AllocInputBuffer                  | 通过vencoder申请输入图像帧buffer |
+| GetOneAllocInputBuffer            | 获取一块由vencoder分配的图像帧     |
+| FlushCacheAllocInputBuffer        | 刷cache保持数据的一致性          |
+| ReturnOneAllocInputBuffer         | 还回由vencoder申请的图像帧       |
+| ReleaseAllocInputBuffer           | 释放由vencoder申请的图像帧       |
+| AddOneInputBuffer                 | 添加一块输入的图像帧到编码器          |
+| VideoEncodeOneFrame               | 编码一帧图像                  |
+| AlreadyUsedInputBuffer            | 获取编码器已经使用过的图像帧          |
+| ValidBitstreamFrameNum            | 获取有效的输出码流buffer的个数      |
+| GetOneBitstreamFrame              | 获取一个码流buffer            |
+| FreeOneBitStreamFrame             | 还回码流buffer              |
+| VideoEncGetParameter              | 获取编码器参数                 |
+| VideoEncSetParameter              | 设置编码器参数                 |
+| VideoEncoderReset                 | 重启编码器                   |
+| VideoEncoderGetUnencodedBufferNum | 获取编码器未完成编码的输入buffer个数   |
+
+
+(3.1.1 VideoEncCreate)=
+#### 3.1.1 VideoEncCreate
+
+| 函数原型 | VideoEncoder\* VideoEncCreate(VENC\_CODEC\_TYPE eCodecType) |
+| ---- | ----------------------------------------------------------- |
+| 功能   | 创建一个视频编码器                                                   |
+| 参数   | eCodecType：创建的编码器codec类型                                    |
+| 返回值  | 成功：视频编码器指针； 失败：返回NULL；                                   |
+| 调用说明 | 视频编码器支持创建多个编码器，支持多路编码                                       |
+
+
+(3.1.2 VideoEncDestroy)=
+#### 3.1.2 VideoEncDestroy
+
+| 函数原型 | void VideoEncDestroy(VideoEncoder\* pEncoder) |
+| ---- | --------------------------------------------- |
+| 功能   | 销毁视频编码器                                       |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针        |
+| 返回值  | 无                                             |
+| 调用说明 | 无                                             |
+
+
+(3.1.3 VideoEncInit)=
+#### 3.1.3 VideoEncInit
+
+| 函数原型                         | int VideoEncInit(VideoEncoder\* pEncoder, VencBaseConfig\* pConfig)                                                                                                                                                                                                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 功能                             | 初始化视频编码器                                                                                                                                                                                                                                                                                                                             |
+| 参数                             | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针pConfig：编码器基本初始化信息，包括是否做scaler，颜色格式等                                                                                                                                                                                                                                                       |
+| 返回值                           | 成功：返回0；失败：返回-1，                                                                                                                                                                                                                                                                                                                  |
+| 调用说明                         | pConfig：编码器基本初始化信息；nInputWidth：输入图像帧的宽度，以像素为单位；nInputHeight：输入图像帧的高度，以像素为单位；nDstWidth：编码前对输入图像做scale后的宽度，以像素为单位；如果不需要做scale，nDstWidth的值保持和nInputWidth一致；nDstHeight：编码前对输入图像做scale后的高度，以像素为单位；如果不需要做scale，nDstHeight的值保持和nInputHeight一致；eInputFormat：输入的颜色格式；nStride: 输入图像帧在内存中的行宽，以像素为单位，编码器要求nStride必须16对齐； |
+
+
+(3.1.4 VideoEncUnInit)=
+#### 3.1.4 VideoEncUnInit
+
+| 函数原型 | int VideoEncUnInit(VideoEncoder\* pEncoder) |
+| ---- | ------------------------------------------- |
+| 功能   | 去初始化视频编码器                                   |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针      |
+| 返回值  | 成功：返回0；失败：返回-1；                         |
+| 调用说明 | 无                                           |
+
+
+(3.1.5 AllocInputBuffer)=
+#### 3.1.5 AllocInputBuffer
+
+| 函数原型                | int AllocInputBuffer(VideoEncoder\* pEncoder, VencAllocateBufferParam \*pBufferParam)                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 功能                    | 通过vencoder申请输入图像帧buffer                                                                                                                                                  |
+| 参数                    | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pBufferParam：指定申请buffer的格式和size；                                                                                              |
+| 返回值                  | 成功：返回0；失败：返回-1；                                                                                                                                                      |
+| 调用说明                | 当需要由编码器来提供输入图像帧的buffer时，由此接口来申请图像帧buffer；当外部模块有自己的buffer管理模块，并且所使用的buffer为物理连续的buffer的时候，从效率上考虑可以不使用此接口来申请输入图像帧buffer，可以直接把相应的buffer的物理地址配给VE，从而可以少一次数据copy； |
+
+
+(3.1.6 GetOneAllocInputBuffer)=
+#### 3.1.6 GetOneAllocInputBuffer
+
+| 函数原型 | int GetOneAllocInputBuffer(VideoEncoder\* pEncoder, VencInputBuffer \*pInputbuffer)                                                                                                                                           |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 获取到的由AllocInputBuffer申请的输入图像帧                                                                                                                                                                                                                   |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pInputbuffer（输出）：获取到的由AllocInputBuffer申请的输入图像帧buffer；                                                                                                                                                |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                                                                                                                                             |
+| 调用说明 | pInputbuffer的相应变量的说明：nID: 用来区分不同的buffer；nPts：当前图像帧的时间戳，以us为单位；pAddrPhyY：当前图像帧Y分量的物理地址，配给硬件使用；pAddrPhyC：当前图像帧的C分量的物理地址，配给硬件使用；pAddrVirY：当前图像帧Y分量的虚拟地址，可由CPU来搬移图像数据到此buffer；pAddrVirC：当前图像帧C分量的虚拟地址，可由CPU来搬移图像数据到此buffer； |
+
+
+(3.1.7 FlushCacheAllocInputBuffer)=
+#### 3.1.7 FlushCacheAllocInputBuffer
+
+| 函数原型 | Int  FlushCacheAllocInputBuffer(VideoEncoder\* pEncoder, VencInputBuffer \* pInputbuffer)                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 刷cache保存数据的一致性                                                                                                                                 |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pInputbuffer（输入）：由AllocInputBuffer申请的输入图像帧buffer；                                                   |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                                            |
+| 调用说明 | 当调用GetOneAllocInputBuffer获取到由AllocInputBuffer申请的输入图像帧buffer的时，如果通过CPU来搬移输入的图像帧数据到此buffer，在把此buffer送给编码器之前，需要调用此接口来保证dram和cache中的数据一致性； |
+
+
+(3.1.8 ReturnOneAllocInputBuffer)=
+#### 3.1.8 ReturnOneAllocInputBuffer
+
+| 函数原型 | Int ReturnOneAllocInputBuffer(VideoEncoder\* pEncoder, VencInputBuffer \*pInputbuffer) |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| 功能   | 还回由AllocInputBuffer申请的输入图像帧buffer                                                                        |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针pInputbuffer（输入）：由AllocInputBuffer申请的输入图像帧buffer               |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                      |
+| 调用说明 | 无                                                                                                        |
+
+
+(3.1.9 ReleaseAllocInputBuffer)=
+#### 3.1.9 ReleaseAllocInputBuffer
+
+| 函数原型 | int ReleaseAllocInputBuffer(VideoEncoder\* pEncoder) |
+| ---- | ---------------------------------------------------- |
+| 功能   | 释放由AllocInputBuffer申请的输入图像帧buffer                    |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针               |
+| 返回值  | 成功：返回0；失败：返回-1；                                  |
+| 调用说明 | 无                                                    |
+
+
+(3.1.10 AddOneInputBuffer)=
+#### 3.1.10 AddOneInputBuffer
+
+| 函数原型 | int AddOneInputBuffer(VideoEncoder\* pEncoder, VencInputBuffer\* pInputbuffer) |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| 功能   | 添加输入图像帧到编码器                                                                                  |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pInputbuffer（输入）：输入图像帧buffer；                     |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                          |
+| 调用说明 | pInputbuffer的来源可以是由AllocInputBuffer申请的输入图像帧buffer，也可以由外部模块来提供；                               |
+
+
+(3.1.11 VideoEncodeOneFrame)=
+#### 3.1.11 VideoEncodeOneFrame
+
+| 函数原型 | int VideoEncodeOneFrame(VideoEncoder\* pEncoder);                                                                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 编码一帧数据                                                                                                                                                               |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针                                                                                                                               |
+| 返回值  | VENC\_RESULT\_ERROR(-1): 编码出错；VENC\_RESULT\_OK（0）：编码成功；VENC\_RESULT\_NO\_FRAME\_BUFFER （1）：无法获取到输入帧；VENC\_RESULT\_BITSTREAM\_IS\_FULL（2）：输出码流buffer已经溢出； |
+| 调用说明 | 无                                                                                                                                                                    |
+
+
+(3.1.12 AlreadyUsedInputBuffer)=
+#### 3.1.12 AlreadyUsedInputBuffer
+
+| 函数原型 | int AlreadyUsedInputBuffer(VideoEncoder\* pEncoder, VencInputBuffer\* pBuffer) |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| 功能   | 获取VideoEncodeOneFrame已经使用过的输入图像帧；                                                              |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pInputbuffer（输出）：图像帧buffer；                         |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                            |
+| 调用说明 | 无                                                                                              |
+
+
+(3.1.13 ValidBitstreamFrameNum)=
+#### 3.1.13 ValidBitstreamFrameNum
+
+| 函数原型 | ValidBitstreamFrameNum(VideoEncoder\* pEncoder) |
+| ------ | ----------------------------------------------- |
+| 功能   | 获取有效的的输出码流buffer的格式；                            |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；         |
+| 返回值  | 有效的输出码流的个数（value>=0）；                           |
+| 调用说明 | 无                                               |
+
+
+(3.1.14 GetOneBitstreamFrame)=
+#### 3.1.14 GetOneBitstreamFrame
+
+| 函数原型 | int GetOneBitstreamFrame(VideoEncoder\* pEncoder, VencOutputBuffer\* pBuffer);                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 获取有效的的输出码流buffer的格式                                                                                                                                                                                                                                                                                                                                                                |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pBuffer（输出）：输出码流buffer；                                                                                                                                                                                                                                                                                                                 |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                                                                                                                                                                                                                                                                                |
+| 调用说明 | pBuffer中结构体变量说明：nID：用来识别不同的buffer：nPts：编码器不对时间戳信息做处理，输出buffer中的pts对应相应输入buffer中的pts；nSize0：输出码流的第一部分的大小；nSize1：输出码流的第二部分的大小；pData0：输出码流的第一部分的地址pData1：输出码流的第二部分的地址；　　输出的一笔码流可能由两部分组成：nSize0表示第一部分的大小，nSize1表示第二部分的大小；nSize0一定大于0，当nSize1 = 0的时候，输出码流只在地址pData0中；当nSize1 > 0 时，输出码流由两部分组成，第一部分在pData0中，第二部分在pData1中，此时需要外部应用程序把这两部分数据组合成一帧； |
+
+
+(3.1.15 FreeOneBitStreamFrame)=
+#### 3.1.15 FreeOneBitStreamFrame
+
+| 函数原型 | int FreeOneBitstreamFrame(VideoEncoder\* pEncoder, VencOutputBuffer\* pBuffer); |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| 功能   | 还回输出码流buffer                                                                                      |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；pBuffer（输入）：由GetOneBitstreamFrame获取到的输出码流buffer；       |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                               |
+| 调用说明 | pBuffer表示由GetOneBitstreamFrame获取到的输出码流buffer                                                      |
+
+
+(3.1.16 VideoEncGetParameter)=
+#### 3.1.16 VideoEncGetParameter
+
+| 函数原型 | int VideoEncGetParameter(VideoEncoder\* pEncoder, VENC\_INDEXTYPE indexType, void\* paramData); |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 获取编码器参数；                                                                                                                         |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；indexType：参数类型索引号；paramData（输出）：参数数据指针；                                           |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                              |
+| 调用说明 | 调用成功后将会返回参数到paramData指针所指的地址中；                                                                                                   |
+
+
+(3.1.17 VideoEncSetParameter)=
+#### 3.1.17 VideoEncSetParameter
+
+| 函数原型 | int VideoEncSetParameter(VideoEncoder\* pEncoder, VENC\_INDEXTYPE indexType, void\* paramData); |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 设置编码器参数；                                                                                                                        |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；indexType：参数类型索引号；paramData（输出）：参数数据指针；                                          |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                             |
+| 调用说明 | 编码器将从paramData指针所指的地址中获取参数信息；                                                                                                   |
+
+
+(3.1.18 VideoEncoderReset)=
+#### 3.1.18 VideoEncoderReset
+
+| 函数原型 | int VideoEncoderReset(VideoEncoder\*pEncoder); |
+| -------- | ---------------------------------------------- |
+| 功能   | 重启编码器；                                         |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；        |
+| 返回值  | 成功：返回0；失败：返回-1；                            |
+| 调用说明 | 编码器配置参数不变，仅把输入帧buffer队列和输出比特流buffer队列清零；       |
+
+
+(3.1.19 VideoEncoderGetUnencodedBufferNum)=
+#### 3.1.19 VideoEncoderGetUnencodedBufferNum
+
+| 函数原型 | int VideoEncoderGetUnencodedBufferNum(VideoEncoder\*pEncoder); |
+| -------- | -------------------------------------------------------------- |
+| 功能   | 获取编码器未完成编码的输入buffer个数；                                         |
+| 参数   | pEncoder: 通过VideoEncCreate函数创建的视频编码器指针；                        |
+| 返回值  | 成功：返回0；失败：返回-1；                                            |
+| 调用说明 | 无；                                                             |
+
+
+(3.2 内部模块接口设计)=
+### 3.2 内部模块接口设计
+
+
+(3.2.1 Frame Buffer Manager模块接口设计)=
+#### 3.2.1 Frame Buffer Manager模块接口设计
+
+　　Frame Buffer Manager模块接口如下所示：
+
+|    |                                        |                                                         |
+| -- | -------------------------------------- | ------------------------------------------------------- |
+| 1  | FrameBufferManagerCreate               | 创建帧缓冲管理模块                                               |
+| 2  | FrameBufferManagerDestroy              | 销毁帧缓冲管理模块，释放内存                                          |
+| 3  | AddInputBuffer                         | 添加一帧图像帧到输入帧队列                                           |
+| 4  | GetInputBuffer                         | 从输入帧队列获取一个图像帧                                           |
+| 5  | AddUsedInputBuffer                     | 把编码用过的图像帧添加到编码used图像帧队列                                 |
+| 6  | GetUsedInputBuffer                     | 从编码used图像帧队列获取一个图像帧，外部模块可以通过此接口，来获知图像帧是否已经被编码器用过        |
+| 7  | AllocateInputBuffer                    | 申请输入图像帧内存，当不使用外部应用程序的buffer管理队列的时候，需要调用此接口来申请物理连续的图像帧内存 |
+| 8  | GetOneAllocateInputBuffer              | 获取一帧由AllocateInputBuffer申请的图像帧                          |
+| 9  | FlushCacheAllocateInputBuffer          | 刷cache保证数据的一致性                                          |
+| 10 | ReturnOneAllocateInputBuffer           | 返回由AllocateInputBuffer申请的图像帧                            |
+| 11 | FreeAllocateInputBuffer                | 释放由AllocateInputBuffer申请的图像帧                            |
+| 12 | ResetFrameBuffer                       | 帧buffer队列清零                                             |
+| 13 | GetUnencodedBufferNum                  | 获取未完成编码的帧buffer个数                                       |
+
+
+(3.2.1.1 FrameBufferManagerCreate)=
+##### 3.2.1.1 FrameBufferManagerCreate
+
+| 函数原型 | FrameBufferManager\* FrameBufferManagerCreate(int num, struct ScMemOpsS \*memops) |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 功能   | 创建图像帧缓冲管理模块                                                                                                  |
+| 参数   | num: 缓冲帧buffer的个数；memops: memory管理器接口                                                                    |
+| 返回值  | 成功：返回图像缓冲帧管理模块的指针；失败：返回NULL；                                                                             |
+| 调用说明 | Num的个数一般设置为2\~6之间                                                                                            |
+
+
+(3.2.1.2 FrameBufferManagerDestroy)=
+##### 3.2.1.2 FrameBufferManagerDestroy
+
+| 函数原型 | void FrameBufferManagerDestroy(FrameBufferManager\* fbm) |
+| --------------------- | -------------------------------------------------------- |
+| 功能   | 创建图像帧缓冲管理模块                                              |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针             |
+| 返回值  | 无                                                        |
+| 调用说明 | 无                                                        |
+
+
+(3.2.1.3 AddInputBuffer)=
+##### 3.2.1.3 AddInputBuffer
+
+| 函数原型 | int AddInputBuffer(FrameBufferManager\* fbm,　　　　　　　　　　VencInputBuffer \*inputbuffer)                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 功能   | 添加一帧图像帧到输入帧队列                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；Inputbuffer（输入）：输入图像帧的信息；                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 调用说明 | Inputbuffer参数中包含输入图像帧的信息，包括pts，地址等信息；nID：用来识别不同的图像帧；nPts：输入图像帧的时间戳，以us为单位nFlag: 标记此buffer中的数据是否属于关键帧；pAddrPhyY：输入图像帧的Y分量的物理地址，当有C分量的时候，此地址必须有效，硬件编码需要物理地址，当输入的数据为RGB格式的时候，pAddrPhyY用来存储RGB数据的地址；pAddrPhyC：输入图像帧的C分量的物理地址，此地址必须有效，硬件编码需要物理地址。当输入的数据为RGB格式的时候，此地址不使用，可以为空；pAddrVirY：输入图像帧的Y分量的虚拟地址；pAddrVirC：输入图像帧的C分量的虚拟地址；BEnableCorp: 标记是否使用crop；sCropInfo：如果使用crop，给出crop区域信息；ispPicVar: isp对YUV噪声强度的评价，默认不使用；roi\_param\[4]: 图像处理程序对roi区域标定，增减编码时的QP，仅个别芯片会用到； |
+
+
+(3.2.1.4 GetInputBuffer)=
+##### 3.2.1.4 GetInputBuffer
+
+| 函数原型 | int GetInputBuffer(FrameBufferManager\* fbm, VencInputBuffer \*inputbuffer) |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| 功能   | 从输入图像帧队列获取一个图像帧，供编码器使用                                                                  |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；inputbuffer：输入图像帧的信息；                  |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                     |
+| 调用说明 | 编码器编码之前会先调用此函数来获取一个图像帧；                                                                 |
+
+
+(3.2.1.5 AddUsedInputBuffer)=
+##### 3.2.1.5 AddUsedInputBuffer
+
+| 函数原型 | int AddUsedInputBuffer(FrameBufferManager\* fbm, VencInputBuffer \*inputbuffer) |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| 功能   | 编码器用过图像帧后，把图像帧加入到used图像帧队列                                                                     |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；inputbuffer：图像帧的信息；                           |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                            |
+| 调用说明 | 当编码器编码一帧图像后，会调用此函数把当前编码使用的图像帧加入到used图像帧队列                                                      |
+
+
+(3.2.1.6 GetUsedInputBuffer)=
+##### 3.2.1.6 GetUsedInputBuffer
+
+| 函数原型 | int GetUsedInputBuffer(FrameBufferManager\* fbm, VencInputBuffer \*inputbuffer); |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| 功能   | 编码器用过图像帧后，把图像帧加入到used图像帧队列                                                                     |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；inputbuffer：图像帧的信息；                           |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                            |
+| 调用说明 | 从编码used图像帧队列获取一个图像帧，外部模块可以通过此接口，来获知图像帧是否已经被编码器用过                                               |
+
+
+(3.2.1.7 AllocateInputBuffer)=
+##### 3.2.1.7 AllocateInputBuffer
+
+| 函数原型 | int AllocateInputBuffer(FrameBufferManager\* fbm, VencAllocateBufferParam \*buffer\_param)                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能   | 编码器用过图像帧后，把图像帧加入到used图像帧队列                                                                                                                                                                  |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；buffer\_param：申请图像帧参数；buffer\_param->nBufferNum：申请的图像帧个数；buffer\_param->nSizeY：申请图像帧Y分量的大小；buffer\_param->nSizeC：申请图像帧的C分量的大小； |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                                                                                         |
+| 调用说明 | 申请输入图像帧内存，当不使用外部应用程序的buffer管理队列的时候，需要调用此接口来申请物理连续的图像帧内存                                                                                                                                     |
+
+
+(3.2.1.8 GetOneAllocateInputBuffer)=
+##### 3.2.1.8 GetOneAllocateInputBuffer
+
+| 函数原型 | int GetOneAllocateInputBuffer(FrameBufferManager\* fbm, VencInputBuffer\* inputbuffer) |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 功能   | 获取一帧由AllocateInputBuffer申请的图像帧                                                                           |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；inputbuffer：图像帧的信息；                                     |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                      |
+| 调用说明 | 当使用由AllocateInputBuffer申请的图像帧的时候，需要调用此函数来获取一帧图像帧；                                                        |
+
+
+(3.2.1.9 FlushCacheAllocateInputBuffer)=
+##### 3.2.1.9 FlushCacheAllocateInputBuffer
+
+| 函数原型 | int FlushCacheAllocateInputBuffer(FrameBufferManager\* fbm, VencInputBuffer \*inputbuffer) |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| 功能   | 对于由GetOneAllocateInputBuffer获取到的图像帧，可以使用此函数保证cache和dram中的数据的一致性                                                |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；inputbuffer：图像帧的信息；                                           |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                            |
+| 调用说明 | 当用CPU向由GetOneAllocateInputBuffer获取的图像帧中搬移数据后，在把相应的图像帧送给硬件编码之前，需要调用此接口来刷擦车，以此来保证cache和dram中的数据一致性；          |
+
+
+(3.2.1.10 ReturnOneAllocateInputBuffer)=
+##### 3.2.1.10 ReturnOneAllocateInputBuffer
+
+| 函数原型 | int ReturnOneAllocateInputBuffer(FrameBufferManager\* fbm, VencInputBuffer \*inputbuffer) |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 功能   | 还回由GetOneAllocateInputBuffer获取到的图像帧                                                                           |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；inputbuffer：图像帧的信息；                                          |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                           |
+| 调用说明 | 无                                                                                                             |
+
+
+(3.2.1.11 FreeAllocateInputBuffer)=
+##### 3.2.1.11 FreeAllocateInputBuffer
+
+| 函数原型 | void FreeAllocateInputBuffer(FrameBufferManager\* fbm) |
+| ------------------- | ------------------------------------------------------ |
+| 功能   | 释放由AllocateInputBuffer申请的图像帧                           |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；          |
+| 返回值  | 无                                                      |
+| 调用说明 | 无                                                      |
+
+
+(3.2.1.12 ResetFrameBuffer)=
+##### 3.2.1.12 ResetFrameBuffer
+
+| 函数原型 | int ResetFrameBuffer(FrameBufferManager\* fbm) |
+| ---------------- | ---------------------------------------------- |
+| 功能   | 帧buffer队列清零                                    |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；  |
+| 返回值  | 成功：返回0；失败：返回-1；                            |
+| 调用说明 | 无                                              |
+
+
+(3.2.1.13 GetUnencodedBufferNum)=
+##### 3.2.1.13 GetUnencodedBufferNum
+
+| 函数原型 | unsigned int GetUnencodedBufferNum(FrameBufferManager\* fbm) |
+| ------------------- | ------------------------------------------------------------ |
+| 功能   | 释放由AllocateInputBuffer申请的图像帧                                 |
+| 参数   | fbm: 通过FrameBufferManagerCreate创建的图像帧管理模块的指针；                |
+| 返回值  | fbm->added\_buff\_num                                        |
+| 调用说明 | 无                                                            |
+
+
+(3.2.2 BitStream Manager模块接口设计)=
+#### 3.2.2 BitStream Manager模块接口设计
+
+BitStream Manager模块接口如下所示：
+
+|    |                             |                          |
+| :- | --------------------------- | ------------------------ |
+| 1  | BitStreamCreate             | 创建码流管理模块，申请一块物理连续的内存     |
+| 2  | BitStreamDestroy            | 销毁码流管理模块，释放内存            |
+| 3  | BitStreamBaseAddress        | 获取码流内存的虚拟基地址             |
+| 4  | BitStreamBasePhyAddress     | 获取码流内存的物理基地址             |
+| 5  | BitStreamEndPhyAddress      | 获取码流内存的end地址             |
+| 6  | BitStreamBufferSize         | 获取码流buffer大小             |
+| 7  | BitStreamFreeBufferSize     | 获取空余的，未被编码器使用的码流内存大小     |
+| 8  | BitStreamFrameNum           | 获取码流输出队列中的buffer数量       |
+| 9  | BitStreamWriteOffset        | 获取当前可写的码流内存的offset       |
+| 10 | BitStreamAddOneBitstream    | 添加一笔码流到码流输出队列            |
+| 11 | BitStreamGetOneBitstream    | 从码流输出队列中获取一个码流buffer     |
+| 12 | BitStreamReturnOneBitstream | 还回码流buffer，更新码流内存有效的数据长度 |
+| 13 | BitStreamReset              | 码流buffer队列清零             |
+
+
+(3.2.2.1 BitStreamCreate)=
+##### 3.2.2.1 BitStreamCreate
+
+| 函数原型 | BitStreamManager\* BitStreamCreate(int nBufferSize, struct ScMemOpsS \*memops) |
+| ------------------------ | --------------------------------------------------------------------------------------------------- |
+| 功能   | 创建码流管理模块，申请一块物理连续的内存                                                                                |
+| 参数   | nBufferSize：申请的码流内存的大小；memops: memory管理器接口                                                      |
+| 返回值  | 成功：返回码流管理模块的指针；失败：返回NULL；                                                                       |
+| 调用说明 | 一般申请码流内存为4\~8MB                                                                                     |
+
+
+(3.2.2.2 BitStreamDestroy)=
+##### 3.2.2.2 BitStreamDestroy
+
+| 函数原型 | void BitStreamDestroy(BitStreamManager\* handle) |
+| --------- | ------------------------------------------------ |
+| 功能   | 销毁码流管理模块，释放内存                                    |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针              |
+| 返回值  | 无                                                |
+| 调用说明 | 无                                                |
+
+
+(3.2.2.3 BitStreamBaseAddress)=
+##### 3.2.2.3 BitStreamBaseAddress
+
+| 函数原型 | void\* BitStreamBaseAddress(BitStreamManager\* handle) |
+| --------------- | ------------------------------------------------------ |
+| 功能   | 获取码流内存的虚拟基地址                                           |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针                    |
+| 返回值  | 成功：返回码流的基地址（虚拟地址）；失败：返回NULL；                       |
+| 调用说明 | 码流输出buffer的地址计算需要此函数，通过基地址和offset可以计算出对应码率的地址；         |
+
+
+(3.2.2.4 BitStreamBasePhyAddress)=
+##### 3.2.2.4 BitStreamBasePhyAddress
+
+| 函数原型 | void\* BitStreamBasePhyAddress(BitStreamManager\* handle) |
+| ------------------ | --------------------------------------------------------- |
+| 功能   | 获取码流内存的物理基地址                                              |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针                       |
+| 返回值  | 成功：返回码流的基地址（物理地址）；失败：返回NULL；                          |
+| 调用说明 | 编码器需要调用此函数获取到码流内存的基地址（物理地址），此地址会配给硬件                      |
+
+
+(3.2.2.5 BitStreamEndPhyAddress)=
+##### 3.2.2.5 BitStreamEndPhyAddress
+
+| 函数原型 | void\* BitStreamEndPhyAddress(BitStreamManager\* handle) |
+| ----------------- | -------------------------------------------------------- |
+| 功能   | 获取码流内存的物理end地址                                           |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针                      |
+| 返回值  | 成功：返回码流的end地址（物理地址）；失败：返回NULL；                       |
+| 调用说明 | 编码器需要调用此函数获取到码流内存的end地址（物理地址）                            |
+
+
+(3.2.2.6 BitStreamBufferSize)=
+##### 3.2.2.6 BitStreamBufferSize
+
+| 函数原型 | int BitStreamBufferSize(BitStreamManager\* handle) |
+| ------------------ | -------------------------------------------------- |
+| 功能   | 获取码流buffer大小                                       |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针                |
+| 返回值  | 码流内存的总大小；                                          |
+| 调用说明 | 无                                                  |
+
+
+(3.2.2.7 BitStreamFreeBufferSize)=
+##### 3.2.2.7 BitStreamFreeBufferSize
+
+| 函数原型 | int BitStreamFreeBufferSize(BitStreamManager\* handle); |
+| ----------------- | ------------------------------------------------------- |
+| 功能   | 获取码流内存的物理基地址                                            |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针                     |
+| 返回值  | 码流内存空余空余大小；                                             |
+| 调用说明 | 无                                                       |
+
+
+(3.2.2.8 BitStreamFrameNum)=
+##### 3.2.2.8 BitStreamFrameNum
+
+| 函数原型 | int BitStreamFrameNum(BitStreamManager\* handle) |
+| ------------------ | ------------------------------------------------ |
+| 功能   | 获取输出码流队列中有效buffer的个数                             |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针；             |
+| 返回值  | 输出码流队列中有效buffer的个数；                              |
+| 调用说明 | 无                                                |
+
+
+(3.2.2.9 BitStreamWriteOffset)=
+##### 3.2.2.9 BitStreamWriteOffset
+
+| 函数原型 | int BitStreamWriteOffset(BitStreamManager\* handle) |
+| --------------- | --------------------------------------------------- |
+| 功能   | 获取输出码流队列中有效buffer的个数                                |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针；                |
+| 返回值  | 输出码流队列中有效buffer的个数；                                 |
+| 调用说明 | 无                                                   |
+
+
+(3.2.2.10 BitStreamAddOneBitstream)=
+##### 3.2.2.10 BitStreamAddOneBitstream
+
+| 函数原型 | int BitStreamAddOneBitstream(BitStreamManager\* handle, StreamInfo\* pStreamInfo)                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 功能   | 添加一笔码流到码流输出队列                                                                                                                                                                                                                                    |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针；pStreamInfo：码流buffer信息                                                                                                                                                                                   |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                                                                                                                                                              |
+| 调用说明 | pStreamInfo中变量的说明：nStreamOffset：当前码流buffer，相应码流内存起始地址的offset；nStreamLength：当前码流buffer的长度；nPts：当前码流buffer的时间戳；nFlags：当前码流buffer的标记，可以用此来标记当前码率是否是关键帧；nID：当前码流buffer的ID,用来区分不用的码流buffer；VE编码结束后，会调用此函数把一笔码流添加到码流buffer队列中; |
+
+
+(3.2.2.11 BitStreamGetOneBitstream)=
+##### 3.2.2.11 BitStreamGetOneBitstream
+
+| 函数原型 | StreamInfo\* BitStreamGetOneBitstream(BitStreamManager\* handle) |
+| ----------------- | ---------------------------------------------------------------- |
+| 功能   | 从码流输出队列中获取一个码流buffer                                             |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针；                             |
+| 返回值  | 成功：返回码流buffer信息的指针；失败：返回NULL；                                |
+| 调用说明 | 外部模块会调用此函数从码流输出队列中获取一个码流buffer                                   |
+
+
+(3.2.2.12 BitStreamReturnOneBitstream)=
+##### 3.2.2.12 BitStreamReturnOneBitstream
+
+| 函数原型 | int BitStreamReturnOneBitstream(BitStreamManager\* handle, StreamInfo\* pStreamInfo) |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| 功能   | 还回码流buffer，更新码流内存有效的数据长度                                                                                |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针；pStreamInfo：码流buffer信息；                                         |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                                     |
+| 调用说明 | 无                                                                                                       |
+
+
+(3.2.2.13 BitStreamReset)=
+##### 3.2.2.13 BitStreamReset
+
+| 函数原型 | int BitStreamReset(BitStreamManager\* handle, struct ScMemOpsS \*memops) |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| 功能   | 码流buffer队列清零                                                                         |
+| 参数   | Handle：由BitStreamCreate申请的码流管理模块的指针；memops：memory管理器接口；                          |
+| 返回值  | 成功：返回0；失败：返回-1；                                                                  |
+| 调用说明 | 无                                                                                    |
+
+
+(3.2.3 Video Encoder Device模块接口设计)=
+#### 3.2.3 Video Encoder Device模块接口设计
+
+Video Encoder Device模块接口如下所示：
+
+|    |   |                       |        |
+| :- | - | --------------------- | ------ |
+| 1  |   | VencoderDeviceCreate  | 创建编码设备 |
+| 2  |   | VencoderDeviceDestroy | 销毁编码设备 |
+
+
+(3.2.3.1 VencoderDeviceCreate)=
+##### 3.2.3.1 VencoderDeviceCreate
+
+| 函数原型 | VENC\_DEVICE \*VencoderDeviceCreate(VENC\_CODEC\_TYPE type) |
+| -------------------- | ----------------------------------------------------------- |
+| 功能   | 创建编码设备                                                      |
+| 参数   | type：Codec类型                                                |
+| 返回值  | 成功：返回编码设备的指针；失败：返回NULL；                                 |
+| 调用说明 | 编码设备的返回值是类型为VENC\_DEVICE的指针，此结构体中封装了对编码器操作的相关函数；            |
+
+
+(3.2.3.2 VencoderDeviceDestroy)=
+##### 3.2.3.2 VencoderDeviceDestroy
+
+| 函数原型 | void VencoderDeviceDestroy(void \*handle) |
+| --------------- | ----------------------------------------- |
+| 功能   | 销毁编码设备                                    |
+| 参数   | handle：由VencoderDeviceCreate创建的编码设备的指针    |
+| 返回值  | 无                                         |
+| 调用说明 | 无                                         |
+
+
+(4. 数据结构设计)=
+## 4. 数据结构设计
+
+
+(4.1 VencBaseConfig)=
+### 4.1 VencBaseConfig
+
+| 名称           |                    | VencBaseConfig                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能描述         |                    | 初始化编码器时的基本配置信息                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 属性           | 类型                 | 描述                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| nInputWidth  | unsigned int       | 输入图像帧的宽度；                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| nInputHeight | unsigned int       | 输入图像帧的高度；                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| nDstWidth    | unsigned int       | 编码输出的图像宽度；                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| nDstHeight   | unsigned int       | 编码输出的图像高度；                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| nStride      | unsigned int       | 输入图像在内存中的宽度；                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| eInputFormat | VENC\_ PIXEL\_FMT   | 输入图像的颜色格式：typedef enum VENC\_PIXEL\_FMT{ VENC\_PIXEL\_YUV420SP, VENC\_PIXEL\_YVU420SP, VENC\_PIXEL\_YUV420P, VENC\_PIXEL\_YVU420P, VENC\_PIXEL\_YUV422SP, VENC\_PIXEL\_YVU422SP, VENC\_PIXEL\_YUV422P, VENC\_PIXEL\_YVU422P, VENC\_PIXEL\_YUYV422, VENC\_PIXEL\_UYVY422, VENC\_PIXEL\_YVYU422, VENC\_PIXEL\_VYUY422, VENC\_PIXEL\_ARGB, VENC\_PIXEL\_RGBA, VENC\_PIXEL\_ABGR, VENC\_PIXEL\_BGRA, VENC\_PIXEL\_TILE\_32X32, VENC\_PIXEL\_TILE\_128X32,}VENC\_PIXEL\_FMT |
+| memops       | struct ScMemOpsS\* | memory管理器接口                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+
+(4.2 VencH264ProfileLevel)=
+### 4.2 VencH264ProfileLevel
+
+| 名称       | VencH264ProfileLevel  |    |
+| -------- | --------------------- | -- |
+| 功能描述     | H264编码的profile和level  |    |
+| 属性       | 类型                    | 描述 |
+| nProfile | VENC\_H264PROFILETYPE |    |
+| nLevel   | VENC\_H264LEVELTYPE   |    |
+
+
+(4.3 encQPRange)=
+### 4.3 encQPRange
+
+| 名称     |     | VencQPRange |
+| ------ | --- | ----------- |
+| 功能描述   |     | H264编码的QP区间 |
+| 属性     | 类型  | 描述          |
+| nMaxqp | int | 取值范围（0\~51） |
+| nMinqp | int | 取值范围（0\~51） |
+
+
+(4.4 MotionParam)=
+### 4.4 MotionParam
+
+| 名称                  |     | MotionParam                            |
+| ----------- | --------------- | --------------------------------------------------------------- |
+| 功能描述                |     | 移动侦测的参数                                |
+| 属性                  | 类型  | 描述                                     |
+| nMotionDetectEnable | int | 0：关闭移动侦测；1：打开移动侦测；                     |
+| nMotionDetectRatio  | int | 取值范围（0\~12）；0为最高灵敏度，值越小灵敏度越高， |
+|   |  | 值越大灵敏度越低； |
+
+
+(4.5 VencHeaderData)=
+### 4.5 VencHeaderData
+
+| 名称      |                 | VencHeaderData                           |
+| ----------- | --------------- | --------------------------------------------------------------- |
+| 功能描述    |                 | 存储头信息的结构体                                |
+| 属性      | 类型              | 描述                                       |
+| pBuffer | unsigned char\* | 在H264编码的时候，会用此来存储SPS、PPS信息; |
+|  |  | JPEG编码不需要此结构体 |
+| nLength | unsigned int    | 头信息的长度                                   |
+
+
+(4.6 VencInputBuffer)=
+### 4.6 VencInputBuffer
+
+| 名称             |                 | VencInputBuffer                         |
+| ----------- | --------------- | --------------------------------------------------------------- |
+| 功能描述           |                 | 输入图像帧的信息                                |
+| 属性             | 类型              | 描述                                      |
+| nID            | int             | 用来区分不同的buffer                           |
+| nPts           | long long       | 当前图像帧的时间戳                               |
+| nFlag          | unsigned int    | 标记此buffer的数据是否属于关键帧                     |
+| pAddrPhyY      | unsigned char\* | 当前图像帧Y分量的物理地址，配给硬件使用                    |
+| pAddrPhyC      | unsigned char\* | 当前图像帧的C分量的物理地址，配给硬件使用                   |
+| pAddrVirY      | unsigned char\* | 当前图像帧Y分量的虚拟地址                           |
+| pAddrVirC      | unsigned char\* | 当前图像帧C分量的虚拟地址                           |
+| bEnableCorp    | int             | 0: 关闭corp；1：打开corp；                     |
+| sCropInfo      | VencRect        | 当corp打开的时候的corp矩形区域                     |
+| ispPicVar      | int             | isp对YUV数据的噪声评价，默认不使用                    |
+| roi\_param\[4] | VencROIConfig   | 图像处理识别的ROI区域，编码器会对这些区域进行QP特殊调整, |
+|                |                 | 仅个别芯片会用到 |
+
+
+(4.7 VencOutputBuffer)=
+### 4.7 VencOutputBuffer
+
+| 名称          |                 | VencOutputBuffer                                                |
+| ----------- | --------------- | --------------------------------------------------------------- |
+| 功能描述        |                 | 输出图像帧的信息                                                        |
+| 属性          | 类型              | 描述                                                              |
+| nID         | int             | 用来区分不同的buffer                                                   |
+| nPts        | long long       | 当前输出buffer的时间戳                                                  |
+| nFlag       | int             | 用来标记是否为关键帧                                                      |
+| nSize0      | unsigned int    | 输出码流的第一部分长度，存储的数据在地址pData0中                                     |
+| nSize1      | unsigned int    | 输出码流的第二部分长度，存储的数据在地址pData1中，当nSize1 = 0的时候，码流只有一部分，不存在第二部分； |
+| pData0      | unsigned char\* | 输出码流的第一部分地址                                                     |
+| pData1      | unsigned char\* | 输出码流的第二部分地址                                                     |
+| frame\_info | FrameInfo       | buffer中的数据所属帧的QP和GOP信息，用于码率控制                                   |
+
+
+(4.8 VencAllocateBufferParam)=
+### 4.8 VencAllocateBufferParam
+
+| 名称         |              | VencAllocateBufferParam |    |
+| ------------- | -------------- | ----------------------- | :- |
+| 功能描述       |              | 申请图像帧内存的参数              |    |
+| 属性         | 类型           | 描述                      |    |
+| nBufferNum | unsigned int | 申请的图像帧个数；               |    |
+| nSizeY     | unsigned int | 申请图像帧Y分量的大小；            |    |
+| nSizeC     | unsigned int | 申请图像帧的C分量的大小；           |    |
+
+
+(4.9 VencH264FixQP)=
+### 4.9 VencH264FixQP
+
+| 名称      |     | VencH264FixQP                      |
+| ------------- | -------- | ---------------------------------- |
+| 功能描述    |     | 固定QP参数                             |
+| 属性      | 类型  | 描述                                 |
+| bEnable | int | 0:码率控制固定QP模式关闭；1：码率控制估计QP模式打开； |
+| nIQp    | int | I帧的QP(0\~51)；                      |
+| nPQp    | int | P帧的QP(0\~51)；                      |
+
+
+(4.10 VencCyclicIntraRefresh)=
+### 4.10 VencCyclicIntraRefresh
+
+| 名称           |     | VencCyclicIntraRefresh  |
+| -------------- | -------- | ----------------------- |
+| 功能描述         |     | Cyclic Intra Refresh 信息 |
+| 属性           | 类型  | 描述                      |
+| bEnable      | int | 0: 关闭；1：打开；             |
+| nBlockNumber | int | 一个图像帧划分的区域个数            |
+
+
+(4.11 VencH264Param)=
+### 4.11 VencH264Param
+
+| 名称                  |                      | VencH264Param                                                |
+| ------------------- | -------------------- | ------------------------------------------------------------ |
+| 功能描述                |                      | H264参数                                                       |
+| 属性                  | 类型                   | 描述                                                           |
+| sProfileLevel       | VencH264Profile Level | Profile和level信息；                                             |
+| bEntropyCoding CABAC | int                  | 0：熵编码使用CAVLC；1：熵编码使用CABAC；                                   |
+| sQPRange            | VencQPRange          | 设置QP区间；                                                      |
+| nFramerate          | int                  | 单位为：fps                                                      |
+| nBitrate            | int                  | 单位为：bps                                                      |
+| nMaxKeyInterval     | int                  | 关键帧间隔                                                        |
+| nCodingMode         | VENC\_CODING \_MODE   | 可以选择帧编码，还是场编码：VENC\_FRAME\_CODINGVENC\_FIELD\_CODING |
+
+
+(4.12 VencROIConfig)=
+### 4.12 VencROIConfig
+
+| 名称        |          | VencROIConfig                                                                                                        |
+| ------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 功能描述      |          | ROI感兴趣区域设置                                                                                                           |
+| 属性        | 类型       | 描述                                                                                                                   |
+| bEnable   | int      | 0：关闭；1：打开；                                                                                                           |
+| index     | int      | 可使用4个ROI，区域，index的值可设为（0\~3），来选择这四个ROI区域；                                                                            |
+| nQPoffset | int      | 通过nQPoffset可以设置QP：ROI 区域的QP为码率控制产生的QP与用户设定的nQPoffset的差；例如：一帧图像使用固定QP=30；nQPoffset = 10；那么ROI区域的QP为：30 - 10 = 20; |
+| sRect     | VencRect | 感兴趣区域所表示的矩形区域                                                                                                        |
+
+
+(4.13 VencH264AspectRatio)=
+### 4.13 VencH264AspectRatio
+
+| 名称                 |                | VencH264AspectRatio   |    |
+| ------------------ | -------------- | --------------------- | :- |
+| 功能描述               |                | VUI扩展选项，对播放视频时的显示比例限制 |    |
+| 属性                 | 类型             | 描述                    |    |
+| aspect\_ratio\_idc | unsigned char  | 一般取值255，表示启用自定义显示比例；  |    |
+| sar\_width         | unsigned short | 显示比例宽度；               |    |
+| sar\_height        | unsigned short | 显示比例高度;               |    |
+
+
+(4.14 VencH264VideoSignal)=
+### 4.14 VencH264VideoSignal
+
+| 功能描述                   |                     | VUI扩展选项，对颜色空间控制                                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 属性                     | 类型                  | 描述                                                                                                                                                                                                                                                        |
+| video\_format          | VENC\_VIDEO <br> \_FORMAT | 视频制式，一般取值5；                                                                                                                                                                                                                                               |
+| full\_range <br> \_flag      | unsigned char       | 全范围色彩空间标识；                                                                                                                                                                                                                                                |
+| src\_colour <br> \_primaries | VENC\_COL <br> OR\_SPACE  | 输入源色彩空间；typedef enum {RESERVED0 = 0, VENC\_BT709 = 1, RESERVED1 = 2, RESERVED2 = 3, RESERVED3 = 4, NC\_BT601 = 5, 601\_525 = 6, SERVED4 = 7, NC\_YCC = 8,} VENC\_COLOR\_SPACE; |
+| st\_colour <br> \_primaries  | VENC\_COL <br> OR\_SPACE  | 输出图色彩空间；                                                                                                                                                                                                                                                  |
+
+
+(4.15 VencH264SVCSkip)=
+### 4.15 VencH264SVCSkip
+
+| 名称           |             | VencH264SVCSkip                                                                                                                                                   |
+| ------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 功能描述         |             | 时域可伸缩编码及跳帧，不能与插帧混用                                                                                                                                                |
+| 属性           | 类型          | 描述                                                                                                                                                                |
+| nTemporalSVC | T\_LAYER    | 时域分层数：typedef enum {　　NO\_T\_SVC = 0,　　T\_LAYER\_2 = 2,　　T\_LAYER\_3 = 3,　　T\_LAYER\_4 = 4}T\_LAYER;                                      |
+| nSkipFrame   | SKIP\_FRAME | 跳帧倍数，若nTemporalSVC为0，则可独立使用；否则没意义，实际跳帧受nTemporalSVC控制；typedef enum {　　NO\_SKIP = 0,　　SKIP\_2 = 2,　　SKIP\_4 = 4,　　SKIP\_8 = 8}SKIP\_FRAME; |
+
+
+(4.16 VENC\_INDEXTYPE)=
+### 4.16 VENC\_INDEXTYPE
+
+对函数VideoEncGetParameter与VideoEncSetParameter中用到的枚举变量VENC\_INDEXTYPE进行说明：
+
+| VENC\_INDEXTYPE                                              | 引用的数据类型                          | 描述                                                                                                                |
+| ------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| VENC\_IndexParam <br> Bitrate                                      | int                                     | 单位为：bps                                                                                                           |
+| VENC\_IndexParam <br> Framerate                                    | int                                     | 单位为：fps                                                                                                           |
+| VENC\_IndexParam <br> MaxKeyInterval                               | int                                     | 设置关键帧最大间隔                                                                                                         |
+| VENC\_IndexParam <br> Ifilter                                      | int                                     | I帧滤波开关                                                                                                            |
+| VENC\_IndexParam <br> Rotation                                     | int                                     | 设置旋转方向（支持4个方向）：0：不旋转；90：旋转90度；180：旋转180度；270：旋转270度；                                              |
+| VENC\_IndexParam <br> SliceHeight                                  | int                                     | 设置一个slice的高度，一帧图像可以支持多个slice，单位为像素，16对齐；                                                                          |
+| VENC\_IndexParam <br> ForceKeyFrame                                | int                                     | 在编码过程中，可以强制设置下一帧为关键帧                                                                                              |
+| VENC\_IndexParam <br> MotionDetectEnable                           | MotionParam                             | 移动侦测开关                                                                                                            |
+| VENC\_IndexParam <br> MotionDetectStatus                           | int                                     | 编码一帧结束后，可以使用此接口获取当前图像帧是否有物体运动：0：静止；1：移动；                                                                  |
+| VENC\_IndexParam <br> Rgb2Yuv                                      | VENC\_COLOR <br> \_SPACE                      | 颜色空间转换                                                                                                            |
+| VENC\_IndexParam <br> Yuv2Yuv                                      | VENC\_YUV2 <br> YUV                           | 颜色空间标准转换                                                                                                          |
+| VENC\_IndexParam <br> ROIConfig                                    | VencROIConfig                           | 人眼感兴趣区域增强                                                                                                         |
+| VENC\_IndexParam <br> Stride                                       | int                                     | 图片在内存中的行宽值                                                                                                        |
+| VENC\_IndexParam <br> ColorFormat                                  | int                                     | （VENC\_PIXEL\_FMT）	输入编码器数据的颜色格式                                                                                   |
+| VENC\_IndexParam <br> Size                                         | VencSize                                | 只读。获取图片输入的宽高                                                                                                      |
+| VENC\_IndexParam <br> SetVbvSize                                   | unsigned int                            | 预设申请VBV（编码输出）buffer大小                                                                                             |
+| VENC\_IndexParam <br> VbvInfo                                      | VbvInfo                                 | 只读。获取VBV（编码输出）buffer信息                                                                                            |
+| VENC\_IndexParam <br> SuperFrameConfig                             | VencSuper <br> FrameConfig                    | 超大帧重编码处理设置                                                                                                        |
+| VENC\_IndexParam <br> SetPSkip                                     | unsigned int                            | 插帧开关                                                                                                              |
+| VENC\_IndexParam <br> ResetEnc                                     | int                                     | 复位编码器输入输出buffer，I帧QP更改                                                                                            |
+| VENC\_IndexParam <br> H264QPRange                                  | VencQPRange                             | 设置QP波动范围                                                                                                          |
+| VENC\_IndexParam <br> H264ProfileLevel                             | VencProfile <br> Level                        | nProfile和nLevel取值参考vencoder.h                                                                                     |
+| VENC\_IndexParam <br> H264EntropyCodingCABAC                       | int                                     | 设置熵编码格式。0：CAVLC；1\:CABAC                                                                                          |
+| VENC\_IndexParam <br> H264CyclicIntraRefresh                       | VencCyclicIntra <br> Refresh                  | 循环帧内刷新，网络码流使用。                                                                                                    |
+| VENC\_IndexParam <br> H264FixQP                                    | VencH264FixQP                           | 不使用码率控制，固定QP                                                                                                      |
+| VENC\_IndexParam <br> H264SVCSkip                                  | VencH264 <br> SVCSkip                         | 此选项不能与插帧选项混用。时域SVC和跳帧，时域分层取值0/2/3/4。跳帧倍数取值0/2/4/8。若时域分层不为0，则跳帧倍数受时域分层控制，对其取值无意义；否则跳帧倍数可独立使用。                      |
+| VENC\_IndexParam <br> H264AspectRatio                              | VencH264 <br> AspectRatio                     | VUI扩展选项。限制视频播放时的显示比例。一般把aspect\_ratio\_idc设为255，显示比例取sar\_width和sar\_height的比值。                                   |
+| VENC\_IndexParam <br> H264FastEnc                                  | unsigned int                            | 快速编码开关，简化编码操作，编码速度加快，但图像质量和压缩率下降。                                                                                 |
+| VENC\_IndexParam <br> H264VideoSignal                              | VencH264 <br> VideoSignal                     | VUI扩展选项。选择编码颜色空间。video\_format一般为5。src\_colour\_primaries取5，dst\_colour\_primaries取8，颜色最明亮；两者取值相反，效果次之；其它取值颜色最灰暗。 |
+| VENC\_IndexParam <br> H264IQpOffset                                | int                                     | I帧QP偏移值                                                                                                           |
+| VENC\_IndexParam <br> JpegEncMode                                  | int                                     | JPEG编码方式，若编单幅图片，设为0；若编MJPEG序列，设为1。                                                                                |
+| VENC\_IndexParam <br> JpegVideoSignal                              | VencJpegVideo <br> Signal                     | 颜色空间选择，同H264类似选项。                                                                                                 |
+| VENC\_IndexParam <br> JpegQuality                                  | int                                     | （0\~100）值越大，编码质量越高                                                                                                |
+| VENC\_IndexParam <br> JpegExifInfo                                 | EXIFInfo                                | JPEG图片的描述信息，包括快门速度，曝光时间，GPS信息，缩略图信息等                                                                              |
+
+
+(4.17 VENC\_DEVICE)=
+### 4.17 VENC\_DEVICE
+
+| 名称           | VENC\_DEVICE                    |
+| ------------ | ------------------------------- |
+| 功能描述         | 编码器内部功能调用接口，用于调用JPEG编码、H264编码等; |
+| 方法           | 描述                              |
+| open         | 打开编码器设备                         |
+| init         | 初始化编码设备上下文信息；                   |
+| uninit       | 去初始化编码设备                        |
+| close        | 关闭编码设备                          |
+| encode       | 编码一个图像帧                         |
+| GetParameter | 获取编码器参数                         |
+| SetParameter | 获取编码器参数                         |
+

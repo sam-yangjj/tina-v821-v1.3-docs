@@ -1,0 +1,800 @@
+---
+title: RTOS RTC
+subtitle: 开发指南
+author:  XAA0190
+changelog:
+- ver: 1.0
+  date: 2020.7.16
+  author: AWA1637
+  desc: |
+    初始版本
+
+- ver: 1.1
+  date: 2021.4.27
+  author: AWA1637
+  desc: |
+    增加F133平台说明
+
+- ver: 1.2
+  date: 2022.07.30
+  author: XAA0190
+  desc: |
+    增加R128说明
+
+- ver: 1.3
+  date: 2023.04.23
+  author: XAA0190
+  desc: |
+    1.3节增加MR527说明
+
+- ver: 1.4
+  date: 2023.08.21
+  author: XAA0190
+  desc: |
+    1.3节增加XR875说明
+
+- ver: 1.5
+  date: 2023.12.08
+  author: XAA0190
+  desc: |
+    章节2和章节3修改部分描述信息
+
+- ver: 1.6
+  date: 2024.01.18
+  author: XAA0190
+  desc: |
+    章节2和章节3细化内容
+
+- ver: 1.7
+  date: 2024.02.26
+  author: XAA0309
+  desc: |
+    1.3节增加AI985说明
+
+- ver: 1.8
+  date: 2024.08.22
+  author: XAA0309
+  desc: |
+    1.3节增加MR536说明
+
+- ver: 1.9
+  date: 2024.10.26
+  author: AWA1427
+  desc: |
+	基于新模板更新文档
+---
+
+# RTOS_RTC_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档介绍RTOS中RTC驱动的接口及使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+* RTC驱动层开发人员
+
+* RTC应用层开发人员
+
+* RTC使用人员
+
+* RTC模块维护人员
+
+
+(适用范围)=
+### 适用范围
+
+
+Table:适用产品列表
+
+-------------------------------------------------------------------------------------
+**产品名称** **内核版本**            **驱动文件**
+------------ ----------------------- ------------------------------------------------
+V459         Melis                   hal_rtc.c    
+
+F133         Melis                   hal_rtc.c    
+
+R328         FreeRTOS                hal_rtc.c    
+
+R128         FreeRTOS                hal_rtc.c    
+
+MR527        FreeRTOS                hal_rtc.c    
+
+XR875        FreeRTOS                hal_rtc.c    
+
+AI985        FreeRTOS                hal_rtc.c    
+
+MR536        FreeRTOS                hal_rtc.c    
+
+V821         FreeRTOS                hal_rtc.c    
+-------------------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+RTC                     Real-Time Clock, 实时时钟
+-------------------------------------------------------------------------------------
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+HAL                     Hardware Abstraction Layer，硬件抽象层
+-------------------------------------------------------------------------------------
+
+##2. 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+实时时钟RTC用于实现时钟计数和定时唤醒功能，能够实时显示日，时，分，秒功能。该模块电源独立，可以在系统掉电后工作，RTC具有以下特点。
+
+- 内部具有一个16bit的日计数器，5bit的小时计数器，6bit的分计数器，6bit的秒计数器
+- 可外接32768Hz低频晶振作为计数时钟
+- 可随时软件配置初始值
+- 具有定时闹钟功能，可产生中断及唤醒外围设备
+- 8个用户寄存器可存放掉电信息
+- 多个特殊寄存器记录BROM相关信息
+
+
+
+(模块配置)=
+### 模块配置
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+```shell
+Drivers Options  --->
+    soc related device drivers  --->
+        RTC Devices  --->
+             [*] enable rtc driver    #使能RTC驱动
+             [ ]   enable rtc hal APIs test command   #RTC驱动测试代码
+```
+
+
+(RTC 时钟源配置)=
+#### RTC 时钟源配置
+
+RTC模块支持配置使用内部32K还是外部32K时钟源。如果对时间精度比较敏感，建议选择外部32K时钟源。
+
+
+(大小核平台)=
+##### 大小核平台
+RTC时钟源的选择一般在Linux配置，RTOS 不需要配置。
+
+
+(R128/XR875平台)=
+##### R128/XR875平台
+
+在M33 RTOS 配置：CONFIG_USE_EXTERNAL_LOW_FREQ_CRYSTAL_CLK
+
+```shell
+Architecture Options  --->
+	[*] Use the external low frequency crystal clock
+```
+
+
+(源码结构)=
+### 源码结构
+
+1. 驱动源码
+```shell
+hal/source/rtc/
+├── hal_rtc.c
+├── Kconfig
+├── Makefile
+├── platform
+│   ├── rtc_sun20iw1.h
+│   ├── rtc_sun20iw2.h
+│   ├── rtc_sun50iw11.h
+│   ├── rtc_sun55iw3.h
+│   ├── rtc_sun8iw18.h
+│   └── rtc_sun8iw19.h
+│    ...
+├── platform_rtc.h
+└── rtc-lib.c
+```
+
+RTC模块寄存器的基本配置位于文件rtc_{platform}.h里面，包括每个RTC的寄存器地址和中断号，部分配置如下：
+```c
+##寄存器基址
+##define SUNXI_RTC_BASE      0x07000000
+##define SUNXI_RTC_DATA_BASE     (SUNXI_RTC_BASE+0x100)
+
+##中断
+##define SUNXI_GIC_START 32
+##define SUXNI_IRQ_RTC (SUNXI_GIC_START + 105)
+```
+
+
+2. 驱动APIs声明头文件
+```shell
+include/hal/
+└── sunxi_hal_rtc.h
+```
+
+3. 驱动APIs测试代码
+```shell
+hal/test/rtc/
+├── Makefile
+└── test_rtc.c
+```
+
+
+(软件框架)=
+### 软件框架
+
+![RTOS RTC框架](figures/2.png)
+
+RTC模块提供给用户使用的主要包括设置/读取时间，设置/读取闹钟，以及设置闹钟回调接口等等。
+
+主要框架如上图所示：用户空间调用rtc hal interface(具体详见模块接口说明章节) 实现时间的设置与读取，闹钟的设置与关闭
+
+
+(模块接口说明)=
+## 模块接口说明
+
+Table:模块接口列表
+
++------------------------------------+-----------------------------------------+
+| API                                |    解释说明                       |
++====================================+========================================+
+| hal_rtc_init                       | RTC 模块初始化               |
++------------------------------------+-----------------------------------------+
+| hal_rtc_deinit                     | RTC 模块反初始化               |
++------------------------------------+-----------------------------------------+
+| hal_rtc_gettime                    | 获取RTC时间    |
++------------------------------------+-----------------------------------------+
+| hal_rtc_settime                    | 设置RTC时间              |
++------------------------------------+-----------------------------------------+
+| hal_rtc_getalarm                   | 获取RTC闹钟数据              |
++------------------------------------+-----------------------------------------+
+| hal_rtc_setalarm                   | 获取RTC闹钟               |
++------------------------------------+-----------------------------------------+
+| hal_rtc_alarm_irq_enable           | 使能闹钟中断     |
++------------------------------------+-----------------------------------------+
+| hal_rtc_register_callback          | 注册闹钟回调接口       |
++------------------------------------+-----------------------------------------+
+| rtc_time64_to_tm                   | 将time64_t时间戳转为驱动的rtc_time类型 |
++------------------------------------+-----------------------------------------+
+| rtc_tm_to_time64                   | 将rtc_time类型转为time64_t时间戳 |
++------------------------------------+-----------------------------------------+
+| rtc_month_days                     | 获取某年某月有多少天 |
++------------------------------------+-----------------------------------------+
+| rtc_year_days                      | 获取某年某月某日距离元旦过了多少天 |
++------------------------------------+-----------------------------------------+
+
+
+(数据结构)=
+### 数据结构
+
+由于GPIO需要配置每个引脚的引脚复用功能，中断类型，驱动能力，上下拉，输出/输入数据，输入/输出方向等等，所以对GPIO的这些配置都封装在一个enum枚举结构里面，方便使用。下面是一些配置的定义，想要了解更多的数据结构可以到hal_gpio.h查看。
+
+
+(RTC时间结构体)=
+#### RTC时间结构体
+
+该结构体用来保存RTC模块的时间，具体如下所示：
+
+```c
+struct rtc_time
+{
+    int tm_sec; //秒
+    int tm_min; //分
+    int tm_hour; //时
+    int tm_mday; //天
+    int tm_mon; //月
+    int tm_year; //年
+    int tm_wday;
+    int tm_yday;
+    int tm_isdst;
+};
+```
+:::note
+1. rtc_time的tm_year值是相对1900年的偏移.
+
+2. rtc_time的tm_mon取值范围是0~11.
+:::
+
+
+(RTC闹钟结构体)=
+#### RTC闹钟结构体
+
+该结构体用来保存RTC模块的闹钟时间，具体如下所示：
+
+```c
+struct rtc_wkalrm
+{
+    unsigned char enabled;  /* 0 = alarm disabled, 1 = alarm enabled */
+    unsigned char pending;  /* 0 = alarm not pending, 1 = alarm pending */
+    struct rtc_time time;   /* time the alarm is set to */
+};
+```
+:::note
+1. rtc_wkalrm中的rtc_time 年份值是相对1900年的偏移.
+
+2. rtc_wkalrm中的rtc_time 月份范围是0~11.
+:::
+
+
+
+(hal_rtc_init)=
+### hal_rtc_init
+* 作用：初始化RTC模块
+* 参数：
+	- void
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_deinit)=
+### hal_rtc_deinit
+* 作用：反初始化RTC模块
+* 参数：
+	- void
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_gettime)=
+### hal_rtc_gettime
+* 作用：获取时间值，保存在rtc_tm结构体里面
+* 参数：
+	- rtc_tm:时间结构体指针
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_settime)=
+### hal_rtc_settime
+* 作用：设置时间值
+* 参数：
+	- rtc_tm，设置时间结构体指针
+* 返回值：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_getalarm)=
+### hal_rtc_getalarm
+* 作用：获取闹钟数据
+* 参数：
+	- wkalrm，保存闹钟数据的结构体
+* 返回值：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_setalarm)=
+### hal_rtc_setalarm
+* 作用：设置闹钟数据
+* 参数：
+	- wkalrm，保存闹钟数据的结构体指针
+* 返回值：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_alarm_irq_enable)=
+### hal_rtc_alarm_irq_enable
+* 作用：使能闹钟中断
+* 参数：
+	- enable：1，使能中断，0失能中断
+* 返回值：
+	- -1:失败
+	- 0:成功
+
+
+(hal_rtc_register_callback)=
+### hal_rtc_register_callback
+* 功能：注册闹钟回调接口
+* 参数：
+	- user_callback：回调函数指针
+* 返回值：
+	- -1:失败
+	- 0:成功
+
+
+(功能开发)=
+## 功能开发
+
+
+(功能概述)=
+### 功能概述
+
+RTC 驱动提供了以下常用功能：
+
+- 设置时间值
+- 获取时间值
+- 设置闹钟
+
+
+
+(开发流程)=
+### 开发流程
+
+
+(设置RTC时间)=
+#### 设置RTC时间
+
+**步骤1**  定义rtc_time 结构体变量，填充时间信息。
+
+:::note
+1. rtc_time的tm_year值是相对1900年的偏移，例如设置年份为2020年，那么tm_year应该赋值2020 - 1900 = 120.
+
+2. rtc_time的tm_mon取值范围是0~11，相比实际月份少1。例如设置月份为5月，那么tm_mon应该赋值5 - 1 = 4.
+:::
+
+例如：设置RTC 时间为2024年10月20日15时30分00秒
+
+```c
+struct rtc_time rtc_tm;
+
+rtc_tm.tm_year = 2024 - 1900;
+rtc_tm.tm_mon = 10 - 1 ;
+rtc_tm.tm_mday = 20;
+rtc_tm.tm_hour = 15;
+rtc_tm.tm_min = 30;
+rtc_tm.tm_sec = 00;
+```
+:::warning
+* tm_year 和 tm_mon 需要转换
+:::
+
+**步骤2**  调用hal_rtc_settime设置时间。
+
+```c
+    if (hal_rtc_settime(&rtc_tm))
+    {
+        printf("sunxi rtc settime error\n");
+    }
+```
+
+
+(获取RTC时间)=
+#### 获取RTC时间
+
+**步骤1**  定义rtc_time 结构体变量。
+
+**步骤2**  调用hal_rtc_gettime获取。
+
+:::warning
+* 获取到的rtc_time里面tm_year 和 tm_mon 注意转换
+:::
+
+
+(设置以时间戳的方式设置RTC时间)=
+#### 设置以时间戳的方式设置RTC时间
+
+**步骤1**  定义rtc_time 结构体变量。
+
+**步骤2**  调用rtc_time64_to_tm 将时间戳转为rtc_time类型。
+
+```c
+	uint64_t stamp = xxxxx；
+	struct rtc_time time;
+	rtc_time64_to_tm(stamp, &time);
+```
+
+**步骤3**  调用hal_rtc_settime设置时间。
+
+
+
+(获取RTC时间，以时间戳方式返回)=
+#### 获取RTC时间，以时间戳方式返回
+
+**步骤1**  定义rtc_time 结构体变量。
+
+**步骤2**  调用hal_rtc_gettime获取。
+
+**步骤3**  调用rtc_tm_to_time64 转换单位并返回。
+
+
+
+(设置RTC闹钟)=
+#### 设置RTC闹钟
+
+**步骤1**  定义rtc_wkalrm 结构体变量，填充闹钟信息。
+
+例如：设置RTC 闹钟为2024年10月20日18时25分30秒
+
+```c
+struct rtc_wkalrm wkalrm;
+
+wkalrm.time.tm_year = 2024 - 1900;
+wkalrm.time.tm_mon = 10 - 1;
+wkalrm.time.tm_mday = 20;
+wkalrm.time.tm_hour = 18;
+wkalrm.time.tm_min = 25;
+wkalrm.time.tm_sec = 30;
+```
+:::warning
+* tm_year 和 tm_mon 需要转换
+:::
+
+**步骤2**  调用hal_rtc_register_callback注册回调函数。
+
+**步骤3**  调用hal_rtc_setalarm设置闹钟。
+```c
+    if (hal_rtc_getalarm(&wkalrm))
+    {
+        printf("sunxi rtc getalarm error\n");
+    }
+
+```
+**步骤4**  调用hal_rtc_alarm_irq_enable 使能闹钟中断。
+
+
+(编程示例)=
+### 编程示例
+
+1. 驱动测试示例
+
+路径：lichee/rtos-hal/hal/test/rtc/test_rtc.c
+
+```c
+static int callback(void)
+{
+    printf("alarm interrupt\n");
+    return 0;
+}
+
+static int cmd_test_rtc(int argc, const char **argv)
+{
+    unsigned int enable = 1;
+    struct rtc_time rtc_tm;
+    struct rtc_wkalrm wkalrm;
+
+	// 初始化RTC 驱动
+    hal_rtc_init();
+
+	// 注册RTC闹钟回调函数
+    hal_rtc_register_callback(callback);
+
+	// 获取当前时间
+    if (hal_rtc_gettime(&rtc_tm))
+    {
+        printf("sunxi rtc gettime error\n");
+    }
+
+    wkalrm.enabled = 1;
+	// 将获取到的时间赋值给闹钟时间，并对时间做细微调整
+    wkalrm.time = rtc_tm;
+    if(rtc_tm.tm_min > 0)
+	    rtc_tm.tm_min -= 1;
+    else
+	    wkalrm.time.tm_min += 1;
+
+    printf("alarm time %04d-%02d-%02d %02d:%02d:%02d\n",
+           wkalrm.time.tm_year + 1900, wkalrm.time.tm_mon + 1, wkalrm.time.tm_mday,
+           wkalrm.time.tm_hour, wkalrm.time.tm_min, wkalrm.time.tm_sec);
+
+	// 重新设置时间
+    if (hal_rtc_settime(&rtc_tm))
+    {
+        printf("sunxi rtc settime error\n");
+    }
+
+	// 设置闹钟
+    if (hal_rtc_setalarm(&wkalrm))
+    {
+        printf("sunxi rtc setalarm error\n");
+    }
+
+    if (hal_rtc_getalarm(&wkalrm))
+    {
+        printf("sunxi rtc getalarm error\n");
+    }
+
+    if (hal_rtc_gettime(&rtc_tm))
+    {
+        printf("sunxi rtc gettime error\n");
+    }
+
+	// 使能闹钟中断
+    hal_rtc_alarm_irq_enable(enable);
+
+    return 0;
+}
+```
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试信息)=
+### 调试信息
+
+RTC 驱动默认输出DEBUG信息：
+
+路径：lichee/rtos/drivers/rtos-hal/hal/source/rtc/hal_rtc.c
+```c
+##define CONFIG_DRIVERS_RTC_DEBUG
+##ifdef CONFIG_DRIVERS_RTC_DEBUG
+##define RTC_INFO(fmt, arg...) hal_log_info(fmt, ##arg)
+##else
+##define RTC_INFO(fmt, arg...) do {}while(0)
+##endif
+```
+
+(调试工具)=
+### 调试工具
+
+- 配置CONFIG_HAL_TEST_RTC后，可以使用hal_rtc 命令验证RTC模块是否能正常工作。
+
+```shell
+c906>hal_rtc
+Read hardware RTC time 1970-01-01 03:43:36
+alarm time 1970-01-01 03:43:36
+Will set hardware RTC time 0000-01-01 03:42:36
+Read hardware RTC time 1970-01-01 03:42:36
+set alarm seconds:60 enable:1
+alarm_cnt: 60, alarm_cur: 0
+Read hardware RTC time 1970-01-01 03:42:36
+alarm_seconds: 13416
+Read hardware RTC time 1970-01-01 03:42:36
+
+c906>alarm interrupt  //1分钟后，触发闹钟
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(RTC时间范围)=
+### RTC时间范围
+RTC模块记录的有效时间范围为1900-2097年。
+
+
+(XR875S1 C906 RTC闹钟中断未触发)=
+### XR875S1 C906 RTC闹钟中断未触发
+
+
+(问题现象)=
+#### 问题现象
+
+客户在C906上初始化了RTC，并正确设置了RTC闹钟，注册了闹钟回调函数。
+
+但闹钟时间到了回调未正常执行。
+
+
+(问题原因)=
+#### 问题原因
+
+因为M33 RTOS 默认配置了RTC驱动，在系统初始化的时候，把RTC初始化了：
+
+路径：lichee/rtos/arch/arm/armv8m/sun20iw2p1/sun20i.c
+
+```c
+static void prvSetupHardware( void )
+{
+ ...
+##ifdef CONFIG_DRIVERS_RTC
+    hal_rtc_init();
+##endif
+ ...
+}
+```
+
+在hal_rtc_init 函数中，会注册RTC的中断。
+
+```c
+    rtc_dev->irq = SUXNI_IRQ_RTC;
+
+    ret = hal_request_irq(rtc_dev->irq, hal_rtc_alarmirq, "rtc", rtc_dev);
+    if (ret < 0)
+    {
+        RTC_ERR("Could not request IRQ");
+        return -1;
+    }
+    hal_enable_irq(rtc_dev->irq);
+```
+C906 和 M33 两个核的SUXNI_IRQ_RTC 中断号是不一样的，两边都注册的了的话，中断Pending会先被M33处理，导致C906没法正常触发中断。
+
+
+(解决方法)=
+#### 解决方法
+
+如果C906 需要使用RTC 功能，确保关闭 M33 的RTC 驱动。
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+- FAQ2828
+

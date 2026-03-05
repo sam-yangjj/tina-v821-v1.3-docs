@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_SPINAND_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_SPINOR_开发指南" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_SPINAND_UBI离线烧录_开发指南" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_SPINAND_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">术语、缩略语及概念</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id11">流程设计</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id13">体系结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">源码结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#linux4-9-5-4">Linux4.9/5.4</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#linux5-4-ansc-5-10-5-15">Linux5.4-ansc/5.10/5.15</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id19">模块配置</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#uboot">uboot模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#uboot-2018">uboot-2018</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#uboot-2023">uboot-2023</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#kernel">kernel模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#linux4-9">Linux4.9</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#linux5-4">Linux5.4</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id27">Linux5.4-ansc/5.10/5.15</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#env-cfg">env.cfg</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id30">关键数据定义与接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id32">关键数据定义</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#flash">flash 设备信息数据结构</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#flash-chip">flash chip 数据结构</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#aw-spinand-chip-request">aw_spinand_chip_request</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ubi-ec-hdr">ubi_ec_hdr</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ubi-vid-hdr">ubi_vid_hdr</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">关键接口说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#mtd">MTD层接口</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-erase">aw_spinand_erase</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-read">aw_spinand_read</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-read-oob">aw_spinand_read_oob</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-write">aw_spinand_write</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-write-oob">aw_spinand_write_oob</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-block-isbad">aw_spinand_block_isbad</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-block-markbad">aw_spinand_block_markbad</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id49">物理层接口</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-chip-read-single-page">aw_spinand_chip_read_single_page</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-chip-write-single-page">aw_spinand_chip_write_single_page</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-chip-erase-single-block">aw_spinand_chip_erase_single_block</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-chip-isbad-single-block">aw_spinand_chip_isbad_single_block</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#aw-spinand-chip-markbad-single-block">aw_spinand_chip_markbad_single_block</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id56">Uboot应用接口</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-probe">sunxi_flash_nand_probe</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-init">sunxi_flash_nand_init</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-exit">sunxi_flash_nand_exit</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-write">sunxi_flash_nand_write</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-read">sunxi_flash_nand_read</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-erase">sunxi_flash_nand_erase</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-force-erase">sunxi_flash_nand_force_erase</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-flush">sunxi_flash_nand_flush</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-download-spl">sunxi_flash_nand_download_spl</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-flash-nand-download-toc">sunxi_flash_nand_download_toc</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id68">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id70">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id72">开发流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#boot0">BOOT0 读取数据</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#uboot-shell">uboot shell使用</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id76">内核态访问flash</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id78">用户态访问flash</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ubimtdblock">在ubi卷上模拟mtdblock设备，挂载块设备文件系统</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id81">注意事项</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id83">日志分析</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id85">调试方法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#dram">dram全盘扫描</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id89">启动失败</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#bromboot0">brom启动boot0失败</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#boot0uboot">boot0读uboot失败</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#ubifs-scanning">Ubifs scanning时间过长</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id94">Flash分区与使用说明大小不一致</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#fat-mtdblock-sync">fat 挂载在mtdblock设备上，sync数据没有写下</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_SPINAND_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-spinand">
+<h1>Linux_SPINAND_开发指南<a class="headerlink" href="#linux-spinand" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>​	介绍Sunxi SPINand mtd/ubi 驱动设计, 方便相关驱动和应用开发人员</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>​	本设计适用于所有sunxi平台</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>​	Nand模块开发人员，及应用开发人员等</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>术语、缩略语及概念<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<p><strong>MTD：</strong>（Memory Technology device）是用于访问存储设备的linux子系统。本模块是MTD子系统的flash驱动部分</p>
+<p>**UBI：**UBI子系统是基于MTD子系统的，在MTD上实现nand特性的管理逻辑，向上屏蔽nand的特性</p>
+<p>**坏块(Bad Block)：**制作工艺和nand本身的物理性质导致在出厂和正常使用过程中都会产生坏块</p>
+</section>
+<section id="id11">
+<span id="id12"></span><h2>流程设计<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h2>
+<section id="id13">
+<span id="id14"></span><h3>体系结构<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>NAND MTD/UBI驱动主要包括5大组件，如下图：</p>
+<p><img alt="UBI架构" src="../../../_images/UBIjiagou1.png" /></p>
+<p><strong>说明：</strong></p>
+<p>MTD standard interface:对接MTD层通用读写接口</p>
+<p>FLASH bad block manager:驱动层对flash坏块的管理</p>
+<p>FLASH SPL:主要是实现读写boot0、boot1，可用于ioctl对boot0、boot1的升级</p>
+<p>SECURESTORAGE：主要是给上层提供私有数据的管理</p>
+<p>SPI：HOST端控制器层的实现</p>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>源码结构<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<section id="linux4-9-5-4">
+<span id="id17"></span><h4>Linux4.9/5.4<a class="headerlink" href="#linux4-9-5-4" title="此标题的永久链接"></a></h4>
+<p>kernel源码目录：linux-4.9/drivers/mtd/awnand/spinand</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>.
+├── Kconfig
+├── Makefile
+├── physic
+│   ├── bbt.c
+│   ├── cache.c
+│   ├── core.c
+│   ├── ecc.c
+│   ├── id.c
+│   ├── Makefile
+│   ├── ops.c
+│   └── physic.h
+├── secure-storage.c
+├── sunxi-common.c
+├── sunxi-core.c
+├── sunxi-debug.c
+├── sunxi-nftl-core.c
+└── sunxi-spinand.h
+</pre></div>
+</div>
+<p>内核目录下</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>`-- include
+	`-- linux
+		`-- mtd
+			|-- aw-spinand.h
+</pre></div>
+</div>
+</section>
+<section id="linux5-4-ansc-5-10-5-15">
+<span id="id18"></span><h4>Linux5.4-ansc/5.10/5.15<a class="headerlink" href="#linux5-4-ansc-5-10-5-15" title="此标题的永久链接"></a></h4>
+<p>bsp源码目录：bsp/drivers/mtd/awnand/spinand</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>├── Kconfig
+├── Makefile
+└── spinand
+    ├── Kconfig
+    ├── Makefile
+    ├── physic
+    │   ├── bbt.c
+    │   ├── cache.c
+    │   ├── core.c
+    │   ├── ecc.c
+    │   ├── id.c
+    │   ├── Makefile
+    │   ├── ops.c
+    │   └── physic.h
+    ├── secure-storage.c
+    ├── sunxi-common.c
+    ├── sunxi-core.c
+    ├── sunxi-debug.c
+    ├── sunxi-nftl-core.c
+    └── sunxi-spinand.h
+</pre></div>
+</div>
+<p>头文件在：bsp/include/linux/mtd/</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>├── aw-spinand.h
+└── aw-spinand-nftl.h
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id19">
+<span id="id20"></span><h2>模块配置<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h2>
+<section id="uboot">
+<span id="id21"></span><h3>uboot模块配置<a class="headerlink" href="#uboot" title="此标题的永久链接"></a></h3>
+<section id="uboot-2018">
+<span id="id22"></span><h4>uboot-2018<a class="headerlink" href="#uboot-2018" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">--&gt;</span><span class="n">Sunxi</span> <span class="n">flash</span> <span class="n">support</span><span class="o">--&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Support</span> <span class="n">sunxi</span> <span class="n">nand</span> <span class="n">devices</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Support</span> <span class="n">sunxi</span> <span class="n">nand</span> <span class="n">ubifs</span> <span class="n">devices</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Support</span> <span class="n">COMM</span> <span class="n">NAND</span> <span class="n">V1</span> <span class="n">interface</span>
+</pre></div>
+</div>
+<p><img alt="Support_sunxi_nand" src="../../../_images/Support_sunxi_nand.png" /></p>
+<p>如果内核是 Linux5.10 或 Linux 5.15，则应配置成 Single Plane（不打开 enable simulate multiplane，之前的内核版本则需要打开） ，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Device Drivers → MTD Support
+[ ] enable simulate multiplane
+</pre></div>
+</div>
+<p><img alt="defconfig_nand_single_plane" src="../../../_images/defconfig_nand_single_plane.png" /></p>
+</section>
+<section id="uboot-2023">
+<span id="id23"></span><h4>uboot-2023<a class="headerlink" href="#uboot-2023" title="此标题的永久链接"></a></h4>
+<p>首先要打开AW_SPI和SPI_MEM配置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">uboot</span> <span class="n">BSP</span> <span class="o">---&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">SUNXI</span> <span class="n">SPI</span> <span class="n">driver</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">SPI</span> <span class="n">Support</span>  <span class="o">---&gt;</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">SPI</span> <span class="n">memory</span> <span class="n">extension</span>
+</pre></div>
+</div>
+<p>接着打开uboot-bsp仓库中的spinand配置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">uboot</span> <span class="n">BSP</span> <span class="o">---&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">SUNXI</span> <span class="n">awnand</span> <span class="n">driver</span>                                                                                                   
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Allwinner</span> <span class="n">MTD</span> <span class="n">SPINAND</span> <span class="n">Device</span> <span class="n">Support</span>
+</pre></div>
+</div>
+<p><img alt="uboot2023_support_spinand" src="../../../_images/uboot2023_support_spinand.png" /></p>
+<p>如果内核是 Linux5.10 或 Linux 5.15，则应配置成 Single Plane（不打开 enable simulate multiplane，之前的内核版本则需要打开） ，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">uboot</span> <span class="n">BSP</span> <span class="o">---&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">enable</span> <span class="n">simulate</span> <span class="n">multiplane</span>
+</pre></div>
+</div>
+<p><img alt="uboot2023_spinand_twoplane" src="../../../_images/uboot2023_spinand_twoplane.png" /></p>
+</section>
+</section>
+<section id="kernel">
+<span id="id24"></span><h3>kernel模块配置<a class="headerlink" href="#kernel" title="此标题的永久链接"></a></h3>
+<section id="linux4-9">
+<span id="id25"></span><h4>Linux4.9<a class="headerlink" href="#linux4-9" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">Memory</span> <span class="n">Technology</span> <span class="n">Device</span> <span class="p">(</span><span class="n">AW_MTD</span><span class="p">)</span> <span class="n">support</span>
+<span class="o">&lt;*&gt;</span> <span class="n">Allwinner</span> <span class="n">MTD</span> <span class="n">SPINAND</span> <span class="n">Device</span> <span class="n">Support</span>
+<span class="o">-*-</span> <span class="n">Enable</span> <span class="n">UBI</span> <span class="o">-</span> <span class="n">Unsorted</span> <span class="n">block</span> <span class="n">images</span> <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<p><img alt="MTD_SPINAND_UBI" src="../../../_images/MTD_SPINAND_UBI.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">File</span> <span class="n">systems</span><span class="o">-&gt;</span><span class="n">Miscellaneous</span> <span class="n">filesystems</span><span class="o">-&gt;</span>
+<span class="o">&lt;*&gt;</span> <span class="n">UBIFS</span> <span class="n">fils</span> <span class="n">system</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p><img alt="UBIFS" src="../../../_images/UBIFS.png" /></p>
+</section>
+<section id="linux5-4">
+<span id="id26"></span><h4>Linux5.4<a class="headerlink" href="#linux5-4" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">Memory</span> <span class="n">Technology</span> <span class="n">Device</span> <span class="p">(</span><span class="n">AW_MTD</span><span class="p">)</span> <span class="n">support</span>
+<span class="n">sunxi</span><span class="o">-</span><span class="n">nand</span> <span class="o">---&gt;</span>
+    <span class="o">&lt;*&gt;</span> <span class="n">AWNAND</span> <span class="n">CHOICE</span> <span class="p">(</span><span class="n">Allwinner</span> <span class="n">MTD</span> <span class="n">SPINAND</span> <span class="n">Device</span> <span class="n">Support</span><span class="p">)</span> <span class="o">---&gt;</span>
+        <span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="n">Allwinner</span> <span class="n">MTD</span> <span class="n">SPINAND</span> <span class="n">Device</span> <span class="n">Support</span>
+        <span class="p">()</span> <span class="n">Allwinner</span> <span class="n">MTD</span> <span class="n">RAWNAND</span> <span class="n">Device</span> <span class="n">Support</span>
+<span class="o">-*-</span> <span class="n">Enable</span> <span class="n">UBI</span> <span class="o">-</span> <span class="n">Unsorted</span> <span class="n">block</span> <span class="n">images</span> <span class="o">---&gt;</span>
+
+</pre></div>
+</div>
+<p><img alt="sunxi-nand_UBI" src="../../../_images/sunxi-nand_UBI.png" /></p>
+<p><img alt="AWNAND_CHOICE" src="../../../_images/AWNAND_CHOICE.png" /></p>
+<p><img alt="SPINAND_Support" src="../../../_images/SPINAND_Support.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">SPI</span> <span class="n">support</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">SPI</span> <span class="n">support</span> <span class="o">---&gt;</span>
+    <span class="o">&lt;*&gt;</span> <span class="n">SUNXI</span> <span class="n">SPI</span> <span class="n">Controller</span>
+
+</pre></div>
+</div>
+<p><img alt="SUNXI_SPI_Controller" src="../../../_images/SUNXI_SPI_Controller.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">DMA</span> <span class="n">Engine</span> <span class="n">support</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">DMA</span> <span class="n">Engine</span> <span class="n">support</span> <span class="o">---&gt;</span>
+    <span class="o">&lt;*&gt;</span> <span class="n">Allwinner</span> <span class="n">A31</span> <span class="n">SoCs</span> <span class="n">DMA</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p><img alt="A31_DMA_support" src="../../../_images/A31_DMA_support.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">SOC</span> <span class="p">(</span><span class="n">System</span> <span class="n">On</span> <span class="n">Chip</span><span class="p">)</span>
+<span class="o">&lt;*&gt;</span> <span class="n">Allwinner</span> <span class="n">sunxi</span> <span class="n">sid</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p><img alt="sid_support" src="../../../_images/sid_support.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">File</span> <span class="n">systems</span><span class="o">-&gt;</span><span class="n">Miscellaneous</span> <span class="n">filesystems</span><span class="o">-&gt;</span>
+<span class="o">&lt;*&gt;</span> <span class="n">UBIFS</span> <span class="n">fils</span> <span class="n">system</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p><img alt="Support_UBIFS" src="../../../_images/Support_UBIFS.png" /></p>
+</section>
+<section id="id27">
+<span id="id28"></span><h4>Linux5.4-ansc/5.10/5.15<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span> <span class="o">&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">&gt;</span> <span class="n">Memory</span> <span class="n">Technology</span> <span class="n">Device</span> <span class="p">(</span><span class="n">AW_MTD</span><span class="p">)</span> <span class="n">support</span> <span class="o">&gt;</span> <span class="n">AW_MTD_NAND</span>
+<span class="o">&lt;*&gt;</span> <span class="n">Allwinner</span> <span class="n">MTD</span> <span class="n">SPINAND</span> <span class="n">Device</span> <span class="n">Support</span>  <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<p><img alt="menuconfig_bsp_MTD" src="../../../_images/menuconfig_bsp_mtd_spinand.png" /></p>
+<p><img alt="menuconfig_bsp_single_plane" src="../../../_images/menuconfig_bsp_single_plane.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span><span class="o">-&gt;</span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">SPI</span> <span class="n">Drivers</span>
+<span class="o">&lt;&gt;</span> <span class="n">SPI</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">Allwinner</span> <span class="n">SoCs</span>
+
+</pre></div>
+</div>
+<p><img alt="SPI_Support" src="../../../_images/SPI_Support.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span> <span class="o">&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">&gt;</span> <span class="n">SPI</span> <span class="n">NG</span> <span class="n">Drivers</span>
+<span class="o">&lt;*&gt;</span> <span class="n">SPI</span> <span class="n">NG</span> <span class="n">Driver</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">Allwinner</span> <span class="n">SoCs</span>
+</pre></div>
+</div>
+<p><img alt="SPI_Support" src="../../../_images/menuconfig_bsp_spi-ng.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span><span class="o">-&gt;</span><span class="n">Device</span> <span class="n">Drivers</span><span class="o">-&gt;</span><span class="n">DMA</span> <span class="n">Drivers</span>
+<span class="o">&lt;*&gt;</span> <span class="n">DMA</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">Allwinner</span> <span class="n">SoCs</span>
+</pre></div>
+</div>
+<p><img alt="DMA_Support" src="../../../_images/DMA_Support.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span> <span class="o">-&gt;</span> <span class="n">Memory</span> <span class="n">Technology</span> <span class="n">Device</span> <span class="p">(</span><span class="n">MTD</span><span class="p">)</span> <span class="n">support</span>
+<span class="o">&lt;*&gt;</span> <span class="n">Caching</span> <span class="n">block</span> <span class="n">device</span> <span class="n">access</span> <span class="n">to</span> <span class="n">MTD</span> <span class="n">devices</span>
+</pre></div>
+</div>
+<p><img alt="menuconfig_MTD" src="../../../_images/menuconfig_Device_Drivers_MTD.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span> <span class="o">-&gt;</span> <span class="n">Memory</span> <span class="n">Technology</span> <span class="n">Device</span> <span class="p">(</span><span class="n">MTD</span><span class="p">)</span> <span class="n">support</span> <span class="o">-&gt;</span> <span class="n">Enable</span> <span class="n">UBI</span>
+<span class="o">&lt;*&gt;</span> <span class="n">MTD</span> <span class="n">devices</span> <span class="n">emulation</span> <span class="n">driver</span> <span class="p">(</span><span class="n">gluebi</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p><img alt="menuconfig_UBI" src="../../../_images/menuconfig_Device_Drivers_UBI.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">File</span> <span class="n">systems</span><span class="o">-&gt;</span><span class="n">Miscellaneous</span> <span class="n">filesystems</span>
+<span class="o">&lt;*&gt;</span> <span class="n">UBIFS</span> <span class="n">file</span> <span class="n">system</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p><img alt="UBIFS_Support" src="../../../_images/UBIFS_Support.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">General</span> <span class="n">setup</span>
+<span class="p">[</span> <span class="p">]</span> <span class="n">Initial</span> <span class="n">RAM</span> <span class="n">filesystem</span> <span class="ow">and</span> <span class="n">RAM</span> <span class="n">disk</span> <span class="p">(</span><span class="n">initramfs</span><span class="o">/</span><span class="n">initrd</span><span class="p">)</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p><img alt="menuconfig_gengeral_setup_ram" src="../../../_images/menuconfig_gengeral_setup_ram.png" /></p>
+</section>
+<section id="env-cfg">
+<span id="id29"></span><h4>env.cfg<a class="headerlink" href="#env-cfg" title="此标题的永久链接"></a></h4>
+<p>在env.cfg中添加修改下值，setargs_nand_ubi先copy一份setargs_nand再添加对应变量</p>
+<p>路径：device/config/chips/平台（T113-i）/configs/evb1_auto_nand/bsp/env.cfg</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>nand_root=ubi0_4 #这里指定rootfs所对应的ubi卷号，卷号由rootfs分区在sys_partition.fex中的位置确定，mbr为ubi0_0，以此类推计算rootfs卷号
+mtd_name=sys
+rootfstype=ubifs,rw
+setargs_nand_ubi=setenv bootargs ubi.mtd=${mtd_name} rootfstype=${rootfstype}
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h2>关键数据定义与接口说明<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h2>
+<section id="id32">
+<span id="id33"></span><h3>关键数据定义<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h3>
+<section id="flash">
+<span id="id34"></span><h4>flash 设备信息数据结构<a class="headerlink" href="#flash" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_phy_info</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">Model</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">NandID</span><span class="p">[</span><span class="n">MAX_ID_LEN</span><span class="p">];</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">DieCntPerChip</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">BlkCntPerDie</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">PageCntPerBlk</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">SectCntPerPage</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">OobSizePerPage</span><span class="p">;</span><span class="w"></span>
+<span class="cp">##define BAD_BLK_FLAG_MARK			0x03</span>
+<span class="cp">##define BAD_BLK_FLAG_FRIST_1_PAGE		0x00</span>
+<span class="cp">##define BAD_BLK_FLAG_FIRST_2_PAGE		0x01</span>
+<span class="cp">##define BAD_BLK_FLAG_LAST_1_PAGE		0x02</span>
+<span class="cp">##define BAD_BLK_FLAG_LAST_2_PAGE		0x03</span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">BadBlockFlag</span><span class="p">;</span><span class="w"></span>
+<span class="cp">##define SPINAND_DUAL_READ			BIT(0)</span>
+<span class="cp">##define SPINAND_QUAD_READ			BIT(1)</span>
+<span class="cp">##define SPINAND_QUAD_PROGRAM			BIT(2)</span>
+<span class="cp">##define SPINAND_QUAD_NO_NEED_ENABLE		BIT(3)</span>
+<span class="cp">##define SPINAND_ONEDUMMY_AFTER_RANDOMREAD	BIT(8)</span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">OperationOpt</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">MaxEraseTimes</span><span class="p">;</span><span class="w"></span>
+<span class="cp">##define HAS_EXT_ECC_SE01			BIT(0)</span>
+<span class="cp">##define HAS_EXT_ECC_STATUS			BIT(1)</span>
+<span class="w">	</span><span class="k">enum</span><span class="w"> </span><span class="n">ecc_status_shift</span><span class="w"> </span><span class="n">ecc_status_shift</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">EccFlag</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="k">enum</span><span class="w"> </span><span class="n">ecc_limit_err</span><span class="w"> </span><span class="n">EccType</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="k">enum</span><span class="w"> </span><span class="n">ecc_oob_protected</span><span class="w"> </span><span class="n">EccProtectedType</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>说明：</strong></p>
+<ul class="simple">
+<li><p>Model：flash的model名字</p></li>
+<li><p>NandID：flash的id码</p></li>
+<li><p>DieCntPerChip：每chip的die个数</p></li>
+<li><p>BlkCntPerDie：每die有多少个block</p></li>
+<li><p>PageCntPerBlk：每block有多少个page</p></li>
+<li><p>SectCntPerPage：每page有多少个扇区</p></li>
+<li><p>OobSizePerPage：每page的obb大小</p></li>
+<li><p>BadBlockFlag：坏块标志存放在每个block的那个page中</p>
+<ol class="arabic simple">
+<li><p>BAD_BLK_FLAG_FRIST_1_PAGE</p></li>
+<li><p>BAD_BLK_FLAG_FIRST_2_PAGE</p></li>
+<li><p>BAD_BLK_FLAG_LAST_1_PAGE</p></li>
+<li><p>BAD_BLK_FLAG_LAST_2_PAGE</p></li>
+</ol>
+</li>
+<li><p>OperationOpt：支持的操作</p>
+<ol class="arabic simple">
+<li><p>SPINAND_DUAL_READ</p></li>
+<li><p>SPINAND_QUAD_READ</p></li>
+<li><p>SPINAND_QUAD_PROGRAM</p></li>
+<li><p>SPINAND_QUAD_NO_NEED_ENABLE</p></li>
+<li><p>SPINAND_ONEDUMMY_AFTER_RANDOMREAD</p></li>
+</ol>
+</li>
+<li><p>MaxEraseTimes：最大擦除数据</p></li>
+<li><p>EccFlag：特性物料读ecc status所需EccFlag不同</p>
+<ul>
+<li><p>GD5F1GQ4UCYIG通过0Fh + C0h获取ecc status，则无需配置EccFlag</p></li>
+<li><p>MX35LF1GE4AB通过7Ch + one dummy byte 获取ecc status，则配置EccFlag = HAS_EXT_ECC_STATUS</p></li>
+</ul>
+</li>
+<li><p>EccType：设置ecc值对应的状态关系</p></li>
+<li><p>EccProtectedType：在spare去选择受ecc保护的16byte作为oob区</p></li>
+</ul>
+<p>例（MX35LF2GE4AD）：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">Model</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;MX35LF2GE4AD&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">NandID</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mh">0xc2</span><span class="p">,</span><span class="w"> </span><span class="mh">0x26</span><span class="p">,</span><span class="w"> </span><span class="mh">0x03</span><span class="p">,</span><span class="w"> </span><span class="mh">0xff</span><span class="p">,</span><span class="w"> </span><span class="mh">0xff</span><span class="p">,</span><span class="w"> </span><span class="mh">0xff</span><span class="p">,</span><span class="w"> </span><span class="mh">0xff</span><span class="p">,</span><span class="w"> </span><span class="mh">0xff</span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">DieCntPerChip</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">SectCntPerPage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">PageCntPerBlk</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">BlkCntPerDie</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mi">2048</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">OobSizePerPage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">OperationOpt</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">SPINAND_QUAD_READ</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPINAND_QUAD_PROGRAM</span><span class="w"> </span><span class="o">|</span><span class="w"></span>
+<span class="w">                </span><span class="n">SPINAND_DUAL_READ</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">MaxEraseTimes</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">65000</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">EccFlag</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">HAS_EXT_ECC_STATUS</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">EccType</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">BIT4_LIMIT5_TO_8_ERR9_TO_15</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">EccProtectedType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SIZE16_OFF4_LEN4_OFF8</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">BadBlockFlag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BAD_BLK_FLAG_FIRST_2_PAGE</span><span class="p">,</span><span class="w"></span>
+<span class="p">},</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="flash-chip">
+<span id="id35"></span><h4>flash chip 数据结构<a class="headerlink" href="#flash-chip" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_ops</span><span class="w"> </span><span class="o">*</span><span class="n">ops</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_ecc</span><span class="w"> </span><span class="o">*</span><span class="n">ecc</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_cache</span><span class="w"> </span><span class="o">*</span><span class="n">cache</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_info</span><span class="w"> </span><span class="o">*</span><span class="n">info</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_bbt</span><span class="w"> </span><span class="o">*</span><span class="n">bbt</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">spi_device</span><span class="w"> </span><span class="o">*</span><span class="n">spi</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rx_bit</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">tx_bit</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">freq</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">priv</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>此结构定义了flash chip层的物理模型数据结构以及chip层对flash的操作接口。</p>
+<ul class="simple">
+<li><p>aw_spinand_chip_ops：flash 读、写、擦等操作接口</p></li>
+<li><p>aw_spinand_ecc：flash ecc读、写和校验操作接口</p></li>
+<li><p>aw_spinand_cache：对缓存page的管理，提高读写效率</p></li>
+<li><p>aw_spinand_info：flash ID、page size等信息及获取信息的操作接口</p></li>
+<li><p>aw_spinand_bbt：flash 坏块表及管理等操作接口</p></li>
+<li><p>spi_device：spi父设备的操作结构体</p></li>
+<li><p>rx_bit：读状态操作标志</p></li>
+<li><p>tx_bit：写状态操作标志</p></li>
+</ul>
+</section>
+<section id="aw-spinand-chip-request">
+<span id="id36"></span><h4>aw_spinand_chip_request<a class="headerlink" href="#aw-spinand-chip-request" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_request</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">block</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">pageoff</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ooblen</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">datalen</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">databuf</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">oobbuf</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">oobleft</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">dataleft</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>操作目标结构体，改结构体填充我们待操作的block的那个page的多少偏移的数据databuf/oobbuf</p>
+<ul class="simple">
+<li><p>block：待操作块</p></li>
+<li><p>page：待操作页</p></li>
+<li><p>pageoff：操作偏移</p></li>
+<li><p>ooblen：操作oob长度</p></li>
+<li><p>datalen：操作数据长度</p></li>
+<li><p>databuf：操作目标数据</p></li>
+<li><p>oobbuf：操作目标oob</p></li>
+</ul>
+</section>
+<section id="ubi-ec-hdr">
+<span id="id37"></span><h4>ubi_ec_hdr<a class="headerlink" href="#ubi-ec-hdr" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">ubi_ec_hdr</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">magic</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">version</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">padding1</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be64</span><span class="w">  </span><span class="n">ec</span><span class="p">;</span><span class="w"> </span><span class="cm">/* Warning: the current limit is 31-bit anyway! */</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">vid_hdr_offset</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">data_offset</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">image_seq</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">padding2</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">hdr_crc</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">__packed</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>&#64;magic:</strong> erase counter header magic number (%UBI_EC_HDR_MAGIC)</p>
+<p><strong>&#64;version:</strong> version of UBI implementation which is supposed to accept this UBI image</p>
+<p><strong>&#64;padding1:</strong> reserved for future, zeroes</p>
+<p><strong>&#64;ec:</strong> the erase counter</p>
+<p><strong>&#64;vid_hdr_offset:</strong> where the VID header starts</p>
+<p><strong>&#64;data_offset:</strong> where the user data start</p>
+<p><strong>&#64;image_seq:</strong> image sequence number</p>
+<p><strong>&#64;padding2:</strong> reserved for future, zeroes</p>
+<p><strong>&#64;hdr_crc:</strong> erase counter header CRC checksum</p>
+<p>EC: Erase Count，记录块的擦除次数，在ubiattach的时候指定一个mtd，如果PEB上没有EC，则用平均的EC值，写入EC值只有在擦除的时候才会增加1</p>
+</section>
+<section id="ubi-vid-hdr">
+<span id="id38"></span><h4>ubi_vid_hdr<a class="headerlink" href="#ubi-vid-hdr" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">ubi_vid_hdr</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">magic</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">version</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">vol_type</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">copy_flag</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">compat</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">vol_id</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">lnum</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">padding1</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">data_size</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">used_ebs</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">data_pad</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">data_crc</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">padding2</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be64</span><span class="w">  </span><span class="n">sqnum</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">__u8</span><span class="w">    </span><span class="n">padding3</span><span class="p">[</span><span class="mi">12</span><span class="p">];</span><span class="w"></span>
+<span class="w">        </span><span class="n">__be32</span><span class="w">  </span><span class="n">hdr_crc</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">__packed</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>&#64;magic:</strong> volume identifier header magic number (%UBI_VID_HDR_MAGIC)</p>
+<p><strong>&#64;version:</strong> UBI implementation version which is supposed to accept this UBI image (%UBI_VERSION)</p>
+<p><strong>&#64;vol_type:</strong> volume type (%UBI_VID_DYNAMIC or %UBI_VID_STATIC)</p>
+<p><strong>&#64;copy_flag:</strong> if this logical eraseblock was copied from another physical eraseblock (for wear-leveling reasons)</p>
+<p><strong>&#64;compat:</strong> compatibility of this volume(%0, %UBI_COMPAT_DELETE, %UBI_COMPAT_IGNORE, %UBI_COMPAT_PRESERVE, or %UBI_COMPAT_REJECT）</p>
+<p><strong>&#64;vol_id:</strong> ID of this volume</p>
+<p><strong>&#64;lnum:</strong> logical eraseblock number</p>
+<p><strong>&#64;padding1:</strong> reserved for future, zeroes</p>
+<p><strong>&#64;data_size:</strong> how many bytes of data this logical eraseblock contains</p>
+<p><strong>&#64;used_ebs:</strong> total number of used logical eraseblocks in this volume</p>
+<p><strong>&#64;data_pad:</strong> how many bytes at the end of this physical eraseblock are not used</p>
+<p><strong>&#64;data_crc:</strong> CRC checksum of the data stored in this logical eraseblock</p>
+<p><strong>&#64;padding2:</strong> reserved for future, zeroes</p>
+<p><strong>&#64;sqnum:</strong> sequence number</p>
+<p><strong>&#64;padding3:</strong> reserved for future, zeroes</p>
+<p><strong>&#64;hdr_crc:</strong> volume identifier header CRC checksum</p>
+<p><strong>参数说明</strong></p>
+<p><strong>&#64;sqnum</strong>是创建此VID头时的全局序列计数器的值。每次UBI写一个新的VID头到flash时，全局序列计数器都会增加，比如当它将一个逻辑的eraseblock映射到一个新的物理的eraseblock时。全局序列计数器是一个无符号64位整数，我们假设它永远不会溢出。&#64;sqnum(序列号)用于区分新旧版本的逻辑擦除块。</p>
+<p>有两种情况，可能有多个物理eraseblock对应同一个逻辑eraseblock，即在卷标识头中有相同的**&#64;vol_id<strong>和</strong>&#64;lnum**值。假设我们有一个逻辑的擦除块L，它被映射到物理的擦除块P。</p>
+<ol class="arabic simple">
+<li><p>因为UBI可以异步擦除物理上的擦除块，所以可能出现以下情况:L被异步擦除，所以P被安排擦除，然后L被写入，即。映射到另一个物理的擦除块P1，所以P1被写入，然后不干净的重启发生。结果-有两个物理的eraseblock P和P1对应同一个逻辑的eraseblock L。但是P1的序列号更大，所以UBI在连接flash时选择P1。</p></li>
+<li><p>UBI不时地将逻辑擦除块移动到其他物理擦除块，以达到损耗均衡的目的。例如，如果UBI将L从P移动到P1，在P被物理擦除之前会发生不干净的重启，有两个物理擦除块P和P1对应于L, UBI必须在flash连接时选择其中一个。<strong>&#64;sqnum</strong>字段表示哪个PEB是原始的(显然P的**&#64;sqnum**更低)和副本。但是选择具有更高序列号的物理擦除块是不够的，因为不干净的重新引导可能发生在复制过程的中间，因此P中的数据被损坏（P-&gt;P1没复制完）。仅仅选择序号较低的物理擦除块是不够的，因为那里的数据可能很旧(考虑在复制之后向P1添加更多数据的情况)。此外，不干净的重启可能发生在擦除P刚刚开始的时候，所以它会导致不稳定的P，“大部分”是OK的，但仍然有不稳定的情况。</p></li>
+</ol>
+<p>UBI使用**&#64;copy_flag<strong>字段表示这个逻辑擦除块是一个副本。UBI还计算数据的CRC，当数据被移动时，并将其存储在副本(P1)的</strong>&#64;data_crc<strong>字段。因此，当UBI需要从两个(P或P1)中选择一个物理擦除块时，会检查新块(P1)的</strong>&#64;copy_flag**。如果它被清除，情况就简单了，新的就会被选中。如果设置了该值，则检查副本(P1)的数据CRC。如果CRC校验和是正确的，这个物理擦除块被选中(P1)。否则，将选择较老的P。</p>
+<p>如果是静态卷，<strong>&#64;data_crc</strong>字段包含逻辑擦除块内容的CRC校验和。对于动态卷，它不包含CRC校验和规则。唯一的例外情况是，当物理擦除块的数据被磨损均衡子系统移动时，磨损均衡子系统计算数据CRC，并将其存储在**&#64;data_crc**字段中。</p>
+<p><strong>&#64;used_ebs</strong>字段仅用于静态卷，它表示该卷的数据需要多少个擦除块。对于动态卷，这个字段不被使用并且总是包含0。</p>
+<p><strong>&#64;data_pad</strong>在创建卷时使用对齐参数计算。因此，&#64;data_pad字段有效地减少了该卷的逻辑擦除块的大小。当一个人在UBI卷上使用面向块的软件(比如，cramfs)时，这是非常方便的。</p>
+<p><strong>LEB与PEB</strong></p>
+<p>MULTIPLANE方案，data区域为504个扇区，非MULTIPLANE方案，data区域为248个扇区</p>
+<p><img alt="PEB-LEB" src="../../../_images/PEB-LEB.png" /></p>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>关键接口说明<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<section id="mtd">
+<span id="id41"></span><h4>MTD层接口<a class="headerlink" href="#mtd" title="此标题的永久链接"></a></h4>
+<section id="aw-spinand-erase">
+<span id="id42"></span><h5>aw_spinand_erase<a class="headerlink" href="#aw-spinand-erase" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_erase</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">erase_info</span><span class="w"> </span><span class="o">*</span><span class="n">instr</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**mtd erase interface</p>
+<p><strong>&#64;mtd：</strong> MTD device structure</p>
+<p><strong>&#64;instr：</strong> erase operation descrition structure</p>
+<p>**return：**success return 0， fail return fail code</p>
+</section>
+<section id="aw-spinand-read">
+<span id="id43"></span><h5>aw_spinand_read<a class="headerlink" href="#aw-spinand-read" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_read</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">retlen</span><span class="p">,</span><span class="w"> </span><span class="n">u_char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**mtd read interface</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;from：</strong> offset to read from MTD device</p>
+<p><strong>&#64;len：</strong> data len</p>
+<p><strong>&#64;retlen：</strong> had read data len</p>
+<p><strong>&#64;buf：</strong> data buffer</p>
+<p>**return：**success return max_bitflips， fail return fail code</p>
+</section>
+<section id="aw-spinand-read-oob">
+<span id="id44"></span><h5>aw_spinand_read_oob<a class="headerlink" href="#aw-spinand-read-oob" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_read_oob</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_oob_ops</span><span class="w"> </span><span class="o">*</span><span class="n">ops</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**mtd read data with oob</p>
+<p><strong>&#64;mtd：</strong> MTD device structure</p>
+<p><strong>&#64;ops：</strong> oob eperation descrition structure</p>
+<p>**return：**success return max_bitflips， fail return fail code</p>
+</section>
+<section id="aw-spinand-write">
+<span id="id45"></span><h5>aw_spinand_write<a class="headerlink" href="#aw-spinand-write" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_write</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">retlen</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">u_char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**mtd write data interface</p>
+<p><strong>&#64;to：</strong> offset to MTD device</p>
+<p><strong>&#64;len：</strong> want write data len</p>
+<p>**&#64;retlen：**return the writen len</p>
+<p><strong>&#64;buf：</strong> data buffer</p>
+<p><strong>return：</strong> success return 0, fail return code fail</p>
+</section>
+<section id="aw-spinand-write-oob">
+<span id="id46"></span><h5>aw_spinand_write_oob<a class="headerlink" href="#aw-spinand-write-oob" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_write_oob</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_oob_ops</span><span class="w"> </span><span class="o">*</span><span class="n">ops</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**write data with oob</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p>**&#64;to：**offset to MTD device</p>
+<p>**&#64;ops：**oob operation descrition structure</p>
+<p><strong>return：</strong> success return 0, fail return code fail</p>
+</section>
+<section id="aw-spinand-block-isbad">
+<span id="id47"></span><h5>aw_spinand_block_isbad<a class="headerlink" href="#aw-spinand-block-isbad" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_block_isbad</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">ofs</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**check block is badblock or not</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;ofs:</strong> offset the mtd device start (align to simu block size)</p>
+<p><strong>return：</strong> true if the block is bad, or false if the block is good</p>
+</section>
+<section id="aw-spinand-block-markbad">
+<span id="id48"></span><h5>aw_spinand_block_markbad<a class="headerlink" href="#aw-spinand-block-markbad" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_block_markbad</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">ofs</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**mark block at the given offset as bad block</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;ofs：</strong> offset the mtd device start</p>
+<p>**return：**success to mark return 0, or fail return fail code.</p>
+</section>
+</section>
+<section id="id49">
+<span id="id50"></span><h4>物理层接口<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h4>
+<section id="aw-spinand-chip-read-single-page">
+<span id="id51"></span><h5>aw_spinand_chip_read_single_page<a class="headerlink" href="#aw-spinand-chip-read-single-page" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_chip_read_single_page</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip</span><span class="w"> </span><span class="o">*</span><span class="n">chip</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_request</span><span class="w"> </span><span class="o">*</span><span class="n">req</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**Read physics on a page</p>
+<p>**&#64;chip：**See 3.3.2</p>
+<p><strong>&#64;req：</strong> See 3.3.3</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="aw-spinand-chip-write-single-page">
+<span id="id52"></span><h5>aw_spinand_chip_write_single_page<a class="headerlink" href="#aw-spinand-chip-write-single-page" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_chip_write_single_page</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip</span><span class="w"> </span><span class="o">*</span><span class="n">chip</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_request</span><span class="w"> </span><span class="o">*</span><span class="n">req</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Write physics on a page</p>
+<p>**&#64;chip：**See 3.3.2</p>
+<p><strong>&#64;req：</strong> See 3.3.3</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="aw-spinand-chip-erase-single-block">
+<span id="id53"></span><h5>aw_spinand_chip_erase_single_block<a class="headerlink" href="#aw-spinand-chip-erase-single-block" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_chip_erase_single_block</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip</span><span class="w"> </span><span class="o">*</span><span class="n">chip</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_request</span><span class="w"> </span><span class="o">*</span><span class="n">req</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Erase physics on a block</p>
+<p>**&#64;chip：**See 3.3.2</p>
+<p><strong>&#64;req：</strong> See 3.3.3</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="aw-spinand-chip-isbad-single-block">
+<span id="id54"></span><h5>aw_spinand_chip_isbad_single_block<a class="headerlink" href="#aw-spinand-chip-isbad-single-block" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_chip_isbad_single_block</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip</span><span class="w"> </span><span class="o">*</span><span class="n">chip</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_request</span><span class="w"> </span><span class="o">*</span><span class="n">req</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Set to bad block</p>
+<p>**&#64;chip：**See 3.3.2</p>
+<p><strong>&#64;req：</strong> See 3.3.3</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="aw-spinand-chip-markbad-single-block">
+<span id="id55"></span><h5>aw_spinand_chip_markbad_single_block<a class="headerlink" href="#aw-spinand-chip-markbad-single-block" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">aw_spinand_chip_markbad_single_block</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip</span><span class="w"> </span><span class="o">*</span><span class="n">chip</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="k">struct</span><span class="w"> </span><span class="nc">aw_spinand_chip_request</span><span class="w"> </span><span class="o">*</span><span class="n">req</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Set to bad block</p>
+<p>**&#64;chip：**See 3.3.2</p>
+<p><strong>&#64;req：</strong> See 3.3.3</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+</section>
+<section id="id56">
+<span id="id57"></span><h4>Uboot应用接口<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h4>
+<section id="sunxi-flash-nand-probe">
+<span id="id58"></span><h5>sunxi_flash_nand_probe<a class="headerlink" href="#sunxi-flash-nand-probe" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_probe</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**MTD layer and SPINAND || RAWNAND initialization，Set the storage type。</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-init">
+<span id="id59"></span><h5>sunxi_flash_nand_init<a class="headerlink" href="#sunxi-flash-nand-init" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_init</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">boot_mode</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">res</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**MTD layer and SPINAND || RAWNAND initialization。</p>
+<p>**boot_mode：**Working mode</p>
+<p>**res：**The default is 0</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-exit">
+<span id="id60"></span><h5>sunxi_flash_nand_exit<a class="headerlink" href="#sunxi-flash-nand-exit" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">spinand_mtd_exit</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Release registration is a resource for applications.</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-write">
+<span id="id61"></span><h5>sunxi_flash_nand_write<a class="headerlink" href="#sunxi-flash-nand-write" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_write</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">start_block</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">nblock</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd write data interface.</p>
+<p>**start_block：**want write start block</p>
+<p>**nblock：**want write block count</p>
+<p>**buffer：**data buffer</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-read">
+<span id="id62"></span><h5>sunxi_flash_nand_read<a class="headerlink" href="#sunxi-flash-nand-read" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_read</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">start_block</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">nblock</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd readdata interface.</p>
+<p>**start_block：**want read start block</p>
+<p>**nblock：**want read block count</p>
+<p>**buffer：**data buffer</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-erase">
+<span id="id63"></span><h5>sunxi_flash_nand_erase<a class="headerlink" href="#sunxi-flash-nand-erase" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_erase</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">erase</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">mbr_buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**erase boot || partition data.</p>
+<p>**erase：**erase flag</p>
+<p>**buffer：**The default is NULL</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-force-erase">
+<span id="id64"></span><h5>sunxi_flash_nand_force_erase<a class="headerlink" href="#sunxi-flash-nand-force-erase" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">spinand_mtd_force_erase</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**erase boot &amp; partition data.</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-flush">
+<span id="id65"></span><h5>sunxi_flash_nand_flush<a class="headerlink" href="#sunxi-flash-nand-flush" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">ubi_nand_flush</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Flush physical cache data to flash.</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-download-spl">
+<span id="id66"></span><h5>sunxi_flash_nand_download_spl<a class="headerlink" href="#sunxi-flash-nand-download-spl" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_download_spl</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ext</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**write boot0.</p>
+<p>**buf：**boot0 data buffer</p>
+<p>**len：**boot0 data len</p>
+<p>**ext：**storage type</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-nand-download-toc">
+<span id="id67"></span><h5>sunxi_flash_nand_download_toc<a class="headerlink" href="#sunxi-flash-nand-download-toc" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_nand_download_toc</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w">  </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ext</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**write uboot.</p>
+<p>**buf：**uboot data buffer</p>
+<p>**len：**uboot data len</p>
+<p>**ext：**storage type</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+</section>
+</section>
+</section>
+<section id="id68">
+<span id="id69"></span><h2>功能开发<a class="headerlink" href="#id68" title="此标题的永久链接"></a></h2>
+<p><strong>在ubi卷上模拟mtdblock设备，挂载块设备文件系统</strong></p>
+<ol class="arabic simple">
+<li><p>在sys_partition*.fex中添加分区（大小要求对齐到504扇区）；</p></li>
+<li><p>在内核配置中打开CONFIG_MTD_BLOCK、CONFIG_MTD_UBI_GLUEBI；</p></li>
+<li><p>编译、打包、烧录固件；</p></li>
+<li><p>对应的块设备为/dev/mtdblock* ，具体序号可以从后往前对应sys_partition*.fex文件中的分区</p></li>
+<li><p>如果sys_partition*.fex中没有指定downloadfile，挂载前需要格式化：mkfs.vfat /dev/mtdblock12</p></li>
+<li><p>挂载分区：mkdir /mnt/test1 &amp; mount -t vfat /dev/mtd12 /mnt/test1；</p></li>
+</ol>
+<section id="id70">
+<span id="id71"></span><h3>功能概述<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h3>
+<p>主要介绍boot、内核态、用户态访问flash时的流程说明。</p>
+</section>
+<section id="id72">
+<span id="id73"></span><h3>开发流程<a class="headerlink" href="#id72" title="此标题的永久链接"></a></h3>
+<section id="boot0">
+<span id="id74"></span><h4>BOOT0 读取数据<a class="headerlink" href="#boot0" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* 头文件依赖 */</span><span class="w"></span>
+<span class="cp">##include &lt;spinand_boot0.h&gt;</span>
+
+<span class="n">__s32</span><span class="w"> </span><span class="n">SpiNand_Read</span><span class="p">(</span><span class="n">__u32</span><span class="w"> </span><span class="n">sector_num</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">__u32</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>参数说明：</p>
+<p>**sector_num：**起始扇区，一个扇区等于512byte</p>
+<p>**buffer：**存放数据的缓存</p>
+<p>**N：**要读取的page数</p>
+</section>
+<section id="uboot-shell">
+<span id="id75"></span><h4>uboot shell使用<a class="headerlink" href="#uboot-shell" title="此标题的永久链接"></a></h4>
+<p>mem_addr：内存地址，0x40000000之后可以随便选取 如：0x45000000，0x46000000</p>
+<p>part_name：分区文件名，boot-resource、env、boot、rootfs</p>
+<p>size：可以省略，默认读取整个分区文件</p>
+<ol class="arabic">
+<li><p>sunxi_flash read  &lt;mem_addr&gt; &lt;part_name&gt; [size]   读取 flash 中的分区文件到内存中</p>
+<p>例：使用sunxi_flash read 命令将 boot 分区读入到 0x49000000中，然后使用 md 命令读取 0x49000000 中的内容。</p>
+<p><img alt="sunxi flash read" src="../../../_images/tupian42.png" /></p>
+<p>验证方法：</p>
+<ol class="arabic simple">
+<li><p>0x49000000读入前与读入后数据有没有发生变化</p></li>
+<li><p>在 <strong>out/pack_out</strong> 目录下找到对应的分区文件，使用 <strong>hexdump -Cv boot.fex -n 500</strong>命令输出分区文件的数据，对比一致即读入成功。</p></li>
+</ol>
+</li>
+</ol>
+<p><img alt="hexdump" src="../../../_images/tupian43.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>sunxi_flash write &lt;mem_addr&gt; &lt;part_name&gt; [size]   将内存中的数据，写入到分区中</p></li>
+</ol>
+<p>​		例：</p>
+<p>​			1）使用 mm 命令修改内存内容</p>
+<p><img alt="mm - md" src="../../../_images/tupian44.png" /></p>
+<p>​		2）使用 sunxi_flash write 0x44000000 env 将内存中的数据写入 env 分区</p>
+<p><img alt="sunxi flash write" src="../../../_images/tupian45.png" /></p>
+<p>​		3）重新将 env 分区读入内存中，对比一致表示写入成功</p>
+<p><img alt="sunxi flash read2" src="../../../_images/tupian46.png" /></p>
+</section>
+<section id="id76">
+<span id="id77"></span><h4>内核态访问flash<a class="headerlink" href="#id76" title="此标题的永久链接"></a></h4>
+<p><strong>代码示例</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* 头文件依赖 */</span><span class="w"></span>
+<span class="cp">##include &lt;linux/fs.h&gt;</span>
+<span class="cp">##include &lt;linux/uaccess.h&gt;</span>
+
+<span class="kt">char</span><span class="w"> </span><span class="n">part_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;/dev/ubo0_0&quot;</span><span class="p">;</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">file</span><span class="w"> </span><span class="o">*</span><span class="n">fp</span><span class="p">;</span><span class="w"></span>
+<span class="n">mm_segment_t</span><span class="w"> </span><span class="n">fs</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">fp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">filp_open</span><span class="p">(</span><span class="n">part_name</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="n">_RDONLT</span><span class="p">,</span><span class="w"> </span><span class="mo">0444</span><span class="p">);</span><span class="w"></span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">IS_ERR</span><span class="p">(</span><span class="n">fp</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printk</span><span class="p">(</span><span class="s">&quot;open %s error</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">part_name</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="n">fs</span><span class="w"> </span><span class="o">=</span><span class="n">get_fs</span><span class="p">();</span><span class="w"></span>
+<span class="n">set_fs</span><span class="p">(</span><span class="n">KERNEL_DS</span><span class="p">);</span><span class="w"></span>
+
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vfs_read</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">);</span><span class="w"></span>
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vfs_write</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">);</span><span class="w"></span>
+
+<span class="n">filp_close</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span><span class="w"></span>
+<span class="n">set_fs</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>下面注意说明一下vfs_write接口</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">vfs_write</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">file</span><span class="w"> </span><span class="o">*</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="o">*</span><span class="n">pos</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**file：**传入filp_open的返回值</p>
+<p>**buf：**要写入的数据buf</p>
+<p>**count：**要写入的数据大小，byte为单位</p>
+<p>**pos：**要写入的数据偏移，byte为单位</p>
+</section>
+<section id="id78">
+<span id="id79"></span><h4>用户态访问flash<a class="headerlink" href="#id78" title="此标题的永久链接"></a></h4>
+<p><strong>代码示例</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;stdio.h&gt;</span>
+<span class="cp">##include &lt;fcntl.h&gt;</span>
+<span class="cp">##include &lt;unistd.h&gt;</span>
+<span class="cp">##include &lt;string.h&gt;</span>
+<span class="cp">##include &lt;sys/ioctl.h&gt;</span>
+<span class="cp">##include &lt;linux/mtd/mtd-user.h&gt;</span>
+
+<span class="cp">##define DEVICE &quot;/dev/mtdblock0&quot; </span><span class="c1">// 替换为实际的 mtdblock 设备节点</span>
+<span class="cp">##define BUFFER_SIZE 4096</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="n">BUFFER_SIZE</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 打开 mtdblock 设备</span>
+<span class="w">    </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fd</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">&quot;Failed to open mtdblock device&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 读取数据</span>
+<span class="w">    </span><span class="kt">ssize_t</span><span class="w"> </span><span class="n">bytes_read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">BUFFER_SIZE</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes_read</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">&quot;Failed to read from mtdblock device&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Read %zd bytes from %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_read</span><span class="p">,</span><span class="w"> </span><span class="n">DEVICE</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 打印读取的数据</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">ssize_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">bytes_read</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;%02x &quot;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="p">)</span><span class="n">buffer</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 写入数据</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">data_to_write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Hello MTD!&quot;</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kt">ssize_t</span><span class="w"> </span><span class="n">bytes_written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">data_to_write</span><span class="p">,</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">data_to_write</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes_written</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">&quot;Failed to write to mtdblock device&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Wrote %zd bytes to %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_written</span><span class="p">,</span><span class="w"> </span><span class="n">DEVICE</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 关闭设备</span>
+<span class="w">    </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>参数介绍</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DEVICE</span></code></strong>: 设备节点的路径，例如 <code class="docutils literal notranslate"><span class="pre">/dev/mtdblock0</span></code>。根据系统中的实际设备进行修改。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">open()</span></code></strong>: 用于打开设备文件。参数 <code class="docutils literal notranslate"><span class="pre">O_RDWR</span></code> 表示以读写方式打开设备。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">read(fd,</span> <span class="pre">buffer,</span> <span class="pre">BUFFER_SIZE)</span></code></strong>:</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">fd</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">open()</span></code> 返回的文件描述符。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">buffer</span></code></strong>: 存储读取数据的缓冲区。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BUFFER_SIZE</span></code></strong>: 要读取的字节数。</p></li>
+</ul>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">write(fd,</span> <span class="pre">data_to_write,</span> <span class="pre">strlen(data_to_write))</span></code></strong>:</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">fd</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">open()</span></code> 返回的文件描述符。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">data_to_write</span></code></strong>: 要写入的数据。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">strlen(data_to_write)</span></code></strong>: 要写入的字节数。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="ubimtdblock">
+<span id="id80"></span><h4>在ubi卷上模拟mtdblock设备，挂载块设备文件系统<a class="headerlink" href="#ubimtdblock" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>在sys_partition*.fex中添加分区（大小要求对齐到504扇区）；</p></li>
+<li><p>在内核配置中打开CONFIG_MTD_BLOCK、CONFIG_MTD_UBI_GLUEBI；</p></li>
+<li><p>编译、打包、烧录固件；</p></li>
+<li><p>对应的块设备为/dev/mtdblock* ，具体序号可以从后往前对应sys_partition*.fex文件中的分区</p></li>
+<li><p>如果sys_partition*.fex中没有指定downloadfile，挂载前需要格式化：mkfs.vfat /dev/mtdblock12</p></li>
+<li><p>挂载分区：mkdir /mnt/test1 &amp; mount -t vfat /dev/mtd12 /mnt/test1；</p></li>
+</ol>
+</section>
+</section>
+<section id="id81">
+<span id="id82"></span><h3>注意事项<a class="headerlink" href="#id81" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>设备节点</strong>: 确保使用正确的设备节点路径，设备节点可能因系统配置而异。</p></li>
+<li><p><strong>权限</strong>: 确保你有足够的权限访问 <code class="docutils literal notranslate"><span class="pre">mtdblock</span></code> 设备，通常需要 root 权限。</p></li>
+<li><p><strong>数据对齐</strong>: MTD 设备的读写通常需要特定的对齐，具体取决于硬件特性。</p></li>
+<li><p><strong>数据持久性</strong>: 在写入数据之前，了解设备的擦除块和页面大小，以避免损坏数据。</p></li>
+<li><p><strong>错误处理</strong>: 在实际应用中，建议在每个系统调用后添加错误处理代码，以处理可能的失败情况。</p></li>
+</ol>
+</section>
+</section>
+<section id="id83">
+<span id="id84"></span><h2>日志分析<a class="headerlink" href="#id83" title="此标题的永久链接"></a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span> sunxi:sunxi-spinand:<span class="o">[</span>INFO<span class="o">]</span>: AW SPINand MTD Layer Version: <span class="m">2</span>.7 <span class="m">20240110</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: AW SPINand Phy Layer Version: <span class="m">1</span>.13 <span class="m">20231109</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: detect munufacture from id table: GD
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: detect spinand id: ffffd1c8 ffffffff
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">==========</span> arch <span class="nv">info</span> <span class="o">==========</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: Model:               GD5F1GQ4UBYIG
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: Munufacture:         GD
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: DieCntPerChip:       <span class="m">1</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: BlkCntPerDie:        <span class="m">1024</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: PageCntPerBlk:       <span class="m">64</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: SectCntPerPage:      <span class="m">4</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: OobSizePerPage:      <span class="m">64</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: BadBlockFlag:        0x0
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: OperationOpt:        0x7
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: MaxEraseTimes:       <span class="m">50000</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: EccFlag:             0x1
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: EccType:             <span class="m">10</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: EccProtectedType:    <span class="m">4</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">========================================</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>:
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">==========</span> physical <span class="nv">info</span> <span class="o">==========</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: TotalSize:    <span class="m">128</span> M
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: SectorSize:   <span class="m">512</span> B
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: PageSize:     <span class="m">2</span> K
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: BlockSize:    <span class="m">128</span> K
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: OOBSize:      <span class="m">64</span> B
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">========================================</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>:
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">==========</span> logical <span class="nv">info</span> <span class="o">==========</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: TotalSize:    <span class="m">128</span> M
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: SectorSize:   <span class="m">512</span> B
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: PageSize:     <span class="m">2</span> K
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: BlockSize:    <span class="m">128</span> K
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: OOBSize:      <span class="m">64</span> B
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">========================================</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: block lock register: 0x00
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: feature register: 0x11
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: sunxi physic nand init end
+ Creating <span class="m">4</span> MTD partitions on <span class="s2">&quot;nand&quot;</span>:
+ 0x000000000000-0x000000100000 : <span class="s2">&quot;boot0&quot;</span>
+ 0x000000100000-0x000000500000 : <span class="s2">&quot;uboot&quot;</span>
+ 0x000000500000-0x000000600000 : <span class="s2">&quot;secure_storage&quot;</span>
+ 0x000000600000-0x000008000000 : <span class="s2">&quot;sys&quot;</span>
+ sunxi:sunxi-spinand-phy:<span class="o">[</span>INFO<span class="o">]</span>: phy blk <span class="m">1023</span> is bad
+ sunxi:sunxi-spinand:<span class="o">[</span>INFO<span class="o">]</span>: not find boot_param <span class="k">in</span> flash
+ sunxi:sunxi-spinand:<span class="o">[</span>INFO<span class="o">]</span>: Try sample param is sample mode:1 right_delay:35
+ ......
+ ubi0: attaching mtd3
+ ubi0: scanning is finished
+ ubi0: attached mtd3 <span class="o">(</span>name <span class="s2">&quot;sys&quot;</span>, size <span class="m">122</span> MiB<span class="o">)</span>
+ ubi0: PEB size: <span class="m">131072</span> bytes <span class="o">(</span><span class="m">128</span> KiB<span class="o">)</span>, LEB size: <span class="m">126976</span> bytes
+ ubi0: min./max. I/O unit sizes: <span class="m">2048</span>/2048, sub-page size <span class="m">2048</span>
+ ubi0: VID header offset: <span class="m">2048</span> <span class="o">(</span>aligned <span class="m">2048</span><span class="o">)</span>, data offset: <span class="m">4096</span>
+ ubi0: good PEBs: <span class="m">975</span>, bad PEBs: <span class="m">1</span>, corrupted PEBs: <span class="m">0</span>
+ ubi0: user volume: <span class="m">9</span>, internal volumes: <span class="m">1</span>, max. volumes count: <span class="m">128</span>
+ ubi0: max/mean erase counter: <span class="m">2</span>/1, WL threshold: <span class="m">4096</span>, image sequence number: <span class="m">0</span>
+ ubi0: available PEBs: <span class="m">12</span>, total reserved PEBs: <span class="m">963</span>, PEBs reserved <span class="k">for</span> bad PEB handling: <span class="m">19</span>
+ ubi0: background thread <span class="s2">&quot;ubi_bgt0d&quot;</span> started, PID <span class="m">268</span>
+ ubi: mtd3 is already attached to ubi0
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Model</span></code>：flash型号</p>
+<p><code class="docutils literal notranslate"><span class="pre">Munufacture</span></code>:         厂家型号</p>
+<p><code class="docutils literal notranslate"><span class="pre">DieCntPerChip</span></code>：每个芯片有多少个die</p>
+<p><code class="docutils literal notranslate"><span class="pre">BlkCntPerDie</span></code>：每个die有多少个block</p>
+<p><code class="docutils literal notranslate"><span class="pre">PageCntPerBlk</span></code>：每个block有多少个page</p>
+<p><code class="docutils literal notranslate"><span class="pre">SectCntPerPage</span></code>：每个page有多少个扇区</p>
+<p><code class="docutils literal notranslate"><span class="pre">OobSizePerPage</span></code>：每个page oob区域大小</p>
+<p><code class="docutils literal notranslate"><span class="pre">MaxEraseTimes</span></code>：最大擦除次数</p>
+<p><code class="docutils literal notranslate"><span class="pre">TotalSize</span></code>：flash size</p>
+<p><code class="docutils literal notranslate"><span class="pre">SectorSize</span></code>：每个扇区大小</p>
+<p><code class="docutils literal notranslate"><span class="pre">PageSize</span></code>：页大小</p>
+<p><code class="docutils literal notranslate"><span class="pre">BlockSize</span></code>：块大小</p>
+<p><code class="docutils literal notranslate"><span class="pre">phy</span> <span class="pre">blk</span> <span class="pre">1023</span> <span class="pre">is</span> <span class="pre">bad</span></code>：1023为坏块</p>
+<p><code class="docutils literal notranslate"><span class="pre">sample</span> <span class="pre">mode:1</span> <span class="pre">right_delay:35</span></code>：代码spi控制器的采样模式，由于电路的传输延时和nor设备接受命令后的响应延时，我们在读取数据时，发送完成命令后，需要delay一段时间，再发送clock进行数据读出，确保数据的准确性，启动对应的采样模式（sample_mode）和采样延时（sample_delay），要烧写时try出来，然后启动更新到设备树的。</p>
+<p><code class="docutils literal notranslate"><span class="pre">4</span> <span class="pre">sunxipart</span> <span class="pre">partitions</span></code>：一个4个mtd分区，对应的起始地址、结束地址和分区名字</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="n">起始地址</span>        <span class="n">结束地址</span>        <span class="n">分区名</span>
+ <span class="mh">0x000000000000</span><span class="o">-</span><span class="mh">0x000000100000</span> <span class="p">:</span> <span class="s2">&quot;boot0&quot;</span>
+ <span class="mh">0x000000100000</span><span class="o">-</span><span class="mh">0x000000500000</span> <span class="p">:</span> <span class="s2">&quot;uboot&quot;</span>
+ <span class="mh">0x000000500000</span><span class="o">-</span><span class="mh">0x000000600000</span> <span class="p">:</span> <span class="s2">&quot;secure_storage&quot;</span>
+ <span class="mh">0x000000600000</span><span class="o">-</span><span class="mh">0x000008000000</span> <span class="p">:</span> <span class="s2">&quot;sys&quot;</span>
+</pre></div>
+</div>
+</section>
+<section id="id85">
+<span id="id86"></span><h2>调试方法<a class="headerlink" href="#id85" title="此标题的永久链接"></a></h2>
+<p>挂载debug调试节点</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mount</span> <span class="o">-</span><span class="n">t</span> <span class="n">debugfs</span> <span class="n">none</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span>
+</pre></div>
+</div>
+<p>查看spinand工作频率</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">freq</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">spinand</span><span class="o">/</span><span class="n">param</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">spinand</span><span class="o">/</span><span class="n">status</span>
+<span class="mi">100000000</span>   <span class="o">//</span><span class="mi">100</span><span class="n">M</span>
+</pre></div>
+</div>
+<p>查看spinand工作模式</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">mode</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">spinand</span><span class="o">/</span><span class="n">param</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">spinand</span><span class="o">/</span><span class="n">status</span>
+<span class="n">QUAD</span>      <span class="o">//</span><span class="mi">4</span><span class="n">线</span>
+</pre></div>
+</div>
+<p>查看spinand flash相关信息</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">info</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">spinand</span><span class="o">/</span><span class="n">param</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">spinand</span><span class="o">/</span><span class="n">status</span>
+
+<span class="o">==========</span> <span class="n">arch</span> <span class="n">info</span> <span class="o">==========</span>
+<span class="n">Model</span><span class="p">:</span>               <span class="n">GD5F1GQ4UBYIG</span>
+<span class="n">DieCntPerChip</span><span class="p">:</span>       <span class="mi">1</span>
+<span class="n">BlkCntPerDie</span><span class="p">:</span>        <span class="mi">1024</span>
+<span class="n">PageCntPerBlk</span><span class="p">:</span>       <span class="mi">64</span>
+<span class="n">SectCntPerPage</span><span class="p">:</span>      <span class="mi">4</span>
+<span class="n">OobSizePerPage</span><span class="p">:</span>      <span class="mi">64</span>
+<span class="n">BadBlockFlag</span><span class="p">:</span>        <span class="mh">0x0</span>
+<span class="n">OperationOpt</span><span class="p">:</span>        <span class="mh">0x7</span>
+<span class="n">MaxEraseTimes</span><span class="p">:</span>       <span class="mi">50000</span>
+<span class="n">EccFlag</span><span class="p">:</span>             <span class="mh">0x1</span>
+<span class="n">EccType</span><span class="p">:</span>             <span class="mi">10</span>
+<span class="n">EccProtectedType</span><span class="p">:</span>    <span class="mi">4</span>
+<span class="o">===============================</span>
+</pre></div>
+</div>
+</section>
+<section id="faq">
+<span id="id87"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="dram">
+<span id="id88"></span><h3>dram全盘扫描<a class="headerlink" href="#dram" title="此标题的永久链接"></a></h3>
+<p>使用DragonHD工具全盘扫描dram，排查是否为dram稳定性问题。</p>
+<p><img alt="DragonHD tool" src="../../../_images/wps36.jpg" /></p>
+<p><img alt="DragonHD tool" src="../../../_images/wps35.jpg" /></p>
+</section>
+<section id="id89">
+<span id="id90"></span><h3>启动失败<a class="headerlink" href="#id89" title="此标题的永久链接"></a></h3>
+<p>根据启动阶段划分启动失败场景：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>1.Brom启动boot0失败: 罕见，boot0烧写的有问题
+2.boot0读uboot失败：比较少见，建议做dram全盘扫描实验
+3.uboot启动失败
+	* uboot nand驱动初始化失败
+    * uboot加载、校验kernel, env等逻辑分区失败
+4.kernel启动失败
+    * kernel启动时异常崩溃
+    * kernel挂载文件系统异常
+</pre></div>
+</div>
+<section id="bromboot0">
+<span id="id91"></span><h4>brom启动boot0失败<a class="headerlink" href="#bromboot0" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>现象：串口无boot0运行标志打印”HELLO! SBOOT is starting!”或 “HELLO! BOOT0 is starting”</p></li>
+<li><p>建议：</p>
+<ol class="arabic simple">
+<li><p>做dram全盘扫描实验，排除烧写时dram稳定性问题</p></li>
+<li><p>请FAE检查boot_select配置</p></li>
+<li><p>有可能是boot0大小过大，做裁剪boot0大小实验</p></li>
+<li><p>若仍无法定位，交由全志工程师分析处理</p></li>
+</ol>
+</li>
+</ul>
+</section>
+<section id="boot0uboot">
+<span id="id92"></span><h4>boot0读uboot失败<a class="headerlink" href="#boot0uboot" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>现象：串口出现打印“Can’t find a good Boot1 copy in nand.” 或 “Can’t find a good Boot1 copy in spi nand.”</p></li>
+<li><p>建议：做dram全盘扫描实验，排除dram稳定性问题，若仍无法定位，交由全志工程师分析处理。</p></li>
+</ul>
+</section>
+</section>
+<section id="ubifs-scanning">
+<span id="id93"></span><h3>Ubifs scanning时间过长<a class="headerlink" href="#ubifs-scanning" title="此标题的永久链接"></a></h3>
+<p>​	1、优先考虑spi 的工作频率，工作线宽，cpu的频率，通过指令测试读性能是否正常。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>##time dd if=/dev/mtd3 of=/dev/null bs=4096 count=10240
+命令分析：
+    time：		 命令常用于测量一个命令的运行时间。
+	dd：			 用指定大小的块拷贝一个文件，并在拷贝的同时进行指定的转换。
+	if=文件名：    输入文件名，缺省为标准输入。即指定源文件。&lt; if=input file &gt;
+	/dev/mtd3：	 物理分区，根据你实际使用情况选择，对它的读取会产生IO
+	of=文件名：	   输出文件名，缺省为标准输出。即指定目的文件。&lt; of=output file &gt;
+	/dev/null：   是一个伪设备，相当于回收站，of到该设备不会产生IO（也可以指定存在的文件，但会产生IO）
+	bs=bytes：    同时设置读入/输出的块大小为bytes个字节。
+	count=blocks：仅拷贝blocks个块，块大小等于ibs指定的字节数。
+</pre></div>
+</div>
+<p>​	2、检查内存适配器，导致attach较长的主要原因可能是是内存分配器的不同，我们内部默认配置是用slub，slob分配时容易引起内存碎片，导致性能问题。slub分配器是slab分配器的进化版。</p>
+<p>​	解决办法：改为用slub内存分配器，.config文件修改 CONFIG_SLUB=y</p>
+</section>
+<section id="id94">
+<span id="id95"></span><h3>Flash分区与使用说明大小不一致<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h3>
+<p><strong>问题描述：</strong></p>
+<ol class="arabic simple">
+<li><p>rootfs分区设置为96MB，按512扇区计算，size设置为196608，但是挂载后实际只有86.8MB。为什么变小了？计算有问题吗？怎么计算的？</p></li>
+<li><p>cat /proc/mtd 擦除块为什么是0x3F000，但是boot分区是0x40000</p></li>
+</ol>
+<p><img alt="分区信息" src="../../../_images/wps42.png" /></p>
+<p><strong>问题一：</strong></p>
+<p>df显示的是文件系统大小，文件系统本身需要额外的空间存储元数据，导致实际空间会比风区大小少。</p>
+<p>ubifs文件系统本身会占用一些空间来管理数据。3个LEB + 5%日志 + LPT (LPT消耗是动态，按分区比例的）大概会少了10%左右，有损耗是正常的，文件系统ubifs格式要求的。</p>
+<p><img alt="UBIFS数量类型及损耗说明" src="../../../_images/wps43.png" /></p>
+<p><strong>问题二：</strong></p>
+<p><strong>逻辑擦除块（LEB）与物料擦除块（PEB）</strong></p>
+<p><img alt="PEB-LEB" src="../../../_images/wps44.png" /></p>
+<p>mtd4 - 12 走的是UBI架构，所以擦除单位是LEB：0x3F000，mtd0 - 3的擦除单位是PEB：0x40000</p>
+</section>
+<section id="fat-mtdblock-sync">
+<span id="id96"></span><h3>fat 挂载在mtdblock设备上，sync数据没有写下<a class="headerlink" href="#fat-mtdblock-sync" title="此标题的永久链接"></a></h3>
+<p>问题描述：fat 挂载在mtdblock设备上，sync数据没有写下（sync后断电，重启后文件数据不存在）</p>
+<p>原因：</p>
+<p>​	1.sync不保证数据落盘</p>
+<p>​	2.可以使用fsync保证数据落盘s</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_SPINAND_UBI离线烧录_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_SPINOR_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

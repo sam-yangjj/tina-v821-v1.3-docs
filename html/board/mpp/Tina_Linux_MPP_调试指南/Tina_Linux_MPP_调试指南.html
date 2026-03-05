@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_MPP_调试指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_RT_MEDIA_开发指南" href="../Tina_Linux_RT_MEDIA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_RT_MEDIA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_MPP_Sample_使用说明" href="../Tina_Linux_MPP_Sample_%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/Tina_Linux_MPP_Sample_%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">board</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_SDK_使用指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_快速入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ/V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ.html">V821_Tina_Linux_方案FAQ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../WiFi_BT/index.html">WiFi_BT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../isp/index.html">isp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">mpp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_MPP_Sample_%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/Tina_Linux_MPP_Sample_%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.html">Tina_Linux_MPP_Sample_使用说明</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_MPP_调试指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">读者对象</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id7">简介</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mpp">MPP常用的调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#vi">VI 模块</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#venc">VENC 模块</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#isp">ISP 模块</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#mipi">MIPI 模块</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id14">MPP 打印开启方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id16">编码库打印等级调整</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id18">MPP平台打印等级调整</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id20">静态配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id22">动态配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id24">串口终端指令配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#app">app配置</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id27">MPP版本查询方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id29">编码库版本</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id31">ISP库版本</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_RT_MEDIA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_RT_MEDIA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_RT_MEDIA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%A4%9A%E5%AA%92%E4%BD%93MPP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%A4%9A%E5%AA%92%E4%BD%93MPP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_多媒体MPP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_DragonBoard%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_DragonBoard%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_DragonBoard测试_使用指南</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../other/index.html">other</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">board</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">mpp</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_MPP_调试指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux-mpp">
+<h1>Tina_Linux_MPP_调试指南<a class="headerlink" href="#tina-linux-mpp" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>概述<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>该文档主要介绍MPP常用的调试方法，以供开发人员进行调试。</p>
+<p><strong>当前仅支持Linux Tina SDK</strong>。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>读者对象<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>本文档（本指南）主要适用于以下人员：</p>
+<ul class="simple">
+<li><p>技术支持工程师</p></li>
+<li><p>软件开发工程师</p></li>
+</ul>
+</section>
+</section>
+<section id="id7">
+<span id="id8"></span><h2>简介<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h2>
+<p>本文档主要介绍mpp相关各调试节点的使用方法，包括调试信息参数说明和常见问题调试方法等。</p>
+</section>
+<section id="mpp">
+<span id="id9"></span><h2>MPP常用的调试方法<a class="headerlink" href="#mpp" title="此标题的永久链接"></a></h2>
+<section id="vi">
+<span id="id10"></span><h3>VI 模块<a class="headerlink" href="#vi" title="此标题的永久链接"></a></h3>
+<p>【调试信息】</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">vi</span>
+
+<span class="o">*****************************************************</span>
+<span class="n">VIN</span> <span class="n">hardware</span> <span class="n">feature</span> <span class="nb">list</span><span class="p">:</span>
+<span class="n">mcsi</span> <span class="mi">2</span><span class="p">,</span> <span class="n">ncsi</span> <span class="mi">1</span><span class="p">,</span> <span class="n">parser</span> <span class="mi">2</span><span class="p">,</span> <span class="n">isp</span> <span class="mi">1</span><span class="p">,</span> <span class="n">vipp</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dma</span> <span class="mi">2</span>
+<span class="n">CSI_VERSION</span><span class="p">:</span> <span class="n">CSI300_600</span><span class="p">,</span> <span class="n">ISP_VERSION</span><span class="p">:</span> <span class="n">ISP603_100</span>
+<span class="n">CSI_CLK</span><span class="p">:</span> <span class="mi">200000000</span><span class="p">,</span> <span class="n">ISP_CLK</span><span class="p">:</span> <span class="mi">0</span>
+<span class="o">*****************************************************</span>
+<span class="n">vi0</span><span class="p">:</span>
+<span class="n">gc1084_mipi</span> <span class="o">=&gt;</span> <span class="n">mipi0</span> <span class="o">=&gt;</span> <span class="n">csi0</span> <span class="o">=&gt;</span> <span class="n">isp0</span> <span class="o">=&gt;</span> <span class="n">vipp0</span>
+<span class="nb">input</span> <span class="o">=&gt;</span> <span class="n">hoff</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">voff</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="mi">1280</span><span class="p">,</span> <span class="n">h</span><span class="p">:</span> <span class="mi">720</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="n">GRBG10</span>
+<span class="n">output</span> <span class="o">=&gt;</span> <span class="n">width</span><span class="p">:</span> <span class="mi">1280</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="mi">720</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="n">LBC_1X</span>
+<span class="n">interface</span><span class="p">:</span> <span class="n">MIPI</span><span class="p">,</span> <span class="n">isp_mode</span><span class="p">:</span> <span class="n">NORMAL</span><span class="p">,</span> <span class="n">hflip</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">vflip</span><span class="p">:</span> <span class="mi">0</span>
+<span class="n">prs_in</span> <span class="o">=&gt;</span> <span class="n">x</span><span class="p">:</span> <span class="mi">1280</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="mi">720</span><span class="p">,</span> <span class="n">hb</span><span class="p">:</span> <span class="mi">2432</span><span class="p">,</span> <span class="n">hs</span><span class="p">:</span> <span class="mi">6451</span>
+<span class="n">bkuf</span> <span class="o">=&gt;</span> <span class="n">cnt</span><span class="p">:</span> <span class="mi">4</span> <span class="n">size</span><span class="p">:</span> <span class="mi">1429504</span> <span class="n">rest</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="n">work_mode</span><span class="p">:</span> <span class="n">online</span>
+<span class="n">frame</span> <span class="o">=&gt;</span> <span class="n">cnt</span><span class="p">:</span> <span class="mi">306</span><span class="p">,</span> <span class="n">lost_cnt</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span> <span class="n">error_cnt</span><span class="p">:</span> <span class="mi">0</span>
+<span class="n">internal</span> <span class="o">=&gt;</span> <span class="n">avg</span><span class="p">:</span> <span class="mi">34</span><span class="p">(</span><span class="n">ms</span><span class="p">),</span> <span class="nb">max</span><span class="p">:</span> <span class="mi">34</span><span class="p">(</span><span class="n">ms</span><span class="p">),</span> <span class="nb">min</span><span class="p">:</span> <span class="mi">33</span><span class="p">(</span><span class="n">ms</span><span class="p">)</span>
+<span class="n">CSI</span> <span class="n">Bandwidth</span><span class="p">:</span> <span class="mi">0</span>
+<span class="o">*****************************************************</span>
+<span class="n">vi4</span><span class="p">:</span>
+<span class="p">(</span><span class="n">efault</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">mipi0</span> <span class="o">=&gt;</span> <span class="n">csi0</span> <span class="o">=&gt;</span> <span class="n">isp0</span> <span class="o">=&gt;</span> <span class="n">vipp4</span>
+<span class="nb">input</span> <span class="o">=&gt;</span> <span class="n">hoff</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">voff</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">h</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="n">NULL</span>
+<span class="n">output</span> <span class="o">=&gt;</span> <span class="n">width</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="n">NULL</span>
+<span class="n">interface</span><span class="p">:</span> <span class="n">NULL</span><span class="p">,</span> <span class="n">isp_mode</span><span class="p">:</span> <span class="n">NORMAL</span><span class="p">,</span> <span class="n">hflip</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">vflip</span><span class="p">:</span> <span class="mi">0</span>
+<span class="n">prs_in</span> <span class="o">=&gt;</span> <span class="n">x</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">hb</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">hs</span><span class="p">:</span> <span class="mi">0</span>
+<span class="n">bkuf</span> <span class="o">=&gt;</span> <span class="n">cnt</span><span class="p">:</span> <span class="mi">0</span> <span class="n">size</span><span class="p">:</span> <span class="mi">0</span> <span class="n">rest</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">work_mode</span><span class="p">:</span> <span class="n">online</span>
+<span class="n">frame</span> <span class="o">=&gt;</span> <span class="n">cnt</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">lost_cnt</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">error_cnt</span><span class="p">:</span> <span class="mi">0</span>
+<span class="n">internal</span> <span class="o">=&gt;</span> <span class="n">avg</span><span class="p">:</span> <span class="mi">0</span><span class="p">(</span><span class="n">ms</span><span class="p">),</span> <span class="nb">max</span><span class="p">:</span> <span class="mi">0</span><span class="p">(</span><span class="n">ms</span><span class="p">),</span> <span class="nb">min</span><span class="p">:</span> <span class="mi">0</span><span class="p">(</span><span class="n">ms</span><span class="p">)</span>
+<span class="n">CSI</span> <span class="n">Bandwidth</span><span class="p">:</span> <span class="mi">0</span>
+<span class="o">*****************************************************</span>
+
+</pre></div>
+</div>
+<p>【参数说明】</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>参数</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mcsi</td>
+<td>MIPI通道号，0/1</td>
+</tr>
+<tr>
+<td>ncsi</td>
+<td>DVP通道号，0</td>
+</tr>
+<tr>
+<td>parser</td>
+<td>图像数据解析通道号，0/1/2/3</td>
+</tr>
+<tr>
+<td>isp</td>
+<td>ISP通道号，0/1</td>
+</tr>
+<tr>
+<td>vipp</td>
+<td>VI通道号，0~12</td>
+</tr>
+<tr>
+<td>input =&gt; hoff</td>
+<td>输入图像水平偏移</td>
+</tr>
+<tr>
+<td>input =&gt; voff</td>
+<td>输入图像垂直偏移</td>
+</tr>
+<tr>
+<td>input =&gt; w</td>
+<td>输入图像宽度</td>
+</tr>
+<tr>
+<td>input =&gt; h</td>
+<td>输入图像高度</td>
+</tr>
+<tr>
+<td>input =&gt; fmt</td>
+<td>输入图像格式，RAW：RGGB/BGGR/GRBG/GBRG，YUV：</td>
+</tr>
+<tr>
+<td>output =&gt; width</td>
+<td>输出图像宽度</td>
+</tr>
+<tr>
+<td>output =&gt; height</td>
+<td>输出图像高度</td>
+</tr>
+<tr>
+<td>output =&gt; fmt</td>
+<td>输出图像格式：RAW8/10/12，YUV420等，LBC_1/1.5/2/2.5X</td>
+</tr>
+<tr>
+<td>interface</td>
+<td>接口类型：PARALLEL/MIPI/BT656/SUBLVDS/HISPI</td>
+</tr>
+<tr>
+<td>isp_mode</td>
+<td>ISP模式：NORMAL/DOL_WDR/CMD_WDR/SEHDR</td>
+</tr>
+<tr>
+<td>hflip</td>
+<td>输出图像水平（镜像）翻转：0/1</td>
+</tr>
+<tr>
+<td>vflip</td>
+<td>输出图像垂直翻转：0/1</td>
+</tr>
+<tr>
+<td>prs_in =&gt; x</td>
+<td>parser输入数据宽度</td>
+</tr>
+<tr>
+<td>prs_in =&gt; y</td>
+<td>parser输入数据高度</td>
+</tr>
+<tr>
+<td>prs_in =&gt; hb</td>
+<td>行消隐时间</td>
+</tr>
+<tr>
+<td>prs_in =&gt; hs</td>
+<td>行同步时间</td>
+</tr>
+<tr>
+<td>bkbuf =&gt; cnt</td>
+<td>图像buffer个数</td>
+</tr>
+<tr>
+<td>bkbuf =&gt; size</td>
+<td>图像buffer大小</td>
+</tr>
+<tr>
+<td>bkbuf =&gt; rest</td>
+<td>空闲图像buffer个数</td>
+</tr>
+<tr>
+<td>bkbuf =&gt; work_mode</td>
+<td>图像编码模式：offline/online</td>
+</tr>
+<tr>
+<td>tdmbuf =&gt; cnt</td>
+<td>TDM buffer个数</td>
+</tr>
+<tr>
+<td>tdmbuf =&gt; size</td>
+<td>TDM buffer大小</td>
+</tr>
+<tr>
+<td>tdmbuf =&gt; cmp_ratio</td>
+<td>TDM LBC 压缩系数</td>
+</tr>
+<tr>
+<td>ispbuf =&gt; cnt</td>
+<td>ISP 3DNR buffer个数</td>
+</tr>
+<tr>
+<td>ispbuf =&gt; size</td>
+<td>ISP 3DNR buffer大小</td>
+</tr>
+<tr>
+<td>ispbuf =&gt; cmp_ratio</td>
+<td>ISP 3DNR 压缩系数</td>
+</tr>
+<tr>
+<td>frame =&gt; cnt</td>
+<td>图像帧计数</td>
+</tr>
+<tr>
+<td>frame =&gt; lost_cnt</td>
+<td>图像丢帧计数</td>
+</tr>
+<tr>
+<td>frame =&gt; error_cnt</td>
+<td>图像异常帧计数</td>
+</tr>
+<tr>
+<td>internal =&gt; avg</td>
+<td>图像帧间隔平均值（ms）</td>
+</tr>
+<tr>
+<td>internal =&gt; max</td>
+<td>图像帧间隔最大值（ms）</td>
+</tr>
+<tr>
+<td>internal =&gt; min</td>
+<td>图像帧间隔最小值（ms）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="venc">
+<span id="id11"></span><h3>VENC 模块<a class="headerlink" href="#venc" title="此标题的永久链接"></a></h3>
+<p>【调试信息】</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">ve_base</span>
+
+<span class="o">**********</span><span class="n">Ch</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="n">H264</span> <span class="n">F240</span> <span class="n">BaseInfo</span> <span class="n">Start</span><span class="o">**********</span>
+<span class="n">Version</span><span class="p">:</span> <span class="mi">4</span><span class="n">a182bd42c931bea2f77b0ff9a531d233df8541e</span>
+<span class="n">Link</span><span class="p">:</span> <span class="n">Isp2Ve</span><span class="p">:</span><span class="mi">1</span> <span class="n">Ve2Isp</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span> <span class="n">Sharp</span><span class="p">:</span><span class="mi">1</span>
+<span class="n">Online</span><span class="p">:</span> <span class="n">Mode</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="n">Chan</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span> <span class="n">BufNum</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="n">Overwrite</span><span class="p">:</span><span class="mi">0</span>
+<span class="n">Input</span><span class="p">:</span> <span class="n">LBC1</span><span class="mf">.0</span><span class="n">X</span> <span class="n">BT709Full</span> <span class="mi">1280</span><span class="p">(</span><span class="mi">1280</span><span class="p">)</span><span class="n">x720</span><span class="o">-&gt;</span><span class="mi">1280</span><span class="n">x720</span><span class="p">,</span> <span class="n">Rot</span><span class="p">:</span><span class="mi">0</span>
+<span class="n">BaseSpec</span><span class="p">:</span> <span class="mi">1048576</span><span class="n">bps</span><span class="p">,</span> <span class="mi">30</span><span class="n">fps</span><span class="p">,</span> <span class="mi">100</span><span class="n">Key</span>
+<span class="n">RateCtrl</span><span class="p">:</span> <span class="n">StaticIPC</span><span class="p">,</span> <span class="n">VBR</span><span class="p">(</span><span class="n">new</span><span class="p">,</span><span class="n">BalanceQuality</span><span class="p">),</span> <span class="n">NormalP</span><span class="p">,</span> <span class="n">IpcCase</span><span class="p">,</span> <span class="n">Colour</span>
+<span class="n">Qp</span><span class="p">:</span> <span class="n">Limit</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="n">Init</span><span class="p">:</span><span class="mi">37</span><span class="p">,</span> <span class="n">I</span><span class="p">[</span><span class="mi">25</span><span class="p">,</span><span class="mi">45</span><span class="p">,</span><span class="mi">45</span><span class="p">],</span> <span class="n">P</span><span class="p">[</span><span class="mi">25</span><span class="p">,</span><span class="mi">45</span><span class="p">,</span><span class="mi">45</span><span class="p">]</span>
+<span class="n">BitRate</span><span class="p">(</span><span class="n">Kbps</span><span class="p">):</span> <span class="n">Avg</span><span class="p">:</span><span class="mi">863</span><span class="p">,</span> <span class="n">Act</span><span class="p">:</span><span class="mi">136</span>
+<span class="n">FrameRate</span><span class="p">(</span><span class="n">fps</span><span class="p">):</span> <span class="n">Avg</span><span class="p">:</span><span class="mi">29</span><span class="p">,</span> <span class="n">Act</span><span class="p">:</span><span class="mi">30</span>
+<span class="n">VBV</span><span class="p">(</span><span class="n">Byte</span><span class="p">):</span> <span class="n">Total</span><span class="p">:</span><span class="mi">1445888</span><span class="p">,</span> <span class="n">Unused</span><span class="p">:</span><span class="mi">1445568</span><span class="p">,</span> <span class="n">Valid</span><span class="p">:</span><span class="mi">320</span><span class="p">,</span> <span class="n">FrmNum</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="n">Th</span><span class="p">:</span><span class="mi">921600</span>
+<span class="n">Ref</span><span class="p">(</span><span class="n">Byte</span><span class="p">):</span> <span class="n">LBC1</span><span class="mf">.5</span><span class="n">X</span><span class="p">,</span> <span class="n">Reduce</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span> <span class="n">Lbc</span><span class="p">:</span><span class="mi">61440</span><span class="o">+</span><span class="mi">1314816</span><span class="p">,</span> <span class="n">Qsub</span><span class="p">:</span><span class="mi">6144</span><span class="o">+</span><span class="mi">118784</span>
+<span class="n">CurrPic</span><span class="p">:</span> <span class="n">PQp</span><span class="p">:</span><span class="mi">27</span><span class="p">,</span> <span class="n">Bits</span><span class="p">:</span><span class="mi">23631</span><span class="o">-&gt;</span><span class="mi">2304</span>
+<span class="n">Drop</span><span class="p">:</span> <span class="n">User</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span> <span class="n">Lib</span><span class="p">:</span><span class="mi">0</span>
+<span class="n">HwTime</span><span class="p">(</span><span class="n">us</span><span class="p">):</span> <span class="n">Enc</span><span class="p">{</span><span class="n">Cur</span><span class="p">:</span><span class="mi">4914</span><span class="p">,</span> <span class="n">Avg</span><span class="p">:</span><span class="mi">4945</span><span class="p">,</span> <span class="n">Max</span><span class="p">:</span><span class="mi">0</span><span class="p">},</span> <span class="n">Empty</span><span class="p">{</span><span class="n">Cur</span><span class="p">:</span><span class="mi">29115</span><span class="p">,</span> <span class="n">Avg</span><span class="p">:</span><span class="mi">29098</span><span class="p">,</span> <span class="n">Max</span><span class="p">:</span><span class="mi">29404</span><span class="p">}</span>
+<span class="n">SwTime</span><span class="p">(</span><span class="n">us</span><span class="p">):</span> <span class="n">Num</span><span class="p">:</span><span class="mi">241</span><span class="p">,</span> <span class="n">Enc</span><span class="p">{</span><span class="n">Cur</span><span class="p">:</span><span class="mi">1730</span><span class="p">,</span> <span class="n">Avg</span><span class="p">:</span><span class="mi">2684</span><span class="p">,</span> <span class="n">Max</span><span class="p">:</span><span class="mi">6105</span><span class="p">},</span> <span class="n">Empty</span><span class="p">{</span><span class="n">Cur</span><span class="p">:</span><span class="mi">32304</span><span class="p">,</span> <span class="n">Avg</span><span class="p">:</span><span class="mi">31212</span><span class="p">,</span> <span class="n">Max</span><span class="p">:</span><span class="mi">44385</span><span class="p">},</span> <span class="n">Mb</span><span class="p">:</span><span class="mi">1069</span><span class="p">,</span> <span class="n">Bin</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span> <span class="n">Sei</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="n">Pskip</span><span class="p">:</span><span class="mi">0</span>
+<span class="o">**********</span><span class="n">Ch</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="n">H264</span> <span class="n">F240</span> <span class="n">BaseInfo</span> <span class="n">End</span><span class="o">**********</span>
+
+</pre></div>
+</div>
+<p>【参数说明】</p>
+<hr class="docutils" />
+<p>类别            描述</p>
+<hr class="docutils" />
+<p>标题信息        Ch: 编码通道号，0/1/2/3 <br />
+H265: 编码类型，H264/H265/MJPEG <br />
+F240: 编码输出的总帧数。F代表Frame，240表示截止目前输出总帧数为240帧</p>
+<p>Version         编码库版本，对应的commit ID</p>
+<p>Link            联动锐化配置信息: <br />
+Isp2Ve: 获取ISP-&gt;VE的信息 <br />
+Ve2Isp: VE的滤波信息反馈给ISP，ISP调节滤波参数 <br />
+Sharp: 编码锐化使能，0：不使能，1：使能</p>
+<p>Online          在线编码参数: <br />
+Mode: 不支持应用配置，当前默认Mode为1。1：轮询编码（默认），0：非轮询编码
+（每个编码通道一个线程） <br />
+Chan: 编码通道在线（1）/离线（0） <br />
+BufNum: 在线编码CSI与VE共享buffer个数，0/1/2。 <br />
+Overwrite: 在线编码模式下，发生数据覆盖次数</p>
+<p>Input           编码输入配置，分别为: <br />
+InputFormat: 编码像素格式，支持YUV格式和LBC压缩格式。例如YUV420SP。 <br />
+ColorSpace: 颜色空间。例如BT709Full。 <br />
+PicSize: 编码输入分辨率（编码输入VI buffer的实际宽度）-&gt;（编码输入裁剪水平坐
+标，编码输入裁剪垂直坐标）编码输入裁剪分辨率-&gt;编码输出分辨率。例如
+1280(1280)x720-&gt;(320,160)640x360-&gt;1280x720 <br />
+Rot: 编码旋转角度，0°/90°/180°/270°。</p>
+<p>BaseSpec        用户设置的编码基础信息。 <br />
+bitrate: 用户设置的码率，单位bps。例如1048576bps。 <br />
+framerate: 用户设置的帧率，单位fps。例如30fps。 <br />
+I帧帧间隔: 例如100Key表示I帧帧间隔是100。即每100个视频帧包含一个I帧。</p>
+<p>RateCtrl        码率控制参数: <br />
+ProductMode: 编码预设设备模型默认参数。支持StaticIPC（固定类IPC设备）、
+MovingIPC（移动类IPC设备）、Doorbell（门锁类设备）、CDR（行车记录仪）、SDV
+（运动相机）、Projection（投影类设备）、UAV（无人机类图传设备）、Others（其
+他设备）。本例中是StaticIPC。 <br />
+RcMode: 码控模式，CBR/VBR/FixQp。本例中<code class="docutils literal notranslate"><span class="pre">VBR(new,BalanceQuality)</span></code>表示VBR新码
+控。<br />
+GopMode: NormalP: 正常连续单个参考帧结构，DoubleP: 双参考帧，SmartP: 跳帧参
+考。<br />
+编码库判断的编码场景: 例如IpcCase表示编码库判断是ipc场景。 <br />
+彩色/灰度图: Colour表示彩色图。</p>
+<p>Qp              Limit: MB级QP受限制使能，1：MB级QP也限制在帧级QP允许范围内波动，0：不使能 <br />
+Init: 初始QP，取值范围[1,50] <br />
+IQp: 最小/最大I帧QP/初始I帧QP，取值范围[1,50]。例如<code class="docutils literal notranslate"><span class="pre">I[25,45,45]</span></code>。 <br />
+PQp: 最小/最大P帧QP/初始P帧QP，取值范围[1,50]。例如<code class="docutils literal notranslate"><span class="pre">P[25,45,45]</span></code>。</p>
+<p>BitRate(Kbps)   编码输出实际码率信息: <br />
+Avg: 到目前为止的平均码率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一次，
+单位:Kbps。例如109表示109Kbps。 <br />
+Act: 实际最近一秒内的瞬时码率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一
+次，单位：Kbps。例如49表示49Kbps。</p>
+<p>FrameRate(fps)  编码输出实际帧率信息: <br />
+Avg: 到目前为止的平均帧率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一次，
+单位: fps。例如29表示29fps。 <br />
+Act: 实际最近一秒内的瞬时帧率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一
+次，单位：fps。例如30表示30fps。</p>
+<p>VBV(Byte)       编码输出VBV buffer信息: <br />
+Total: VBV buffe总长度。 <br />
+Unused: VBV buffer剩余可用空间。 <br />
+Valid: VBV buffer已占用空间。 <br />
+ValidFrmNum: 占用VBV buffer未归还的帧数量。 <br />
+Th: Vbv buffer设定的阈值。剩余空间超过阈值才允许编码。</p>
+<p>Ref(Byte)       编码库内部参考帧信息: <br />
+RecFormat: 参考帧压缩格式。支持LBC1.5X（默认）、LBC2.0X、LBC2.5X、no lsssy
+（无损格式）。本例为LBC1.5X。 <br />
+Reduce: 1:启用参考帧省内存，即参考帧与重建帧共用buffer。0:不启用。 <br />
+Lbc:主参考+重建图索引信息消耗字节数，本例为61440字节。主参考+重建图压缩数据
+消耗字节数，本例为1314816字节。 <br />
+Qsub: 1/4参考+重建图索引信息消耗字节数，本例为6144字节。1/4参考+重建图压缩数
+据消耗字节数，本例为118784字节。</p>
+<p>CurrPic         编码当前帧的信息: <br />
+当前帧的QP: PQp表示当前帧是P帧，SliceQp值是28。 <br />
+Bits: 当前帧的目标比特数和实际比特数。本例中，希望编码为27642比特，实际编码
+出2368比特。</p>
+<p>Drop            编码丢帧信息: <br />
+User: 用户设置的主动丢帧数量。 <br />
+Lib: 编码过程中的异常丢帧数量。</p>
+<p>HwTime(us)      硬件线程统计时间: Enc{Cur:硬件处理当前帧耗时，本例为4973微秒, Avg:硬件处理每
+帧平均耗时，本例为4982微秒, Max:硬件处理一帧最大耗时，本例为0（可能有统计错
+误）}, <br />
+硬件线程处理相邻两帧间隔耗时: Empty{Cur:硬件处理当前帧间隔耗时，本例为28048
+微秒, Avg:硬件处理每帧间隔平均耗时，本例为29061微秒, Max:硬件处理间隔最大耗
+时，本例为30170微秒}</p>
+<p>SwTime(us)      软件线程统计时间: Num:软件处理累计帧数，本例为241帧, Enc{Cur:软件处理当前帧
+耗时，本例为1679微秒, Avg:软件处理每帧平均耗时，本例为1992微秒, Max:软件处理
+一帧最大耗时，本例为5744微秒}, <br />
+软件线程处理相邻两帧间隔耗时: Empty{Cur:软件处理当前帧间隔耗时，本例为33299
+微秒, Avg:软件处理每帧间隔平均耗时，本例为31901微秒, Max:软件处理间隔最大耗
+时，本例为41669微秒}, <br />
+Mb:统计宏块信息的耗时。本例为1055微秒。 <br />
+Bin:移动侦测耗时。单位：微秒。本例因为没有开启移动侦测，所以为0。 <br />
+Sei:是否开启SEI功能。1:开启。0:关闭。 <br />
+Pskip:是否开启PSkip插空帧功能。1:开启。0:关闭。</p>
+<hr class="docutils" />
+</section>
+<section id="isp">
+<span id="id12"></span><h3>ISP 模块<a class="headerlink" href="#isp" title="此标题的永久链接"></a></h3>
+<p>【调试信息】</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">isp</span>
+<span class="o">*****************************************************</span>
+<span class="n">VIN</span> <span class="n">hardware</span> <span class="n">feature</span> <span class="nb">list</span><span class="p">:</span>                           
+<span class="n">CSI_VERSION</span><span class="p">:</span> <span class="n">CSI300_600</span><span class="p">,</span> <span class="n">ISP_VERSION</span><span class="p">:</span> <span class="n">ISP603_100</span>     
+<span class="n">CSI_CLK</span><span class="p">:</span> <span class="mi">200000000</span><span class="p">,</span> <span class="n">ISP_CLK</span><span class="p">:</span> <span class="mi">0</span>                       
+<span class="n">vipp0</span><span class="p">,</span> <span class="n">isp_dode</span><span class="p">:</span> <span class="n">NORMAL</span>                              
+<span class="o">*****************************************************</span>
+<span class="n">ISP0</span> <span class="n">debug</span> <span class="n">param</span> <span class="nb">list</span><span class="p">:</span>                                
+<span class="o">===&gt;</span> <span class="n">exp</span><span class="p">:</span> <span class="mi">12000</span><span class="p">,</span> <span class="n">gain</span><span class="p">:</span> <span class="mi">24</span><span class="p">,</span> <span class="n">lum_idx</span><span class="p">:</span> <span class="mi">185</span><span class="p">,</span> <span class="n">coms_temp</span><span class="p">:</span> <span class="mi">45</span>
+<span class="o">===&gt;</span> <span class="n">color_temp</span><span class="p">:</span> <span class="mi">6577</span><span class="p">,</span> <span class="n">rgain</span><span class="p">:</span> <span class="mi">504</span><span class="p">,</span> <span class="n">bgain</span><span class="p">:</span> <span class="mi">435</span>         
+<span class="o">===&gt;</span> <span class="n">contrast</span><span class="p">:</span> <span class="mi">256</span><span class="p">,</span> <span class="n">sharp</span><span class="p">:</span> <span class="mi">256</span><span class="p">,</span> <span class="n">bright</span><span class="p">:</span> <span class="mi">256</span>           
+<span class="o">===&gt;</span> <span class="n">satur</span><span class="p">:</span> <span class="mi">256</span><span class="p">,</span> <span class="n">tdnf</span><span class="p">:</span> <span class="mi">256</span><span class="p">,</span> <span class="n">bdnf</span><span class="p">:</span> <span class="mi">256</span><span class="p">,</span> <span class="n">pltm</span><span class="p">:</span> <span class="mi">0</span>        
+<span class="o">*****************************************************</span>    
+<span class="p">[</span><span class="n">ISP</span> <span class="n">Colorspace</span><span class="p">]</span>                                         
+<span class="o">====&gt;</span> <span class="n">REC709_FULL</span>                                        
+<span class="p">[</span><span class="n">ISP</span> <span class="n">Cfg</span> <span class="n">Version</span> <span class="n">Name</span><span class="p">]</span>                                   
+<span class="o">====&gt;</span> <span class="n">gc1084_mipi_isp603_20240828_190004_clean_rgb_30fps</span> 
+<span class="p">[</span><span class="n">ISP</span> <span class="n">Libs</span> <span class="n">Commit</span> <span class="n">Version</span><span class="p">]</span>                                
+<span class="o">====&gt;</span> <span class="n">commit</span><span class="p">:</span> <span class="mi">2</span><span class="n">ea5bec2fbfd8d5018938eb9ddf0f950986bb43f</span>
+<span class="o">*****************************************************</span>
+</pre></div>
+</div>
+<p>【参数说明】</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">类别</th>
+<th style="text-align: left;">参数</th>
+<th style="text-align: left;">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">VIN硬件功能</td>
+<td style="text-align: left;">CSI_VERSION</td>
+<td style="text-align: left;">CSI的版本</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">ISP_VERSION</td>
+<td style="text-align: left;">ISP的版本</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">CSI_CLK</td>
+<td style="text-align: left;">CSI的时钟频率，单位：Hz</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">ISP_CLK</td>
+<td style="text-align: left;">ISP的时钟频率，单位：Hz</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">vipp</td>
+<td style="text-align: left;">VIPP设备号</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">isp_mode</td>
+<td style="text-align: left;">当前ISP功能模式，NORMAL为线性模式，</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">DOL_WDR为WDR模式</td>
+</tr>
+<tr>
+<td style="text-align: left;">ISP调试参数</td>
+<td style="text-align: left;">exp</td>
+<td style="text-align: left;">曝光行</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">gain</td>
+<td style="text-align: left;">增益（16为一倍）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">lum_idx</td>
+<td style="text-align: left;">AE亮度索引</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">coms_temp</td>
+<td style="text-align: left;">sensor 温度（需要 sensor 驱动实现回调）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">color_temp</td>
+<td style="text-align: left;">色温</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">rgain</td>
+<td style="text-align: left;">白平衡R分量增益</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">bgain</td>
+<td style="text-align: left;">白平衡B分量增益</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">contrast</td>
+<td style="text-align: left;">ISP特效接口结点--对比度</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">sharp</td>
+<td style="text-align: left;">ISP特效接口结点--锐度</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">bright</td>
+<td style="text-align: left;">ISP特效接口结点--亮度</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">satur</td>
+<td style="text-align: left;">ISP特效接口结点--饱和度</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">tdnf</td>
+<td style="text-align: left;">ISP特效接口结点--3D降噪强度</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">bdnf</td>
+<td style="text-align: left;">ISP特效接口结点--2D降噪强度</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">pltm</td>
+<td style="text-align: left;">ISP特效接口结点--数字宽动态强度</td>
+</tr>
+<tr>
+<td style="text-align: left;">ISP版本参数</td>
+<td style="text-align: left;">ISP Colorspace</td>
+<td style="text-align: left;">颜色空间类型</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">ISP Cfg Version Name</td>
+<td style="text-align: left;">ISP效果文件版本信息</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">ISP Libs Commit Version</td>
+<td style="text-align: left;">ISP库的版本commit信息</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="mipi">
+<span id="id13"></span><h3>MIPI 模块<a class="headerlink" href="#mipi" title="此标题的永久链接"></a></h3>
+<p>【调试信息】</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">mipi</span>
+<span class="o">***************</span> <span class="n">MIPI</span> <span class="n">Register</span> <span class="n">Status</span> <span class="n">List</span> <span class="o">**************</span>
+<span class="o">------------------</span> <span class="n">PHY</span> <span class="n">COMMON</span> <span class="n">Register</span> <span class="o">-----------------</span>
+<span class="n">phy_link_mode</span><span class="p">:</span>	 <span class="mh">0x0</span> <span class="p">(</span><span class="n">unrecognized</span> <span class="n">link</span> <span class="n">mode</span><span class="p">)</span>
+
+<span class="o">--------------</span> <span class="n">PHY</span> <span class="n">Digital</span> <span class="n">Layer</span> <span class="n">Register</span> <span class="o">--------------</span>
+<span class="p">[</span><span class="n">mipi0</span><span class="p">]</span>
+<span class="n">phy_en</span><span class="p">:</span>		 <span class="n">enabled</span>
+<span class="n">data_lane_en</span><span class="p">:</span>	 <span class="mh">0x1</span> <span class="p">(</span><span class="n">lane0</span> <span class="n">enabled</span><span class="p">)</span>
+<span class="n">clk_lane_en</span><span class="p">:</span>	 <span class="n">enabled</span>
+<span class="n">deskew</span><span class="p">:</span>		 <span class="mh">0x2</span>
+<span class="n">settle_time</span><span class="p">:</span>	 <span class="mh">0x28</span>
+<span class="n">mipi_bps</span><span class="p">:</span>	 <span class="mi">396</span> <span class="n">Mbps</span>
+<span class="n">data_lane0</span><span class="p">:</span>	 <span class="mh">0x5</span> <span class="p">(</span><span class="n">HS_S</span><span class="p">,</span> <span class="n">ok</span><span class="p">)</span>
+<span class="n">data_lane1</span><span class="p">:</span>	 <span class="mh">0x0</span> <span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<span class="n">clk_lane</span><span class="p">:</span>	 <span class="mh">0x5</span> <span class="p">(</span><span class="n">HS_S</span><span class="p">,</span> <span class="n">ok</span><span class="p">)</span>
+
+<span class="p">[</span><span class="n">mipi1</span><span class="p">]</span>
+<span class="n">phy_en</span><span class="p">:</span>		 <span class="n">disabled</span>
+
+<span class="o">--------------</span> <span class="n">PORT</span> <span class="n">Payload</span> <span class="n">Layer</span> <span class="n">Register</span> <span class="o">-------------</span>
+<span class="p">[</span><span class="n">mipi0</span><span class="p">]</span>
+<span class="n">port_en</span><span class="p">:</span>	 <span class="n">enabled</span>
+<span class="n">lane_num</span><span class="p">:</span>	 <span class="mi">1</span> <span class="n">lane</span>
+<span class="n">channel_num</span><span class="p">:</span>	 <span class="mi">1</span> <span class="n">channel</span>
+<span class="n">out_data_num</span><span class="p">:</span>	 <span class="mi">1</span> <span class="n">data</span>
+<span class="n">wdr_mode</span><span class="p">:</span>	 <span class="n">normal</span>
+<span class="n">unpack_en</span><span class="p">:</span>	 <span class="n">enabled</span>
+<span class="n">yuv_seq</span><span class="p">:</span>	 <span class="n">YUYV</span>
+<span class="n">ch_field</span><span class="p">:</span>	 <span class="n">progressive</span>
+<span class="n">int_pending</span><span class="p">:</span>	 <span class="mh">0xf</span> <span class="p">(</span><span class="n">ok</span><span class="p">)</span>
+<span class="n">cur_data_type</span><span class="p">:</span>	 <span class="mh">0x2b</span> <span class="p">(</span><span class="n">RAW10</span><span class="p">)</span>
+<span class="n">vir_ch</span><span class="p">:</span>		 <span class="mi">0</span>
+
+<span class="p">[</span><span class="n">mipi1</span><span class="p">]</span>
+<span class="n">port_en</span><span class="p">:</span>	 <span class="n">disabled</span>
+
+<span class="o">********************************************************</span>
+</pre></div>
+</div>
+<p>【参数说明】</p>
+<hr class="docutils" />
+<p>类别            参数            描述</p>
+<hr class="docutils" />
+<p>PHY Common      phy_link_mode   当前mipi所配置的连接模式（2x2-lane或者1x4-lane）</p>
+<p>PHY Digital     phy_en          mipi dphy使能位</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>            data_lane_en    数据lane使能位
+
+            clk_lane_en     时钟lane使能位
+
+            deskew          PHY clock lane0 delay，软件设定的延时值
+
+            settle_time     PHY clock lane和data lane从接收到高速RX（LP11-LP01-LP00）请
+                            求到开启高速比较器的延时，单位为cmb_clk_cycle
+
+            mipi_bps        MIPI当前数据传输速率（bps），单位为Mbps
+
+            data_lane0      mipi数据lane0的状态（正常状态：在0x03（LP11S低功耗模式）
+                            和0x05（HS_S高速模式）两个状态之间来回翻转）
+
+            data_lane1      mipi数据lane1的状态（正常状态：在0x03（LP11S低功耗模式）
+                            和0x05（HS_S高速模式）两个状态之间来回翻转）
+
+            clk_lane        mipi时钟lane0的状态（正常状态：在0x03（LP11S低功耗模式）
+                            和0x05（HS_S高速模式）两个状态之间来回翻转）
+</pre></div>
+</div>
+<p>PORT Payload    port_en         PORT通道使能位</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>            lane_num        当前mipi配置的lane数（取值范围：1~4 lane，其中PORT0最高支持
+                            4lane，PORT1最高2lane）
+
+            channel_num     当前mipi配置的通道个数（取值范围：1~4 channels）
+
+            out_data_num    每次输出的数据个数（取值范围：1 data 或 2 data）
+
+            wdr_mode        0x0：Normal模式（无WDR/MIPI VC/MIPI DT），0x2：Pixel Data模
+                            式，通过每行的第1个Pixel data区分多路WDR图像
+
+            unpack_en       MIPI CSI2协议解包使能开关
+
+            yuv_seq         MIPI YUV格式传输顺序
+
+            ch_field        MIPI输入源类型配置状态（0：progressive，输入源配置为逐行扫描
+                            数据，1：interlaced，输入源配置为隔行扫描数据）
+
+            int_pending     中断pending寄存器状态（正常状态为：0x0f 或 0x4f 或 0x3f）
+
+            cur_data_type   MIPI根据收到的包头信息获取到的数据格式类型
+
+            vir_ch          MIPI当前的虚拟通道编号
+</pre></div>
+</div>
+<hr class="docutils" />
+<p>mipi_bps计算公式为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>mipi_bps = 1000 * dphy_clk * 8 / phy_freq_cnt
+phy_freq_cnt为PHY_FREQ_CNT寄存器值（0x0034[31:16]），表示1000个PHY byte clk cycle时间内的cmb_clk_cycle个数，用于换算PHY0
+或PHY1的byte clk频率，其中dphy_clk为VIN_TOP_CLK，即csi频率，单位为M；
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id14">
+<span id="id15"></span><h2>MPP 打印开启方法<a class="headerlink" href="#id14" title="此标题的永久链接"></a></h2>
+<section id="id16">
+<span id="id17"></span><h3>编码库打印等级调整<a class="headerlink" href="#id16" title="此标题的永久链接"></a></h3>
+<p>编码库打印等级支持运行时动态调整。</p>
+<ul>
+<li><p>开始编码前，通过以下命令调整编码库打印等级。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>echo 3 &gt; /tmp/libcedarc_dynamic_log_level
+
+其中，3为logd等级。
+设置logd等级后，logd、logi、logw、loge都可打印。
+</pre></div>
+</div>
+<p>等级定义：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>loge：6
+logw：5
+logi：4
+logd：3
+logv：2
+</pre></div>
+</div>
+</li>
+<li><p>也可以修改<code class="docutils literal notranslate"><span class="pre">/etc/cedarc.conf</span></code>中的<code class="docutils literal notranslate"><span class="pre">cdc_log_level</span></code>配置项改变打印等级，打印等级的定义如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># #VERBOSE = 2,</span>
+<span class="c1"># #DEBUG = 3,</span>
+<span class="c1"># #INFO = 4,</span>
+<span class="c1"># #WARNING = 5,</span>
+<span class="c1"># #ERROR = 6,</span>
+</pre></div>
+</div>
+<p>默认为<code class="docutils literal notranslate"><span class="pre">cdc_log_level</span> <span class="pre">=</span> <span class="pre">5</span></code>。</p>
+</li>
+</ul>
+</section>
+<section id="id18">
+<span id="id19"></span><h3>MPP平台打印等级调整<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h3>
+<section id="id20">
+<span id="id21"></span><h4>静态配置<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h4>
+<p>先<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">menuconfig</span></code>中配置，编译时就生效。MPP打印等级的数值越低表示等级越高。高于等于打印等级的打印编译进固件。低于打印等
+级的打印不编译。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define OPTION_LOG_LEVEL_CLOSE      0</span>
+<span class="cp">##define OPTION_LOG_LEVEL_ERROR      1</span>
+<span class="cp">##define OPTION_LOG_LEVEL_WARN       2</span>
+<span class="cp">##define OPTION_LOG_LEVEL_DEBUG      3</span>
+<span class="cp">##define OPTION_LOG_LEVEL_VERBOSE    4</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span>
+  <span class="o">-&gt;</span> <span class="n">eyesee</span><span class="o">-</span><span class="n">mpp</span>
+    <span class="o">-&gt;</span> <span class="n">select</span> <span class="n">log</span> <span class="n">level</span> <span class="k">for</span> <span class="nb">compile</span> <span class="p">(</span><span class="n">debug</span><span class="p">)</span>  <span class="o">---&gt;</span>
+
+        <span class="p">(</span> <span class="p">)</span> <span class="n">close</span>
+        <span class="p">(</span> <span class="p">)</span> <span class="n">error</span>
+        <span class="p">(</span> <span class="p">)</span> <span class="n">warn</span>
+        <span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="n">debug</span>
+        <span class="p">(</span> <span class="p">)</span> <span class="n">verbose</span>
+
+</pre></div>
+</div>
+</section>
+<section id="id22">
+<span id="id23"></span><h4>动态配置<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h4>
+<p>MPP支持动态配置打印等级，但打印语句必须被编译进固件才能真正打印出来。所以<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">menuconfig</span></code>菜单中的打印等级选项是允许的最
+低打印等级。</p>
+<section id="id24">
+<span id="id25"></span><h5>串口终端指令配置<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h5>
+<p>MPP平台默认的打印等级为<code class="docutils literal notranslate"><span class="pre">OPTION_LOG_LEVEL_DEBUG</span></code>。允许用户在运行时动态改变打印等级，在串口终端输入指令:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span> <span class="m">3</span> &gt; /tmp/mpp_log_level
+</pre></div>
+</div>
+<p>就表示动态设置打印等级为3(debug等级)，mpp内部的环境变量监控线程会检测并读取/tmp/mpp_log_level的值，并设置给内部全局变量
+<code class="docutils literal notranslate"><span class="pre">MPP_GLOBAL_LOG_LEVEL</span></code>。当打印语句执行时，打印等级高于debug等级的打印语句会调用打印函数输出。<code class="docutils literal notranslate"><span class="pre">MPP_GLOBAL_LOG_LEVEL</span></code>默认
+为<code class="docutils literal notranslate"><span class="pre">OPTION_LOG_LEVEL_DEBUG</span></code>。</p>
+</section>
+<section id="app">
+<span id="id26"></span><h5>app配置<a class="headerlink" href="#app" title="此标题的永久链接"></a></h5>
+<p>MPP平台的log框架是基于tina软件包libglogCWrapper开发的。libglogCWrapper提供了初始化和反初始化API：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">log_init</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">program</span><span class="p">,</span><span class="w"> </span><span class="n">GLogConfig</span><span class="w"> </span><span class="o">*</span><span class="n">pConfig</span><span class="p">);</span><span class="w"></span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">log_quit</span><span class="p">();</span><span class="w"></span>
+</pre></div>
+</div>
+<p>这两个api均需要app在main()函数起始处配置，app可以在log_init()中指定打印等级、是否输出到文件等，实例如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">GLogConfig</span><span class="w"> </span><span class="n">stGLogConfig</span><span class="w"> </span><span class="o">=</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_logtostderr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="c1">//1表示通过串口输出，0表示输出到文件。</span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_colorlogtostderr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="c1">//1表示支持彩色输出，warn为黄色，error为红色。</span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_stderrthreshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_GLOG_WARN</span><span class="p">,</span><span class="w"> </span><span class="c1">//在FLAGS_logtostderr = 0的情况下，从串口输出的打印等级。</span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_minloglevel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_GLOG_INFO</span><span class="p">,</span><span class="w"> </span><span class="c1">//输出的最低打印等级，低于该等级的打印不输出。</span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_logbuflevel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_logbufsecs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_max_log_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="c1">//如果输出到文件，文件的最大体积，超过该体积，就切换文件，单位MB。</span>
+<span class="w">    </span><span class="p">.</span><span class="n">FLAGS_stop_logging_if_full_disk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="c1">//1表示磁盘满就停止log。</span>
+<span class="p">};</span><span class="w"></span>
+<span class="n">strcpy</span><span class="p">(</span><span class="n">stGLogConfig</span><span class="p">.</span><span class="n">LogDir</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;/tmp/log&quot;</span><span class="p">);</span><span class="w"> </span><span class="c1">//配置存放log的目录。</span>
+<span class="n">strcpy</span><span class="p">(</span><span class="n">stGLogConfig</span><span class="p">.</span><span class="n">InfoLogFileNameBase</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;LOG-&quot;</span><span class="p">);</span><span class="c1">//配置log文件名的前缀</span>
+<span class="n">strcpy</span><span class="p">(</span><span class="n">stGLogConfig</span><span class="p">.</span><span class="n">LogFileNameExtension</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;IPC-&quot;</span><span class="p">);</span><span class="w"> </span><span class="c1">//配置log文件名的第二个前缀</span>
+<span class="n">log_init</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="n">stGLogConfig</span><span class="p">);</span><span class="w"></span>
+
+<span class="p">......</span><span class="w"></span>
+
+<span class="n">log_quit</span><span class="p">();</span><span class="w"></span>
+</pre></div>
+</div>
+<p>app可以通过设置<code class="docutils literal notranslate"><span class="pre">FLAGS_minloglevel</span></code>来控制MPP平台输出的最低打印等级。例如<code class="docutils literal notranslate"><span class="pre">FLAGS_minloglevel</span> <span class="pre">=</span> <span class="pre">_GLOG_WARN</span></code>，则MPP平台只输出
+高于或等于warn等级的打印信息。</p>
+<p>如果app没有调用<code class="docutils literal notranslate"><span class="pre">log_init()</span></code>，那么默认打印等级为_GLOG_INFO，并且通过串口输出。</p>
+<p>如果app配置<code class="docutils literal notranslate"><span class="pre">FLAGS_logtostderr=0</span></code>，则表示log输出到文件，那么app需要配置存放log的目录，和log文件名的前缀。目录可以指定为SD
+卡目录，也可以指定为/tmp下的目录。如果是SD卡目录，要注意需要保证修复卡后再写log日志。如果边修复卡边写log日志，修复卡后更
+新FAT表，将导致修复期间写的log日志文件的FAT表空白。</p>
+</section>
+</section>
+</section>
+</section>
+<section id="id27">
+<span id="id28"></span><h2>MPP版本查询方法<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h2>
+<section id="id29">
+<span id="id30"></span><h3>编码库版本<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<ol class="arabic">
+<li><p>日志打印</p>
+<p>编码库的打印等级降为LOG_LEVEL_DEBUG时，在启动时会打印版本信息。编码库初始化时从<code class="docutils literal notranslate"><span class="pre">/etc/cedarc.conf</span></code>读取配置，配置中包
+含<code class="docutils literal notranslate"><span class="pre">cdc_log_level</span></code>指定打印等级。默认的打印等级为<code class="docutils literal notranslate"><span class="pre">cdc_log_level</span> <span class="pre">=</span> <span class="pre">5</span></code>，就是LOG_LEVEL_WARNING。修改为<code class="docutils literal notranslate"><span class="pre">cdc_log_level</span> <span class="pre">=</span> <span class="pre">3</span></code>
+后，启动编码库查看编码库版本的打印信息如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="go">&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; Cedar Codec &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span>
+<span class="go">tag   : </span>
+<span class="go">branch: master</span>
+<span class="go">commit: 4a182bd42c931bea2f77b0ff9a531d233df8541e</span>
+<span class="go">date  : Thu May 25 15:34:03 2017 +0800</span>
+<span class="go">author: none</span>
+<span class="go">change-id : none</span>
+<span class="go">release_author : jenkins8080</span>
+<span class="go">patch : </span>
+<span class="go">----------------------------------------------------------------------</span>
+</pre></div>
+</div>
+</li>
+<li><p>VE调试节点</p>
+<p>测试过程中，通过查看VE节点的调试信息可以查询编码版本信息。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">ve_base</span>
+
+<span class="o">**********</span><span class="n">Ch</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="n">H265</span> <span class="n">F239</span> <span class="n">BaseInfo</span> <span class="n">Start</span><span class="o">**********</span>
+<span class="n">CommitVersion</span><span class="p">:</span>   <span class="mi">6</span><span class="n">d05da88d956f3b7b9327f240303e7067f8eabf2</span>
+<span class="o">...</span>
+<span class="o">...</span>
+<span class="o">**********</span><span class="n">Ch</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="n">H265</span> <span class="n">F239</span> <span class="n">BaseInfo</span> <span class="n">End</span><span class="o">**********</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="id31">
+<span id="id32"></span><h3>ISP库版本<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<ol class="arabic">
+<li><p>日志打印</p>
+<p>测试时，ISP初始化时会打印版本信息。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">ISP</span><span class="p">]</span><span class="o">&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span> <span class="n">ISP</span> <span class="n">VERSION</span> <span class="n">INFO</span> <span class="o">&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span>
+<span class="n">IPCORE</span><span class="p">:</span> <span class="n">ISP603</span>
+<span class="n">branch</span><span class="p">:</span> <span class="n">libisp</span><span class="o">-</span><span class="n">dev</span>
+<span class="n">commit</span><span class="p">:</span> <span class="mi">2</span><span class="n">ea5bec2fbfd8d5018938eb9ddf0f950986bb43f</span>
+<span class="n">date</span>  <span class="p">:</span> <span class="n">Thu</span> <span class="n">Oct</span> <span class="mi">17</span> <span class="mi">11</span><span class="p">:</span><span class="mi">18</span><span class="p">:</span><span class="mi">04</span> <span class="mi">2024</span> <span class="o">+</span><span class="mi">0800</span>
+<span class="n">author</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">mayifei</span><span class="nd">@allwinnertech</span><span class="o">.</span><span class="n">com</span><span class="o">&gt;</span>
+<span class="o">--------------------------------------------------------</span>
+</pre></div>
+</div>
+</li>
+<li><p>ISP调试节点</p>
+<p>测试过程中，通过查看ISP节点的调试信息可以查询ISP版本信息。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">isp</span> 
+
+<span class="o">...</span>
+<span class="o">====&gt;</span> <span class="n">commit</span><span class="p">:</span> <span class="mi">14</span><span class="n">df8348718d093707641fea73eba7db962885f5</span>
+<span class="o">*****************************************************</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_MPP_Sample_%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/Tina_Linux_MPP_Sample_%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.html" class="btn btn-neutral float-left" title="Tina_Linux_MPP_Sample_使用说明" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_RT_MEDIA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_RT_MEDIA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_RT_MEDIA_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

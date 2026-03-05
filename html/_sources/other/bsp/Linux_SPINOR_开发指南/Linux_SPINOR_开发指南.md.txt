@@ -1,0 +1,1749 @@
+# Linux_SPINOR_开发指南
+
+
+(引言)=
+## 引言
+
+
+(编写目的)=
+### 编写目的
+
+​		此文档描述Sunxi NOR模块的使用方法，为相关人员调试提供指导
+
+(适用范围)=
+### 适用范围
+
+​		boot0: 适用于brandy-2.0
+
+​		u-boot: 适用于u-boot-2018/u-boot-2023
+
+​		kernel: 适用于linux-4.9/linux-5.4/linux-5.4-ansc/linux-5.10/linux-6.6内核
+
+(相关人员)=
+### 相关人员
+
+​		BSP的开发人员、测试人员
+
+
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+​		NOR Flash和普通的内存比较像的一点是他们都可以支持随机访问，这使它也具有支持XIP（eXecute In Place）的特性，可以像普通ROM一样执行程序。这点让它成为BIOS等开机就要执行的代码的绝佳载体。
+
+​		NOR Flash 根据与 Host 端接口的不同，可以分为 Parallel NOR Flash 和 Serial NOR Flash 两类。
+
+![NOR接口类型](figures/NORjiekouleixing.png)
+
+​		Parallel NOR Flash 可以接入到 Host 的控制器 上，所存储的内容可以直接映射到 CPU 地址空间，不需要拷贝到 RAM 中即可被 CPU 访问。NOR Flash在BIOS中最早就是这种接口，叫做FWH（Firmware HUB），由于其接是并行接口，速度缓慢，现在基本已经被淘汰。Serial NOR Flash 的成本比 Parallel NOR Flash 低，主要通过 SPI 接口与 Host 也就是PCH相连。
+
+
+
+Linux中SPINOR体系结构如下图所示：
+
+![SPINOR软件框架](figures/SPINORruanjiankuangjia.png)
+
+**SPI NOR Framework：**这层主要是处理不同厂家的NOR物理特色差异，初始化SPINOR的工作状态，如工作线宽（1线、2线、4线、8线）、有效地址位（16M以上的NOR需要使用4地址模式），为上层MTD提供读写擦接口。
+
+对应代码目录：drivers/mtd/spi-nor/spi-nor.c
+
+**M25P80（generic SPI NOR controller driver）：**这层主要对SPI NOR Framework层传下来的数据封装成msg，传递给SPI framework层。
+
+对应代码目录：drivers/mtd/devices/m25p80.c
+
+**注：linux4.9后将m25p80整合到spi-nor.c中**
+
+**SPI Framework：**这层主要是将msg加入ctl的工作队列中，启动内核线程队列，处理队列中的msg。
+
+对应代码目录：drivers/spi/spi.c
+
+**SPI controller driver：**这层初始化SPI控制器频率、时钟模式、cs有效电平、大小端等配置，同时处理上层传下来的msg，通过CPU/DMA方式传输数据到FIFO，再传输给外设SPINOR。
+
+对应代码目录：drivers/spi/spi-sunxi.c
+
+
+
+
+(存储布局)=
+#### 存储布局
+
+![SPINOR布局](figures/SPINORbuju.png)
+
+
+
+
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+| 术语      | 解释说明                                                     |
+| --------- | ------------------------------------------------------------ |
+| Sunxi     | 指Allwinner的一系列SOC硬件平台                               |
+| SPI       | Serial Peripheral Interface，同步串行外设接口                |
+| NOR Flash | NOR Flash是一种非易失闪存技术，是Intel在1988年创建           |
+| MTD       | MTD(memory technology device内存技术设备)是用于访问memory设备<br />（ROM、flash）的Linux的子系统 |
+
+
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(longan的配置和打包)=
+#### longan的配置和打包
+
+```shell
+./build.sh config
+All available platform:
+   0. android
+   1. linux
+Choice [linux]: 1
+...                   	//配置根据需求选择
+All available flash:    //flash类型，只区分nor和非nor方案，Android方案无此选项，默认非nor
+   0. default
+   1. nor
+Choice [default]: 1
+```
+
+1. 打包普通固件
+
+```shell
+##./build.sh clean
+##./build.sh 
+##./build.sh pack
+```
+
+2. 打包卡打印固件
+
+```shell
+##./build.sh clean
+##./build.sh 
+##./build.sh pack_debug
+```
+
+在配置的过程中会把平台目录下的BoardConfig.mk的信息拷贝到.buildconfig中。
+
+
+
+
+(sys_config配置)=
+#### sys_config配置
+
+SPINOR的boot0启动阶段，部分参数是从boot0头部获取的，而这些参数是我们在打包固件时，通过工具update_boot0将sys_config.fex中[spinor_para]，更新到boot0头部的，sys_config.fex的[spinor_para]配置参数如下：
+
+```
+[spinor_para]
+;readcmd     		 =0x6b
+;read_mode           =4
+;write_mode			 =4
+;flash_size          =16
+;delay_cycle         =1
+;frequency           =100000000
+;erase_size			 =64
+;lock_flag			 =0		
+;sample_delay		 =0
+;sample_mode		 =2
+
+spi_sclk            = port:PC00<4><0><2><default>
+spi_cs              = port:PC01<4><1><2><default>
+spi0_mosi           = port:PC02<4><0><2><default>
+spi0_miso           = port:PC03<4><0><2><default>
+spi0_wp             = port:PC04<4><0><2><default>
+spi0_hold           = port:PC05<4><0><2><default>
+```
+
+其中：
+
+> **readcmd：**boot0用于读取数据的命令，不填默认用uboot传递过来的readcmd
+>
+> **read_mode、write_mode**：boot0的工作线宽（1、2、4），不填默认更加readcmd决定线宽
+>
+> **flash_size：**flash的大小
+>
+> **delay_cycle：**boot0的采样延时配置，大于60MHZ配置为1，小于24MHZ配置为2，大于24MHZ小于60HZ配置为3
+>
+> **frequency：**boot0的SPI工作频率，不填使用默认值50M
+>
+> **erase_size：**boot0的擦除单位
+>
+> **lock_flag：**锁功能是否打开
+>
+> **sample_delay：**boot0的细调采样的采样延时，uboot、kernel也会用到，默认不填等于0xaaaaffff
+>
+> **sample_mode：**boot0的细调采样的采样模式，uboot、kernel也会用到，默认不填等于0xaaaaffff
+>
+> **spi_sclk、spi_cs、spi0_mosi、spi0_miso、spi0_wp**和**spi0_hold**用于配置相应的GPIO。
+
+
+
+
+(UBOOT配置)=
+#### UBOOT配置
+
+
+(uboot-2018)=
+##### uboot-2018
+
+* 进入Device Drivers
+
+```c
+Device Drivers ---->
+    [*]SPI Suppport ---->
+    [*]Sunxi flash support ---->
+```
+
+![uboot_menuconfig1](figures/tupian12.png)
+
+* 进入SPI Support
+
+```c
+Device Drivers ---->
+	[*]SPI Suppport ---->
+    	[*]Sunxi SPI driver
+```
+
+![uboot_menuconfig2](figures/tupian13.png)
+
+* 进入sunxi_flash_support
+
+```c
+Device Drivers ---->
+	[*]Sunxi flash support ---->
+    	[*]Support sunxi spinor devices
+```
+
+![uboot_menuconfig3](figures/tupian15.png)
+
+
+
+
+(uboot-2023)=
+##### uboot-2023
+
+首先打开spi驱动
+
+```
+Allwinner uboot BSP ---> Device Drivers --->
+[*] SUNXI SPI driver
+```
+
+![](./figures/uboot2023_support_spi.png)
+
+接着打开uboot-bsp仓库中的spinor配置
+
+```
+Allwinner uboot BSP ---> Device Drivers ---> AW-SPINOR Support  --->
+[*] Support sunxi spinor devices                                                                                           
+```
+
+![](./figures/uboot2023_support_spinor.png)
+
+打开支持不同flah厂商的defconfig
+
+```
+Device Drivers ---> MTD Support ---> SPI Flash Support --->
+[*]   Atmel SPI flash support                                                                                             
+[*]   EON SPI flash support                                       
+[*]   GigaDevice SPI flash support                                                                                        [*]   ISSI SPI flash support                                                                                               [*]   Macronix SPI flash support                                                                                          [*]   Spansion SPI flash support                                                                                          
+[*]   STMicro SPI flash support                                                                                           
+[*]   SST SPI flash support                                                                                               [*]   Winbond SPI flash support                                                                                           
+[*]   XMC SPI flash support                                       
+[*]   XTX SPI flash support            
+```
+
+
+(KERNEL配置)=
+#### KERNEL配置
+
+
+(SPINOR-驱动配置)=
+##### SPINOR-驱动配置
+
+###### linux4.9/5.4
+
+```shell
+##cd kernel/liunx-4.9
+##make ARCH=arm menuconfig
+```
+
+* 进入Device Drivers
+
+```c
+Device Drivers ---->
+	<*>Memory Technology Device (MTD) support ---->
+	[*]SPI support ---->
+```
+
+![kernel_menuconfig1](figures/tupian3.png)
+
+* 进入Menory Technology Device(MTD) support
+
+```c
+Device Drivers ---->
+	<*>Memory Technology Device (MTD) support ---->
+		<*>SUNXI partitioning support
+		<*>Direct char device access to MTD devices
+		<*>Caching block device access to MTD devices
+		Self-contained MTD device drivers ---->
+		SPI-NOR device support ---->
+```
+
+![kernel_menuconfig2](figures/tupian4.png)
+
+* 进入Self-contained MTD device drivers（5.4内核不需要选择此项）
+
+```c
+Device Drivers ---->
+	<*>Memory Technology Device (MTD) support ---->
+		Self-contained MTD device drivers ---->
+			<*>Support most SPI Flash chips (AT16DF, M25P.....)
+```
+
+![kernel_menuconfig3](figures/tupian5.png)
+
+
+
+```c
+Boot opttions ---->
+```
+
+![kernel_menuconfig5](figures/tupian7.png)
+
+* 进入Boot options
+
+```c
+Boot opttions ---->
+	Kernel command line type ---->
+```
+
+![kernel_menuconfig6](figures/tupian8.png)
+
+* 进入kernel command line type
+
+```c
+Boot opttions ---->
+	Kernel command line type ---->
+		(X)Use bootloade kernel arguments if available
+```
+
+![kernel_menuconfig7](figures/tupian9.png)
+
+
+
+###### Linux5.4-ansc/5.10/5.15/6.6
+
+```
+Allwinner BSP --->Device Drivers --->Memory Technology Device(MTD) support
+
+```
+
+![spinor-config](figures/linux5.10-spinor-config.png)
+
+
+
+
+
+```
+Allwinner BSP --->Device Drivers --->SPI Drivers
+
+```
+
+
+
+![menuconfig-spi](figures/linxu5.10-menuconfig-spi.png)
+
+
+
+```
+Allwinner BSP --->Device Drivers --->DMA Drivers
+
+```
+
+
+
+![menuconfig-dma](figures/linxu5.10-menuconfig-dma.png)
+
+
+
+
+
+
+(文件系统配置)=
+##### 文件系统配置
+
+* 进入File systems
+
+```
+File system ---->
+	[*]Miscellaneous filesystems ---->
+```
+
+![kernel_menuconfig8](figures/tupian10.png)
+
+* 进入Miscellaneous filesystems
+  * Incluede support for ZLIB compressed file systems (NEW)
+  * Incluede support for LZ4 compressed file systems (NEW)
+  * Incluede support for LZO compressed file systems (NEW)
+  * Incluede support for XZ compressed file systems (NEW)
+
+```
+File system ---->
+	[*]Miscellaneous filesystems ---->
+		[*]Incluede support for XZ compressed file systems (NEW)(压缩方式选择如下)
+```
+
+![kernel_menuconfig9](figures/tupian11.png)
+
+以上的压缩方式（ZLIB/LZ4/LZO/XZ）具体选择哪一种需要根据longan/build/mkcmd.sh中如下代码使用的压缩方式而定，如下代码使用的是gzip压缩方式，则内核File systems中配置需选择LZO压缩方式，若使用的是xz, 则需选择XZ压缩方式。
+
+```
+${ROOTFS} ${LICHEE_PLAT_OUT}/rootfs.squashfs -root-owned -no-progress -comp gzip -noappend
+```
+
+
+
+
+(源码目录介绍)=
+### 源码目录介绍
+
+
+(UBOOT源码目录)=
+#### UBOOT源码目录
+
+```shell
+\u-boot-2018\drivers
+├──sunxi_flash		---sunxi_flash的初始化/退出/读/写/擦除等flash接口
+├─mmc		        ---mmc接口代码
+├─nand		        ---nand接口代码
+├─spinor	        ---spi nor接口代码
+├─sunxi_flash.c	    ---sunxi_flash操作接口
+└──其他      
+├── spi			    --sunxi_spi的接口代码
+├─sunxi_spi.c		---具体代码的实现
+├──mtd
+├─spi
+├─sf_probe.c		---nand接口代码
+├─spinor	        ---spi nor接口代码
+├─sunxi_flash.c	    ---sunxi_flash操作接口
+└── makefile  		---编译文件
+```
+
+
+
+
+(KERNEL源码目录)=
+#### KERNEL源码目录
+
+
+(Linux4.9/5.4)=
+##### Linux4.9/5.4
+
+```shell
+\longan\kernel\linux-4.9\drivers\
+├── mtd
+├─spi-nor		
+├─spi-nor.c		---spi nor驱动代码
+└──其他      
+├── spi			--spi的接口代码
+└── makefile    ---编译文件
+```
+
+
+(Linux5.10/5.15/6.6)=
+##### Linux5.10/5.15/6.6
+
+```shell
+bsp/drivers/mtd/spi-nor/
+├── atmel.c
+├── catalyst.c
+├── controllers
+│   ├── aspeed-smc.c
+│   ├── hisi-sfc.c
+│   ├── intel-spi.c
+│   ├── intel-spi.h
+│   ├── intel-spi-pci.c
+│   ├── intel-spi-platform.c
+│   ├── Kconfig
+│   ├── Makefile
+│   └── nxp-spifi.c
+├── core.c
+├── core.h
+├── eon.c
+├── esmt.c
+├── everspin.c
+├── fujitsu.c
+├── gigadevice.c
+├── intel.c
+├── issi.c
+├── Kconfig
+├── macronix.c
+├── Makefile
+├── micron-st.c
+├── sfdp.c
+├── sfdp.h
+├── spansion.c
+├── sst.c
+├── winbond.c
+├── xilinx.c
+└── xmc.c
+```
+
+
+
+
+
+
+(接口描述)=
+## 接口描述
+
+
+(驱动物理层接口)=
+### 驱动物理层接口
+
+
+(spi_nor_erase)=
+#### spi_nor_erase
+
+```c
+static int spi_nor_erase(struct mtd_info *mtd, struct erase_info *instr)
+
+```
+
+**description：**mtd erase interface
+
+**@mtd：** MTD device structure
+
+**@instr：** erase operation descrition structure
+
+**return：**success return 0， fail return fail code
+
+
+
+
+(spi_nor_read)=
+#### spi_nor_read
+
+```c
+static int spi_nor_read(struct mtd_info *mtd, loff_t from, size_t len,
+                        size_t *retlen, u_char *buf)
+```
+
+**description：**mtd read interface
+
+**@mtd：**MTD device structure
+
+**@from：** offset to read from MTD device
+
+**@len：** data len
+
+**@retlen：** had read data len
+
+**@buf：** data buffer
+
+**return：**success return max_bitflips， fail return fail code
+
+
+
+
+(spi_nor_write)=
+#### spi_nor_write
+
+```c
+static int spi_nor_write(struct mtd_info *mtd, loff_t to, size_t len,
+                         size_t *retlen, const u_char *buf)
+```
+
+**description：**mtd write data interface
+
+**@to：** offset to MTD device
+
+**@len：** want write data len
+
+**@retlen：**return the writen len
+
+**@buf：** data buffer
+
+**return：** success return 0, fail return code fail
+
+
+
+
+(spi_nor_lock)=
+#### spi_nor_lock
+
+```c
+static int spi_nor_lock(struct mtd_info *mtd, loff_t ofs, uint64_t len)
+
+```
+
+**description：**check block is badblock or not
+
+**@mtd：**MTD device structure
+
+**@ofs:** offset the mtd device start (align to simu block size)
+
+**@len：**The length of the operating
+
+**return：** success return 0, fail return code fail
+
+
+
+
+(spi_nor_unlock)=
+#### spi_nor_unlock
+
+```c
+static int spi_nor_unlock(struct mtd_info *mtd, loff_t ofs, uint64_t len)
+
+```
+
+**description：**check block is badblock or not
+
+**@mtd：**MTD device structure
+
+**@ofs:** offset the mtd device start (align to simu block size)
+
+**@len：**The length of the operating
+
+**return：** success return 0, fail return code fail
+
+
+
+
+(spi_nor_is_locked)=
+#### spi_nor_is_locked
+
+```c
+static int spi_nor_is_locked(struct mtd_info *mtd, loff_t ofs, uint64_t len)
+
+```
+
+**description：**check block is badblock or not
+
+**@mtd：**MTD device structure
+
+**@ofs:** offset the mtd device start (align to simu block size)
+
+**@len：**The length of the operating
+
+**return：** Is lock return 1, else return 0
+
+
+
+
+(spi_nor_has_lock_erase)=
+#### spi_nor_has_lock_erase
+
+```c
+static int spi_nor_has_lock_erase(struct mtd_info *mtd, struct erase_info *instr)
+```
+
+**description：**mtd has lock erase interface，First unlock to operate space, after the completion of the flash lock up
+
+**@mtd：** MTD device structure
+
+**@instr：** erase operation descrition structure
+
+**return：**success return 0， fail return fail code
+
+
+
+
+(spi_nor_has_lock_write)=
+#### spi_nor_has_lock_write
+
+```c
+static int spi_nor_has_lock_write(struct mtd_info *mtd, loff_t to, size_t len,
+								size_t *retlen, const u_char *buf)
+```
+
+**description：**mtd has lock write data interface，First unlock to operate space, after the completion of the flash lock up
+
+**@to：** offset to MTD device
+
+**@len：** want write data len
+
+**@retlen：**return the writen len
+
+**@buf：** data buffer
+
+**return：** success return 0, fail return code fail
+
+
+
+
+(Uboot应用接口)=
+### Uboot应用接口
+
+
+(sunxi_flash_spinor_probe)=
+#### sunxi_flash_spinor_probe
+
+```c
+static int sunxi_flash_spinor_probe(void)
+```
+
+**description：**SPINOR initialization，Set the storage type。
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_init)=
+#### sunxi_flash_spinor_init
+
+```c
+static int sunxi_flash_spinor_init(int boot_mode, int res)
+```
+
+**description：**SPINOR initialization。
+
+**@boot_mode：**Working mode
+
+**@res：**The default is 0
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_exit)=
+#### sunxi_flash_spinor_exit
+
+```c
+int sunxi_flash_spinor_exit(void)
+```
+
+**description：**Release registration is a resource for applications.
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_write)=
+#### sunxi_flash_spinor_write
+
+```c
+static int sunxi_flash_spinor_write(uint start_block, uint nblock, void *buffer)
+```
+
+**description：**mtd write data interface.
+
+**@start_block：**want write start sector
+
+**@nblock：**want write sectorcount
+
+**@buffer：**data buffer
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_write)=
+#### sunxi_flash_spinor_write
+
+```c
+static int sunxi_flash_spinor_write(uint start_block, uint nblock, void *buffer)
+```
+
+**description：**mtd readdata interface.
+
+**@start_block：**want read start sector
+
+**@nblock：**want read sector count
+
+**@buffer：**data buffer
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_erase)=
+#### sunxi_flash_spinor_erase
+
+```c
+static int sunxi_flash_spinor_erase(int erase, void *mbr_buffer)
+```
+
+**description：**erase boot || partition data.
+
+**@erase：**erase flag
+
+**@buffer：**The default is NULL
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_force_erase)=
+#### sunxi_flash_spinor_force_erase
+
+```c
+int sunxi_flash_spinor_force_erase(void)
+```
+
+**description：**erase boot & partition data.
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_flush)=
+#### sunxi_flash_spinor_flush
+
+```c
+int sunxi_flash_spinor_flush(void)
+```
+
+**description：**Flush physical cache data to flash.
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_download_spl)=
+#### sunxi_flash_spinor_download_spl
+
+```c
+static int sunxi_flash_spinor_download_spl(unsigned char *buf, int len, unsigned int ext)
+```
+
+**description：**write boot0.
+
+**@buf：**boot0 data buffer
+
+**@len：**boot0 data len
+
+**@ext：**storage type
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+(sunxi_flash_spinor_download_toc)=
+#### sunxi_flash_spinor_download_toc
+
+```c
+static int sunxi_flash_spinor_download_toc(unsigned char *buf, int len,  unsigned int ext)
+```
+
+**description：**write uboot.
+
+**@buf：**uboot data buffer
+
+**@len：**uboot data len
+
+**@ext：**storage type
+
+**return：**zero on success, else a negative error code.
+
+
+
+
+
+
+
+
+
+
+(功能开发)=
+## 功能开发
+
+
+(功能概述)=
+### 功能概述
+
+主要介绍boot、内核态、用户态访问flash时的流程说明。
+
+
+
+
+(开发流程)=
+### 开发流程
+
+
+(BOOT0 读取数据)=
+#### BOOT0 读取数据
+
+```c
+/* 头文件依赖 */
+##include <arch/spinor.h>
+
+int spinor_read(uint start, uint sector_cnt, void *buffer)
+```
+
+参数说明：
+
+**start：**起始扇区，一个扇区等于512byte
+
+V853快起方案我们约定好数据偏移112扇区（这个需要注意，要求boot0 size要小于112个扇区大小，即56k）
+
+**sector_cnt：**要读取的扇区数
+
+V853快起方案预留4个扇区给ISP
+
+**buffer：**存放数据的缓存
+
+
+
+
+(uboot shell使用)=
+#### uboot shell使用
+
+mem_addr：内存地址，0x40000000之后可以随便选取 如：0x45000000，0x46000000
+
+part_name：分区文件名，boot-resource、env、boot、rootfs
+
+size：可以省略，默认读取整个分区文件
+
+1. sunxi_flash read  <mem_addr> <part_name> [size]   读取 flash 中的分区文件到内存中
+
+   例：使用sunxi_flash read 命令将 boot 分区读入到 0x49000000中，然后使用 md 命令读取 0x49000000 中的内容。
+
+   ![sunxi flash read](./figures/tupian42.png)
+
+   
+
+   验证方法：
+
+   1. 0x49000000读入前与读入后数据有没有发生变化
+   2. 在 **out/pack_out** 目录下找到对应的分区文件，使用 **hexdump -Cv boot.fex -n 500**命令输出分区文件的数据，对比一致即读入成功。
+
+![hexdump](./figures/tupian43.png)
+
+
+
+
+
+2. sunxi_flash write <mem_addr> <part_name> [size]   将内存中的数据，写入到分区中
+
+​		例：
+
+​			1）使用 mm 命令修改内存内容
+
+![mm - md](./figures/tupian44.png)
+
+
+
+​		2）使用 sunxi_flash write 0x44000000 env 将内存中的数据写入 env 分区
+
+![sunxi flash write](./figures/tupian45.png)
+
+
+
+​		3）重新将 env 分区读入内存中，对比一致表示写入成功
+
+![sunxi flash read2](./figures/tupian46.png)
+
+
+
+
+
+
+(内核态访问flash)=
+#### 内核态访问flash
+
+**代码示例**
+
+```c
+/* 头文件依赖 */
+##include <linux/fs.h>
+##include <linux/uaccess.h>
+
+char part_name = "/dev/mtd0";
+struct file *fp;
+mm_segment_t fs;
+
+fp = filp_open(part_name, 0_RDONLT, 0444);
+if (IS_ERR(fp)) {
+    printk("open %s error\n", part_name);
+	return -1;
+}
+
+fs =get_fs();
+set_fs(KERNEL_DS);
+
+ret = vfs_read(fp, buf, len, pos);
+ret = vfs_write(fp, buf, len, pos);
+
+filp_close(fp, NULL);
+set_fs(fs);
+```
+
+下面注意说明一下vfs_write接口
+
+```c
+vfs_write(struct file *file, const char __user *buf, size_t count, loff_t *pos)
+```
+
+**file：**传入filp_open的返回值
+
+**buf：**要写入的数据buf
+
+**count：**要写入的数据大小，byte为单位
+
+**pos：**要写入的数据偏移，byte为单位
+
+
+
+
+(用户态访问flash)=
+#### 用户态访问flash
+
+**代码示例**
+
+```c
+##include <stdio.h>
+##include <fcntl.h>
+##include <unistd.h>
+##include <string.h>
+##include <sys/ioctl.h>
+##include <linux/mtd/mtd-user.h>
+
+##define DEVICE "/dev/mtdblock0" // 替换为实际的 mtdblock 设备节点
+##define BUFFER_SIZE 4096
+
+int main() {
+    int fd;
+    char buffer[BUFFER_SIZE];
+
+    // 打开 mtdblock 设备
+    fd = open(DEVICE, O_RDWR);
+    if (fd < 0) {
+        perror("Failed to open mtdblock device");
+        return 1;
+    }
+
+    // 读取数据
+    ssize_t bytes_read = read(fd, buffer, BUFFER_SIZE);
+    if (bytes_read < 0) {
+        perror("Failed to read from mtdblock device");
+        close(fd);
+        return 1;
+    }
+    printf("Read %zd bytes from %s\n", bytes_read, DEVICE);
+
+    // 打印读取的数据
+    for (ssize_t i = 0; i < bytes_read; i++) {
+        printf("%02x ", (unsigned char)buffer[i]);
+    }
+    printf("\n");
+
+    // 写入数据
+    const char *data_to_write = "Hello MTD!";
+    ssize_t bytes_written = write(fd, data_to_write, strlen(data_to_write));
+    if (bytes_written < 0) {
+        perror("Failed to write to mtdblock device");
+        close(fd);
+        return 1;
+    }
+    printf("Wrote %zd bytes to %s\n", bytes_written, DEVICE);
+
+    // 关闭设备
+    close(fd);
+    return 0;
+}
+```
+
+参数介绍
+
+- **`DEVICE`**: 设备节点的路径，例如 `/dev/mtdblock0`。根据系统中的实际设备进行修改。
+- **`open()`**: 用于打开设备文件。参数 `O_RDWR` 表示以读写方式打开设备。
+- **`read(fd, buffer, BUFFER_SIZE)`**:
+  - **`fd`**: `open()` 返回的文件描述符。
+  - **`buffer`**: 存储读取数据的缓冲区。
+  - **`BUFFER_SIZE`**: 要读取的字节数。
+- **`write(fd, data_to_write, strlen(data_to_write))`**:
+  - **`fd`**: `open()` 返回的文件描述符。
+  - **`data_to_write`**: 要写入的数据。
+  - **`strlen(data_to_write)`**: 要写入的字节数。
+
+
+
+
+
+
+(注意事项)=
+### 注意事项
+
+1. **设备节点**: 确保使用正确的设备节点路径，设备节点可能因系统配置而异。
+2. **权限**: 确保你有足够的权限访问 `mtdblock` 设备，通常需要 root 权限。
+3. **数据对齐**: MTD 设备的读写通常需要特定的对齐，具体取决于硬件特性。
+4. **数据持久性**: 在写入数据之前，了解设备的擦除块和页面大小，以避免损坏数据。
+5. **错误处理**: 在实际应用中，建议在每个系统调用后添加错误处理代码，以处理可能的失败情况。
+
+
+
+
+
+
+(日志分析)=
+## 日志分析
+
+```shell
+sunxi:sunxi_spif-44f00000.spif:[INFO]: sample_mode:0 sample_delay:16
+sunxi:sunxi_spif-44f00000.spif:[INFO]: [spi-flash0] mclk 24000000
+sunxi:sunxi_spif-44f00000.spif:[INFO]: [spi-flash0] working clk 100000000
+sunxi_spif 44f00000.spif: xt25p1288 (16384 Kbytes) IO DTR
+8 sunxipart partitions found on MTD device spif
+Creating 8 MTD partitions on "spif":
+0x000000000000-0x000000100000 : "uboot"
+0x000000100000-0x000000110000 : "boot-resource"
+0x000000110000-0x000000130000 : "env"
+0x000000130000-0x000000150000 : "env-redund"
+0x000000150000-0x000000360000 : "boot"
+0x000000360000-0x000000680000 : "rootfs"
+0x000000680000-0x000000700000 : "rootfs_data"
+0x000000700000-0x000001000000 : "UDISK"
+sunxi:sunxi_spif-44f00000.spif:[INFO]: probe succeed (Version 1.0.2)
+```
+
+SPINOR驱动成功加载时，会有以上日志，下面介绍一些关键信息：
+
+`sample_mode:0 sample_delay:16`：代码spiflash控制器的采样模式，由于电路的传输延时和nor设备接受命令后的响应延时，我们在读取数据时，发送完成命令后，需要delay一段时间，再发送clock进行数据读出，确保数据的准确性，启动对应的采样模式（sample_mode）和采样延时（sample_delay），要烧写时try出来，然后启动更新到设备树的。
+
+`working clk 100000000`：spiflash的工作时钟是100MHz
+
+`xt25p1288 (16384 Kbytes) IO DTR` ：型号是xt25p1288，大小16M，支持IO、DTR功能
+
+`8 sunxipart partitions`：一个8个mtd分区，对应的起始地址、结束地址和分区名字
+
+```
+    起始地址        结束地址        分区名
+0x000000000000-0x000000100000 : "uboot"
+0x000000100000-0x000000110000 : "boot-resource"
+0x000000110000-0x000000130000 : "env"
+0x000000130000-0x000000150000 : "env-redund"
+0x000000150000-0x000000360000 : "boot"
+0x000000360000-0x000000680000 : "rootfs"
+0x000000680000-0x000000700000 : "rootfs_data"
+0x000000700000-0x000001000000 : "UDISK"
+```
+
+
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试节点)=
+### 调试节点
+
+**查看spi flash控制器相关信息**
+
+```shell
+cat /sys/devices/platform/soc@2002000/44f00000.spif/info
+IP Version = V10002
+pdev->id   = 0
+pdev->name = 44f00000.spif
+pdev->num_resources = 2
+sspi->base_addr = 0xa0478000
+sspi->irq = 143
+sspi->data->bus_num   = 0
+sspi->data->chip_select = 0
+sspi->data->min_speed_hz  = 25000000
+sspi->data->max_speed_hz  = 100000000
+sspi->sample_mode  = 0x0
+sspi->sample_delay = 0x18
+```
+
+`IP Version`：控制器版本
+
+`sspi->data->chip_select`：片选
+
+`sspi->data->min_speed_hz`：最小工作频率，未升频前的初始频率
+
+`sspi->data->max_speed_hz`：最大工作频率
+
+
+
+**查看spi flash控制器寄存器信息**
+
+```
+cat /sys/devices/platform/soc@2002000/44f00000.spif/dump
+[  242.135910] spif->base_addr = 0x(ptrval), the SPIF control register:
+[  242.135910] [VER] 0x00 = 0x00010002, [GC]  0x04 = 0x00000101, [GCA] 0x08 = 0x00000000
+[  242.135910] [TCR] 0x0c = 0x00100058, [TDS] 0x10 = 0x00002018, [INT] 0x14 = 0x00000000
+[  242.135910] [STA] 0x18 = 0x00000010, [CSD] 0x1c = 0x00050606, [PHC] 0x20 = 0x10000000
+[  242.135910] [TCF] 0x24 = 0x00000000, [TCS] 0x28 = 0x06000000, [TNM] 0x2c = 0x10000000
+[  242.135910] [PSR] 0x30 = 0x00000000, [PSA] 0x34 = 0x00000000, [PEA] 0x38 = 0x00000000
+[  242.135910] [PMA] 0x3c = 0x00000000, [DMA] 0x40 = 0x00000200, [DSC] 0x44 = 0x20d92800
+[  242.135910] [DFT] 0x48 = 0x00000600, [CFT] 0x4c = 0x64106410, [CFS] 0x50 = 0x00000000
+[  242.135910] [BAT] 0x54 = 0x000000a0, [BAC] 0x58 = 0x00000000, [TB]  0x5c = 0x00000000
+[  242.135910] [RB]  0x60 = 0x00000000
+```
+
+
+
+**查看spinor flash相关工作信息**
+
+```
+cat /sys/devices/platform/soc@2002000/44f00000.spif/spinor-info
+flash_size:16384 Kbytes
+page_size:256 Byte
+addr_width:3
+flags:0x0
+read_opcode:0xed
+read_proto:0x1010404
+read_dummy:7
+program_opcode:0x32
+write_proto:0x10104
+erase_opcode:0xd8
+hwcaps mask:0x305d9
+```
+
+`flash_size`：flash size
+
+`page_size`：page size
+
+`addr_width`：地址位数
+
+`read_opcode`：读命令
+
+`read_proto`：读模式
+
+`read_dummy`：dummy数
+
+`program_opcode`：写命令
+
+`write_proto`：写模式
+
+`erase_opcode`：擦除命令
+
+
+
+
+(驱动debug信息)=
+### 驱动debug信息
+
+驱动路径：bsp/drivers/mtd/spi-nor-xxx/controllers/sunxi-spif.c
+
+**打开debug打印，SPIF_DEBUG宏改为1**
+
+```
+##define SPIF_DEBUG 1
+```
+
+
+
+**SPIF_DEBUG为1后， 设置节点，打印每次传输对应的描述符和寄存器信息**
+
+```
+echo 1 > /sys/module/sunxi_spif/parameters/spif_debug_mask
+```
+
+
+
+
+(FAQ)=
+## FAQ
+
+
+(硬件排查)=
+### 硬件排查
+
+
+(NOR的PCB检查)=
+#### NOR的PCB检查
+
+1、 规划性能板的时候，如果要引入Socket的，要尽量让Socket和贴片靠近，这样信号会好。
+
+2、 要检查所有信号管脚的电压（VCCQ）是否为3.3V；目前NOR的样片只有3.3V的信号电压，但控制器端的GPIO电压是可选择的，需要找准IO电压来源。
+
+
+
+
+(检查供电电源)=
+#### 检查供电电源
+
+供电要求，一般都在Flash data sheet最前面的Features章节，如下截图中的红框，这里只列举几种，请根据实际情况参考对应Flash 物料的data sheet举一反三。
+
+
+
+![features](figures/features.png)
+
+![features2](figures/features2.png)
+
+
+
+
+
+
+(检查硬件板)=
+#### 检查硬件板
+
+(1)检查电路是否虚焊。
+
+(2)检查电路是否与原理图一致。
+
+(3)检查设备端(flash)是否有问题（更换设备）。
+
+常见的SPI接口NOR封装类型有8-PIN的SOIC、8-PIN的LAND以及16-PIN的SOIC，如下图所示
+
+
+
+![flash封装类型_1](figures/tupian27.png)
+
+![flash封装类型_2](figures/tupian28.png)
+
+![flash封装类型_3](figures/tupian29.png)
+
+不论哪一类型封装，主控端控制的有效的信号线是CS#、SO/SIO1、SI/SIO0、SCLK，在我们常用的接口电路中，**CS#、WP#和HOLD#都是上拉**。检查SPI接口的模块时，需要确定主控端是否已经预留对应的IO口，并且确保IO已经和模块连接上。
+
+
+
+![原理图](figures/tupian30.png)
+
+![原理图](figures/tupian31.png)
+
+![原理图](figures/tupian32.png)
+
+![原理图](figures/tupian33.png)
+
+
+
+
+
+
+(对比实验)=
+#### 对比实验
+
+(1)不同硬件板，同一设备，做对比实验；
+
+(2)同一硬件板，不同设备，做对比实验；
+
+(3)对比实验结果分析；
+
+a.怀疑整体：
+
+机器是一个整体，其他部件有问题，也是可能导致出错的。比如说DRAM出错，这一点在量产的时候尤为明显。
+
+b.怀疑设备：
+
+这个模块，事实上是一个主从关系，有问题，设备端的几率也是十分大。毕竟设备端千差百异。另外，当报大规模烧录不良的时候，要对设备端进行分析。
+
+排查方法：
+
+(1)（良品）设备端差异，换不同设备如果问题就不出现，设备端问题几率比较大。
+
+(2)（黑片）对于怀疑是黑片、次品，可先用工具对样品做全盘读写测试，有必要的时候，可以做rwcheck工具进行读写压力测试。
+
+
+
+
+
+
+(常见问题及排查方法)=
+### 常见问题及排查方法
+
+
+(打包报错)=
+#### 打包报错
+
+**现象：**
+
+
+
+![分区不够大](figures/tupian25.png)
+
+**解决方法：**
+
+修改分区表
+
+接将rootfs_nor.fex分区大小调大，比17352大就可以，但是大小要保证为128的倍数（需要按block对齐，nor block 64k，即128个扇区）。
+
+路径：平台目录下device/config/chips/xxx/configs/xxx/linux/sys_partition_nor.fex
+
+
+
+
+(读ID失败)=
+#### 读ID失败
+
+**现象：**
+
+
+
+![硬件异常](figures/tupian26.png)
+
+
+
+**解决方法：**
+
+通常读出为全FF一般是硬件问题，先进行NOR原理图检查，参考[检查硬件板章节](##检查硬件板)。
+
+
+
+
+
+
+(烧写正常，启动找不到正常env)=
+#### 烧写正常，启动找不到正常env
+
+**现象**
+
+```shell
+Loading Environment from SUNXI_FLASH... *** Warning - bad CRC, using default environment
+
+*** Warning - no device, using default environment
+```
+
+**问题描述：** 烧写正常，启动找不到正常env
+
+**问题根因及解决方法：**
+
+* **排查方向1**
+
+  ![spinor布局1](figures/spinorbuju1.png)
+
+  
+
+  烧写时，由于uboot size大于 `CONFIG_SPINOR_LOGICAL_OFFSET - CONFIG_SPINOR_UBOOT_OFFSET`，分区表被破坏
+
+  请检查`u-boot-2018/configs/sunxiwxp1_nor_defconfig `宏 `CONFIG_SPINOR_LOGICAL_OFFSET`、`CONFIG_SPINOR_UBOOT_OFFSET` 和`out/pack_out/boot_package_nor.cfg` 大小
+  
+  
+  
+  ```shell
+  CONFIG_SPINOR_LOGICAL_OFFSET - CONFIG_SPINOR_UBOOT_OFFSET = 1888扇区 = 944KB
+  
+  :$ ls out/pack_out/boot_package_nor.cfg  -alh
+  -rwxrwxr-x 1 xxx xxx 356 Mar  8 15:21 out/pack_out/boot_package_nor.cfg
+  ```
+
+
+
+* **排查方向2**
+
+  若使用备份env功能，需要将下面配置同时配置上，若不使用备份env功能，需要将下面配置都删除，不然就会出现读env失败问题
+
+  **打开备份env功能配置如下：** device/config/chips/xxx/configs/default/BoardConfig（_nor）.mk
+
+  ```
+  LICHEE_REDUNDANT_ENV_SIZE:=0x20000
+  ```
+
+  u-boot-2018/configs/sunxiwxp1_defconfig
+
+  ```
+  # Environment
+  CONFIG_SUNXI_REDUNDAND_ENVIRONMENT=y
+  CONFIG_SYS_REDUNDAND_ENVIRONMENT=y
+  CONFIG_SUNXI_ENV_REDUNDAND_PARTITION="env-redund"
+  CONFIG_ENV_SIZE=0x20000
+  ```
+
+  若使用备份env功能，上述配置需要同时配置上
+
+
+
+
+(mtd设备不能open)=
+#### mtd设备不能open
+
+**解决方法：**通过menuconfig打开CONFIG_MTD_CHAR配置即可
+
+
+
+
+
+
+(环境变量参数更新失败)=
+#### 环境变量参数更新失败
+
+对于uboot 2014的代码，spinor会有cache数据缓存层，而在更新env参数时，没有进行刷cache，导致环境变量参数更新失败问题。
+
+修改补丁如下：http://gerrit.allwinnertech.com:8081/c/lichee/brandy/+/96663
+
+路径：**u-boot-2014.07/common/env_sunxi_flash.c**
+
+![flush_env_patch](figures/flush_env_patch.png)
+
+
+
+在更新env写完数据时，调用flush接口
+
+```
+sunxi_flash_flush();
+```
+
+
+
+
+
+
+(jffs2文件系统异常)=
+#### jffs2文件系统异常
+
+**现象：**挂载异常
+
+```shell
+[    1.141435] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f70: 0x0144 instead
+[    1.150994] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f74: 0x912a instead
+[    1.160547] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f78: 0x0002 instead
+[    1.170127] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f7c: 0x000d instead
+[    1.180689] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f80: 0x81a4 instead
+[    1.190183] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f84: 0x03e8 instead
+[    1.199668] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f88: 0x11d8 instead
+[    1.209151] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f8c: 0xdec2 instead
+[    1.218634] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f90: 0xdec2 instead
+[    1.228102] jffs2: jffs2_scan_eraseblock(): Magic bitmask 0x1985 not found at 0x00000f94: 0xdec2 instead
+```
+
+**根本原因：**
+
+jffs2制作文件系统工具是按照64K制作的镜像，内核按照4K访问并产生了4K的读写数据，之后内核升级又改为64K访问该分区，导致之前4K生成的数据无法正常识别，文件系统挂载报错，挂载为只读。
+
+**解决方法：**
+
+1. 如果文件系统数据不重要，丢弃文件jffs2系统旧数据，重新烧写jffs2文件系统分区。
+
+2. 如果想保留之前文件系统原数据，则内核需要OTA将擦除单位改为旧的配置，以4K进行擦写数据。
+
+
+
+
+
+
+(数据丢失)=
+#### 数据丢失
+
+
+(有掉电场景)=
+##### 有掉电场景
+
+**背景：**
+
+* **检查掉电时序**
+
+  在部分情况，由于掉电比较慢，可能会出现在电压不稳定的情况下还在进行工作（如[检查供电电源](##检查供电电源 )，检查供电电源 低于2.7V），这样会导致传输数据异常，如果的写擦命令的地址位数据异常，就会出现误擦，丢数据情况。
+
+**解决方案：**
+
+1. 检查RTC spec，是否有RTC电压检查寄存器
+
+   ![RTC寄存器](figures/RTCjicunqi.png)
+
+   如果有，打上下列补丁（**注：**补丁是针对平台的，请根据相应平台进行修改）
+
+   连接：http://gerrit.allwinnertech.com:8081/c/lichee/brandy-2.0/u-boot-2018/+/174167
+
+   
+
+![补丁1](figures/buding1.png)
+
+
+
+![补丁2](figures/buding2.png)
+
+
+
+2. 如果没有RTC功能，可以使用lock功能来规避，误擦写问题。
+
+   SPINOR flash支持两种lock功能，分别如下：
+
+   **block保护**
+
+   ![block-lock](figures/block-lock.png)
+
+   **区域保护**
+
+   ![area-lock](figures/area-lock.png)
+
+
+
+如果flash支持**block保护**，需要在ID 表配置下列参数，和增加设备树配置。
+
+```c
+##define SPI_NOR_HAS_LOCK	BIT(8)	/* Flash supports lock/unlock via SR */
+##define SPI_NOR_INDIVIDUAL_LOCK BIT(16) /* individual block/sector lock mode */
+##define SPI_NOR_HAS_LOCK_HANDLE BIT(17) /* OP/ERASE for lock operation */
+```
+
+例：
+
+```c
+INFO("w25q128jv", 0xef7018, 0, 64 * 1024, 256,
+			SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ |
+			SPI_NOR_HAS_LOCK | SPI_NOR_INDIVIDUAL_LOCK | SPI_NOR_HAS_LOCK_HANDLE)
+```
+
+dts：
+
+```c
+spi_board0 {
+		individual_lock;
+	};
+```
+
+
+
+如果flash支持**区域保护**，需要在ID 表配置下列参数
+
+```c
+##define SPI_NOR_HAS_LOCK	BIT(8)	/* Flash supports lock/unlock via SR */
+##define SPI_NOR_HAS_LOCK_HANDLE BIT(17) /* OP/ERASE for lock operation */
+```
+
+例：
+
+```c
+INFO("gd25lq128", 0xc86018, 0, 64 * 1024, 256,
+			SECT_4K | SPI_NOR_DUAL_READ | SPI_NOR_QUAD_READ |
+			SPI_NOR_HAS_LOCK | SPI_NOR_HAS_LOCK_HANDLE)
+```
+
+
+
+如果出现下列打印，说明lock配置有问题，再检查一些配置。
+
+```shell
+individual_lock fail
+
+not support individual global unlock nor
+
+not support individual global lock nor
+```
+
+
+
+
+
+
+(无掉电场景)=
+##### 无掉电场景
+
+无掉电场景发生的数据丢失问题，首先排查是否存在误擦写的应用场景。曾经遇到过客户在uboot增加擦动作，误擦了data分区，导致文件缺失。
+
+
+
+
+
+
+(3byte、4byte地址码)=
+#### 3byte、4byte地址码
+
+**问题描述：**
+
+​	A40I平台，sys_config.fex 中默认 nor flash 的大小配置为 16MB，在 uboot 模式下，输入reset命令，系统可以正常重启。把 sys_config.fe 中 nor flash 大小设置成32MB， 在Uboot下，输入reset命令，板子会调整到烧录模式。
+
+**问题原因：**
+
+​	在2014旧版本的u-boot版本中nor falsh 容量大小是在sun*iw_defconfig文件中定义的，当设置的nor flash参数大于16M，并且bootloader阶段没有支持 4 byte地址码的转换策略，将会出现参数设置错误进入FEL烧写模式。
+
+![Flash size](figures/flash_size.png)
+
+注：
+
+**3 byte address mode**：3字节地址码，寻址范围 0x000000 ~ 0xFFFFFF，最大支持16M大小flash。
+
+**4 byte address mode**：4字节地址码，寻址范围 0x00000000 ~ 0xFFFFFFFF，最大支持4G大小flash。 
+
+
+
+**解决方法：**
+
+​	u-boot 2014  bootloader支持4线地址策略。
+
+​	补丁：http://gerrit.allwinnertech.com:8081/c/lichee/brandy/+/6212
+
+​	路径：**u-boot-2014.07/drivers/spinor/sunxi_spinor.c**	
+
+
+
+![4addr_patch1](figures/4addr_patch1.png)
+
+
+
+![4addr_patch2](figures/4addr_patch2.png)
+
+
+
+![4addr_patch3](figures/4addr_patch3.png)
+
+
+
+![4addr_patch4](figures/4addr_patch4.png)
+
+
+
+![4addr_patch5](figures/4addr_patch5.png)
+
+
+
+![4addr_patch6](figures/4addr_patch6.png)
+
+
+
+
+(自定义nor flash烧写布局)=
+#### 自定义nor flash烧写布局
+
+
+
+![spinor布局1](figures/spinorbuju1.png)
+
+
+
+​	spinor flash布局划分如上图所示，但实际烧写的各个镜像文件一般小于划分区域，如果想尽用 spinor flash可以根据镜像文件的实际大下重新划分烧写布局。
+
+**1. 查看镜像文件大小**
+
+​	path: out/pack_out
+
+​	命令：ls -alh
+
+![镜像文件大小](figures/jingxiangwenjiandaxiao.png)
+
+
+
+boot0实际大小32K，64扇区
+
+boot_package(uboot)实际大小 624K，1248扇区
+
+**2.计算偏移地址**
+
+boot0 大小 64 扇区，boot_para 8扇区，**u-boot起始扇区** =  64 + 8 = 72，uboot 的起始扇区可以设置为 72 + 一定预留（可不预留，或预留几个分区）
+
+boot_package(uboot) 大小为 1248 扇区，**MBR起始扇区** = 64 + 8 +1248 = 1320，MBR起始扇区可以设置为 1320 + 一定预留（可不预留，或预留几个分区）
+
+分区表中也可以根据分区文件的实际大小，设置分区大小，patch：device/config/chips/v853/configs/default/**sys_partition_nor.fex**
+
+**3.参数设置方法**
+
+​	以sun8iw21p1为例，需要在spinor.mk、sun8iw21p1_nor_defconfig、sun8iw21p1_defconfig将 uboot 偏移、MBR偏移设置为上面计算的起始扇区数
+
+1）boot0参数修改   路径：/brandy/brandy-2.0/spl/board/sun8iw21p1/**spinor.mk**
+
+![spinor.mk](figures/spinorMK.png)
+
+
+
+2）u-boot参数修改   路径：/brandy/brandy-2.0/u-boot-2018/configs/**sun8iw21p1_nor_defconfig   、sun8iw21p1_defconfig**
+
+![sun8iw21p1_nor_defconfig](figures/spinor_defconfig.png)
+
+
+
+3）内核参数修改   路径：linux4.9/drivers/mtd/sunxipart.c 中的MBR_OFFSET宏
+
+MBR_OFFSET 宏修改为 ( (**MBR起始扇区** + 32) / 2  -  16) * 1024
+
+若通过 cmdlink 传参，需要修改 linux4.9/arch/arm/boot/dts/sun8iw21p1.dtsi 中 bootargs 中的 mbr_offset 值为 ( (起始扇区 + 32) / 2  -  16) * 1024
+

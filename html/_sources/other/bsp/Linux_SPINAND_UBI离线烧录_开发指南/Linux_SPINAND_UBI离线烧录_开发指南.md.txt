@@ -1,0 +1,620 @@
+# Linux_SPINAND_UBI离线烧录_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+​	介绍Sunxi SPINand 烧写时的数据布局
+
+
+(适用范围)=
+### 适用范围
+
+​	本设计适用于所有SPINAND-UBI方案平台
+
+
+(相关人员)=
+### 相关人员
+
+​	制定烧录器客户与烧录器厂商参考
+
+
+
+
+(1. 名词解释)=
+## 1. 名词解释
+
+| 词   | 义                   |
+| ---- | -------------------- |
+| UBI  | unsorted block image |
+| PEB  | physical erase block |
+| LEB  | logical erase block  |
+
+PEB和logical block关系
+
+1 PEB = 1 logical block
+
+1 logical block = 2 physical blocks
+
+
+
+
+(2. 总体数据布局)=
+## 2. 总体数据布局
+
+* ubi方案FLASH上的数据布局
+
+  ![ubi_scheme_p_i_l](figures/ubi_scheme_partition_info_layout.png)
+
+  ![ubi_scheme_p_i_l](figures/ubi_scheme_partition_info_layout2.png)
+
+​                                                                      ![ubi_nand_布局](figures/ubi_nand_layout.png)
+
+sys_partition.fex文件中的各个分区大小会按照LEB大小对齐，sunxi_mbr分区概念与UBI卷（volume）概念相同
+
+需要修改原镜像文件：物理区TOC0合逻辑区sunxi_mbr.fex
+
+需要动态生成文件：逻辑区ubi layout volume
+
+注意：
+
+   1. 各分区镜像以实际应用为准
+
+   2. logical page0 = logical block 的两个page0
+
+      
+
+
+(3. toc0 or boot0)=
+## 3. toc0 or boot0
+
+
+(3.1 input file)=
+### 3.1 input file
+
+boot0_nand.fex（非安）or toc0.fex（安全）
+
+
+(3.2 flow)=
+### 3.2 flow
+
+* 验证checksum是否准确
+
+* 填充storage_data
+
+* 重新生成checksum并更新boot_file_head_t中的check_sum
+
+  
+
+  ![boot0_head](figures/boot0_head.png)
+
+  
+
+![boot_head](figures/boot_head.png)
+
+
+
+参考文件
+
+> include/private_boot0.h
+>
+
+> sprite/sprite_download.c 
+>
+
+参考函数
+
+> download_normal_boot0
+>
+
+> download_secure_boot0
+>
+
+
+(3.3 normal boot0)=
+### 3.3 normal boot0
+
+normal boot0 存放于block4-7
+
+参考function: download_normal_boot0
+
+```c
+typedef struct _boot0_file_head_t
+{
+        boot_file_head_t      boot_head;
+        boot0_private_head_t  prvt_head;
+        char hash[64];
+        __u8                  reserved[8];
+        union {
+##ifdef CFG_SUNXI_SELECT_DRAM_PARA
+        boot_extend_head_t    extd_head;
+##endif
+        fes_aide_info_t fes1_res_addr;
+
+        } fes_union_addr;
+}boot0_file_head_t;
+/******************************************************************************/
+/*                              file head of Boot0                            */
+/******************************************************************************/
+typedef struct _boot0_private_head_t
+{
+>-------__u32                       prvt_head_size;
+>-------/*debug_mode = 0 : do not print any message,debug_mode = 1 ,print debug message*/
+>-------__u8                        debug_mode;
+>-------/*0:axp, 1: no axp  */
+>-------__u8                        power_mode;
+>-------__u8                        reserve[2];
+>-------/*DRAM patameters for initialising dram. Original values is arbitrary*/
+>-------unsigned int                dram_para[32];
+>-------/*uart: num & uart pin*/
+>-------__s32>-->------->------->------->------->-------uart_port;
+>-------normal_gpio_cfg             uart_ctrl[2];
+>-------/* jtag: 1 : enable,  0 : disable */
+>-------__s32                       enable_jtag;
+    	normal_gpio_cfg>----            jtag_gpio[5];
+>-------/* nand/mmc pin*/
+    	normal_gpio_cfg             storage_gpio[32];
+>-------/*reserve data*/
+     char                        storage_data[512 - sizeof(normal_gpio_cfg) * 32];
+}boot0_private_head_t;
+
+```
+
+
+(3.4 secure boot0)=
+### 3.4 secure boot0
+
+secure boot0存放于boot0-block3
+
+```c
+typedef struct sbrom_toc0_config
+{
+	unsigned char    	config_vsn[4];
+	unsigned int      	dram_para[32];  	// dram参数
+	int				  	uart_port;      	// UART控制器编号
+	normal_gpio_cfg   	uart_ctrl[2];    	// UART控制器GPIO
+	int              	enable_jtag;    	// JTAG使能
+	normal_gpio_cfg   	jtag_gpio[5];    	// JTAG控制器GPIO
+	normal_gpio_cfg  	storage_gpio[50]; 	// 存储设备 GPIO信息
+                							// 0-23放nand，24-31存放卡0，32-39放卡2
+                							// 40-49存放spi
+	char   				storage_data[384];  // 0-159,存储nand信息；160-255,存放卡信息
+	unsigned int       secure_dram_mbytes; //
+	unsigned int       drm_start_mbytes;   //
+	unsigned int       drm_size_mbytes;    //
+	unsigned int       boot_cpu;           //
+	special_gpio_cfg    a15_power_gpio;  //the gpio config is to a15 extern power enable gpio
+	unsigned int       next_exe_pa;
+	unsigned int       secure_without_OS;   //secure boot without semelis
+	unsigned char       debug_mode;         //1:turn on printf; 0 :turn off printf
+	unsigned char       power_mode;          /* 0:axp , 1: dummy pmu  */
+	unsigned char       rotpk_flag;
+	unsigned char       reserver[1];
+	unsigned int		card_work_mode;
+	unsigned int      	res[2];   			// 总共1024字节
+
+}
+sbrom_toc0_config_t;
+```
+
+
+(3.5 filling storage_data)=
+### 3.5 filling storage_data
+
+
+
+![storage_data](figures/storage_data.png)
+
+下表中红色字体不能配置错，大部分值直接参考drivers/mtd/awnand/spinand/physic/id.c
+
+| attribute name          | type           | value | comment                                            |
+| ----------------------- | -------------- | ----- | -------------------------------------------------- |
+| ChipCnt                 | unsigned char  | 1     |                                                    |
+| ConnectMode             | unsigned char  | 1     | 忽略，可以不用理解                                 |
+| BankCntPerChip          | unsigned char  | 1     | 忽略，可以不用理解                                 |
+| DieCntPerChip           | unsigned char  | 1     |                                                    |
+| PlaneCntPerDie          | unsigned char  | 2     | 忽略，可以不用理解                                 |
+| SectorCntPerPage        | unsigned char  | 4     | 以具体物料为准,常见为4                             |
+| ChipConnectInfo         | unsigned short | 1     | 忽略，可以不用理解                                 |
+| PageCntPerPhyBlk        | unsigned int   | 64    | 以具体物料为准,常见为64                            |
+| BlkCntPerDie            | unsigned int   | 1024  | 以具体物料为准,<br />常见为1024，也可能为512或2048 |
+| OperationOpt            | unsigned int   | 0x?   | 参考id.c各个物料配置                               |
+| FrequencePar            | unsigned int   | 100   | 忽略，可以不用理解                                 |
+| SpiMode                 | unsigned int   | 0     | 忽略，可以不用理解                                 |
+| NandChipId[8]           | unsigned char  | 0x?   | 参考id.c                                           |
+| pagewithbadflag         | unsigned int   | 0     | 忽略，可以不用理解                                 |
+| MultiPlaneBlockOffset   | unsigned int   | 1     | 忽略，可以不用理解                                 |
+| MaxEraseTimes           | unsigned int   |       | 忽略，可以不用理解                                 |
+| EccLimitBits            | unsigned int   |       | 忽略，可以不用理解                                 |
+| uboot_start_block       | unsigned int   | 8     |                                                    |
+| uboot_next_block        | unsigned int   | 40    |                                                    |
+| logic_start_block       | unsigned int   | 40    | 忽略，可以不用理解                                 |
+| nand_specialinfo_page   | unsigned int   | 0     | 忽略，可以不用理解                                 |
+| nand_specialinfo_offset | unsigned int   | 0     | 忽略，可以不用理解                                 |
+| physic_block_reserved   | unsigned int   | 0     | 忽略，可以不用理解                                 |
+| Reserved[4]             | unsigned int   | 0     | 忽略，可以不用理解                                 |
+
+以GigaDevice GD5F1GQ4UBYIG spinand为例，其大部分信息直接来自id.c
+
+```c
+{
+        .Model          = "GD5F1GQ4UBYIG",
+        .NandID         = {0xc8, 0xd1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+        .DieCntPerChip  = 1,
+        .SectCntPerPage = 4,
+        .PageCntPerBlk  = 64,
+        .BlkCntPerDie   = 1024,
+        .OobSizePerPage = 64,
+        .OperationOpt   = SPINAND_QUAD_READ | SPINAND_QUAD_PROGRAM |
+                SPINAND_DUAL_READ,
+        .MaxEraseTimes  = 50000,
+        .EccFlag        = HAS_EXT_ECC_SE01,
+        .EccType        = BIT4_LIMIT5_TO_7_ERR8_LIMIT_12,
+        .EccProtectedType = SIZE16_OFF4_LEN8_OFF4,
+        .BadBlockFlag   = BAD_BLK_FLAG_FRIST_1_PAGE,
+},
+```
+
+参考文件：
+
+> include/linux/mtd/aw-spinand.h  /*定义id.c中id表的数据结构*/
+
+> drivers/mtd/awnand/spinand/sunxi-spinand.h /*定义boot_spinand_para_t填充的数据结构*/
+
+> drivers/mtd/awnand/spinand/sunxi-driver.c /*填充函数参考*/
+
+> drivers/mtd/awnand/spinand/physic/id.c  /*不同物料的信息配置（id表配置）*/
+
+参考函数：
+
+>  ubi_nand_get_flash_info-->spinand_mtd_get_flash_info
+
+
+(3.6 update checksum)=
+### 3.6 update checksum
+
+参考文件：
+
+> sprite/sprite_download.c
+>
+
+> sprite/sprite_verify.c
+>
+
+> board/sunxi/board_common.c
+>
+
+参考函数流程：
+
+> download_normal_boot0/download_secure_boot0 -> sunxi_sprite_generate_checksum -> sunxi_generate_checksum
+>
+
+
+(3.7 burn boot0)=
+### 3.7 burn boot0
+
+* 参考文件：
+
+  > drivers/mtd/awnand/spinand/sunxi-driver.c
+
+  参考函数流程：
+
+  > spinand_mtd_download_boot0()
+
+   
+
+  注意事项：
+
+  >  如果是安全方案，存放boot0的blocks中一半存放secure boot0，一半存放normal boot0,参考UBI方案分区表信息以及第2章节说明
+
+  >  各个备份按block对齐（如果boot0超过1个block,单个备份起始block地址为偶数）,若写单个备份过程中遇到坏块，则中止当前备份写过程，写下一备份即可
+
+  >  boot0的镜像文件已经包含了boot0 header，不需额外分配组织boot0 header格式，只需更新boot0 header中的storage_data部分，其他属性（比如dram_para）不需更新。更新后，需重新生成boot0 header中的校验和check_sum
+
+
+
+
+(4 toc1 or uboot)=
+## 4 toc1 or uboot
+
+区域：block8-block31
+
+直接烧写toc1镜像
+
+ 
+
+参考文件：
+
+> sprite/sprite_download.c 
+
+> drivers/sunxi_flash/nand.c
+
+> drivers/sunxi_flash/nand_for_ubi.c
+
+> drivers/mtd/awnand/spinand/sunxi-driver.c
+
+ 参考函数：
+
+> sunxi_sprite_download_uboot-->sunxi_sprite_download_toc-->sunxi_flash_nand_download_toc-->
+>
+> ubi_nand_download_uboot-->spinand_mtd_download_uboot
+
+
+
+
+(5 secure storage block)=
+## 5 secure storage block
+
+区域：block32-block39
+
+烧录器不用处理
+
+
+
+
+(6 计算逻辑区域LEB总数)=
+## 6 计算逻辑区域LEB总数
+
+用户可见LEB数 = 总物理块数 - 8 (boot0) - 24 (boot1) - 8 (secure storage) - 20*总物理块数/1024 - 4， 规则如下：
+
+1. 减去物理区域块数
+
+2. 减去坏块处理预留数（每1024物理块最多20个物理块，即10个逻辑块）
+
+3. 减去4（2个用于ubi layout volume，1个用于LEB原子写，1个用于磨损均衡处理）
+
+推算方式可以参考u-boot-2018/cmd/ubi_simu.c的ubi_sim_part和ubi_simu_create_vol函数。
+
+ 
+
+正常情况下，ubi方案sys_partition.fex中各个分区的大小会按照LEB大小对齐。
+
+假如一款flash有1024个block, 每个block有64个page, 每个page有2KB，则逻辑块大小为64 * 2K = 128K，（如果是MULTIPLANE方案 64 * 2K * 2 = 256K), 那么PEB大小是128K（如果是MULTIPLANE方案 = 256K），LEB大小为124K（如果是MULTIPLANE方案 = 252K ）, PEB中的首逻辑页固定用于存放ubi_ec_hdr和ubi_vid_hdr。
+
+由于预先不知道物料的容量信息及预留块信息，因此sys_partition.fex（sunxi_mbr.fex）中最后一个分区的size信息默认先填0，待NAND驱动初始化完成后才知道用户可见LEB数有多少个，此时需要根据信息改写sunxi_mbr.fex中最后一个分区的size。
+
+
+
+
+(7 动态调整sunxi_mbr卷)=
+## 7 动态调整sunxi_mbr卷
+
+sunxi_mbr.fex共64k, 共4个备份，每个备份16K
+
+ 
+
+1. 计算mbr卷最后分区size, 单位：扇区（512字节），计算规则如下：
+
+​	根据第5章节计算出的用户可见leb数转化出总的扇区数total_sector，依次减去分区表中各个分区占用的扇区数
+
+2. 回填sunxi_mbr.fex最后一个分区size
+
+3. 重新计算并回填sunxi_mbr的crc32
+
+4. 改写其余3个备份
+
+ 
+
+sunxi_mbr_t结构体：u-boot-2018/include/sunxi_mbr.h，结构体各个成员均使用小端存储。
+
+typedef struct sunxi_mbr
+
+{
+
+​	unsigned  int    crc32;				    
+
+​	unsigned  int    version;			    
+
+​	unsigned  char 	  magic[8];			    
+
+​	unsigned  int 	  copy;				    
+
+​	unsigned  int 	  index;				    
+
+​	unsigned  int    PartCount;			    
+
+​	unsigned  int    stamp[1];					
+
+​	sunxi_partition   array[SUNXI_MBR_MAX_PART_COUNT];	
+
+​	unsigned  int    lockflag;
+
+​	unsigned  char    res[SUNXI_MBR_RESERVED];
+
+}__attribute__ ((packed)) sunxi_mbr_t;
+
+重新计算并回填sunxi_mbr crc32的代码请参考u-boot-2018/drivers/mtd/aw-spinand/sunxi-ubi.c的adjust_sunxi_mbr函数。
+
+
+
+
+(8 根据sunxi_mbr动态生成ubi layout volume)=
+## 8 根据sunxi_mbr动态生成ubi layout volume
+
+ubi layout volume可以理解为UBI模块内部用的分区信息文件， sunxi_mbr分区是用于全志烧写framework的分区信息文件。二者记录的分区信息本质上是一样的，因此烧写时, 可以由sunxi_mbr卷转化成ubi layout volume。
+
+ubi layout volume由128个struct ubi_vtbl_record（u-boot-2018/drivers/mtd/ubi/ubi-media.h）组成,  结构体各个成员使用大端表示。
+
+struct ubi_vtbl_record {
+
+​	__be32  reserved_pebs;
+
+​	__be32  alignment;
+
+​	__be32  data_pad;
+
+​	__u8   vol_type;
+
+​	__u8   upd_marker;
+
+​	__be16  name_len;
+
+​	char   name[UBI_VOL_NAME_MAX+1];
+
+​	__u8   flags;
+
+​	__u8   padding[23];
+
+​	__be32  crc;
+
+} __packed;
+
+ 
+
+| attribute name | type   | value | comment                                               |
+| -------------- | ------ | ----- | ----------------------------------------------------- |
+| reserved_pebs  | __be32 |       | 卷大小/LEB size, 对于ubi layout volume，固定为2       |
+| alignment      | __be32 | 1     |                                                       |
+| data_pad       | __be32 | 0     |                                                       |
+| vol_type       | __u8   | 1     | 动态卷：1，静态卷：2，当前方案均是动态卷              |
+| upd_marker     | __u8   | 0     |                                                       |
+| name_len       | __be16 |       | 卷名长度                                              |
+| name[128]      | char   |       |                                                       |
+| flags          | __u8   |       | 分区内最后一个卷udisk，flags为UBI_VTBL_AUTORESIZE_FLG |
+| padding[23]    | __u8   | 0     |                                                       |
+| crc            | __be32 |       | crc32_le                                              |
+
+ubi layout volume的内容填充及烧写方法请参考u-boot-2018/cmd/ubi_simu.c的ubi_simu_create_vol和wr_vol_table函数
+
+注意ubi中crc32_le算法与sunxi_mbr的crc32算法不一样。
+
+ubi中crc32_le参考crc32_le.c用法
+
+sunxi_mbr中crc32参考crc32.c用法
+
+
+
+
+(9 烧写逻辑卷)=
+## 9 烧写逻辑卷
+
+PEB = ubi_ec_hdr + ubi_vid_hdr + LEB
+
+其中ubi_ec_hdr和ubi_vid_hdr存放于PEB的首逻辑页（logical page0）。
+
+>  ubi_ec_hdr存放于0字节偏移处，大小与物理页size对齐
+
+> ubi_vid_hdr存放于1个物理页size偏移处，大小也与物理页size对齐
+
+
+(9.1 ubi_ec_hdr)=
+### 9.1 ubi_ec_hdr
+
+ubi_ec_hdr：主要用于存储PEB的擦除次数信息，需动态生成crc32_le校验值。
+
+struct ubi_ec_hdr位于u-boot-2018/drivers/mtd/ubi/ubi-media.h，结构体各个成员使用大端表示。
+
+struct ubi_ec_hdr {
+
+​	__be32  magic;
+
+​	__u8   version;
+
+​	__u8   padding1[3];
+
+​	__be64  ec; /* Warning: the current limit is 31-bit anyway! */
+
+​	__be32  vid_hdr_offset;
+
+​	__be32  data_offset;
+
+​	__be32  image_seq;
+
+​	__u8   padding2[32];
+
+​	__be32  hdr_crc;
+
+} __packed;
+
+ 
+
+| attribute name | type   | value              | comment  |
+| -------------- | ------ | ------------------ | -------- |
+| magic          | __be32 | 0x55424923         | UBI#     |
+| version        | __u8   | 1                  |          |
+| padding1[3]    | __u8   | 0                  |          |
+| ec             | __be64 | 1                  |          |
+| vid_hdr_offset | __be32 | physical page size | 2048     |
+| data_offset    | __be32 | logical page size  | 4096     |
+| image_seq      | __be32 | 0                  |          |
+| padding2[32]   | __u8   | 0                  |          |
+| hdr_crc        | __be32 |                    | crc32_le |
+
+ubi_ec_hdr的填充方法请参考u-boot-2018/cmd/ubi_simu.c的fill_ec_hdr函数。
+
+
+(9.2 ubi_vid_hdr)=
+### 9.2 ubi_vid_hdr
+
+ubi_vid_hdr：存放PEB和LEB&Volume映射信息，需动态生成crc32_le校验值
+
+struct ubi_vid_hdr位于u-boot-2018/drivers/mtd/ubi/ubi-media.h，结构体各个成员使用大端表示。
+
+struct ubi_vid_hdr {
+
+​	__be32  magic;
+
+​	__u8   version;
+
+​	__u8   vol_type;
+
+​	__u8   copy_flag;
+
+​	__u8   compat;
+
+​	__be32  vol_id;
+
+​	__be32  lnum;
+
+​	__u8   padding1[4];
+
+​	__be32  data_size;
+
+​	__be32  used_ebs;
+
+​	__be32  data_pad;
+
+​	__be32  data_crc;
+
+​	__u8   padding2[4];
+
+​	__be64  sqnum;
+
+​	__u8   padding3[12];
+
+​	__be32  hdr_crc;
+
+} __packed;
+
+ 
+
+| attribute name | type   | value      | comment                                            |
+| -------------- | ------ | ---------- | -------------------------------------------------- |
+| magic          | __be32 | 0x55424921 | UBI!                                               |
+| version        | __u8   | 1          |                                                    |
+| vol_type       | __u8   | 1          |                                                    |
+| copy_flag      | __u8   | 0          |                                                    |
+| compat         | __u8   |            | 默认为0，layout volume固定为5                      |
+| vol_id         | __be32 |            | volume id，从0开始编号，layout vol固定为0x7fffefff |
+| lnum           | __be32 |            | volume内LEB NO.，从0开始编号                       |
+| padding1[4]    | __u8   | 0          |                                                    |
+| data_size      | __be32 | 0          |                                                    |
+| used_ebs       | __be32 | 0          |                                                    |
+| data_pad       | __be32 | 0          |                                                    |
+| data_crc       | __be32 | 0          |                                                    |
+| padding2[4]    | __u8   | 0          |                                                    |
+| sqnum          | __be64 |            | LEB全局sequence NO.，记录LEB的写顺序，从0开始递增  |
+| padding3[12]   | __u8   | 0          |                                                    |
+| hdr_crc        | __be32 |            | crc_le                                             |
+
+ubi_vid_hdr的填充方法请参考u-boot-2018/cmd/ubi_simu.c的fill_vid_hdr函数。
+
+
+(10 数据对齐)=
+## 10 数据对齐
+
+有数据对齐需求时，不能填充0xff数据，可选择填充全0

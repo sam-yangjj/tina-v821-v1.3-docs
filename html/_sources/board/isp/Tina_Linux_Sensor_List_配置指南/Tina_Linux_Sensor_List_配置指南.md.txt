@@ -1,0 +1,233 @@
+---
+title: Tina Linux Sensor List
+subtitle: 配置指南
+author: AWA2133
+changelog:
+- ver: 1.0
+  date: 2024.10.12
+  author: AWA2133
+  desc: |
+        初始版本
+
+---
+
+
+# Tina_Linux_Sensor_List_配置指南
+
+
+(前  言)=
+## 前  言
+
+
+(概述)=
+### 概述
+
+本指南主要介绍 Sensor List 功能的SDK环境配置和使用方法。
+
+
+
+
+(读者对象)=
+### 读者对象
+
+本文档（本指南）主要适用于以下工程师：
+
+* 技术支持工程师
+
+* 软件开发工程师
+
+
+
+
+(适用范围)=
+### 适用范围
+
+适用的产品型号：
+
+- V821
+
+硬件要求：模组硬件设计属于pin2pin，属于同一链路的 Sensor 使用同组 I2C，不同 Sensor I2C 地址可存在重复，但 Sensor ID 要存在差异，也就是每个 Sensor 个体的硬件标识是唯一的。
+
+软件要求：SDK属于常电SDK，Sensor 已点亮，驱动功能完备。
+
+
+(Sensor List 功能概述)=
+## Sensor List 功能概述
+
+V系列公版SDK环境默认只配置1/2个Sensor（单/双目场景）供应用软件使用，使得产品机型兼容性存在限制。
+
+Sensor List功能将产品搭配使用的所有Sensor型号和驱动汇总为表，机器上电的时候完成挂载并自适应识别，使得同个固件可以同时兼容多个Sensor驱动，不需要区别板级配置，每个位置最多可以配置 3 个 sensor 自适应。
+
+
+(SDK 环境配置)=
+## SDK 环境配置
+
+
+(配置内核 Sensor List for adaptive 选项)=
+#### 配置内核 Sensor List for adaptive 选项
+
+```
+ > Allwinner BSP > Device Drivers > VIN (camera) Drivers > sensor list for adaptive
+```
+
+![kernel_menuconfig](figures/kernel_menuconfig.png)
+
+
+(配置设备树 boadr.dts vinc 结点)=
+#### 配置设备树 boadr.dts vinc 结点
+
+如下图已使能vinc@0和vinc@1结点，则需要使能对应 vinc*_sensor_list 选项(所有使用的vinc结点都需要配置)，表示此结点使能Sensor List功能。
+
+PS：设备树中sensor结点保持原有配置。
+
+![vinc_sensor_list](figures/vinc_sensor_list.png)
+
+
+(配置设备树 boadr.dts sensor_list 结点)=
+#### 配置设备树 boadr.dts sensor_list 结点
+
+如果完成了前面的步骤，则驱动就会去试图读取board.dts文件定义的sensor信息。
+
+sensor list的配置在board.dts，sensor_list节点：
+```
+节点配置说明如下：
+
+sensor_listX:sensor_list@200b820 {
+	sensorX0_mname = "";		/* sensor name of the first sensor  */
+	sensorX0_twi_addr = <>;		/* twi addr of the first sensor */
+	sensorX0_type = <>;		/* sensor type of the first sensor */
+   	sensorX0_hflip =  <>;		/* flip in horizontal direction of the first sensor */
+   	sensorX0_vflip = <>;		/* flip in vertical direction of the first sensor */
+   	sensorX0_act_used = <>;		/* act used or not of the first sensor 0: not use; 1: use*/
+   	sensorX0_act_name = "";		/* act name of the first sensor */
+   	sensorX0_act_twi_addr = <>;	/* act twi addr of the first sensor */
+   	sensorX1_mname = "";		/* sensor name of the second sensor  */
+   	sensorX1_twi_addr = <>;		/* twi addr of the second sensor */
+   	sensorX1_type = <>;		/* sensor type of the second sensor */
+   	sensorX1_hflip =  <>;		/* flip in horizontal direction of the second sensor */
+   	sensorX1_vflip = <>;		/* flip in vertical direction of the second sensor */
+   	sensorX1_act_used = <>;		/* act used or not of the second sensor 0: not use; 1: use*/
+   	sensorX1_act_name = "";		/* act name of the second sensor */
+   	sensorX1_act_twi_addr = <>;	/* act twi addr of the second sensor */
+   	sensorX2_mname = "";		/* sensor name of the third sensor  */
+   	sensorX2_twi_addr = <>;		/* twi addr of the third sensor */
+   	sensorX2_type = <>;		/* sensor type of the third sensor */
+   	sensorX2_hflip =  <>;		/* flip in horizontal direction of the third sensor */
+   	sensorX2_vflip = <>;		/* flip in vertical direction of the third sensor */
+   	sensorX2_act_used = <>;		/* act used or not of the third sensor 0: not use; 1: use*/
+   	sensorX2_act_name = "";		/* act name of the third sensor */
+   	sensorX2_act_twi_addr = <>;	/* act twi addr of the third sensor */
+   	status= "";			/* open or close sensor_list device */
+};
+```
+
+如在单目场景下需要自适应gc1084、gc2083、sc2336这三颗sensor，配置参考如下:
+
+![sensor_list_example_single](figures/sensor_list_example_single.png)
+
+如在双目场景下，需要自适应gc1084、gc2083、sc2336这三颗sensor，配置参考如下：
+
+![sensor_list_example_dual](figures/sensor_list_example_dual.png)
+
+
+
+(添加编译 Sensor 驱动)=
+#### 添加编译 Sensor 驱动
+
+添加编译Sensor驱动一般有两种方式：
+第一种，如图所示，如果是SDK已经支持的Sensor，可以在kernel_menuconfig，将需要编译的Sensor驱动勾选上。
+
+```
+Allwinner BSP > Device Drivers > VIN (camera) Drivers > sensor driver select
+```
+
+![Sensor驱动](figures/Sensorqudong.png)
+
+第二种，如图所示，如果是自行点亮的Sensor，也可以选择在Makefile中补充需要编译的 Sensor 驱动，也可快速编译出对应的 Sensor ko。
+
+![Makefile](figures/Makefile.png)
+
+
+(添加 Sensor ko 拷贝)=
+#### 添加 Sensor ko 拷贝
+
+编译 Sensor ko 之后，需要配置 SDK 拷贝 ko 至固件，如下图所示，添加对应ko的拷贝路径。
+
+```
+目录：/openwrt/target/v821/v821-perf2/modules.mk（以v821-perf2为例，实际使用以实际板级目录为准）
+```
+
+![拷贝ko](figures/kaobeiko.png)
+
+
+
+(开机脚本挂载 Sensor ko)=
+#### 开机脚本挂载 Sensor ko
+
+需要在开机脚本添加挂载 Sensor ko 的命令，使得所有需要兼容的 Sensor 驱动在开机时可以自动挂载进入识别。
+
+```
+目录：/openwrt/target/v821/v821-perf2/busybox-init-base-files/etc/init.d/S00mpp（以v821-perf2为例，实际使用以实际板级目录为准）
+```
+
+![挂载ko](figures/guazaiko.png)
+
+
+(获取当前固件匹配成功的 Sensor 型号)=
+### 获取当前固件匹配成功的 Sensor 型号
+
+固件完成Sensor自适应匹配和加载之后，应用软件需要知道当前Sensor 型号来兼容不同的功能。
+
+可以参考下述代码，获取 /sys/devices/ 的 Sensor 结点来获知当前机器搭配的 Sensor 型号。
+
+```
+static int judge_product_mode(void)
+{
+    char path[32] = {0};
+    DIR *pDir = NULL;
+    struct dirent *pDirent;
+    int nFindFlag = 0;
+
+    sprintf(path, "%s", "/sys/devices");
+    pDir = opendir(path);
+    if (NULL == pDir)
+    {
+        aloge("fatal error! read path[%s] dir fail!", path);
+        return -1;
+    }
+    while (NULL != (pDirent = readdir(pDir)))
+    {
+        if (DT_DIR == pDirent->d_type && \
+            !(strcmp(pDirent->d_name, "sc3335_mipi")))
+        {
+            nFindFlag = 1;
+			printf("Current Sensor is sc3335_mipi\n");
+            break;
+        }
+        else if (DT_DIR == pDirent->d_type && \
+            !(strcmp(pDirent->d_name, "gc2053_mipi")))
+        {
+            nFindFlag = 1;
+			printf("Current Sensor is gc2053_mipi\n");
+            break;
+        }
+        else if (DT_DIR == pDirent->d_type && \
+            !(strcmp(pDirent->d_name, "sp2306_mipi")))
+        {
+            nFindFlag = 1;
+			printf("Current Sensor is sp2306_mipi\n");
+            break;
+        }
+    }
+    if (!nFindFlag)
+    {
+        printf("path[%s] not find sc3335_mipi or gc2053_mipi directory\n", path);
+    }
+
+    return 0;
+}
+```
+
+
+(常见问题)=
+## 常见问题

@@ -1,0 +1,343 @@
+---
+title: Tina Linux 配网
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.05.28
+  author: AWA1381
+  desc: |
+		建立初始版本。
+
+- ver: 1.1
+  date: 2021.04.06
+  author: AWA1381
+  desc: |
+		增加R528平台。
+
+- ver: 1.2
+  date: 2022.01.22
+  author: AWA1381
+  desc: |
+		增加R818B/MR813B平台。
+---
+
+# Tina_Linux_配网_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+介绍Allwinner平台上WiFi和BT的配网方式，包括softap(WiFi ap模式热点配网),smartlink（透传配网）,soundwave(声波配网),airkiss(微信配网),BLE(蓝牙低功耗配网)。
+
+
+(适用范围)=
+### 适用范围
+Allwinner软件平台Tina v3.0版本以上。
+
+Allwinner硬件平台R系列（R6，R11，R16，R18，R30，R40，R328，R331, R329, R818, R818B, R528...）。
+
+Allwinner硬件平台MR系列（MR133, MR813, MR813B...）。
+
+Allwinner硬件平台H系列（H133...）。
+
+Allwinner硬件平台V系列（V85X, V837S...）。
+
+(相关人员)=
+### 相关人员
+适用Tina平台的广大客户和对Tina网络感兴趣的同事。
+
+
+(smartlink)=
+## smartlink
+
+Tina中目前支持的WiFi模组有全志Xradio，Broadcom AP系列模组，RELTEK的RTL系列模组,乐鑫的ESP系列模组。
+支持的配网方式有airkiss(微信)、soundwave（声波）、softap（热点）、另外Xradio模组还支持smartconfig、Broadcom模组还支持cooee以及蓝牙BLE配网。
+
+
+(sdk代码目录)=
+### sdk代码目录
+源码路径为tina/packge/allwinner/smartlinkd。包括smartlink服务进程、配网协议和demo程序。
+```
+|── demo       				     #存放demo
+|── files					     #配置文件
+|   |── smartlinkd.init		     #开机自启动配置文件
+|   |── usrapp					 #手机APP目录
+|       |── README
+|       |── source			     #APP源码，详见后说明
+|       |── testapp				 #Android 测试apk，详见后说明
+|── Makefile
+|── README
+|── src
+|── sm_link_manager.c
+|── smg_log.c
+|── smg_event.c
+|── protocol
+    |── dependent                #模组相关协议
+    |   |── broadcom             #broadcom模组底层协议
+    |   |── realtek              #Realtek模组底层协议
+    |   |── xr819                #xr819模组底层协议
+    |── independent              #模组无关协议（适用于所有模组）
+        |── softAP               #热点配网协议
+        |── soundwave            #声波配网协议
+```
+
+```
+souce目录下
+.
+|── CooeeDemoAndroid-v1.8.0.zip    #broadcom cooee协议Android端源码
+|── CooeeDemoIOS-v1.5.0.zip        #broadcom cooee 协议IOS端源码
+|── SoundWaveAndroid.zip           #声波Android端源码
+|── SoftApAndroid.zip              #Softap Android端源码
+|── XConfig.zip                    #XR819 smartconfig协议Android 端源码
+
+test目录下的apk，安装到Android手机中可直接使用，方便测试
+.
+|── AirKissDebugger.apk            #airkiss apk，xr819与broadcom通用
+|── CooeeDemo.apk                  #broadcom cooee Android端测试apk
+|── smatconfig.apk                 #XR819 smartconfig Android端测试apk
+|── softAP.apk                     #softap Android端测试apk
+|── soundwave.apk                  #声波配网 Android端测试apk
+```
+
+
+(编译配置)=
+### 编译配置
+```
+make menuconfig
+  Allwinner  --->
+    smartlinkd  --->
+      <*> smartlinkd-demo........................................... smartlink demo
+       -*- smartlinkd-lib............................................ smartlinkd-lib
+        [*] enable xradio airkiss support for lib
+        [*] enable xradio smartconfig support for lib
+        [*] enable soft ap support for lib
+        [*] enable sound wave support for lib
+```
+
+
+- smartlinkd-demo： smartlinkd 实例程序。
+- smartlinkd-lib： demo所使用的声波配网协议库。
+
+
+(API编写说明)=
+### API编写说明
+
+(准备)=
+#### 准备
+
+(1)导入接口头文件
+```
+##include "sm_link_manager.h"
+```
+(2)链接动态库
+```
+libsm_mg.so
+```
+(3)示例代码
+```
+<tina>/package/allwinner/smartlinkd/demo/main.c
+```
+
+
+(API)=
+#### API
+
+* sm_link_init
+* 【函数原型】：int sm_link_init(int protocol_num);
+* 【功能描述】：初始化smartlink，注意是分配资源。
+* 【参数说明】：
+    1. protocol_num: 需要启动的配网协议数量，支持同时启动多个协议，前提是模组能够支持多种模式共存。
+* 【返回说明】：0：初始化成功；非0：初始化失败。
+
+<br/>
+
+* sm_link_protocol_enable
+* 【函数原型】：int sm_link_protocol_enable(int type,struct proto_params *p,int protocol_num);
+* 【功能描述】：协议使能。
+* 【参数说明】：
+    1. type: 需要启动的协议类型。
+    2. p  ：启动的协议需要传递的参数。
+    3. protocol_num：启动的协议数量。
+* 【返回说明】：0：成功；非0：初始化失败。
+
+<br/>
+
+* sm_link_wait_get_results
+* 【函数原型】：int sm_link_wait_get_results(int type,struct net_info *info);
+* 【功能描述】：获取协议使能结果。
+* 【参数说明】：
+    1. type: 需要启动的协议类型。
+    2. info：存放返回的网络信息。
+* 【返回说明】：0：成功；小于0：初始化失败。
+
+
+<br/>
+
+* sm_link_deinit
+* 【函数原型】： int sm_link_deinit();
+* 【功能描述】：smartlink资源销毁，配合sm_link_init使用。
+* 【参数说明】：无。
+* 【返回说明】：0：成功；小于0：初始化失败。
+
+<br/>
+
+关于启动多个协议：
+目前tina smartlink同时支持启动多个protocol，前提是WiFi模组能够支持多种模式共存。声波能配合
+其他协议同时启动。如同时启动softap 和 soundwave，或者同时启动airkiss 和 soundwave。另外，
+需要注意的时，在同时启动多个协议的时候，struct proto_params 参数需要按照指定顺序赋值。
+以下是协议的顺序。
+
+```
+SM_LINK_AP_COOEE->
+SM_LINK_AP_NEEZE->
+SM_LINK_AP_AIRKISS->
+SM_LINK_XR_AIRKISS->
+SM_LINK_XR_SMARTCONFIG->
+SM_LINK_SOUND_WAVE->
+SM_LINK_SOFTAP->
+.....
+```
+
+例子： 同时启动xradio_airkiss和 soundwave
+
+```
+
+ void *xr_airkiss_argv[3] = {
+     "60",     //等待超时时间
+     "1234567890123456", //AES KEY
+     "wlan0"  //使用的网卡设备
+ };
+
+void *sound_wave_argv[4] = {
+     "default",   //录音声卡设备
+     "0",         //频率类型：0-LOW，1-MID ，2-HIGH
+     "16000",    //录音采样率
+     "60",       //等待超时时间
+ };
+
+##define WORK_PROTOCOL_NUM  2
+##define COM_PROTOCOL      (SM_LINK_XR_AIRKISS|SM_LINK_SOUND_WAVE)
+struct proto_params params_com[WORK_PROTOCOL_NUM];
+params_com[0].argv = xr_airkiss_argv;   //第一个参数必须为xradio airkiss的参数
+params_com[1].argv = sound_wave_argv;
+```
+
+例子：同时启动xradio_airkiss 和 softap
+
+```
+ void *xr_airkiss_argv[3] = {
+     "60",     //等待超时时间
+     "1234567890123456", //AES KEY
+     "wlan0"  //使用的网卡设备
+ };
+
+##define WORK_PROTOCOL_NUM  2
+##define COM_PROTOCOL      (SM_LINK_XR_AIRKISS|SM_LINK_SOFTAP)
+struct proto_params params_com[WORK_PROTOCOL_NUM];
+params_com[0].argv = xr_airkiss_argv;   //第一个参数必须为xradio airkiss的参数
+params_com[1].argv = NULL;              //softap不需要传参数
+```
+
+例子：同时启动soundwave 和 softap
+
+```
+void *sound_wave_argv[4] = {
+     "default",   //录音声卡设备
+     "0",         //频率类型：0-LOW，1-MID ，2-HIGH
+     "16000",    //录音采样率
+     "60",       //等待超时时间
+ };
+
+##define WORK_PROTOCOL_NUM  2
+##define COM_PROTOCOL       (SM_LINK_SOFTAP|SM_LINK_SOUND_WAVE)
+struct proto_params params_com[WORK_PROTOCOL_NUM];
+params_com[0].argv = sound_wave_argv;  //第一个参数必须为声波的参数
+params_com[1].argv = NULL;             //softap不需要传参数
+
+```
+
+
+(demo使用说明)=
+### demo使用说明
+
+```
+example:  smartlink_demo V
+
+V:take the following value
+        0-softap
+        1-soundwave
+        2-xradio smartconfig
+        3-xradio airkiss
+        4-ampark (ap6212...) airkiss
+        5-ampark (ap6212...) cooee
+        6-composite (softap & soudwave)
+```
+
+
+(测试说明)=
+## 测试说明
+
+(smartlink联网测试)=
+### smartlink联网测试
+
+说明：只有XRADIO模组支持。
+
+1.xr829板子通过串口连接PC与开发板，系统起来，进入Linux shell；
+
+2.执行：
+
+Smartlink_demo 2
+
+3.手机提前连接上想要板子连接的WiFi．
+
+4.手机打开xconfig，发送ssid和passwd给板子．
+
+5.板子收到ssid和passwd后去联网．
+
+6.板子上执行ping操作测试．
+
+
+
+![smartlink配网](figures/smartlinkpeiwang.png)
+
+
+(soudwave配网测试)=
+### soudwave配网测试
+
+1.板子通过串口连接PC与开发板，系统起来，进入Linux shell；
+
+2.执行：smartlink_demo 1。
+
+3.手机打开SoundAuthenticationTest　app发送想要板子连接的ssid和passwd。
+
+4.板子收到ssid和passwd后去联网。
+
+5.执行ping测试。
+
+
+
+![soundwave配网](figures/soundwavepeiwang.png)
+
+
+(softap配网)=
+### softap配网
+
+1.板子通过串口连接PC与开发板，系统起来，进入Linux shell；
+
+2.执行：
+
+smartlink_demo 0
+
+3.此时手机可以扫描到aw_smartlink_softap热点，手机连接上。
+
+4.手机利用ckysoftAPDemo　发送想要板子连接的ssid和passwd。
+
+5.板子收到ssid和passwd后会退出当前smartlink_demo，然后就可以执行ping测试了。
+
+
+
+![softap配网](figures/softappeiwang.png)

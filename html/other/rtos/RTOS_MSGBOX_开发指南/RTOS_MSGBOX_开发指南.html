@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_MSGBOX_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="RTOS_RTC_开发指南" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="RTOS_HWSPINLOCK_开发指南" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_MSGBOX_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#v821-freertos-msgbox-amp-c">V821         FreeRTOS                msgbox_amp.c</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#hal-hardware-abstraction-layer">HAL                     Hardware Abstraction Layer，硬件抽象层</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id32">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id34">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id36">模块配置介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id38">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#hal-msgbox-alloc-channel">hal_msgbox_alloc_channel</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-msgbox-free-channel">hal_msgbox_free_channel</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-msgbox-channel-send">hal_msgbox_channel_send</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id43">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id45">开发流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id47">编程示例</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#demo">测试demo路径</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id50">驱动调用示例</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id52">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id54">调试节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#hal-msgbox">hal_msgbox</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id58">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_UART_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_MSGBOX_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-msgbox">
+<h1>RTOS_MSGBOX_开发指南<a class="headerlink" href="#rtos-msgbox" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档介绍AW平台RTOS中MSGBOX驱动的接口及使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>RTOS MSGBOX 模块开发工程师</p></li>
+<li><p>RTOS MSGBOX 模块使用工程师</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<hr class="docutils" />
+<p><strong>产品名称</strong> <strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>V853         Melis                   msgbox_amp.c</p>
+<p>R528         FreeRTOS                msgbox_amp.c</p>
+<p>R128         FreeRTOS                msgbox_amp.c</p>
+<p>XR875         FreeRTOS               msgbox_amp.c</p>
+<p>A523         FreeRTOS                msgbox_amp.c</p>
+</section>
+</section>
+<section id="v821-freertos-msgbox-amp-c">
+<h2>V821         FreeRTOS                msgbox_amp.c<a class="headerlink" href="#v821-freertos-msgbox-amp-c" title="此标题的永久链接"></a></h2>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<hr class="docutils" />
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>msgbox                  在多核系统中，msgbox提供一种中断通信方式</p>
+</section>
+</section>
+</section>
+<section id="hal-hardware-abstraction-layer">
+<h2>HAL                     Hardware Abstraction Layer，硬件抽象层<a class="headerlink" href="#hal-hardware-abstraction-layer" title="此标题的永久链接"></a></h2>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块功能<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>msgbox用来实现多CPU之间通讯，在一些IC内部可能同时存在多种核心用来实现多种不同功能，这些不同核心跑不同系统，通过MSGBOX用来实现这些不同系统间通讯。</p></li>
+<li><p>msgbox为一个双端fifo结构，cpu0从一端写，cpu1从一端读。</p></li>
+<li><p>rpmsg 为linux用来实现通讯的一种框架</p></li>
+<li><p>msgbox为片上处理器之间提供了中断通讯机制</p></li>
+</ul>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>模块配置<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="menuconfig">
+<span id="id29"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+	soc related device drivers  ---&gt;
+		<span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> Message Box driver
+		<span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> Message Box<span class="o">(</span>SX<span class="o">)</span> driver
+		<span class="o">[</span>*<span class="o">]</span>   <span class="nb">enable</span> Message Box<span class="o">(</span>amp<span class="o">)</span> driver
+		<span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> msgbox hal APIs <span class="nb">test</span> <span class="nb">command</span>
+		<span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> msgbox tx <span class="k">done</span> irq
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>源码结构介绍<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>├── Kconfig
+├── Makefile
+├── msgbox_amp
+│   ├── Makefile
+│   └── msgbox_amp.c
+├── platform
+│   ├── msgbox-sun20iw2.h
+│   ├── msgbox-sun20iw3.h
+│   ├── msgbox-sun50iw11.h
+│   ├── msgbox-sun55iw3.h
+│   └── msgbox-sun8iw20.h
+│   └── msgbox-sun300iw1.h
+└── platform-msgbox.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>驱动APIs声明头文件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>include/hal/
+└── hal_msgbox.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>驱动APIs测试代码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/test/msgbox/
+├── Makefile
+└── test_msgbox.c
+</pre></div>
+</div>
+</section>
+<section id="id32">
+<span id="id33"></span><h3>软件框架<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h3>
+</section>
+</section>
+<section id="id34">
+<span id="id35"></span><h2>模块接口说明<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h2>
+<section id="id36">
+<span id="id37"></span><h3>模块配置介绍<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Symbol: DRIVERS_MSGBOX <span class="o">[=</span>y<span class="o">]</span>
+Type  : boolean
+Prompt: <span class="nb">enable</span> Message Box driver
+  Location:
+    -&gt; Drivers Options
+	  -&gt; soc related device drivers
+	    -&gt; Message Box Devices
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id38">
+<span id="id39"></span><h2>模块接口说明<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h2>
+<p>Table:模块接口列表</p>
+<p>+————————————+—————————————–+
+| API                                | 解释说明                                 |
++====================================+=========================================+
+| hal_msgbox_alloc_channel           | msgbox申请通道                           |
++————————————+—————————————–+
+| hal_msgbox_channel_send            | msgbox发送                              |
++————————————+—————————————–+
+| hal_msgbox_free_channel            | msgbox释放通道                           |
++————————————+—————————————–+</p>
+<section id="hal-msgbox-alloc-channel">
+<span id="id40"></span><h3>hal_msgbox_alloc_channel<a class="headerlink" href="#hal-msgbox-alloc-channel" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：msgbox申请通道</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>edp：msgbox节点，可设置接收回调和发送完成回调</p></li>
+<li><p>remote：远端处理器id</p></li>
+<li><p>read：硬件接收通道</p></li>
+<li><p>write 硬件发送通道</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：失败</p></li>
+<li><p>0：成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-msgbox-free-channel">
+<span id="id41"></span><h3>hal_msgbox_free_channel<a class="headerlink" href="#hal-msgbox-free-channel" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：msgbox释放通道</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>edp：msgbox节点</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-msgbox-channel-send">
+<span id="id42"></span><h3>hal_msgbox_channel_send<a class="headerlink" href="#hal-msgbox-channel-send" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：msgbox申请通道，可注册接收回调和发送完成回调</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>edp：msgbox节点</p></li>
+<li><p>bf：发送buff指针</p></li>
+<li><p>len：发送buff长度</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：失败</p></li>
+<li><p>0：成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id43">
+<span id="id44"></span><h2>功能开发<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h2>
+<section id="id45">
+<span id="id46"></span><h3>开发流程<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h3>
+<p><strong>步骤1</strong>  调用hal_msgbox_alloc_channel申请msgbox通道，需要指定远端处理器id，发送通道编号，接收通道编号，设置接收回调函数，发送完成回调函数。</p>
+<p><strong>步骤2</strong>  调用hal_msgbox_channel_send发送数据，数据发送完成会触发发送回调函数。</p>
+<p><strong>步骤3</strong>  接收到数据时，会触发接收回调函数。</p>
+<p><strong>步骤4</strong>  调用hal_msgbox_free_channel释放msgbox通道（无需继续收发时才释放）。</p>
+</section>
+<section id="id47">
+<span id="id48"></span><h3>编程示例<a class="headerlink" href="#id47" title="此标题的永久链接"></a></h3>
+<section id="demo">
+<span id="id49"></span><h4>测试demo路径<a class="headerlink" href="#demo" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">lichee</span><span class="o">/</span><span class="n">rtos</span><span class="o">-</span><span class="n">hal</span><span class="o">/</span><span class="n">hal</span><span class="o">/</span><span class="n">test</span><span class="o">/</span><span class="n">msgbox</span><span class="o">/</span><span class="n">test_msgbox</span><span class="p">.</span><span class="n">c</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id50">
+<span id="id51"></span><h4>驱动调用示例<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">app_msgbox_recv_cb</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* 接收处理 */</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">app_msgbox_send_done_cb</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* 发送完成处理 */</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">msg_endpoint</span><span class="w"> </span><span class="n">app_ept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">rec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app_msgbox_recv_cb</span><span class="p">,</span><span class="w">            </span><span class="c1">//接收回调函数</span>
+<span class="w">	</span><span class="p">.</span><span class="n">tx_done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app_msgbox_send_done_cb</span><span class="p">,</span><span class="w">   </span><span class="c1">//发送完成回调函数</span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">app_buff</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;hellow world&quot;</span><span class="p">;</span><span class="w"></span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">app_msgbox_send_and_recv</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* 申请msgbox通道，远端处理器编号为1，接收通道为3，发送通道为3 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_msgbox_alloc_channel</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app_ept</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* 发送测试数据 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_msgbox_channel_send</span><span class="p">(</span><span class="o">&amp;*</span><span class="n">app_ept</span><span class="p">,</span><span class="w"> </span><span class="n">app_buff</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">app_buff</span><span class="p">));</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* 释放msgbox通道 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_msgbox_free_channel</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app_ept</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id52">
+<span id="id53"></span><h2>调试方法<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h2>
+<section id="id54">
+<span id="id55"></span><h3>调试节点<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h3>
+<section id="hal-msgbox">
+<span id="id56"></span><h4>hal_msgbox<a class="headerlink" href="#hal-msgbox" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>参数说明</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>-E REMOTE_ID: specify remote id
+-R READ_CH: specify <span class="nb">read</span> channel
+-W WRITE_CH: specify write channel
+-s MESSAGE: send MESSAGE
+-r: receive messages
+-t TIMEOUT: <span class="nb">exit</span> <span class="k">in</span> TIMEOUT seconds when receive
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>hal_msgbox -E XX -R XX -W XX -s XX</p></li>
+<li><p>用途：通过msgbox发送消息</p></li>
+</ul>
+<p>使用示例：
+向远端处理1，利用通道3发送“hello”</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_msgbox -E <span class="m">1</span> -R <span class="m">3</span> -W <span class="m">3</span> -s <span class="s2">&quot;hello&quot;</span>
+remote id: <span class="m">1</span>, write channel: <span class="m">3</span>, <span class="nb">read</span> channel: <span class="m">3</span>
+hal_msgbox exited
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>hal_msgbox -E XX -R XX -W XX -r</p></li>
+<li><p>用途：通过msgbox接收消息</p></li>
+</ul>
+<p>使用示例：
+从远端处理器1，利用通道3接收数据</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_msgbox -E <span class="m">1</span> -R <span class="m">3</span> -W <span class="m">3</span> -r
+remote id: <span class="m">1</span>, write channel: <span class="m">3</span>, <span class="nb">read</span> channel: <span class="m">3</span>
+hal_msgbox will <span class="nb">exit</span> <span class="k">in</span> <span class="m">10</span> seconds
+start_ticks: <span class="m">17554</span>
+current_ticks: <span class="m">27554</span>
+hal_msgbox exited
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>hal_msgbox -E XX -R XX -W XX -r -t XX</p></li>
+<li><p>用途：通过msgbox接收消息，带接收超时</p></li>
+</ul>
+<p>使用示例：
+从远端处理器1，利用通道3接收数据，超时20s</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_msgbox -E <span class="m">1</span> -R <span class="m">3</span> -W <span class="m">3</span> -r -t <span class="m">20</span>
+remote id: <span class="m">1</span>, write channel: <span class="m">3</span>, <span class="nb">read</span> channel: <span class="m">3</span>
+hal_msgbox will <span class="nb">exit</span> <span class="k">in</span> <span class="m">20</span> seconds
+start_ticks: <span class="m">70749</span>
+current_ticks: <span class="m">90750</span>
+hal_msgbox exited
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id57"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id58">
+<span id="id59"></span><h3>一号通FAQ列表<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h3>
+<p>暂无</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="RTOS_HWSPINLOCK_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="RTOS_RTC_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

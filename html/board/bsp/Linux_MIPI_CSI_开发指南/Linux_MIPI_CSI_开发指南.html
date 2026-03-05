@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_MIPI_CSI_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_U-Boot_开发指南" href="../Linux_U-Boot_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_U-Boot_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_G2D_开发指南" href="../Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">board</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_SDK_使用指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_快速入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ/V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ.html">V821_Tina_Linux_方案FAQ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../WiFi_BT/index.html">WiFi_BT</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_G2D_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_MIPI_CSI_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">规格说明</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">相关术语介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">驱动框架介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#kernel">Kernel层</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#video-input-framework">Video Input Framework层</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#device-driver">Device Driver层</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id22">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id25">基本配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id27">可选配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pipeline">Pipeline典型场景</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id31">在线模式</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id33">离线模式</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#ioctl">非标准IOCTL接口</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id36">模块使用范例</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#csi-test">csi_test测试用例</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">调用流程</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id42">调试方法</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id44">调试节点</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#settle-time">settle time</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#deskew">deskew</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id48">信号状态</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#mipi">MIPI</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id51">并口</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id53">常见问题</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#twi">twi不通</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sensor">sensor不出图</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#imx317-wdr-mode">案例：imx317 wdr mode无法出图</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id58">已出图但画面是绿色或者粉红色</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#twi-sensor0">twi已通，但是读所有sensor寄存器值都为0</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id61">画面旋转180度</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#video">没有video节点</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_U-Boot_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_U-Boot_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_U-Boot_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_VE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Decoder_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Decoder_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_VE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Encoder_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Encoder_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%BF%AB%E5%90%AFBoot0_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%BF%AB%E5%90%AFBoot0_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_快启Boot0_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../isp/index.html">isp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mpp/index.html">mpp</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../other/index.html">other</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">board</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_MIPI_CSI_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-mipi-csi">
+<h1>Linux_MIPI_CSI_开发指南<a class="headerlink" href="#linux-mipi-csi" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍VIN（video input）驱动配置，API接口和上层使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>camera驱动开发、维护人员和应用开发人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table: 适用产品列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>模块版本</th>
+<th>驱动文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux-5.10以前版本</td>
+<td>drivers/media/platform/sunxi_vin/*.c</td>
+</tr>
+<tr>
+<td>Linux-5.10及以后版本</td>
+<td>longan/bsp/drivers/vin</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>模块介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>模块功能介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>Video input主要由接口协议部分（MIPI，parser）、图像处理单元（ISP/VIPP）以及数据存储部分（bk）组成;</p></li>
+<li><p>MIPI与parser（csi）模块主要实现视频图像数据的接收和解析;</p></li>
+<li><p>ISP模块实现sensor raw data数据的处理，包括lens补偿、去坏点、gain、gamma、de-mosaic、de-noise、color matrix等以及一些3A的统计;</p></li>
+<li><p>VIPP（scaler）模块能对图像进行缩小或添加水印的处理。VIPP支持bayer raw data经过ISP处理后再缩小，也支持对一般的YUV格式的sensor图像直接缩小。</p></li>
+<li><p>bk模块通过直接内存访问技术（DMA）将采集到的图像数据搬运到内存中。</p></li>
+</ol>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>规格说明<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>下列表示列举了三种常见芯片系列的CSI模块主要规格参数：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>芯片系列</th>
+<th>sun50iw10p1</th>
+<th>sun8iw21p1</th>
+<th>sun55iw3p1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>芯片型号</td>
+<td>A100/A133/A133P等</td>
+<td>V853/R853/V853s/R853S/V851s/V851SE等</td>
+<td>A523/A527/T527/AI985等</td>
+</tr>
+<tr>
+<td>内核版本</td>
+<td>linux5.4、linux5.15</td>
+<td>linux4.9</td>
+<td>linux5.15</td>
+</tr>
+<tr>
+<td>mipi PHY个数</td>
+<td>2个（PHYA/B），其中PHYA支持4Lane</td>
+<td>2个（PHYA/B）</td>
+<td>4个（PHYA/B/C/D）</td>
+</tr>
+<tr>
+<td>支持的mipi lane数及组合</td>
+<td>最大支持4Lane+2Lane</td>
+<td>最大支持2Lane+2Lane、4Lane</td>
+<td>最大支持4Lane+4Lane、4Lane+2Lane+2Lane、2Lane+2Lane+2Lane+2Lane</td>
+</tr>
+<tr>
+<td>parser(csi) 个数</td>
+<td>2个（parser0/1），其中parser0可配置为并口输入</td>
+<td>3个（parser0/1/2），其中parser2可配置为并口输入</td>
+<td>4个（parser0/1/2/3），其中parser3可配置为并口输入</td>
+</tr>
+<tr>
+<td>支持并口协议</td>
+<td>BT656</td>
+<td>BT656/BT1120</td>
+<td>BT656/BT1120</td>
+</tr>
+<tr>
+<td>ISP个数</td>
+<td>1个（可由TDM时分复用为4个ISP虚体）</td>
+<td>1个（可由TDM时分复用为4个ISP虚体）</td>
+<td>1个（可由TDM时分复用为4个ISP虚体）</td>
+</tr>
+<tr>
+<td>VIPP(scaler) 个数</td>
+<td>4个（vipp0/1/2/3）</td>
+<td>4个（vipp0/1/2/3）</td>
+<td>4个（vipp0/1/2/3）</td>
+</tr>
+<tr>
+<td>bk(DMA) 个数</td>
+<td>4个（bk0/1/2/3）</td>
+<td>4个（bk0/1/2/3）</td>
+<td>6个（bk0/1/2/3/4/5），其中bk4/5无对应的vipp相连</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>相关术语介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<p>Table: 软件术语</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>相关术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISP</td>
+<td>Image Signal Processor图像信号处理</td>
+</tr>
+<tr>
+<td>VIPP</td>
+<td>Video Input Post Processor图像输入后处理</td>
+</tr>
+<tr>
+<td>MIPI</td>
+<td>Mobile Industry Processor Interface移动工业处理接口</td>
+</tr>
+<tr>
+<td>CCI</td>
+<td>Camera Control Interface摄像头控制接口</td>
+</tr>
+<tr>
+<td>TDM</td>
+<td>Time division multiplexing ISP时分复用</td>
+</tr>
+<tr>
+<td>MCLK</td>
+<td>Master clock（From AP to camera）摄像头主时钟</td>
+</tr>
+<tr>
+<td>PCLK</td>
+<td>Pixel clock（From camera to AP，Sampling clock for data-bus）像素时钟</td>
+</tr>
+<tr>
+<td>YUV</td>
+<td>Color Presentation（Y for luminance，U&amp;V for Chrominance）图像数据格式</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>驱动框架介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<p><img alt="驱动框图" src="../../../_images/framework.png" /></p>
+<p>VIN驱动可以分为Kernel层、Video Input Framework、Device Driver层。</p>
+<section id="kernel">
+<span id="id19"></span><h4>Kernel层<a class="headerlink" href="#kernel" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>Linux内核视频驱动第二版(Video for Linux Two);</p></li>
+<li><p>适用于收音机、视频编解码、视频捕获以及视频输出设备驱动；</p></li>
+<li><p>提供/dev/videoX节点，应用通过该节点进行相应视频流和控制操作；</p></li>
+<li><p>Media Device Framework；</p></li>
+<li><p>Linux多媒体设备框架；</p></li>
+<li><p>适用于管理设备拓扑结构；</p></li>
+<li><p>提供/dev/mediaX节点，通过该节点应用可以获取媒体设备拓扑结构，并能够通过 API 控制子设备间数据流向。</p></li>
+</ol>
+</section>
+<section id="video-input-framework">
+<span id="id20"></span><h4>Video Input Framework层<a class="headerlink" href="#video-input-framework" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>Video Control :视频命令处理（分辨率协商，数据格式处理，Buffer管理等）；</p></li>
+<li><p>Runtime Handle :运行时管理（Pipeline管理，系统资源管理，中断调度等）；</p></li>
+<li><p>Event Process :事件管理（如上层调用，中断等事件的接收与分发）；</p></li>
+<li><p>Config Handle :配置管理（如硬件拓扑结构，模组自适应列表等）。</p></li>
+</ol>
+</section>
+<section id="device-driver">
+<span id="id21"></span><h4>Device Driver层<a class="headerlink" href="#device-driver" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>Camera Modules :模组驱动（图像传感器，对焦电机，闪光灯等驱动）；</p></li>
+<li><p>Camera Interface :接口驱动（MIPI、Sub-Lvds 、HiSpi、Bt656、Bt601、Bt1120、DC等）；</p></li>
+<li><p>Image Signal Processor :图像处理器驱动（基本处理模块驱动，3A统计驱动）；</p></li>
+<li><p>Video Input Post Processor :视频输入后处理（Scaler，OSD等）。</p></li>
+</ol>
+</section>
+</section>
+<section id="id22">
+<span id="id23"></span><h3>模块配置介绍<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h3>
+<section id="kernel-menuconfig">
+<span id="id24"></span><h4>kernel menuconfig配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<section id="id25">
+<span id="id26"></span><h5>基本配置<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h5>
+<p>以下为VIN模块的基本配置，必须打开才能正常使用Video Input功能。</p>
+<ol class="arabic simple">
+<li><p>确保**V4L2 sub-device userspace API (CONFIG_VIDEO_V4L2_SUBDEV_API)**配置已打开（一般已默认打开）</p>
+<ul class="simple">
+<li><p>linux4.9路径</p>
+<ul>
+<li><p>Device Drivers &gt; Multimedia support[*] &gt; V4L2 sub-device userspace API[*]</p></li>
+</ul>
+</li>
+<li><p>linux5.10 以及linux5.15路径</p>
+<ul>
+<li><p>Device Drivers &gt; Multimedia support[*] &gt; Video4Linux options &gt; V4L2 sub-device userspace API[*]</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>确保**sunxi video input(AW_VIDEO_SUNXI_VIN)<strong>和</strong>v4l2 new driver for SUNXI (CSI_VIN)**配置已打开（一般已默认打开）</p>
+<ul class="simple">
+<li><p>linux4.9路径</p>
+<ul>
+<li><p>Device Drivers &gt; Multimedia support[*] &gt; V4L platform devices[*] &gt; sunxi video input (camera csi/mipi isp vipp)driver[*]</p></li>
+<li><p>Device Drivers &gt; Multimedia support[*] &gt; V4L platform devices[*] &gt; v4l2 new driver for SUNXI[*]</p></li>
+</ul>
+</li>
+<li><p>linux5.10及以后路径</p>
+<ul>
+<li><p>Allwinner BSP &gt; Device Drivers &gt; VIN (camera) Drivers &gt; sunxi video input (camera csi/mipi isp vipp)driver[M]</p></li>
+<li><p>Allwinner BSP &gt; Device Drivers &gt; VIN (camera) Drivers &gt; v4l2 new driver for SUNXI[M]</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="id27">
+<span id="id28"></span><h5>可选配置<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h5>
+<p>以下配置则需要根据实际产品需求进行打开或关闭，如：使用闪光灯、对焦马达、使用sensor_list、打开vin log、选择sensor驱动等。</p>
+<p>配置路径：Allwinner BSP &gt; Device Drivers &gt; VIN (camera) Drivers，如下图所示：</p>
+<p><img alt="VIN_menuconfig配置" src="../../../_images/menuconfig_VIN.png" /></p>
+<p>下面对几个配置做相关解释：</p>
+<ul class="simple">
+<li><p>special function for vin：特殊场景功能选项（如快速倒车场景）；</p></li>
+<li><p>use cci function：使用CCI（Camera Control Interface）通信接口；</p></li>
+<li><p>sensor list for adaptive：使用sensor_list功能，用于同一硬件接口位置适配多种sensor模组的情况；</p></li>
+<li><p>use isp for time sharing multiplex：使用ISP时分复用功能，开启离线模式时，需打开此配置开关；</p></li>
+<li><p>sensor same i2c addr：用于多个i2c设备地址相同的设备挂载在同一I2C总线的场景；</p></li>
+<li><p>use ISP server from melis：开启melis端的ISP服务；</p></li>
+<li><p>vin and isp init in melis：在melis端的进行VIN和ISP的初始化；</p></li>
+<li><p>sensor driver select：选择需要编译的sensor驱动。</p></li>
+</ul>
+</section>
+</section>
+<section id="device-tree">
+<span id="id29"></span><h4>Device Tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>sun*.dtsi为SoC所有方案的通用配置，其路径为：  /bsp/config/{KERNEL_VERSION}/sun*.dtsi。</p></li>
+<li><p>板级设备树(board.dts)路径：/device/config/chips/{IC}/configs/{BOARD}/{KERNEL_VERSION}/board.dts。</p></li>
+</ul>
+<p>在dtsi文件中，配置了该SoC的CSI控制器的通用配置信息，一般不建议修改，由CSI驱动维护者维护，如果需要修改配置请修改板级设备树board.dts，板级设备树里面的内容会覆盖dtsi对应的信息。</p>
+<ul class="simple">
+<li><p>vind节点配置</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>&amp;vind0 {
+	/* CSI模块时钟频率， 计算公式：帧率 x (vts) x (hts) x 位宽 x 1(wdr则为2) / 8 / 1(双pixel则为2) / 1000000，向上取整，单位为MH;*/
+    csi_top = &lt;336000000&gt;;
+    /* ISP时钟频率，计算公式： 帧率 x (vts) x (hts) / 1000000，向上取整，单位为MH;*/
+    csi_isp = &lt;300000000&gt;;
+
+    vind_mclkpin-supply = &lt;&amp;reg_aldo2&gt;;		/* 对应原理图中vcc-pe所采用的LDO */
+	vind_mclkpin_vol = &lt;1800000&gt;;
+	vind_mcsipin-supply = &lt;&amp;reg_cldo1&gt;;		/* 对应原理图中vcc-mcsi所采用的LDO */
+	vind_mcsipin_vol = &lt;1800000&gt;;
+	vind_mipipin-supply = &lt;&amp;reg_cldo3&gt;;		/* 对应原理图中vcc-pk所采用的LDO */
+	vind_mipipin_vol = &lt;3300000&gt;;
+    status = &quot;okay&quot;;
+
+    /* csi3常用于并口sensor，并口sensor不经过SOC MIPI模块，直接与csi3模块连接 */
+    /* sun8iw21p1(V853系列)则csi2可用于并口 */
+    csi3:csi@5823000 {
+        pinctrl-names = &quot;default&quot;,&quot;sleep&quot;;
+        /* 可根据实际情况选择BT656/BT1120协议，若不使用并口sensor，下面两个pinctrl属性应置为空 */
+        pinctrl-0 = &lt;&amp;ncsi_bt1120_pins_a&gt;;
+        pinctrl-1 = &lt;&amp;ncsi_bt1120_pins_b&gt;;
+        status = &quot;okay&quot;;
+	};
+
+	/* ISP时分复用功能（TDM），若需使用ISP时分复用功能，则需开启TDM离线模式 */
+    tdm0:tdm@0 {
+        work_mode = &lt;0&gt;;		/* 0:在线模式，1:离线模式, 根据使用需求进行配置 */
+    };
+
+	/* 由于只有一个ISP实体，isp00(isp0)为普通在线模式下的唯一实体ISP,
+	 * isp01/02/03为ISP时分复用（离线模式下）的ISP虚体,
+	 * 而isp10(isp4)和isp(isp5)则为纯虚拟出来的ISP虚体，不具备ISP功能，通常用于不使用ISP功能时做路由，如YUV sensor。
+	 */
+    isp00:isp@0 {
+        work_mode = &lt;0&gt;;		/* 0:在线模式，1:离线模式, 根据使用需求进行配置 */
+    };
+    ......
+
+	/* scaler00/10/20/30为真实scaler(vipp) ，其他均为虚拟出来的vipp，与所用isp相对应*/
+    scaler00:scaler@0 {
+        work_mode = &lt;0&gt;;		/* 0:在线模式，1:离线模式, 根据使用需求进行配置 */
+    };
+    ......
+
+	/* 对焦马达 */
+    actuator0:actuator@0 {
+        device_type = &quot;actuator0&quot;;
+        actuator0_name = &quot;ad5820_act&quot;;
+        actuator0_slave = &lt;0x18&gt;;
+        actuator0_af_pwdn = &lt;&gt;;
+        actuator0_afvdd = &quot;afvcc-csi&quot;;
+        actuator0_afvdd_vol = &lt;2800000&gt;;
+        status = &quot;disabled&quot;;
+    };
+
+	/* 闪光灯 */
+    flash0:flash@0 {
+        device_type = &quot;flash0&quot;;
+        flash0_type = &lt;2&gt;;			/* 0:FLASH_RELATING, 1:FLASH_EN_INDEPEND, 2:FLASH_POWER */
+        flash0_en = &lt;&amp;r_pio PL 11 GPIO_ACTIVE_LOW&gt;;
+        flash0_mode = &lt;&gt;;
+        flash0_flvdd = &quot;&quot;;
+        flash0_flvdd_vol = &lt;&gt;;
+        status = &quot;disabled&quot;;
+    };
+
+    sensor0:sensor@0 {
+        device_type = &quot;sensor0&quot;;
+        sensor0_mname = &quot;gc2053_mipi&quot;;		/* 需和sensor驱动中的SENSOR_NAME宏保持一致，否则将无法成功加载驱动 */
+        sensor0_twi_cci_id = &lt;1&gt;;			/* sensor所使用的TWI总线号或者CCI的id。 */
+        sensor0_twi_addr = &lt;0x6e&gt;;			/* sensor的twi地址 */
+        sensor0_mclk_id = &lt;0&gt;;				/* sensor所使用的mclk的id */
+        sensor0_pos = &quot;rear&quot;;				/* sensor的位置，前置还是后置，主要用在平板上，其他场景一般无需配置该项*/
+        sensor0_isp_used = &lt;1&gt;;				/* 该sensor是否需要使用ISP */
+        sensor0_fmt = &lt;1&gt;;					/* sensor输出图像格式类型： 0-yuv, 1-bayer raw rgb */
+        sensor0_stby_mode = &lt;0&gt;;			/* 0-系统standby时sensor模组不掉电，1-系统standby时sensor模组掉电 */
+        sensor0_vflip = &lt;0&gt;;					/*sensor画面垂直翻转使能开关*/
+        sensor0_hflip = &lt;0&gt;;					/*sensor画面水平翻转使能开关*/
+        sensor0_iovdd-supply = &lt;&amp;reg_aldo2&gt;;	/* sensor IOVDD所用LDO编号，具体参考原理图 */
+        sensor0_iovdd_vol = &lt;1800000&gt;;			/* sensor IOVDD所用LDO电压，单位：微伏 */
+        sensor0_avdd-supply = &lt;&amp;reg_bldo2&gt;;		/* sensor AVDD所用LDO编号，具体参考原理图 */
+        sensor0_avdd_vol = &lt;2800000&gt;;			/* sensor AVDD所用LDO电压，单位：微伏 */
+        sensor0_dvdd-supply = &lt;&amp;reg_dldo2&gt;;		/* sensor DVDD所用LDO编号，具体参考原理图 */
+        sensor0_dvdd_vol = &lt;1200000&gt;;			/* sensor DVDD所用LDO电压，单位：微伏 */
+        sensor0_power_en = &lt;&gt;;					/* 模组POWER_EN电源使能GPIO配置，根据实际情况进行配置 */
+        sensor0_reset = &lt;&amp;pio PA 18 1 0 1 0&gt;;	/* 模组RESET复位GPIO配置，根据实际情况进行配置 */
+        sensor0_pwdn = &lt;&amp;pio PA 19 1 0 1 0&gt;;	/* 模组PWDN GPIO配置，根据实际情况进行配置 */
+        flash_handle = &lt;&amp;flash0&gt;;				/* 配置当前sensor所绑定的闪光灯 */
+        act_handle = &lt;&amp;actuator0&gt;;				/* 配置当前sensor所绑定的对焦马达 */
+        status    = &quot;okay&quot;;
+    };
+
+    sensor1:sensor@1 {
+    	......
+    };
+
+	/* vinc节点说明：
+	 * 1. vinc@X对应/dev/videoX节点
+	 * 2. vinc00/10/20/30/40/50（video0/4/8/12/16/17）对应真实的bk0/1/2/3/4/5，故在线模式下最多可支持6路视频输出
+	 * 3. vinc01/02/03/11/12/13/21/22/23/31/32/33只在ISP时分复用（离线模式）的场景下才会使用。
+	 */
+    vinc00:vinc@0 {
+        vinc0_csi_sel = &lt;0&gt;;			/* 该pipeline上parser的id，必须配置，且为有效id。 */
+        vinc0_mipi_sel = &lt;0&gt;;			/* 该pipeline上mipi的id，使用并口sensor时不经过mipi，此项配置为0xff。*/
+        vinc0_isp_sel = &lt;0&gt;;			/* 该pipeline上isp的id，必须配置；
+        						 		* 若isp只是表示路由而不做效果处理，则须配置为虚拟ISP(isp4/5)
+        						 		*/
+        vinc0_isp_tx_ch = &lt;0&gt;;			/* 该pipeline上isp tx的通道id，必须配置，默认为0。
+        						 		* 当sensor配置为多通道输出时，该ch可以配置0～3的值。
+        						 		*/
+        vinc0_tdm_rx_sel = &lt;0&gt;; 		/* 该pipeline上tdm rx的通道id， 必须配置，默认为0;
+        								 * 当不使用tdm功能时，配置为0xff
+        								 */
+        vinc0_rear_sensor_sel = &lt;0&gt;;	/* 该pipeline上使用的后置sensor的id;
+        								 * 通过该vincX节点（videoX）来抓取指定sensor的数据
+        								 */
+        vinc0_front_sensor_sel = &lt;0&gt;;	/* 该pipeline上使用的前置sensor的id;
+        								 * 而一般情况下，会配置成和上面rear_sensor_sel相同的id
+        								 * 即仅通过不同的vinc（video）节点来区分不同摄像头
+        								 */
+        vinc0_sensor_list = &lt;0&gt;;		/* 是否使用sensor_list功能来自适应不同的模组，1-使用，0-不使用 */
+        work_mode = &lt;0x0&gt;;				/* 0-在线模式，1-离线模式, 根据实际情况进行配置
+        								 * 注：只有vinc0/4/8/12可配置。
+        								 */
+        status = &quot;okay&quot;;				/* vinc(video)节点使能开关，根据实际情况配置为okay/disable */
+    };
+
+    vinc01:vinc@1 {
+        vinc1_csi_sel = &lt;2&gt;;
+        vinc1_mipi_sel = &lt;0xff&gt;;
+        vinc1_isp_sel = &lt;1&gt;;
+        vinc1_isp_tx_ch = &lt;1&gt;;
+        vinc1_tdm_rx_sel = &lt;1&gt;;
+        vinc1_rear_sensor_sel = &lt;0&gt;;
+        vinc1_front_sensor_sel = &lt;0&gt;;
+        vinc1_sensor_list = &lt;0&gt;;
+        status = &quot;disabled&quot;;
+    };
+    ......
+};
+</pre></div>
+</div>
+</section>
+<section id="pipeline">
+<span id="id30"></span><h4>Pipeline典型场景<a class="headerlink" href="#pipeline" title="此标题的永久链接"></a></h4>
+<p>下面例举两种典型的Pipeline场景，一种为常见的在线模式pipeline，另一种为开启ISP时分复用功能（离线模式）下的pipeline。</p>
+<section id="id31">
+<span id="id32"></span><h5>在线模式<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h5>
+<p><img alt="在线模式_单路输入4路输出" src="../../../_images/online_1x_in_4x_out.png" /></p>
+<p>上图为一种在线模式下单路输入4路输出的典型pipeline场景，下面简单描述一下数据从sensor到各video节点的过程：</p>
+<ul class="simple">
+<li><p>mipi sensor数据首先经过MIPI CSI协议传输到SOC端的mipi0中，主要完成数据接收和MIPI协议解包等工作；</p></li>
+<li><p>mipiX一般与parserX相连，数据经parser后进一步传输给ISP；</p></li>
+<li><p>然后经过isp00（即isp0，为真实存在的ISP实体）的处理后，分4路输入到vipp00/10/20/30中，必要时进行图像缩小；</p></li>
+<li><p>vipp、dma、video为强关联（绑定）,数据经相应的vipp处理后，由dma将图像数据搬运到内存中；</p></li>
+<li><p>应用层通过/dev/video节点来读取图像数据，每个video节点的图像数据完全相同，应用层可用于显示、编码等。</p></li>
+</ul>
+</section>
+<section id="id33">
+<span id="id34"></span><h5>离线模式<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h5>
+<p><img alt="离线模式_2路linear输入8路输出" src="../../../_images/offline_2x_linear_in_8x_out.png" /></p>
+<p>上图为一种离线模式下2路线性sensor输入8路输出的典型pipeline场景，两路sensor同时输入，但ISP只有一个，此时需要开启ISP时分复用功能（离线模式），下面简单描述一下数据从sensor到video节点的过程：</p>
+<ul class="simple">
+<li><p>sensor0/1的两路数据分别经过mipi0/1后到达parser0/1；</p></li>
+<li><p>tdm为isp数据输入端，数据经过tdm_rx控制同一个isp实现时分复用处理数据，isp00和isp01为时分复用出来的2个ISP（实际仍为同一个ISP实体）；</p></li>
+<li><p>和在线模式一样，某一路sensor数据经过ISP处理后，分为4路输入到相应的vipp、dma和video中，2路sensor数据所以共有8路，video0/4/8/12为sensor0数据，video1/5/9/13为sensor1数据；</p></li>
+<li><p>vipp和dma在离线模式下也可时分复用成多个虚体，如在本例中，vipp(dma)00时分复用成vipp(dma)00和vipp(dma)01，vipp(dma)10时分复用成vipp(dma)10和vipp(dma)11，……，故在本例的dts中，tdm0、isp00、scaler00/10/20/30、vinc00/10/20/30的work_mode均需配置成&lt;1&gt;，即离线模式。</p></li>
+</ul>
+</section>
+</section>
+</section>
+</section>
+<section id="ioctl">
+<span id="id35"></span><h2>非标准IOCTL接口<a class="headerlink" href="#ioctl" title="此标题的永久链接"></a></h2>
+<p>下列表格中列举一些VIN框架中支持的非标准IOCTL接口，底层接口实现位于：longan/bsp/drivers/vin/vin‑video/vin_video.c的 vin_param_handler()函数中，各IOCTL的函数参数参考具体代码中的定义。</p>
+<p><img alt="非标准IOCTL接口" src="../../../_images/Non-standard_IOCTL.png" /></p>
+</section>
+<section id="id36">
+<span id="id37"></span><h2>模块使用范例<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h2>
+<section id="csi-test">
+<span id="id38"></span><h3>csi_test测试用例<a class="headerlink" href="#csi-test" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>模块使用的demo的代码位于longan/bsp/drivers/vin/vin_test/mplane_image，此目录下可以直接make生成demo；</p></li>
+<li><p>把demo推到机器里面执行便可以获取指定video节点的图像。</p></li>
+<li><p>推荐在pc上创建bat批处理文件，使用adb命令完成一系列抓图的动作，bat内容参考如下，不同机器请注意修改push进去的路径：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">adb</span> <span class="n">root</span>
+<span class="n">adb</span> <span class="n">remount</span>
+<span class="n">adb</span> <span class="n">shell</span> <span class="s2">&quot;mkdir -p /vendor/tmp/csi_test/&quot;</span>
+<span class="n">adb</span> <span class="n">shell</span> <span class="n">rm</span> <span class="o">/</span><span class="n">vendor</span><span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">csi_test</span><span class="o">/*.</span><span class="n">bin</span>
+<span class="n">adb</span> <span class="n">push</span> <span class="n">csi_test_mplane</span> <span class="o">/</span><span class="n">vendor</span><span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">csi_test</span><span class="o">/</span>
+<span class="n">adb</span> <span class="n">shell</span> <span class="n">chmod</span> <span class="mi">777</span> <span class="o">/</span><span class="n">vendor</span><span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">csi_test</span><span class="o">/</span><span class="n">csi_test_mplane</span>
+<span class="n">adb</span> <span class="n">shell</span> <span class="s2">&quot;cd /vendor/tmp/csi_test/ &amp;&amp; ./csi_test_mplane 0 0 1920 1080 ./ 1 20&quot;</span>
+<span class="n">adb</span> <span class="n">shell</span> <span class="n">ls</span> <span class="o">/</span><span class="n">vendor</span><span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">csi_test</span><span class="o">/</span>
+<span class="n">adb</span> <span class="n">pull</span> <span class="o">/</span><span class="n">vendor</span><span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">csi_test</span><span class="o">/</span>
+<span class="n">pause</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>./csi_test_mplane 0 0 1920 1080 ./ 1 20参数依次为：</p>
+<ul>
+<li><p>【参数0】./csi_test_mplane：测试用例可执行文件</p></li>
+<li><p>【参数1】0：/dev/video0</p></li>
+<li><p>【参数2】0：set_input时传入的index参数（默认设置为0即可）</p></li>
+<li><p>【参数3、4】1920 1080：抓图目标图像分辨率</p></li>
+<li><p>【参数5】./：抓取到的图像bin文件所保存路径，可自行修改</p></li>
+<li><p>【参数6】1：图像格式，1表示抓取YUV420M，其他分辨率可根据测试用例csi_test_mplane.c代码中camera_fmt_set函数来修改相应的图像格式。</p></li>
+<li><p>【参数7】20：采集帧数（若想要持续不间断抓图，将此帧数参数设置为10000及以上即可，常用于调试阶段使用）</p></li>
+<li><p>【参数8，可选】目标帧率（需根据实际所接模组或驱动配置进行合理选择）</p></li>
+<li><p>【参数9，可选】是否开启WDR功能</p></li>
+</ul>
+</li>
+<li><p>最后会在bat指令的文件夹生成result文件夹里面保存二进制的图像数据*.bin文件</p></li>
+<li><p>可用RawViewer等软件查看图像数据，注意看图时，看图软件中所设置的分辨率需注意按16字节进行对齐（向上取整），如使用RawViewer查看1920x1080图像时，需将看图尺寸设置为1920x1088，否则可能会看到花屏或抖动的图像。</p></li>
+</ul>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>调用流程<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<p><img alt="CSI调用流程" src="../../../_images/csi_call_process.png" /></p>
+</section>
+</section>
+<section id="faq">
+<span id="id41"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id42">
+<span id="id43"></span><h3>调试方法<a class="headerlink" href="#id42" title="此标题的永久链接"></a></h3>
+<section id="id44">
+<span id="id45"></span><h4>调试节点<a class="headerlink" href="#id44" title="此标题的永久链接"></a></h4>
+<p><img alt="vi 节点" src="../../../_images/vi_node.png" /></p>
+<p>当系统打开DEBUG_FS编译宏时，可以cat /sys/kernel/debug/mpp/vi 查看，否则可以cat /sys/devices/platform/soc&#64;2900000/2000800.vind/vi。</p>
+<p>vi节点保存的是当前或上一次工作（当前没有工作）的状态，下面对vi节点的关键信息进行说明。</p>
+<ul class="simple">
+<li><p>CSI_TOP、CSI_ISP分别是对应CSI、和ISP的工作频率；</p></li>
+<li><p>input 一行表示CSI接收到的图片尺寸，fmt表示输入数据的格式；</p></li>
+<li><p>output一行表示CSI输出尺寸，如果使用了缩放或者裁剪，那么输入输出尺寸会不一致，fmt表示数据的输出格式；</p></li>
+<li><p>最后一行分别表示平均帧间隔、最大帧间隔、最小帧间隔，一般可根据平均帧间隔计算得出帧率（如上图中32ms约为31fps），调试帧率时可以参考。</p></li>
+</ul>
+</section>
+<section id="settle-time">
+<span id="id46"></span><h4>settle time<a class="headerlink" href="#settle-time" title="此标题的永久链接"></a></h4>
+<p>方式一：修改对应sensor驱动中的sensor_probe函数，可以添加或修改info-&gt;time_hs的值即可。</p>
+<p><img alt="info-&gt;time_hs" src="../../../_images/info_time_hs.png" /></p>
+<p>方式二：通过mipi子设备的settle_time节点在线进行修改，settle_time节点路径：/sys/devices/platform/soc/5800800.vind/5810100.mipi。<br />
+进入节点路径后，可以看到当前目录下存在settle_time节点：</p>
+<p><img alt="settle time 节点" src="../../../_images/settle_time_node.png" /></p>
+<p>可以通过cat、echo命令，对settle_time节点进行读写操作：</p>
+<p><img alt="settle time 节点读写" src="../../../_images/settle_time_node_1.png" /></p>
+<p>调整策略：settle time的值慢慢增大调整，调大直到不能出图，再取一个略低于最大值的数值即可。调整范围：0x00-0xff。</p>
+</section>
+<section id="deskew">
+<span id="id47"></span><h4>deskew<a class="headerlink" href="#deskew" title="此标题的永久链接"></a></h4>
+<p>方法一：修改vin-mipi/combo_csi/combo_csi_reg.c中对应通道的deskew的默认值。</p>
+<p><img alt="deskew" src="../../../_images/set_deskew.png" /></p>
+<p>方法二：通过直接设置寄存器进行修改,通过echo命令将修改后的值写入寄存器中。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="p">[</span><span class="n">寄存器地址</span><span class="p">]</span> <span class="p">[</span><span class="n">寄存器的值</span><span class="p">]</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">sunxi_dump</span><span class="o">/</span><span class="n">write</span>
+</pre></div>
+</div>
+<p>调整策略：建议修改值为0、2、5、7。
+调整范围：0x0-0xf。</p>
+</section>
+<section id="id48">
+<span id="id49"></span><h4>信号状态<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h4>
+<p>介绍如何观测SOC主控的接收数据的信号状态，分别对MIPI和并口做出说明。</p>
+<section id="mipi">
+<span id="id50"></span><h5>MIPI<a class="headerlink" href="#mipi" title="此标题的永久链接"></a></h5>
+<p>MIPI传输模式有两种：<br />
+LP（Low-Power） 模式：用于传输控制信号，最高速率 10 MHz。<br />
+HS（High-Speed）模式：用于高速传输数据，以MIPI DPHY V1.1版本为例，速率范围 [80 Mbps - 1.5 Gbps] per Lane。</p>
+<p>可以通过查看user manual MIPI PHY部分寄存器，观测SOC识别到的clock lane和data lane的LP、HS状态。</p>
+</section>
+<section id="id51">
+<span id="id52"></span><h5>并口<a class="headerlink" href="#id51" title="此标题的永久链接"></a></h5>
+<p>对于并口接口的sensor，可以查看user manual CSI PARSER部分的parser signal寄存器，观测sensor端PCLK、DATA的信号状态。以此判断parser是否有识别到sensor端发送的数据。</p>
+</section>
+</section>
+</section>
+<section id="id53">
+<span id="id54"></span><h3>常见问题<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h3>
+<section id="twi">
+<span id="id55"></span><h4>twi不通<a class="headerlink" href="#twi" title="此标题的永久链接"></a></h4>
+<p>如下图打印：</p>
+<p><img alt="twi 不通" src="../../../_images/twi.png" /></p>
+<ul class="simple">
+<li><p>检查dts配置：</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>检查引脚配置是否正确以及引脚是否有复用：
+MCLK引脚以及引脚功能配置；
+TWI引脚以及引脚功能配置；
+MIPI引脚以及引脚功能配置；
+RESET/PWDN引脚以及引脚功能配置；</p></li>
+<li><p>sensor AVDD、DVDD、IOVDD电压配置是否与sensor datasheet要求范围内</p></li>
+<li><p>twi地址配置是否与sensor datasheet一致，存在多个twi地址时可以尝试更换twi地址确认</p></li>
+<li><p>确认sensor节点中twi_cci_id属性配置与硬件实际使用一致</p></li>
+</ol>
+<ul class="simple">
+<li><p>sensor驱动配置：</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>检查sensor上电时序与sensor datasheet要求是否一致，主要检查三路电上电顺序，以及pwdn、reset上电时序</p></li>
+<li><p>确认chip id 与sensor datasheet上一致以及读取的寄存器地址正确</p></li>
+<li><p>cci_driver结构体中地址位宽与数据位宽配置</p></li>
+</ol>
+<ul class="simple">
+<li><p>硬件检查</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>检查sensor子板原理图，并与实物进行对照，查看是否焊接正确</p></li>
+<li><p>确认sensor与开发板接触良好</p></li>
+<li><p>测量sensor AVDD、DVDD、IOVDD供电电压是否与配置一样</p></li>
+<li><p>测量PWDN/RESET引脚上电时序符合datasheet要求，电压变化符合要求以及引脚是否有上拉电阻</p></li>
+<li><p>确认twi引脚是否有上拉电阻</p></li>
+<li><p>测量twi波形是否正确，是否有回应，没有回应则按照排查流程重新仔细的进行排查一次。</p></li>
+</ol>
+<ul class="simple">
+<li><p>其他</p></li>
+</ul>
+<ol class="arabic">
+<li><p>考虑sensor是否损坏</p></li>
+<li><p>考虑开发板接口是否正常以及该csi通道是否正常</p></li>
+<li><p>sensor存在多个twi地址时确认twi地址方法：</p>
+<p>方法一：在sensor datasheet中会给出不同twi地址时的硬件连接方式，并结合sensor子板原理图，即可确定sensor的twi地址</p>
+<p>方法二：询问模组厂，确定twi地址</p>
+</li>
+</ol>
+</section>
+<section id="sensor">
+<span id="id56"></span><h4>sensor不出图<a class="headerlink" href="#sensor" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>dts配置
+检查video节点配置与实际硬件连接的通道相同。video节点属性含义参考Device Tree配置说明章节
+注：csi_sel与mipi_sel应配置为相同id，硬件已一一连接。</p></li>
+<li><p>sensor驱动检查</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>确认寄存器配置正确并且已经配置到sensor里：检查驱动中寄存器配置与原厂给的寄存器配置是否一致；将写进去的寄存器读出来和写入值对比是否一致</p></li>
+<li><p>检查mclk频率配置正确，并且power on时使能mclk</p></li>
+<li><p>使用示波器测量mclk输出波形和频率是否正确</p></li>
+<li><p>确定mbus_code位宽与寄存器配置支持的位宽相同</p></li>
+</ol>
+<ul class="simple">
+<li><p>mipi检查</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>mipi 的 clock lane 存在两种工作模式，一种是连续时钟模式，传输过程不会切换 LP 状态；另一种是非连续时钟信号模式，每传输完一帧图像数据，帧 blanking 时将会切换为 LP 状态。目前大部分MIPI sensor一般都是非连续时钟模式。</p></li>
+<li><p>如果sensor是连续时钟模式，要保证MIPI在sensor之前初始化，需要在sensor驱动sensor_probe()中配置info-&gt;stream_seq = MIPI_BEFORE_SENSOR;</p></li>
+<li><p>如果sensor是非连续时钟模式，可以通过判断SOC识别到的LP、HS模式状态是否在不断切换，来间接判断SOC的MIPI的接收状态。</p></li>
+<li><p>查看user manual MIPI PHY部分寄存器(0xf0寄存器)，观测clock lane和data lane的LP、HS状态是否有在不断切换，有则说明MIPI已经接收到了sensor 发送的数据。如果没有切换则说明MIPI没有正确接收sensor数据，此时首先检查sensor与开发板接触是否良好，其次用示波器测量sensor端 mipi 数据lane和时钟lane波形，分析是否正在发送数据，如果没有可以尝试更换sensor。</p></li>
+<li><p>检查mipi payload寄存器，查看port mipi channel0 interrupt Pending(0x118)寄存器，观测该寄存器第 7 bit~第 12 bit是否有报错，如果有检查mipi寄存器配置是否正确，之后尝试修改deskew解决报错。</p></li>
+<li><p>mipi寄存器配置检查：
+检查user manual MIPI PHY部分寄存器(0xf0寄存器)，观测clock lane和data lane的LP、HS状态是否有在不断切换
+检查port control(0x000)寄存器配置是否正确
+检查port lane mapp(0x004)寄存器，mipi lane使用是否正确
+检查port mipi data identity(0x108)寄存器，数据位宽设置是否正确
+检查port mipi channel0 interrupt Pending(0x118)寄存器，是否有报错，最低四位正常时都处于置起状态</p></li>
+</ol>
+<ul class="simple">
+<li><p>parser检查</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>mipi检查正确后，查看parser寄存器，查看csic parser channel_0 input paramteter1(0x34)寄存器，查看该寄存器值是否与设置的图像宽、高一致，数据是否稳定。如果数据有缺失且不稳定，可以尝试修改settle time解决（参考调试方法章节）。</p></li>
+<li><p>parser寄存器检查:
+检查使能位是否打开以及parser mode(0x00)设置是否正确
+检查csic parser channel_0 output horizontal size(0x28)寄存器和csic parser channel_0 output vertical size(0x2c)设置的图像分辨率与sensor驱动中win_size中设置的是否一致
+检查csic parser channel_0 input paramteter1(0x34)寄存器，接收数据是否一致
+检查csic parser channel_0 interrupt status(0x44)寄存器，若该寄存器有值，表示接收数据不稳定</p></li>
+</ol>
+<ul class="simple">
+<li><p>其他</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>向原厂确认寄存器配置并检查sensor驱动中寄存器配置</p></li>
+<li><p>更换sensor进行尝试</p></li>
+<li><p>更换开发板进行尝试</p></li>
+</ol>
+<p>注：port control(0x000)寄存器：括号内为寄存器地址，其他同理。</p>
+<section id="imx317-wdr-mode">
+<span id="id57"></span><h5>案例：imx317 wdr mode无法出图<a class="headerlink" href="#imx317-wdr-mode" title="此标题的永久链接"></a></h5>
+<ol class="arabic simple">
+<li><p>按照上述对于“sensor不出图”的排查步骤，检查到第四步时，发现mipi寄存器中port mipi channel0 interrupt Pending寄存器的1bit未置起，表示mipi接收数据不对或者mipi没有接收到数据；</p></li>
+<li><p>解决经过：再次向原厂确认寄存器配置，核对mipi寄存器配置；</p></li>
+<li><p>原因：imx317 只支持10bit wdr mode，不支持12bit wdr mode；</p></li>
+<li><p>解决方式：修改sensor驱动中mbus_code位宽即可。</p></li>
+</ol>
+</section>
+</section>
+<section id="id58">
+<span id="id59"></span><h4>已出图但画面是绿色或者粉红色<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h4>
+<p>一般是YUYV顺序反了，可以修改sensor驱动中sensor_formats结构体的mbus_code参数，修改YUV顺序即可。</p>
+</section>
+<section id="twi-sensor0">
+<span id="id60"></span><h4>twi已通，但是读所有sensor寄存器值都为0<a class="headerlink" href="#twi-sensor0" title="此标题的永久链接"></a></h4>
+<p>【分析步骤一】检查twi通讯addr和data的位宽。<br />
+检查sensor驱动中cci_drv结构体中定义的值是否符合datasheet要求。</p>
+<p>【分析步骤二】检查twi通讯数据大小端是否不一致。<br />
+可以在读sensor id时把地址高低位相反来快速验证一下。</p>
+</section>
+<section id="id61">
+<span id="id62"></span><h4>画面旋转180度<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h4>
+<p>可以修改board.dts里面的hflip和vflip来解决，如果画面和人眼成90度的话，只能通过修改sensor配置来解决（只有部分sensor支持）。</p>
+</section>
+<section id="video">
+<span id="id63"></span><h4>没有video节点<a class="headerlink" href="#video" title="此标题的永久链接"></a></h4>
+<p>【问题解析】
+没有加载ko或者ko加载失败。</p>
+<p>【分析步骤一】检查模块加载顺序是否正确。<br />
+lsmod看一下模块是否加载正确，如果报的错误是[VIN_ERR]registering gc2355_mipi, No such device! 则表明sensor模块gc2355_mipi 没有加载。</p>
+<p>【分析步骤二】检查board.dts文件配置是否配置了vind0，且status为okay。</p>
+<p>【分析步骤三】如果是加载失败检查加载失败的原因是twi不通还是没有ko。
+twi不通参考前面的分析，没有ko请检查是否有对应的驱动并且在Makefile中使能了编译。</p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_G2D_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_U-Boot_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_U-Boot_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_U-Boot_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

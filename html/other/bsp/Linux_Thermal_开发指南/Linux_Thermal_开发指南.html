@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_Thermal_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_UART_开发指南" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_TWI_开发指南" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_Thermal_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">相关术语介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">参数测量介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#cpu-cooling-device">cpu cooling device参数</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#contribution">contribution</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#dynamic-power-coefficient">dynamic-power-coefficient</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#static">static</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#gpu-cooling-device">gpu cooling device参数</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id26">contribution</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#gpu">GPU其他参数</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#thermal-zone">thermal zone参数</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#temperature-target">temperature (target)</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#temperature-threshold">temperature (threshold)</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#temperature-crit">temperature (crit)</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sustainable-power">sustainable-power</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#k-po">k_po</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#k-pu">k_pu</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#k-i">k_i</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#k-d">k_d</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id38">源码结构介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id41">调试方法</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id43">调试节点</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#sensor">查看sensor温度</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id46">模拟温度</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id48">关闭温控</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id50">常见问题</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id52">不同温控策略下芯片性能和温度的关系</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id54">如何设定过温不关机</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id56">如何修改温控策略的目标温度</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id58">高温场景下出现卡顿、掉帧等性能不足问题</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#switch-on-cpu">为什么温度超过switch_on温度而没有超过目标温度，cpu频率会被限制到最低频</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ipa">为什么使用IPA温度从高于目标温度降回低于目标温度一段时间后，系统性能还是被限制</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id62">其他温控方法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id64">如何选择温控策略</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_Thermal_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-thermal">
+<h1>Linux_Thermal_开发指南<a class="headerlink" href="#linux-thermal" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>该使用文档介绍了thermal的温控策略配置方法，以及调试使用说明。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>thermal模块开发、维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+————–+——————–+——————————————–+
+| 产品名称     |     内核版本       |                   驱动文件                 |
++==============+====================+============================================+
+| T507/T507-H  | Linux-5.10         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| T517/T517-H  | Linux-5.10         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| T113-i       | Linux-5.15         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| T3/T3-C/T3PRO| Linux-5.10         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| A40I-C/A40I-H| Linux-5.10         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| A523         | Linux-5.15         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| A133         | Linux-5.15         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| MR527        | Linux-5.15         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| AI985        | Linux-5.15         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| T527         | Linux-5.15         | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| V821         | Linux-5.4          | bsp/driver/thermal/*                       |
++————–+—————–+———————————————–+
+| MR536        | Linux-5.15-origin  | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| T536         | Linux-5.10-origin  | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| A733         | Linux-6.6          | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| H135         | Linux-6.6-xuantie  | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| H136         | Linux-6.6-xuantie  | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| A537         | Linux-6.6          | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+
+| A333         | Linux-6.6          | bsp/driver/thermal/*                       |
++————–+——————–+——————————————–+</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>模块介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>模块功能介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>Thermal俗称热控制系统，其功能是通过temperature sensor测量当前CPU、GPU等设备的温度值，然后根据此温度值，影响CPU、GPU等设备的调频策略，对CPU、GPU等设备的最大频率进行限制，最终实现对CPU、GPU等设备温度的闭环控制，避免SOC温度过高。</p>
+<p>常见温控策略：</p>
+<p>IPA(Intelligent Power allocator)温控策略：引入PID控制，根据系统温度动态分配power给各个设备，并将power转化为频率限制。</p>
+<p>stepwise温控策略：通过判断温度的上升/下降趋势来限制各个设备的最大工作频率。温度超过目标温度触发温控后，当温度趋势为上升趋势时，系统将设备限制为更高一级状态即调低一个频点；温度趋势为下降趋势时系统将设备限制为更低一级状态即调高一个频点，直到温度的趋势不再变化维持稳定。</p>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>相关术语介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>Table:术语介绍</p>
+<p>+————————–+———————————————————————–+
+| 术语                     | 说明                                                                  |
++==========================+=======================================================================+
+| Temperature sensor       | 温度传感器。                                                          |
++————————–+———————————————————————–+
+| Thermal                  | CPU温度控制系统。                                                     |
++————————–+———————————————————————–+
+| CPU                      | 中央处理器。                                                          |
++————————–+———————————————————————–+
+| GPU                      | 图像处理器。                                                          |
++————————–+———————————————————————–+
+| thermal zone             | 将提供温度及trip点相关信息给themal core子系统。                       |
++————————–+———————————————————————–+
+| cooling device           | themal core子系统通过cooling device对CPU、GPU等设备最大频率进行限制。 |
++————————–+———————————————————————–+</p>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>模块配置介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<div class="note docutils">
+<p>A133和A523的charger部分是配合step_wise使用，且默认不开</p>
+</div>
+<p>Table:平台支持cooling device列表</p>
+<p>+———–+——-+———-+————–+———–+————+———-+———-+———-+
+| 平台      | CPU   | GPU      | CHARGER      | VE        | CPUIDLE    | ISP      | DE       | NPU      |
++===========+=======+==========+==============+===========+============+==========+==========+==========+
+| A133      | 支持  | 不支持   | 支持         | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| A523      | 支持  | 不支持   | 支持         | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T507      | 支持  | 支持     | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T507-H    | 支持  | 支持     | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T517      | 支持  | 支持     | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T517-H    | 支持  | 支持     | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T113-i    | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| MR527     | 支持  | 不支持   | 支持         | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| AI985     | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T527      | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| V821      | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| MR536     | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| T536      | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| A733      | 支持  | 支持     | 不支持       | 不支持    | 支持       | 不支持   | 不支持   | 支持     |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| H135      | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| H136      | 支持  | 不支持   | 不支持       | 不支持    | 不支持     | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| A537      | 支持  | 支持     | 不支持       | 不支持    | 支持       | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+
+| A333      | 支持  | 支持     | 不支持       | 不支持    | 支持       | 不支持   | 不支持   | 不支持   |
++———–+——-+———-+————–+———–+————+———-+———-+———-+</p>
+<section id="device-tree">
+<span id="id17"></span><h4>Device Tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>设备树中存在的是该类芯片所有平台的模块配置，以Linux5.15为例，设备树文件的路径为：</p>
+<p><code class="docutils literal notranslate"><span class="pre">bsp/configs/linux-5.15/sun55iw3p1.dtsi</span></code></p>
+<ul class="simple">
+<li><p>of-thermal</p></li>
+</ul>
+<p>在thermal模块开发中，只需要将thermal zone、thermal Sensor、trip point、cooling Device的关系在DTS文件内按照规定的格式描述，of-thermal模块就会根据DTS将描述的内容自动注册，逻辑关系由of-thermal模块维护，使驱动代码量大大减少。</p>
+<p>对于IPA温控策略，通常配置如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>thermal-zones{
+	cpu_thermal_zone{
+		polling-delay-passive = &lt;500&gt;;		//温度超过阈值，轮询温度周期(ms)
+		polling-delay = &lt;1000&gt;;				//温度未超过阈值，轮询温度周期(ms)
+		thermal-sensors = &lt;&amp;ths 2&gt;;
+		sustainable-power = &lt;1000&gt;;			//温度达到预设温度最大值，系统可分配的最大power
+		k_po = &lt;25&gt;;						//超过预设最高温度时pid的p参数
+		k_pu = &lt;50&gt;;						//未超过预设最高温度时pid的p参数
+		k_i = &lt;0&gt;;							//pid的i参数
+
+		cpu_trips: trips{
+			cpu_threshold: trip-point@0 {
+				temperature = &lt;70000&gt;;		//代表系统温控在70度左右开启
+				type = &quot;passive&quot;;
+				hysteresis = &lt;0&gt;;
+			};
+			cpu_target: trip-point@1 {
+				temperature = &lt;80000&gt;;		//代表系统最高温度是80度左右
+				type = &quot;passive&quot;;
+				hysteresis = &lt;0&gt;;
+			};
+			cpu_crit: cpu_crit@0 {
+				temperature = &lt;110000&gt;;		//代表系统到达110度就会过温关机
+				type = &quot;critical&quot;;
+				hysteresis = &lt;0&gt;;
+			};
+		};
+
+		cooling-maps {
+			map0 {
+				trip = &lt;&amp;cpu_target&gt;;
+				cooling-device = &lt;&amp;cpu0
+				THERMAL_NO_LIMIT
+				THERMAL_NO_LIMIT&gt;;
+				contribution = &lt;1024&gt;;		//cpu分配功率权重，通过调整cooling device对应的contribution，可以调整降频顺序和降频尺度
+			};
+			map1{
+				trip = &lt;&amp;cpu_target&gt;;
+				cooling-device = &lt;&amp;gpu
+				THERMAL_NO_LIMIT
+				THERMAL_NO_LIMIT&gt;;
+				contribution = &lt;1024&gt;;		//gpu分配功率权重，通过调整cooling device对应的contribution，可以调整降频顺序和降频尺度
+			};
+		};
+	};
+
+	gpu_thermal_zone{
+		polling-delay-passive = &lt;500&gt;;
+		polling-delay = &lt;1000&gt;;
+		thermal-sensors = &lt;&amp;ths 0&gt;;
+	};
+
+	ve_thermal_zone{
+		polling-delay-passive = &lt;0&gt;;
+		polling-delay = &lt;0&gt;;
+		thermal-sensors = &lt;&amp;ths 1&gt;;
+	};
+
+	ddr_thermal_zone{
+		polling-delay-passive = &lt;0&gt;;
+		polling-delay = &lt;0&gt;;
+		thermal-sensors = &lt;&amp;ths 3&gt;;
+	};
+};
+
+cpu_target节点中的temperature:
+可根据产品温控规格，适当调整该参数。提高该参数，会允许系统在高温情况下运行更快，性能更好。
+当然，也会让产品的温度更高，所以需要注意，修改该参数后能否满足产品温度要求和高温测试等。
+同理，降低该参数就会在一定程度上降低高温情况下的性能，可以让产品运行在较低的温度。
+</pre></div>
+</div>
+<p>对于stepwise温控策略，通常配置如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>thermal-zones {
+	cpu_thermal_zone {
+		polling-delay-passive = &lt;1000&gt;;
+		polling-delay = &lt;10000&gt;;
+		thermal-sensors = &lt;&amp;ths 0&gt;;
+
+		trips {
+			cpu_trip0: t0 {
+				temperature = &lt;95000&gt;;		// 当温度达到95度，trip0被触发
+				hysteresis = &lt;0&gt;;
+				type = &quot;passive&quot;;
+			};
+
+			cpu_trip1: t1 {
+				temperature = &lt;105000&gt;;		// 当温度达到105度，trip1被触发
+				hysteresis = &lt;0&gt;;
+				type = &quot;passive&quot;;
+			};
+
+			cpu_trip2: t2 {
+				temperature = &lt;112000&gt;;
+				hysteresis = &lt;0&gt;;
+				type = &quot;passive&quot;;
+			};
+
+			cpu_trip3: t3 {
+				temperature = &lt;114000&gt;;
+				hysteresis = &lt;0&gt;;
+				type = &quot;passive&quot;;
+			};
+
+			cpu_trip4: t4 {
+				temperature = &lt;117000&gt;;
+				hysteresis = &lt;0&gt;;
+				type = &quot;passive&quot;;
+			};
+
+			crt_trip0: t5 {
+				temperature = &lt;120000&gt;;
+				hysteresis = &lt;0&gt;;
+				type = &quot;critical&quot;;
+			};
+		};
+
+		cooling-maps {					// cooling-maps，将对应trip和cooling-device映射
+			map0 {
+				trip = &lt;&amp;cpu_trip0&gt;;		// 对应trip0
+				cooling-device = &lt;&amp;cpu0 1 1&gt;,	// 当trip0被触发时，cpu0温控等级的范围是为1-1
+						 &lt;&amp;cpu1 1 1&gt;,
+						 &lt;&amp;cpu2 1 1&gt;,
+						 &lt;&amp;cpu3 1 1&gt;;
+			};
+
+			map1 {
+				trip = &lt;&amp;cpu_trip1&gt;;		// 对应trip1
+				cooling-device = &lt;&amp;cpu0 2 2&gt;,	// 当trip1被触发时，cpu0温控等级的范围是为2-2
+						 &lt;&amp;cpu1 2 2&gt;,
+						 &lt;&amp;cpu2 2 2&gt;,
+						 &lt;&amp;cpu3 2 2&gt;;
+			};
+
+			map2 {
+				trip = &lt;&amp;cpu_trip2&gt;;
+				cooling-device = &lt;&amp;cpu0 3 3&gt;,
+						 &lt;&amp;cpu1 3 3&gt;,
+						 &lt;&amp;cpu2 3 3&gt;,
+						 &lt;&amp;cpu3 3 3&gt;;
+			};
+
+			map3 {
+				trip = &lt;&amp;cpu_trip3&gt;;
+				cooling-device = &lt;&amp;cpu0 4 4&gt;,
+						 &lt;&amp;cpu1 4 4&gt;,
+						 &lt;&amp;cpu2 4 4&gt;,
+						 &lt;&amp;cpu3 4 4&gt;;
+			};
+
+			map4 {
+				trip = &lt;&amp;cpu_trip4&gt;;
+				cooling-device = &lt;&amp;cpu0 5 5&gt;,
+						 &lt;&amp;cpu1 5 5&gt;,
+						 &lt;&amp;cpu2 5 5&gt;,
+						 &lt;&amp;cpu3 5 5&gt;;
+			};
+		};
+	};
+};
+
+温控等级越高，cpu性能被限制越大，即发热越少。温控等级为0时，cpu性能不被限制。
+以cpu调频为例，对温控等级做进一步说明。当温控等级为0时，cpu性能不被限制，可以运行在最高频率；当温控等级为1时，cpu可以运行在不高于次高频率；当温控等级为2时，cpu可以运行在不高于第三高频率；依次类推。
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Thermal driver</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ths</span><span class="p">:</span> <span class="n">thermal_sensor</span><span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;arm,sun50iw9p1&quot;</span><span class="p">;</span>
+	<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x05070400</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">clk_ths</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;bus&quot;</span><span class="p">;</span>
+	<span class="n">nvmem</span><span class="o">-</span><span class="n">cells</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ths_calib</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">nvmem</span><span class="o">-</span><span class="n">cell</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;calibration&quot;</span><span class="p">;</span>
+	<span class="c1">#thermal-sensor-cells = &lt;1&gt;;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Cooling device</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>cpu device</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cpu0: cpu@0 {
+	device_type = &quot;cpu&quot;;
+	compatible = &quot;arm,cortex-a53&quot;,&quot;arm,armv8&quot;;
+	reg = &lt;0x0 0x0&gt;;
+	enable-method = &quot;psci&quot;;
+	clocks = &lt;&amp;clk_pll_cpu&gt;;
+	operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;
+	cpu-idle-states = &lt;&amp;CPU_SLEEP_0&gt;;
+	dynamic-power-coefficient = &lt;100&gt;;
+	#cooling-cells = &lt;2&gt;;
+};
+
+dynamic-power-coefficient: cpu动态功耗系数，由P = c * v * v * f / 1000000得来（参数c就是动态功耗系数）。
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>cpu opp table</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cpu_opp_l_table</span><span class="p">:</span> <span class="n">opp_l_table</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;operating-points-v2&quot;</span><span class="p">;</span>
+	<span class="n">opp</span><span class="o">-</span><span class="n">shared</span><span class="p">;</span>
+
+	<span class="n">opp</span><span class="o">@</span><span class="mi">408000000</span> <span class="p">{</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">hz</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">64</span> <span class="o">&lt;</span><span class="mi">408000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">microvolt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">820000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">clock</span><span class="o">-</span><span class="n">latency</span><span class="o">-</span><span class="n">ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">244144</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="mi">8</span> <span class="mi">32</span><span class="n">k</span> <span class="n">periods</span> <span class="o">*/</span>
+	<span class="p">};</span>
+	<span class="n">opp</span><span class="o">@</span><span class="mi">816000000</span> <span class="p">{</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">hz</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">64</span> <span class="o">&lt;</span><span class="mi">816000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">microvolt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">880000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">clock</span><span class="o">-</span><span class="n">latency</span><span class="o">-</span><span class="n">ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">244144</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="mi">8</span> <span class="mi">32</span><span class="n">k</span> <span class="n">periods</span> <span class="o">*/</span>
+	<span class="p">};</span>
+	<span class="n">opp</span><span class="o">@</span><span class="mi">1008000000</span> <span class="p">{</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">hz</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">64</span> <span class="o">&lt;</span><span class="mi">1008000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">microvolt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">940000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">clock</span><span class="o">-</span><span class="n">latency</span><span class="o">-</span><span class="n">ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">244144</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="mi">8</span> <span class="mi">32</span><span class="n">k</span> <span class="n">periods</span> <span class="o">*/</span>
+	<span class="p">};</span>
+	<span class="n">opp</span><span class="o">@</span><span class="mi">1200000000</span> <span class="p">{</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">hz</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">64</span> <span class="o">&lt;</span><span class="mi">1200000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">microvolt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1020000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">clock</span><span class="o">-</span><span class="n">latency</span><span class="o">-</span><span class="n">ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">244144</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="mi">8</span> <span class="mi">32</span><span class="n">k</span> <span class="n">periods</span> <span class="o">*/</span>
+	<span class="p">};</span>
+	<span class="n">opp</span><span class="o">@</span><span class="mi">1416000000</span> <span class="p">{</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">hz</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">64</span> <span class="o">&lt;</span><span class="mi">1416000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">opp</span><span class="o">-</span><span class="n">microvolt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1100000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">clock</span><span class="o">-</span><span class="n">latency</span><span class="o">-</span><span class="n">ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">244144</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="mi">8</span> <span class="mi">32</span><span class="n">k</span> <span class="n">periods</span> <span class="o">*/</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+<span class="n">opp</span><span class="o">-</span><span class="n">hz</span><span class="p">:</span> <span class="n">频率</span>
+<span class="n">opp</span><span class="o">-</span><span class="n">microvolt</span><span class="p">:</span> <span class="n">频率对应的电压</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>gpu device</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>gpu: gpu@0x01800000 {
+	device_type = &quot;gpu&quot;;
+	compatible = &quot;arm,mali-midgard&quot;;
+	reg = &lt;0x0 0x01800000 0x0 0x10000&gt;;
+	interrupts = &lt;GIC_SPI 95 IRQ_TYPE_LEVEL_HIGH&gt;,
+		     &lt;GIC_SPI 96 IRQ_TYPE_LEVEL_HIGH&gt;,
+		     &lt;GIC_SPI 97 IRQ_TYPE_LEVEL_HIGH&gt;;
+	interrupt-names = &quot;JOB&quot;, &quot;MMU&quot;, &quot;GPU&quot;;
+	clocks = &lt;&amp;clk_pll_gpu&gt;, &lt;&amp;clk_gpu0&gt;, &lt;&amp;clk_gpu1&gt;;
+	clock-names = &quot;clk_parent&quot;, &quot;clk_mali&quot;, &quot;clk_bak&quot;;
+	#cooling-cells = &lt;2&gt;;
+	ipa_dvfs:ipa_dvfs {
+		compatible = &quot;arm,mali-simple-power-model&quot;;
+		static-coefficient = &lt;17000&gt;;
+		dynamic-coefficient = &lt;750&gt;;
+		ts = &lt;254682 9576 0xffffff98 4&gt;;
+		thermal-zone = &quot;gpu_thermal_zone&quot;;
+		ss-coefficient = &lt;36&gt;;
+		ff-coefficient = &lt;291&gt;;
+	};
+};
+static-coefficient： gpu静态功耗计算系数
+dynamic-coefficient： gpu动态功耗计算系数
+</pre></div>
+</div>
+<ol class="arabic simple" start="4">
+<li><p>gpu dvfs</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>gpu dvfs表：
+gpu: gpu@0x01800000 {
+		gpu_idle = &lt;1&gt;;
+		dvfs_status = &lt;1&gt;;
+		operating-points = &lt;
+			 /* KHz   uV */
+			600000 950000
+			576000 950000
+			540000 950000
+			504000 950000
+			456000 950000
+			420000 950000
+			384000 950000
+			360000 950000
+			336000 950000
+			306000 950000
+		 &gt;;
+};
+</pre></div>
+</div>
+</section>
+<section id="kernel-menuconfig">
+<span id="id18"></span><h4>kernel menuconfig配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>进入longan根目录，执行</p>
+<blockquote>
+<div><p>./build.sh menuconfig。</p>
+</div></blockquote>
+<p>详细配置如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span> <span class="o">---&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span> <span class="n">Thermal</span> <span class="n">Drivers</span>
+                                  <span class="o">---&gt;</span> <span class="o">&lt;*&gt;</span> <span class="n">Allwinner</span> <span class="n">Thermal</span> <span class="n">Driver</span>
+<span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="o">-*-</span> <span class="n">Thermal</span> <span class="n">drivers</span>  <span class="o">---&gt;</span>
+		<span class="o">---</span> <span class="n">Generic</span> <span class="n">Thermal</span> <span class="n">sysfs</span> <span class="n">driver</span>
+		<span class="p">[</span> <span class="p">]</span>   <span class="n">Thermal</span> <span class="n">netlink</span> <span class="n">management</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Thermal</span> <span class="n">state</span> <span class="n">transition</span> <span class="n">statistics</span>
+		<span class="p">(</span><span class="mi">0</span><span class="p">)</span>   <span class="n">Emergency</span> <span class="n">poweroff</span> <span class="n">delay</span> <span class="ow">in</span> <span class="n">milli</span><span class="o">-</span><span class="n">seconds</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">APIs</span> <span class="n">to</span> <span class="n">parse</span> <span class="n">thermal</span> <span class="n">data</span> <span class="n">out</span> <span class="n">of</span> <span class="n">device</span> <span class="n">tree</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Enable</span> <span class="n">writable</span> <span class="n">trip</span> <span class="n">points</span>
+			  <span class="n">Default</span> <span class="n">Thermal</span> <span class="n">governor</span> <span class="p">(</span><span class="n">step_wise</span><span class="p">)</span>  <span class="o">---&gt;</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Fair</span><span class="o">-</span><span class="n">share</span> <span class="n">thermal</span> <span class="n">governor</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Step_wise</span> <span class="n">thermal</span> <span class="n">governor</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Bang</span> <span class="n">Bang</span> <span class="n">thermal</span> <span class="n">governor</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">User_space</span> <span class="n">thermal</span> <span class="n">governor</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Power</span> <span class="n">allocator</span> <span class="n">thermal</span> <span class="n">governor</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Generic</span> <span class="n">cpu</span> <span class="n">cooling</span> <span class="n">support</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>     <span class="n">CPU</span> <span class="n">frequency</span> <span class="n">cooling</span> <span class="n">device</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Generic</span> <span class="n">device</span> <span class="n">cooling</span> <span class="n">support</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Thermal</span> <span class="n">emulation</span> <span class="n">mode</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p>配置项说明：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Default Thermal governor 选择，默认为power_allocator
+Thermal emulation mode support:支持thermal模拟温度功能
+generic cpu cooling support :打开通用的cpu cooling
+generic device cooling support:打开通用的device cooling
+Allwinner sunxi next generation thermal driver:sunxi thermal驱动
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>参数测量介绍<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<p>温控参数汇总如下。</p>
+<p>Table:cpu cooling device参数</p>
+<p>+————————————+————————————————————————————-+
+| 参数                               | 说明                                                                                |
++====================================+=====================================================================================+
+| contribution                       | cpu分配功率权重，可以不定义使用预设值，也可以根据方案实测通过dts或文件系统节点配置  |
++————————————+————————————————————————————-+
+| dynamic-power-coefficient          | cpu动态功耗系数，根据芯片实测通过dts配置                                            |
++————————————+————————————————————————————-+
+| static                             | cpu静态功耗系数                                                                     |
++————————————+————————————————————————————-+</p>
+<p>Table:gpu cooling device参数</p>
+<p>+————————————+————————————————————————————-+
+| 参数                               | 说明                                                                                |
++====================================+=====================================================================================+
+| contribution                       | gpu分配功率权重，可以不定义使用预设值，也可以根据方案实测通过dts或文件系统节点配置  |
++————————————+————————————————————————————-+
+| dynamic-coefficient                | gpu动态功耗系数，根据芯片实测通过dts配置                                            |
++————————————+————————————————————————————-+
+| static-coefficient                 | gpu静态功耗系数，根据芯片实测通过dts配置                                            |
++————————————+————————————————————————————-+
+| ts                                 | gpu静态功耗系数，根据芯片实测通过dts配置                                            |
++————————————+————————————————————————————-+
+| ss-coefficient                     |                                                                                     |
++————————————+————————————————————————————-+
+| ff-coefficient                     |                                                                                     |
++————————————+————————————————————————————-+</p>
+<p>Table:IPA温控策略thermal zone参数</p>
+<p>+————————————+————————————————————————————-+
+| 参数                               | 说明                                                                                |
++====================================+=====================================================================================+
+| temperature (threshold)            | ipa温控策略介入温度，根据方案规格要求通过dts或文件系统节点配置                      |
++————————————+————————————————————————————-+
+| temperature (target)               | ipa温控策略目标温度，根据方案规格要求通过dts或文件系统节点配置                      |
++————————————+————————————————————————————-+
+| temperature (crit)                 | 过温关机温度，根据方案规格要求通过dts或文件系统节点配置                             |
++————————————+————————————————————————————-+
+| sustainable-power                  | 温度达到目标温度时，系统可分配的最大功率，根据方案规格要求通过dts或文件系统节点配置 |
++————————————+————————————————————————————-+
+| k_po                               | pid的p参数，可以不定义使用预设值，也可以根据方案实测通过文件系统节点配置            |
++————————————+————————————————————————————-+
+| k_pu                               | pid的p参数，可以不定义使用预设值，也可以根据方案实测通过文件系统节点配置            |
++————————————+————————————————————————————-+
+| k_i                                | pid的i参数，可以不定义使用预设值，也可以根据方案实测通过文件系统节点配置            |
++————————————+————————————————————————————-+
+| k_d                                | pid的d参数，可以不定义使用预设值，也可以根据方案实测通过文件系统节点配置            |
++————————————+————————————————————————————-+</p>
+<p>由于stepwise温控策略thermal zone参数比较简单、容易理解，直接根据方案需求确定即可。此处不做详细介绍，可以参考“Device Tree配置说明”章节。</p>
+<section id="cpu-cooling-device">
+<span id="id21"></span><h4>cpu cooling device参数<a class="headerlink" href="#cpu-cooling-device" title="此标题的永久链接"></a></h4>
+<section id="contribution">
+<span id="id22"></span><h5>contribution<a class="headerlink" href="#contribution" title="此标题的永久链接"></a></h5>
+<p>cpu分配功率权重，如果方案规格没有特别要求，可以设置为&lt;1024&gt;。</p>
+<p>通过调整cooling device对应的contribution，可以调整降频顺序和降频尺度。
+假如在高温下，cpu和gpu都满负载运行，发现cpu更容易被降频，如果想让gpu优先降频，可以增大cpu的contribution，比如修改为&lt;4096&gt;。</p>
+</section>
+<section id="dynamic-power-coefficient">
+<span id="id23"></span><h5>dynamic-power-coefficient<a class="headerlink" href="#dynamic-power-coefficient" title="此标题的永久链接"></a></h5>
+<p><strong>cpu动态功耗系数，只与芯片平台相关，方案不需要修改。</strong></p>
+<p>计算方法有如下。</p>
+<ol class="arabic simple">
+<li><p>cpu硬件负责人提供cpu最大功率下的功耗数据。</p></li>
+</ol>
+<p><img alt="cpu最大功率下的功耗" src="../../../_images/cpuzuidagonglvxiadegonghao.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>通过Excel工具，将V^2*F和cpu动态功耗power拟合，得到如下的线性折线图。</p></li>
+</ol>
+<p><img alt="dynamic_power_coefficient曲线" src="../../../_images/dynamic_power_coefficientquxian.png" /></p>
+<ol class="arabic simple" start="3">
+<li><p>假如cpu功耗数据是四核下的功耗数据，而我们实际需要的是单核的动态功耗系数。所以动态功耗系数dynamic_power_coefficient = 1.3092/4 = 0.327。</p></li>
+</ol>
+<p>动态功耗系数dynamic_power_coefficient需要配置在Device Tree的cpu节点中，为了计算方便，参数需要是整数。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cpu0</span><span class="p">:</span> <span class="n">cpu</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+	<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;cpu&quot;</span><span class="p">;</span>
+	<span class="o">......</span>
+	<span class="n">dynamic</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">coefficient</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">327</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>所以，根据cpu动态功耗系数，也可以计算出cpu动态功耗。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cpu动态功耗计算公式：Pdyn = Capacitance * Voltage^2 * Frequency * Utilisation (linux-4.9/Documentation/thermal/cpu-cooling-api.txt)，其中，
+Capacitance是动态功耗系数dynamic-power-coefficient；
+Voltage为供电电压；
+Frequency为运行频率；
+Utilisation为利用率，一般为1；
+</pre></div>
+</div>
+</section>
+<section id="static">
+<span id="id24"></span><h5>static<a class="headerlink" href="#static" title="此标题的永久链接"></a></h5>
+<p>cpu静态功耗系数，Linux4.16及后续版本内核不再使用，详见如下提交：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">commit</span> <span class="mi">84</span><span class="n">fe2cab48590e4373978e4ef2031c977de98995</span>
+<span class="n">Author</span><span class="p">:</span> <span class="n">Viresh</span> <span class="n">Kumar</span> <span class="o">&lt;</span><span class="n">viresh</span><span class="o">.</span><span class="n">kumar</span><span class="nd">@linaro</span><span class="o">.</span><span class="n">org</span><span class="o">&gt;</span>
+<span class="n">Date</span><span class="p">:</span>   <span class="n">Tue</span> <span class="n">Dec</span> <span class="mi">5</span> <span class="mi">11</span><span class="p">:</span><span class="mi">02</span><span class="p">:</span><span class="mi">46</span> <span class="mi">2017</span> <span class="o">+</span><span class="mi">0530</span>
+
+    <span class="n">cpu_cooling</span><span class="p">:</span> <span class="n">Drop</span> <span class="n">static</span><span class="o">-</span><span class="n">power</span> <span class="n">related</span> <span class="n">stuff</span>
+
+    <span class="n">No</span> <span class="n">one</span> <span class="n">has</span> <span class="n">used</span> <span class="n">it</span> <span class="k">for</span> <span class="n">the</span> <span class="n">last</span> <span class="n">two</span> <span class="ow">and</span> <span class="n">half</span> <span class="n">years</span> <span class="p">(</span><span class="n">since</span> <span class="n">it</span> <span class="n">was</span>
+    <span class="n">introduced</span> <span class="n">by</span> <span class="n">commit</span> <span class="n">c36cf0717631</span> <span class="p">(</span><span class="n">thermal</span><span class="p">:</span> <span class="n">cpu_cooling</span><span class="p">:</span> <span class="n">implement</span> <span class="n">the</span>
+    <span class="n">power</span> <span class="n">cooling</span> <span class="n">device</span> <span class="n">API</span><span class="p">),</span> <span class="n">get</span> <span class="n">rid</span> <span class="n">of</span> <span class="n">it</span><span class="o">.</span>
+
+    <span class="n">Acked</span><span class="o">-</span><span class="n">by</span><span class="p">:</span> <span class="n">Eduardo</span> <span class="n">Valentin</span> <span class="o">&lt;</span><span class="n">edubezval</span><span class="nd">@gmail</span><span class="o">.</span><span class="n">com</span><span class="o">&gt;</span>
+    <span class="n">Signed</span><span class="o">-</span><span class="n">off</span><span class="o">-</span><span class="n">by</span><span class="p">:</span> <span class="n">Viresh</span> <span class="n">Kumar</span> <span class="o">&lt;</span><span class="n">viresh</span><span class="o">.</span><span class="n">kumar</span><span class="nd">@linaro</span><span class="o">.</span><span class="n">org</span><span class="o">&gt;</span>
+    <span class="n">Signed</span><span class="o">-</span><span class="n">off</span><span class="o">-</span><span class="n">by</span><span class="p">:</span> <span class="n">Rafael</span> <span class="n">J</span><span class="o">.</span> <span class="n">Wysocki</span> <span class="o">&lt;</span><span class="n">rafael</span><span class="o">.</span><span class="n">j</span><span class="o">.</span><span class="n">wysocki</span><span class="nd">@intel</span><span class="o">.</span><span class="n">com</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="gpu-cooling-device">
+<span id="id25"></span><h4>gpu cooling device参数<a class="headerlink" href="#gpu-cooling-device" title="此标题的永久链接"></a></h4>
+<section id="id26">
+<span id="id27"></span><h5>contribution<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h5>
+<p>gpu分配功率权重，如果方案规格没有特别要求，可以设置为&lt;1024&gt;。</p>
+</section>
+<section id="gpu">
+<span id="id28"></span><h5>GPU其他参数<a class="headerlink" href="#gpu" title="此标题的永久链接"></a></h5>
+<p><strong>GPU的其他相关参数，只与芯片平台相关，方案不需要修改。</strong></p>
+<p>GPU的其他相关参数、动态功耗计算公式、静态功耗计算公式等，由GPU模块负责人直接提供，如有疑问，可以找相关负责人咨询。</p>
+</section>
+</section>
+<section id="thermal-zone">
+<span id="id29"></span><h4>thermal zone参数<a class="headerlink" href="#thermal-zone" title="此标题的永久链接"></a></h4>
+<section id="temperature-target">
+<span id="id30"></span><h5>temperature (target)<a class="headerlink" href="#temperature-target" title="此标题的永久链接"></a></h5>
+<p>首先根据方案需求，确定温控策略的目标温度，一般考虑“性能”、“温升”等因素，分为以下几种情况：</p>
+<ol class="arabic simple">
+<li><p>方案规格有明确的温度限制要求。如“播放3小时本地全景视频，产品表面温升≤15度”。</p></li>
+</ol>
+<p>这种情况下，可以先关闭温控，让样机运行在方案规格指定的场景，测试5-10分钟，得出cpu稳定温度。</p>
+<ul class="simple">
+<li><p>若cpu稳定温度低于方案规格的指定温度，目标温度可以设置为方案规格的指定温度。</p></li>
+<li><p>若cpu稳定温度高于方案规格的指定温度，需要综合考虑规格合理性、芯片寿命和稳定性、硬件散热等情况，目标温度由方案硬件负责人确定。</p></li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p>方案规格有明确的高温性能限制要求。如“高温下cpu频率不能低于1.4G”、“高温下cpu不能降频”、“高温下cpu保持最高性能80%”等。</p></li>
+</ol>
+<p>这种情况下，可以先关闭温控，让样机运行在方案规格指定的高温性能，使用stability在满负载场景下测试5-10分钟，得出cpu稳定温度。</p>
+<ul class="simple">
+<li><p>若cpu稳定温度低于90摄氏度，目标温度可以设置为90摄氏度。</p></li>
+<li><p>若cpu稳定温度高于90摄氏度，低于110摄氏度，目标温度可以设置为cpu稳定温度。</p></li>
+<li><p>若cpu稳定温度高于110摄氏度，需要综合考虑规格合理性、芯片寿命和稳定性、硬件散热等情况，目标温度由方案硬件负责人确定。</p></li>
+</ul>
+<ol class="arabic simple" start="3">
+<li><p>方案规格有明确的温度和高温性能限制要求。如“cpu最高温度不能超过90度，且cpu频率不能低于1.4G”。</p></li>
+</ol>
+<p>这种情况下，可以先关闭温控，让样机运行在方案规格指定的高温性能，使用stability在满负载场景下测试5-10分钟，得出cpu稳定温度。</p>
+<ul class="simple">
+<li><p>若cpu稳定温度低于方案规格的指定温度，目标温度可以设置为方案规格的指定温度。</p></li>
+<li><p>若cpu稳定温度高于方案规格的指定温度，需要综合考虑规格合理性、硬件散热等情况，目标温度由方案硬件负责人确定。</p></li>
+</ul>
+</section>
+<section id="temperature-threshold">
+<span id="id31"></span><h5>temperature (threshold)<a class="headerlink" href="#temperature-threshold" title="此标题的永久链接"></a></h5>
+<p>如果方案规格没有特别要求，温控策略介入温度可以设置为比温控策略目标温度低10-15摄氏度。</p>
+</section>
+<section id="temperature-crit">
+<span id="id32"></span><h5>temperature (crit)<a class="headerlink" href="#temperature-crit" title="此标题的永久链接"></a></h5>
+<p>方案规格有明确的过温关机要求，如“支持IC过温保护：115度, 断电关机功能”。</p>
+<p>这种情况下，可以先关闭温控，让样机运行在最低性能，使用stability在满负载场景下测试5-10分钟，得出cpu稳定温度。</p>
+<ul class="simple">
+<li><p>若cpu稳定温度低于方案规格的指定温度，过温关机温度可以设置为方案规格的指定温度。</p></li>
+<li><p>若cpu稳定温度高于方案规格的指定温度，需要综合考虑规格合理性、芯片寿命和稳定性、硬件散热等情况，过温关机温度由方案硬件负责人确定。</p></li>
+</ul>
+<p>另外，过温关机温度需要比温控策略目标温度高5-10摄氏度，否则高温下很容易触发过温关机，温控策略也将失去意义。</p>
+</section>
+<section id="sustainable-power">
+<span id="id33"></span><h5>sustainable-power<a class="headerlink" href="#sustainable-power" title="此标题的永久链接"></a></h5>
+<p>sustainable-power是指，温度达到目标温度时，系统可分配的最大功率。</p>
+<p>IPA策略最后在计算CPU可分配的power时会受sustaibable_power和CPU负载的影响。在CPU负载一定的情况下，同个温度点下CPU可分配的power与sustainable-power成正比关系，即sustainable-power越大CPU可分配的power越大；在sustainable-power一定的情况下，同个温度点下CPU可分配的power与CPU负载成反比关系，即CPU负载越小，CPU分配的power越大，即无法使用一个sustainable-power同时满足不同负载下的温控行为，需要根据实际情况选择不同的负载系数计算得出。<br />
+由此可以看出，在利用CPU作为cooling-device的时候，CPU的负载情况会对IPA策略有较大影响，表现出来的可能是相同温度下CPU满载时会降频，而空载时迟迟不降频。因此，<strong>在利用CPU作为cooling-device时，不建议搭配performance等不会根据负载调频的cpufreq governor使用，建议使用ondemand或conservative等会根据负载自动调频的governor，利用cpufreq governor弥补IPA策略在CPU轻载时的控制不足。</strong></p>
+<p>IPA策略最终也是通过限制cooling-deivce的频率的来达到降温控温的效果，所以需要确保所有的cooling-device工作在最低频点下时系统的温度不会超过目标温度。如果因为环境温度过高或cooling-device本身发热过大，导致各cooling-device工作在最低频点时系统的温度依然超过目标温度，IPA策略也无法起到降温控温的作用。</p>
+<p>在基于上述认知的情况下，sustainable-power的计算方法有如下两种。</p>
+<ul class="simple">
+<li><p>方法一</p></li>
+</ul>
+<p>简单来说，比如温控策略的目标温度是90摄氏度，如果cpu长期运行在1.4G频率下温度可以稳定在90摄氏度，那么sustainable-power就是cpu运行在1.4G频率下的功率。<br />
+当考虑有gpu等其他cooling device时，情况也是类似的，比如温控策略的目标温度是90摄氏度，如果“cpu运行在1.4G，gpu运行在600M……”温度可以稳定在90摄氏度，那么sustainable-power就是“cpu运行在1.4G，gpu运行在600M……”下的功率。</p>
+<p>以仅有cpu cooling device为例，说明sustainable-power的计算方法。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>首先确保各cooling-device均工作在最低频率点时设备的温度不会超过目标温度90摄氏度，然后再需要找到一个可以让设备稳定运行在目标温度为90摄氏度度的频率点。假如cpu运行在1608M频点，使用stability在满负载场景下测试5-10分钟，cpu温度基本在90度左右。所以sustainable-power采用了cpu工作在1608M时的功率。
+
+cpu动态功耗计算：
+根据公式Pdyn = Capacitance * Voltage^2 * Frequency * Utilisation (linux-4.9/Documentation/thermal/cpu-cooling-api.txt)，
+假如Capacitance=0.225（dynamic-power-coefficient配置为225），cpu电压Voltage=1.04V，cpu频率Frequency=1608M，四核，cpu动态功耗为：
+sustainable-power = cpu_dynamic_power = 4 * 0.225 * 1608 * 1.04^2 = 1565mW
+</pre></div>
+</div>
+<p>若使用sustainable-power=1565进行stablity测试，发现存在温度达到92度的情况，为了防止出现此类温度，后续将sustainable-power调整为1550，调整后基本消除了cpu达到92度的情况。</p>
+<p>若各cooling-device长期运行在最高频点下跑stability依然无法使温度达到target温度，则选取最高频点进行sustainable-power的计算。如：一个方案的目标温度是90摄氏度，该方案只有cpu作为cooling-device，该cpu的最高频点是1560MHz。将cpu频率设置为1560MHz后使用stability进行测试后发现SOC在该条件下最终温度稳定在60摄氏度，那依然取cpu在1560MHz下的数据计算sustanable-power。</p>
+<ul class="simple">
+<li><p>方法二</p></li>
+</ul>
+<p>由于IPA策略使用的是PID控制算法，其对当前可分配能量的计算公式为：Power = sustainable-power + P + I + D，其中”I”作为累计误差只考虑了温度超过目标温度时候取值为负数的误差，且I值只有在温度低于介入温度（switch_on温度）时才会被清零reset。因此当温度如果比较长时间超过目标温度时，会导致”I”一直进行进行累积，当”I”累积值大于sustainable-power + P时，可分配的能量将一直为0，cooling-device将一直处于最低频率状态，直到温度降回介入温度。<br />
+因此，我们希望温度不要到了目标温度再进行降频，而是在介入温度和目标温度之间的某一个我们预期的温度点就进行降频降温，让系统的温度不会轻易达到目标温度，尽量不要让”I”参数的误差累积过大。</p>
+<p>例如，我们设置的温控策略介入温度设置为70摄氏度，温控策略目标温度设置为85摄氏度，这表示系统在70摄氏度的时候会提供一个比较大的功率值，随着温度的升高，提供的功率逐渐减小，减到一定程度后开始降频，如果温度继续升高，功率继续降低，cpu等cooling device频率也继续降低。所以超过70摄氏度的时候，只是获取温度的时间间隔缩短了，并不一定会降频，具体什么时候降频可以通过修改sustainable-power的值进行调整。</p>
+<p>以某个平台为例，我们设置的温控策略介入温度设置为70摄氏度，温控策略目标温度设置为85摄氏度，温控策略限制频率的温度为75摄氏度，CPU（四核）和GPU都作为cooling device。当温度超过70摄氏度，温控策略开始工作，即缩短获取温度的时间间隔，75摄氏度的时候开始限制频率（比介入温度高5摄氏度，这样设置可以减小温控刚开始时频率波动的幅度），最终最高温度不超过85摄氏度。那么75摄氏度时的功率值就是所有cooling device的最大功率之和。<br />
+首先，要确保各cooling-device均工作在最低频率点时设备的温度不会超过目标温度，然后再根据我们的设定的目标温度进行下面的计算。</p>
+<p>它们的最大功率之和计算如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cpu动态功耗计算：
+根据公式Pdyn = Capacitance * Voltage^2 * Frequency * Utilisation (linux-4.9/Documentation/thermal/cpu-cooling-api.txt)，
+假如Capacitance=0.100（dynamic-power-coefficient配置为100），cpu最大频点电压Voltage=1.125V，cpu最大频点频率Frequency=1416M，四核，cpu动态功耗为：
+cpu_dynamic_power = 0.100 * 1416 * 1.125^2 = 179mW
+
+gpu动态功耗计算：
+根据公式根据公式Pdyn = Capacitance * Voltage^2 * Frequency（仅作举例，实际以gpu模块负责人的说法为准），
+假如Capacitance=0.733（dynamic-power-coefficient配置为733），gpu最大频点电压Voltage=1.10V，gpu最大频点频率Frequency=800M，gpu动态功耗为：
+gpu_dynamic_power = 0.733 * 800 * 1.10^2 = 709mW
+
+gpu静态功耗计算：
+根据以下公式（仅作举例，实际以gpu模块负责人的说法为准），
+t_scale = (a * T^3) + (b * T^2) + (c * T) + d
+v_scale = V^3
+P(s)= ( C / 1000 ) * ( T_scale / 1000000 ) * V_scale
+假如static-coefficient设置为411000，ts设置为32000 4700 -80 2，则C = 411000，a = 2，b = -80，c = 4700，d = 32000，开始降频的温度值T = 75C，V = 1.1V，那么
+t_scale = ( 2 * 75 * 75 * 75 ) + ( -80 * 75 * 75 ) + ( 4700 * 75 ) + 32000 = 778250
+v_scale = 1.1 * 1.1 * 1.1 = 1.331
+gpu_static_power = ( 411000 / 1000) * ( 778250 / 1000000 ) * 1.331 = 425mW
+
+最大功率之和：P_max = K * cpu_dynamic_power + gpu_dynamic_power + gpu_static_power
+对于CPU的power，我们按照半载进行计算，即K取CPU核数的一半为2，带入公式计算得到：
+P_max = 2 * cpu_dynamic_power + gpu_dynamic_power + gpu_static_power = 1492
+
+</pre></div>
+</div>
+<p>sustainable-power的计算如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>整个系统可分配的power可以通过以下公式计算得到：
+
+Power = sustainable-power + P + I + D					（linux-5.4/drivers/thermal/power_allocator.c）
+
+按照上面我们方案的设定，75摄氏度时系统开始限制频率，即整个系统的在75摄氏度时的可分配power为所有的cooling-device的power之和，此时PID参数中的I和D均为0：
+
+P_75 = P_max = Power = sustainable-power + P = sustainable-power + 2 * sustainable-power / (target- threshold) * (target- 75)
+
+sustainable-power + 2 * sustainable-power / (85 - 70) * (85 - 75) = 1492mW
+
+sustainable-power = 639mW
+</pre></div>
+</div>
+<p>使用sustainable-power=639进行不同场景的测试，比如Antutu、Geekbench等，抓trace数据，分析频率和温度的变化情况，或者通过lisa工具绘图分析，看看是否符合预期。如果CPU温度过多低于目标温度、性能限制太早，可以适当调高K值；如果cpu温度过多高于目标温度、性能限制太晚，可以适当调低K值，重新进行计算，反复调试，直到符合预期。</p>
+</section>
+<section id="k-po">
+<span id="id34"></span><h5>k_po<a class="headerlink" href="#k-po" title="此标题的永久链接"></a></h5>
+<p>超过目标温度时pid的p参数，如果方案规格没有特别要求，可以不定义使用预设值。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>k_po计算：
+根据公式k_po = sustainable-power / (desired_temperature - switch_on_temp)(linux-4.9/Documentation/thermal/cpu-cooling-api.txt)，
+假如sustainable-power=793，desired_temperature=85，switch_on_temp=70，四核，cpu动态功耗为：
+k_po = 793 / (85 - 70) = 53
+</pre></div>
+</div>
+<p>若使用stablity进行测试，出现cpu温度过多的大幅低于目标温度值的情况，即为k_po调节过量，可以适当将k_po改小。</p>
+</section>
+<section id="k-pu">
+<span id="id35"></span><h5>k_pu<a class="headerlink" href="#k-pu" title="此标题的永久链接"></a></h5>
+<p>未超过目标温度时pid的p参数，如果方案规格没有特别要求，可以不定义使用预设值。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>k_pu计算：
+根据公式k_pu = 2 * sustainable-power / (desired_temperature - switch_on_temp)(linux-4.9/Documentation/thermal/cpu-cooling-api.txt)，
+假如sustainable-power=793，desired_temperature=85，switch_on_temp=70，四核，cpu动态功耗为：
+k_pu = 2 * 793 / (85 - 70) = 106
+</pre></div>
+</div>
+<p>若使用stablity进行测试，出现cpu温度过多的大幅度超过目标温度值的情况，即为k_pu调节过量，可以适当将k_pu改小。</p>
+</section>
+<section id="k-i">
+<span id="id36"></span><h5>k_i<a class="headerlink" href="#k-i" title="此标题的永久链接"></a></h5>
+<p>pid的i参数，如果方案规格没有特别要求，可以不定义使用预设值。</p>
+</section>
+<section id="k-d">
+<span id="id37"></span><h5>k_d<a class="headerlink" href="#k-d" title="此标题的永久链接"></a></h5>
+<p>pid的d参数，如果方案规格没有特别要求，可以不定义使用预设值。</p>
+</section>
+</section>
+</section>
+<section id="id38">
+<span id="id39"></span><h3>源码结构介绍<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">kernel</span><span class="o">/</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">thermal</span><span class="o">/</span><span class="n">sunxi_thermal</span><span class="o">-</span><span class="n">ng</span><span class="o">.</span><span class="n">c</span> <span class="o">//</span><span class="n">thermal</span> <span class="n">sensor驱动代码</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">thermal</span><span class="o">/</span><span class="n">cpu_cooling</span><span class="o">.</span><span class="n">c</span> <span class="o">//</span><span class="n">thermal</span> <span class="n">cpu</span> <span class="n">cooling代码</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">thermal</span><span class="o">/</span><span class="n">devfreq_cooling</span><span class="o">.</span><span class="n">c</span> <span class="o">//</span><span class="n">thermal</span> <span class="n">devfreq</span> <span class="n">cooling代码</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id40"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id41">
+<span id="id42"></span><h3>调试方法<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h3>
+<section id="id43">
+<span id="id44"></span><h4>调试节点<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h4>
+<section id="sensor">
+<span id="id45"></span><h5>查看sensor温度<a class="headerlink" href="#sensor" title="此标题的永久链接"></a></h5>
+<p>不同平台温度sensor的个数及温度监控区域thermal_zone是不一样的。多个温度监控区域在/sys/class/thermal目录下就会有多个thermal_zone。
+查看thermal_zone的温度，下面以thermal_zone0为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">查看thermal_zone的类型</span>
+<span class="c1">##cat sys/class/thermal/thermal_zone0/type</span>
+<span class="n">cpu_thermal_zone</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">查看thermal_zone温度</span>
+<span class="c1">##cat sys/class/thermal/thermal_zone0/temp</span>
+<span class="mi">36000</span>
+<span class="n">温度单位为mC</span><span class="p">,</span><span class="n">也就是36摄氏度</span>
+</pre></div>
+</div>
+</section>
+<section id="id46">
+<span id="id47"></span><h5>模拟温度<a class="headerlink" href="#id46" title="此标题的永久链接"></a></h5>
+<p>thermal有温度模拟功能，可以通过模拟温度校验温度策略是否符合预期。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">设置thermal_zone0的模拟温度</span>
+<span class="c1">##echo 80000 &gt; /sys/class/thermal/thermal_zone0/emul_temp</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">关闭thermal_zone0的模拟温度功能</span>
+<span class="c1">##echo 0 &gt; /sys/class/thermal/thermal_zone0/emul_temp</span>
+</pre></div>
+</div>
+</section>
+<section id="id48">
+<span id="id49"></span><h5>关闭温控<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h5>
+<p>可以通过调试节点关闭温控，以关闭cpu温控为例，其他模块温控类似。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">确认cpu温控为thermal_zone0</span>
+
+<span class="p">(</span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">thermal</span><span class="o">/</span><span class="n">thermal_zone0</span><span class="o">/</span><span class="nb">type</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## cat /sys/class/thermal/thermal_zone0/type</span>
+<span class="n">cpu_thermal_zone</span>
+
+<span class="n">关闭温控策略</span>
+<span class="c1">##echo disabled &gt; /sys/class/thermal/thermal_zone0/mode</span>
+
+<span class="n">解除所有cooling</span> <span class="n">device的限制</span>
+<span class="c1">##echo 0 &gt; /sys/class/thermal/thermal_zone0/cdev*/cur_state</span>
+</pre></div>
+</div>
+<p>也可以通过修改dts节点关闭温控，以关闭cpu温控为例，删除cpu_thermal_zone下的其他节点和属性。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	<span class="n">cpu_thermal_zone</span><span class="p">{</span>
+		<span class="n">polling</span><span class="o">-</span><span class="n">delay</span><span class="o">-</span><span class="n">passive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">polling</span><span class="o">-</span><span class="n">delay</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">thermal</span><span class="o">-</span><span class="n">sensors</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ths</span> <span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id50">
+<span id="id51"></span><h3>常见问题<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<section id="id52">
+<span id="id53"></span><h4>不同温控策略下芯片性能和温度的关系<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h4>
+<p>传统的stepwise温控策略，通过dts配置芯片在不同温度下cpu运行频率、打开核数等性能限制。所以对于stepwise策略，芯片在特定温度下性能是确定的。</p>
+<p>与stepwise温控策略不同，对于IPA温控策略，芯片在特定温度下性能是不确定的。若需要了解，可以通过实际测试得出。</p>
+</section>
+<section id="id54">
+<span id="id55"></span><h4>如何设定过温不关机<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h4>
+<p>以cpu温控为例，修改cpu_crit&#64;0节点的temperature为很大的值；其他模块温控类似修改。这样就不会触发过温关机。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>		<span class="n">cpu_trips</span><span class="p">:</span> <span class="n">trips</span><span class="p">{</span>
+
+			<span class="o">......</span>
+
+			<span class="n">cpu_crit</span><span class="p">:</span> <span class="n">cpu_crit</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+				<span class="n">temperature</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">110000</span><span class="o">&gt;</span><span class="p">;</span>		<span class="o">//</span><span class="n">代表系统到达110度就会过温关机</span>
+				<span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;critical&quot;</span><span class="p">;</span>
+				<span class="n">hysteresis</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="p">};</span>
+		<span class="p">};</span>
+</pre></div>
+</div>
+<p>同时，在使用PMIC的方案上，可能也需要关闭PMIC的过温保护功能。详见《Linux_PMIC_开发指南》。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu0: pmu@0{
+
+	......
+
+	pmu_hot_shutdown = &lt;1&gt;;					//过温保护，0为关闭
+	pmu_hot_shutdown_value = &lt;145&gt;;				//过温保护温度
+
+	......
+};
+</pre></div>
+</div>
+</section>
+<section id="id56">
+<span id="id57"></span><h4>如何修改温控策略的目标温度<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h4>
+<p>可以根据方案需求，修改trip-point&#64;1节点的temperature为温度策略的目标温度。<br />
+如若实测温度高于目标温度，可以适当改小sustainable-power和trip-point&#64;0节点的temperature；若修改后仍不起效，可以考虑瓶颈是否在硬件。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	cpu_thermal_zone{
+
+		......
+
+		sustainable-power = &lt;1000&gt;;			//温度达到预设温度最大值，系统可分配的最大power
+
+		......
+
+		cpu_trips: trips{
+			cpu_threshold: trip-point@0 {
+				temperature = &lt;70000&gt;;		//代表系统温控在70度左右开启
+				type = &quot;passive&quot;;
+				hysteresis = &lt;0&gt;;
+			};
+			cpu_target: trip-point@1 {
+				temperature = &lt;80000&gt;;		//代表系统最高温度是80度左右
+				type = &quot;passive&quot;;
+				hysteresis = &lt;0&gt;;
+			};
+
+			......
+
+		};
+
+	......
+
+	};
+</pre></div>
+</div>
+</section>
+<section id="id58">
+<span id="id59"></span><h4>高温场景下出现卡顿、掉帧等性能不足问题<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h4>
+<p>这种高温下由于温控导致的性能问题原因可以有多种，可以针对不同的场景、不同的原因采用不同的调试解决方法。但是不管是哪种原因造成的，其根本原因都是因为在IPA 策略下系统可以分配的power变小了。所以在调试这类问题之前，要对IPA控温的策略有一个基本的了解：<br />
+IPA控温策略是通过对比当前温度与设定的目标温度之间的误差做PID闭环控制，从而决定当前温度下每个性能设备（如：CPU、GPU等）可以分配到的power。一旦当前温度超过目标温度，且超过的温度值越来越大时，整个系统每个性能设备可以分配到的功耗都会越来越小，因此温度越高系统的性能下降越厉害。在IPA控温策略下，系统的温度主要由两部分决定：发热 + 散热。发热主要由两部分组成：环境温度 + 各性能设备发热的温度之和。</p>
+<p>基于上述对IPA策略的认知，可以对高温下性能不足的问题进行以下分类：</p>
+<ul class="simple">
+<li><p><strong>测试环境温度被人为提升（如：温箱），机器在这种环境下性能下降：</strong><br />
+这种场景通常出现在对机器进行高温性能实验的时候，环境温度的升高导致系统无需跑在重负载就能接近或超过目标温度点。CPU等cooling-device随着温度升高会逐渐降低自身的工作频率，但是由于环境温度本身就很高导致最终系统的温度依然很接近或超过目标温度。这种情况下的温度来源是：环境温度占大头，性能设备发热温度占小头，当总的发热量一定时，环境温度越高，性能设备的发热就会被压缩减小，且当长时间超过目标温度时，PID算法中的误差累积越来越大，最终会导致所有的cooling-device都工作在最低频点。<br />
+设想一下，一旦环境温度等于或者超过目标温度，系统的性能设备逐渐被压缩到最低频率，但是即使如此，温度也不可能降到目标温度以下。<br />
+因此，在此类场景下，要解决性能下降的方式要么是降低环境温度，以确保设备不会那么快达到目标温度；要么是提高目标温度，给设备的性能发热提供更多热量裕量。如果产品规格对某个环境温度场景下的性能有明确要求，不能修改测试的环境温度及目标温度，那IPA温控策略无法满足性能需求，需协同产品经理、方案软件负责人、方案硬件负责人一起商讨方案的散热处理。</p></li>
+<li><p><strong>有多个cooling-device情况下，高温出现性能下降:</strong><br />
+如果是在常温的环境下，由于系统跑大负载导致机器出现过温，性能下降，那此时的温度来源主要大头是性能设备的发热。如果此时thermal zone使用了多种cooling-device（如：CPU、GPU、VE等），可以先对现象进行归类（卡顿、显示异常、掉帧等），进而分析造成这种现象的主要原因是哪个性能设备性能下降引起（CPU、GPU、VE），然后适当提高这个性能设备在进行power分配时的比重，让这个性能设备能分配到更多的power，运行在更高的频点。具体调试方法如下:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+	获取thermal_zone0下的cooling-device0的比重
+	#cat sys/class/thermal/thermal_zone0/cdev0_weight
+ 	1024
+
+	提高thermal_zone0下的cooling-device0的比重
+ 	#echo 4096 &gt; sys/class/thermal/thermal_zone0/cdev0_weight
+
+	注意：这里设置的比重需为1024的倍数
+</pre></div>
+</div>
+<p>如果上述方法依然不能改善性能下降问题，可参考上一小章的方法，提高温控目标温度并重新测定参数，或方案增加散热措施进行散热。</p>
+<ul class="simple">
+<li><p><strong>只有一个cooling-device情况下，高温出现性能下降：</strong><br />
+如果是在常温的环境下，由于系统跑大负载导致机器出现过温，性能下降，那此时的温度来源主要大头是性能设备的发热。如果此时thermal zone只使用了一种cooling-device（如：CPU），想改善性能下降问题只能通过提高温控目标温度并重新测定参数，或方案增加散热措施进行散热来解决。</p></li>
+</ul>
+</section>
+<section id="switch-on-cpu">
+<span id="id60"></span><h4>为什么温度超过switch_on温度而没有超过目标温度，cpu频率会被限制到最低频<a class="headerlink" href="#switch-on-cpu" title="此标题的永久链接"></a></h4>
+<p>IPA策略在计算cpu需要的power的时候还会乘上当前cpu的负载情况（power * load），当负载为0%时计算的power结果为0，即当前cpu所需的granted_power为0，频率会降至最低频。<br />
+在一些只有cpu作为cooling-device，cpufreq-governor为performance的应用场景中，还会看到超过switch_on温度后cpu的频率一直在最低频和最高频之间来回跳动。这是因为cpu的负载情况时而为0%空载，时而为大于0%的轻载，当计算得到的power为0时分配最低功耗，cpu最大工作频率被限制为最低频；当计算得到的power即使很小但是不为0时，由于只有一个cooling-device，依然会为这个cooling-device分配全部的power，所以cpu最大工作频率设置为最高频。<br />
+这类问题大多出现在通过外部方式加热机器，且cpufreq-governor使用performance的情况下。这种情况下cpu本身没有跑多大的负载，但却依然跑在最高频，导致偶尔会出现负载为0的情况。这类问题的解决办法要么是更换cpufreq-governor为ondemand或conservative，要么适当让CPU跑上一定负载。</p>
+</section>
+<section id="ipa">
+<span id="id61"></span><h4>为什么使用IPA温度从高于目标温度降回低于目标温度一段时间后，系统性能还是被限制<a class="headerlink" href="#ipa" title="此标题的永久链接"></a></h4>
+<p>由于IPA策略使用的是PID控制算法，其对当前可分配能量的计算公式为：Power = sustainable-power + P + I + D，其中”I”作为累计误差只考虑了温度超过目标温度时候取值为负数的误差，且I值只有在温度低于switch_on温度时才会被清零reset。因此当温度如果比较长时间超过目标温度时，会导致”I”一直进行进行累积，当”I”累积值大于sustainable-power + P时，可分配的能量将一直为0，cooling-device将一直处于最低频率状态，直到温度低于switch_on温度将PID参数复位，被限制的现象才会消失。这类问题的解决办法是重新调整IPA参数或降低实验环境的温度，不要让系统温度长时间超过目标温度。</p>
+</section>
+<section id="id62">
+<span id="id63"></span><h4>其他温控方法<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用更低功耗的cpu调频策略，如ondemand、conservative、powersave等。详见《Linux_CPUFREQ_开发指南》。</p></li>
+<li><p>cpufreq删除高频点、增加低频点。详细咨询方案硬件开发人员。</p></li>
+</ul>
+</section>
+<section id="id64">
+<span id="id65"></span><h4>如何选择温控策略<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h4>
+<p>当前主要支持IPA温控策略和stepwise温控策略。</p>
+<p>IPA温控策略对温度控制比较好，可以保证不超温度，但不能保证高温下的系统性能。即在高温场景下温度是确定不会过温、但系统性能是不确定的。</p>
+<p>stepwise温控策略对性能控制比较好，但不能保证不超温度。即在高温场景下系统性能是确定足够、但温度是不确定的。</p>
+<p>具体选择哪种温控策略，需要根据方案需求来确定。若方案规格有明确的温度限制要求，建议选择IPA温控策略；若方案规格有明确的高温性能限制要求，建议选择stepwise温控策略。</p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_TWI_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_UART_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

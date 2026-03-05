@@ -1,0 +1,365 @@
+---
+title: Linux MSGBOX
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.9.3
+  author: XAA0250
+  desc: |
+        建立初版
+
+- ver: 1.1
+  date: 2023.2.21
+  author: XAA0193
+  desc: |
+        按照AW的外发文档模板，全面刷新全文。
+- ver: 1.2
+  date: 2023.5.30
+  author: XAA0309
+  desc: |
+        更新驱动适用范围。
+- ver: 1.3
+  date: 2024.1.22
+  author: XAA0309
+  desc: |
+        更新3.2章节内容。
+---
+
+# Linux_MSGBOX_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+介绍MSGBOX模块配置及使用方法，为MSGBOX模块开发提供参考。
+
+
+(适用范围)=
+### 适用范围
+
+Table:驱动适用范围表
+
+| **产品名称** | 内核版本   | **驱动文件**                          |
+| :----------: | ---------- | ------------------------------------- |
+|     R528     | Linux-5.4  | SDK/bsp/drivers/msgbox/sunxi-msgbox.c |
+|     A523     | Linux-5.15 | SDK/bsp/drivers/msgbox/sunxi-msgbox.c |
+|     AI985    | Linux-5.15 | SDK/bsp/drivers/msgbox/sunxi-msgbox.c |
+
+
+(相关人员)=
+### 相关人员
+
+- MSGBOX模块开发/维护人员
+- 异构方案开发中欲使用MSGBOX进行数据传输的开发者
+
+
+(相关术语介绍)=
+## 相关术语介绍
+
+
+(硬件术语)=
+### 硬件术语
+
+Table:软硬件术语表
+
+| 术语          | 解释说明                           |
+| ------------- | ---------------------------------- |
+| MSGBOX/msgbox | 多核异构系统中，硬件中断通信机制。 |
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+- MSGBOX用来实现多CPU之间通讯，在一些IC内部可能同时存在多种核心用来实现多种不同功能，这些不同核心跑不同系统，通过MSGBOX用来实现这些不同系统间通讯；
+- MSGBOX为一个双端FIFO结构，CPU0从一端写，CPU1从一端读；
+- 每个CPU的MSGBOX都是对当前只读，其他CPU只写；
+- MSGBOX为片上处理器之间提供了中断通讯机制：信道非空即可产生读中断，信道非满即可产生写中断。对于每个CPU来讲，每个信道的读中断只生成一位中断信号，即只要有一个信道非空就产生中断，具体哪个信号需要查询中断寄存器状态获得。
+
+以R528这种3核SOC（ARM+ DSP + RISCV）平台为例，DSP和RISV只能往CPU的MSGBOX里写，CPU只能从自己的MSGBOX里面读，他们之间使用中断提醒功能。具体的硬件结构如下所示：
+
+![msgbox硬件结构](figures/msgboxyingjianjiegou.png)
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(Device Tree配置说明)=
+#### Device Tree配置说明
+
+1. 打开msgbox模块的使能状态，也就是将其status 至为 okay。以A523为例，msgbox的dts配置如下：
+
+```c
+msgbox: msgbox@3003000 {
+	compatible = "allwinner,sun8iw20-msgbox";
+	#mbox-cells = <1>;
+	reg = <0x0 0x03003000 0x0 0x1000>,
+		<0x0 0x01701000 0x0 0x1000>,
+		<0x0 0x0601f000 0x0 0x1000>;
+	interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH>;
+	clocks = <&ccu CLK_BUS_MSGBOX0>;
+	resets = <&ccu RST_BUS_MSGBOX0>;
+	reset-names = "rst";
+	local_id = <0>;
+	status = "okay";
+};
+```
+
+**注意**：上述配置使用过程中无需修改，直接采用默认配置即可
+
+2. 在欲使用msgbox进行跨核间通讯的模块dts节点下添加如下节点：
+
+```c
+test_modules {
+	mboxes = <&msgbox x>;		// 表示欲使用的通道号
+	mbox-names = "msgbox-name";	// 表示msgbox名字，需要和后文中介绍的驱动中的通道名一致才可以申请成功
+}
+```
+
+
+(kernel menuconfig配置说明)=
+#### kernel menuconfig配置说明
+
+1. 在SDK根目录下执行：`./build.sh menuconfig` 以进入进入menuconfig配置界面。
+2. 按下“/”键进入搜索界面，输入`CONFIG_AW_MSGBOX`，并将其配置为y或m:
+
+  - y ：选择将此模块build-in 编译进内核镜像；
+
+  - m：选择将此模块编译成ko。
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+- 核心层源码介绍：
+
+```shell
+SDK/kernel/linux-x/drivers/mailbox$ tree
+├── mailbox.h	# mailbox核心层 头文件
+├── mailbox.c	# mailbox核心层源码，负责mailbox框架的实现，msgbox的驱动基于mailbox框架实现
+├── mailbox-test.c # mailbox核心层维护的测试驱动，可创建出文件节点供用户层进行通讯测试
+```
+
+- AW私有驱动介绍：
+
+```shell
+SDK/bsp/drivers/msgbox$
+├── Kconfig			# Kconfig配置文件
+├── Makefile		# Makefile配置文件
+└── sunxi-msgbox.c	# 全志maibox框架msgbox驱动代码，负责管理所有的magbox通道
+```
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+驱动的框架三种不同版本的驱动代码中保持一致，均遵循如下的框架设计原则：
+
+MSGBOX驱动主要对接的是内核MAILBOX框架，总共分为四层：
+
+- CLIENT：其他使用MSGBOX控制器的驱动。
+- maibox核心层 负责实现mailbox的核心框架
+- CONTROLLER：MSGBOX驱动。
+- HARDWARE: MSGBOX硬件。
+
+![msgbox软件驱动框架](figures/msgboxruanjianqudongkuangjia.png)
+
+
+(模块接口说明)=
+## 模块接口说明
+
+msgbbox作为一个提供异构系统下核间通讯方式的IP，最关键的作用就是为client 提供收发数据的功能。在软件接口方面体现为发送接口 和 接收接口两个接口，具体如下所示。
+
+
+(发送接口 mbox_send_message)=
+### 发送接口 mbox_send_message
+
+- 接口函数原型：
+
+```c
+int mbox_send_message(struct mbox_chan *chan, void *mssg)
+```
+
+- 作用：客户端驱动调用`mbox_send_message`接口 完成数据发送
+
+- 参数 @chan：mailbox通道结构体。
+- 参数 @data：客户端驱动发送的数据。
+
+- 返回值：（1）0：成功；（2）非0：失败。
+- 扩展：`mbox_send_message` 函数最终会调用到 msgbox驱动中的 `sunxi_msgbox_send_data `  利用 msgbox硬件发送数据给目标process。
+
+
+(接收接口  mbox_chan_received_data)=
+### 接收接口  mbox_chan_received_data
+
+- 接口函数原型：
+
+```c
+void mbox_chan_received_data(struct mbox_chan *chan, void *mssg)
+```
+
+- 作用：接收msgbox通道的数据，并调用client 注册的rx_callback回调，将数据交由client进行处理
+
+- 参数 @chan：msgbox通道结构体指针
+- 参数 @mssd：数据data
+- 返回值：void
+
+- 扩展：`mbox_chan_received_data` 被 msgbox驱动中的中断处理函数所调用，传入中断处理函数中读到的对端发送来的数据，
+
+```c
+sunxi_msgbox_handler
+	sunxi_msgbox_read_handler(chip, chan, read_reg_base, local_n, p);
+		mbox_chan_received_data(chan, &msg);
+			chan->cl->rx_callback(chan->cl, mssg);
+```
+
+
+(模块使用范例)=
+## 模块使用范例
+
+
+(驱动示例)=
+### 驱动示例
+
+AW的msgbox基于mailbox框架实现，在Linux内核源码中已经实现了mailbox的测试用例，所以开发者可直接参照这份测试驱动进行开发。具体的路径如下所示：
+
+```c
+SDK/linux-x/drivers/mailbox/mailbox-test.c
+```
+
+下面将对测试驱动中与框架无关，而与开发者实际需求相关的部分进行重点介绍，当然这也就是开发者需要重新实现的部分。
+
+1. 驱动的核心是：填充client驱动的一些回调，并且利用`mbox_request_channel_byname`接口注册进mailbox内核框架
+
+```c
+static void mb_rx_callback(struct mbox_client *client, void *message)
+{
+	struct mbox_test_device *tdev = dev_get_drvdata(client->dev);
+	unsigned long flags;
+
+	if (message) {
+		print_hex_dump_bytes("Client: Received [API]: ", DUMP_PREFIX_ADDRESS, message, MBOX_MAX_MSG_LEN);
+		memcpy(tdev->rx_buffer, message, MBOX_MAX_MSG_LEN); /* do you want to do */
+	}
+}
+
+static void mb_tx_done(struct mbox_client *client, void *message, int r)
+{
+	if (r)
+		dev_warn(client->dev,
+			 "Client: Message could not be sent: %d\n", r);
+	else
+		dev_info(client->dev,
+			 "Client: Message sent\n");
+}
+
+static struct mbox_chan *mbox_test_request_channel(struct platform_device *pdev, const char *name)
+{
+	struct mbox_client *client;
+	struct mbox_chan *channel;
+
+	client = devm_kzalloc(&pdev->dev, sizeof(*client), GFP_KERNEL);
+	if (!client)
+		return ERR_PTR(-ENOMEM);
+
+	client->dev		= &pdev->dev;
+	client->rx_callback	= mb_rx_callback;
+	client->tx_done		= mb_tx_done;
+	client->tx_block	= true;
+	client->knows_txdone	= false;
+	client->tx_tout		= 500;
+
+	channel = mbox_request_channel_byname(client, name);
+	if (IS_ERR(channel)) {
+		dev_warn(&pdev->dev, "Failed to request %s channel\n", name);
+		return NULL;
+	}
+
+	return channel;
+}
+
+static int mbox_test_probe(struct platform_device *pdev)
+{
+    .......................................................
+    tdev->tx_channel = mbox_test_request_channel(pdev, "msgbox-test");
+    .......................................................
+}
+```
+
+2. 在probe函数中调用自己封装的通道申请函数（mbox_test_request_channel），完成通道申请
+3. 在通道申请函数（mbox_test_request_channel）中负责填充回调函数的实现，其中最重要的两个函数介绍如下
+4. rx_callback 回调函数 在msgbox通道收到对端的数据之后被调用，在具体的实现中可根据实际的业务场景，将收到的数据进行处理，例如：拷贝保存进而使用等
+5. tx_done 回调函数 在msgbox通道发送完数据之后被调用，在具体的实现中可根据实际的业务场景，在数据发送完成后进行一些个性化操作，例如阻塞通知后续的代码逻辑、调试打印等。
+
+
+(设备树示例)=
+### 设备树示例
+
+dts的配置需要和驱动相结合使用，其中最关键的是 通道号和通道名，这部分详见 “Device Tree配置说明”章节。
+
+与上述测试用驱动相对应，申请使用mailbox通道2作为发送/接收通道，dts配置如下所示：
+
+```c
+mailbox_test: mailbox_test@0 {
+	compatible = "mailbox-test";
+	mboxes = <&msgbox 2>;
+	mbox-names = "msgbox-test;
+	status = "okay";
+};
+```
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试工具)=
+### 调试工具
+
+- 无专用调试工具。msgbox作为一个主要为AMP架构下异构通讯提供保证的IP，其应用场景和比较单一，驱动的复杂度也不是太高，故在调试方面，未提供额外的专用调试工具。
+- 通用调试工具和其他模块调试、系统调试一样支持。
+
+
+(调试节点)=
+### 调试节点
+
+- 驱动内无额外的调试节点供开发者使用。
+
+- 驱动中大量运用了 dev_xx 类的打印宏来实现分级打印，故可以通过如下两种方式获得更多、更详细的通信过程调试信息：
+
+1. 放开驱动的#define DEBUG 注释：在驱动头文件定义的最开始部分，打开 DEBUG 注释 或者重新定义该宏如下所示：
+
+```c
+// nomal mode :
+//#define DEBUG
+##include <linux/kernel.h>
+
+// debug mode:
+##define DEBUG
+##include <linux/kernel.h>
+```
+
+2. 动态调试打开：打开内核中的 `CONFIG_DEBUG_FS=y`  和 `CONFIG_DYNAMIC_DEBUG=y`
+
+```shell
+mount -t debugfs none /sys/kernel/debug # mount调试节点 路径也可以自己选择，这里用系统默认路径
+echo -n 'file xxx.c +p' > /data/debugfs/dynamic_debug/control # 增加xxx.c文件dynamic debug的输出
+echo -n 'file xxx.c -p' > /data/debugfs/dynamic_debug/control # 去掉xxx.c文件dynamic debug的输出
+```
+
+
+(FAQ)=
+## FAQ
+
+暂无

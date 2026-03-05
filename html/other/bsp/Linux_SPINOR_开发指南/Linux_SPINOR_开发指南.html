@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_SPINOR_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_SPI_NG_开发指南" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_SPINAND_开发指南" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_SPINOR_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">引言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">模块功能介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id13">存储布局</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">相关术语介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#longan">longan的配置和打包</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sys-config">sys_config配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#uboot">UBOOT配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#uboot-2018">uboot-2018</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#uboot-2023">uboot-2023</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel">KERNEL配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#spinor">SPINOR-驱动配置</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#linux4-9-5-4">linux4.9/5.4</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#linux5-4-ansc-5-10-5-15-6-6">Linux5.4-ansc/5.10/5.15/6.6</a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="#id26">文件系统配置</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id28">源码目录介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id30">UBOOT源码目录</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id32">KERNEL源码目录</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id34">Linux4.9/5.4</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#linux5-10-5-15-6-6">Linux5.10/5.15/6.6</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id37">接口描述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id39">驱动物理层接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-erase">spi_nor_erase</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-read">spi_nor_read</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-write">spi_nor_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-lock">spi_nor_lock</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-unlock">spi_nor_unlock</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-is-locked">spi_nor_is_locked</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-has-lock-erase">spi_nor_has_lock_erase</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-nor-has-lock-write">spi_nor_has_lock_write</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id49">Uboot应用接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-probe">sunxi_flash_spinor_probe</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-init">sunxi_flash_spinor_init</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-exit">sunxi_flash_spinor_exit</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-write">sunxi_flash_spinor_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id55">sunxi_flash_spinor_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-erase">sunxi_flash_spinor_erase</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-force-erase">sunxi_flash_spinor_force_erase</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-flush">sunxi_flash_spinor_flush</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-download-spl">sunxi_flash_spinor_download_spl</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-flash-spinor-download-toc">sunxi_flash_spinor_download_toc</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id62">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id64">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id66">开发流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#boot0">BOOT0 读取数据</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#uboot-shell">uboot shell使用</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#flash">内核态访问flash</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id71">用户态访问flash</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id73">注意事项</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id75">日志分析</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id77">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id79">调试节点</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#debug">驱动debug信息</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id83">硬件排查</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#norpcb">NOR的PCB检查</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id86">检查供电电源</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id88">检查硬件板</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id90">对比实验</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id92">常见问题及排查方法</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id94">打包报错</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id">读ID失败</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#env">烧写正常，启动找不到正常env</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#mtdopen">mtd设备不能open</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id99">环境变量参数更新失败</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#jffs2">jffs2文件系统异常</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id102">数据丢失</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id104">有掉电场景</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id106">无掉电场景</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#byte4byte">3byte、4byte地址码</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#nor-flash">自定义nor flash烧写布局</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_SPINOR_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-spinor">
+<h1>Linux_SPINOR_开发指南<a class="headerlink" href="#linux-spinor" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>引言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>​		此文档描述Sunxi NOR模块的使用方法，为相关人员调试提供指导</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>​		boot0: 适用于brandy-2.0</p>
+<p>​		u-boot: 适用于u-boot-2018/u-boot-2023</p>
+<p>​		kernel: 适用于linux-4.9/linux-5.4/linux-5.4-ansc/linux-5.10/linux-6.6内核</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>​		BSP的开发人员、测试人员</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>模块介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>模块功能介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>​		NOR Flash和普通的内存比较像的一点是他们都可以支持随机访问，这使它也具有支持XIP（eXecute In Place）的特性，可以像普通ROM一样执行程序。这点让它成为BIOS等开机就要执行的代码的绝佳载体。</p>
+<p>​		NOR Flash 根据与 Host 端接口的不同，可以分为 Parallel NOR Flash 和 Serial NOR Flash 两类。</p>
+<p><img alt="NOR接口类型" src="../../../_images/NORjiekouleixing.png" /></p>
+<p>​		Parallel NOR Flash 可以接入到 Host 的控制器 上，所存储的内容可以直接映射到 CPU 地址空间，不需要拷贝到 RAM 中即可被 CPU 访问。NOR Flash在BIOS中最早就是这种接口，叫做FWH（Firmware HUB），由于其接是并行接口，速度缓慢，现在基本已经被淘汰。Serial NOR Flash 的成本比 Parallel NOR Flash 低，主要通过 SPI 接口与 Host 也就是PCH相连。</p>
+<p>Linux中SPINOR体系结构如下图所示：</p>
+<p><img alt="SPINOR软件框架" src="../../../_images/SPINORruanjiankuangjia.png" /></p>
+<p>**SPI NOR Framework：**这层主要是处理不同厂家的NOR物理特色差异，初始化SPINOR的工作状态，如工作线宽（1线、2线、4线、8线）、有效地址位（16M以上的NOR需要使用4地址模式），为上层MTD提供读写擦接口。</p>
+<p>对应代码目录：drivers/mtd/spi-nor/spi-nor.c</p>
+<p>**M25P80（generic SPI NOR controller driver）：**这层主要对SPI NOR Framework层传下来的数据封装成msg，传递给SPI framework层。</p>
+<p>对应代码目录：drivers/mtd/devices/m25p80.c</p>
+<p><strong>注：linux4.9后将m25p80整合到spi-nor.c中</strong></p>
+<p>**SPI Framework：**这层主要是将msg加入ctl的工作队列中，启动内核线程队列，处理队列中的msg。</p>
+<p>对应代码目录：drivers/spi/spi.c</p>
+<p>**SPI controller driver：**这层初始化SPI控制器频率、时钟模式、cs有效电平、大小端等配置，同时处理上层传下来的msg，通过CPU/DMA方式传输数据到FIFO，再传输给外设SPINOR。</p>
+<p>对应代码目录：drivers/spi/spi-sunxi.c</p>
+<section id="id13">
+<span id="id14"></span><h4>存储布局<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p><img alt="SPINOR布局" src="../../../_images/SPINORbuju.png" /></p>
+</section>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>相关术语介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunxi</td>
+<td>指Allwinner的一系列SOC硬件平台</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td>Serial Peripheral Interface，同步串行外设接口</td>
+</tr>
+<tr>
+<td>NOR Flash</td>
+<td>NOR Flash是一种非易失闪存技术，是Intel在1988年创建</td>
+</tr>
+<tr>
+<td>MTD</td>
+<td>MTD(memory technology device内存技术设备)是用于访问memory设备<br />（ROM、flash）的Linux的子系统</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>模块配置介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="longan">
+<span id="id19"></span><h4>longan的配置和打包<a class="headerlink" href="#longan" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>./build.sh config
+All available platform:
+   <span class="m">0</span>. android
+   <span class="m">1</span>. linux
+Choice <span class="o">[</span>linux<span class="o">]</span>: <span class="m">1</span>
+...                   	//配置根据需求选择
+All available flash:    //flash类型，只区分nor和非nor方案，Android方案无此选项，默认非nor
+   <span class="m">0</span>. default
+   <span class="m">1</span>. nor
+Choice <span class="o">[</span>default<span class="o">]</span>: <span class="m">1</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>打包普通固件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1">##./build.sh clean</span>
+<span class="c1">##./build.sh </span>
+<span class="c1">##./build.sh pack</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>打包卡打印固件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1">##./build.sh clean</span>
+<span class="c1">##./build.sh </span>
+<span class="c1">##./build.sh pack_debug</span>
+</pre></div>
+</div>
+<p>在配置的过程中会把平台目录下的BoardConfig.mk的信息拷贝到.buildconfig中。</p>
+</section>
+<section id="sys-config">
+<span id="id20"></span><h4>sys_config配置<a class="headerlink" href="#sys-config" title="此标题的永久链接"></a></h4>
+<p>SPINOR的boot0启动阶段，部分参数是从boot0头部获取的，而这些参数是我们在打包固件时，通过工具update_boot0将sys_config.fex中[spinor_para]，更新到boot0头部的，sys_config.fex的[spinor_para]配置参数如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">spinor_para</span><span class="p">]</span>
+<span class="p">;</span><span class="n">readcmd</span>     		 <span class="o">=</span><span class="mh">0x6b</span>
+<span class="p">;</span><span class="n">read_mode</span>           <span class="o">=</span><span class="mi">4</span>
+<span class="p">;</span><span class="n">write_mode</span>			 <span class="o">=</span><span class="mi">4</span>
+<span class="p">;</span><span class="n">flash_size</span>          <span class="o">=</span><span class="mi">16</span>
+<span class="p">;</span><span class="n">delay_cycle</span>         <span class="o">=</span><span class="mi">1</span>
+<span class="p">;</span><span class="n">frequency</span>           <span class="o">=</span><span class="mi">100000000</span>
+<span class="p">;</span><span class="n">erase_size</span>			 <span class="o">=</span><span class="mi">64</span>
+<span class="p">;</span><span class="n">lock_flag</span>			 <span class="o">=</span><span class="mi">0</span>		
+<span class="p">;</span><span class="n">sample_delay</span>		 <span class="o">=</span><span class="mi">0</span>
+<span class="p">;</span><span class="n">sample_mode</span>		 <span class="o">=</span><span class="mi">2</span>
+
+<span class="n">spi_sclk</span>            <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PC00</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+<span class="n">spi_cs</span>              <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PC01</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&lt;</span><span class="mi">1</span><span class="o">&gt;&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+<span class="n">spi0_mosi</span>           <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PC02</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+<span class="n">spi0_miso</span>           <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PC03</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+<span class="n">spi0_wp</span>             <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PC04</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+<span class="n">spi0_hold</span>           <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PC05</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>其中：</p>
+<blockquote>
+<div><p>**readcmd：**boot0用于读取数据的命令，不填默认用uboot传递过来的readcmd</p>
+<p><strong>read_mode、write_mode</strong>：boot0的工作线宽（1、2、4），不填默认更加readcmd决定线宽</p>
+<p>**flash_size：**flash的大小</p>
+<p>**delay_cycle：**boot0的采样延时配置，大于60MHZ配置为1，小于24MHZ配置为2，大于24MHZ小于60HZ配置为3</p>
+<p>**frequency：**boot0的SPI工作频率，不填使用默认值50M</p>
+<p>**erase_size：**boot0的擦除单位</p>
+<p>**lock_flag：**锁功能是否打开</p>
+<p>**sample_delay：**boot0的细调采样的采样延时，uboot、kernel也会用到，默认不填等于0xaaaaffff</p>
+<p>**sample_mode：**boot0的细调采样的采样模式，uboot、kernel也会用到，默认不填等于0xaaaaffff</p>
+<p><strong>spi_sclk、spi_cs、spi0_mosi、spi0_miso、spi0_wp</strong>和<strong>spi0_hold</strong>用于配置相应的GPIO。</p>
+</div></blockquote>
+</section>
+<section id="uboot">
+<span id="id21"></span><h4>UBOOT配置<a class="headerlink" href="#uboot" title="此标题的永久链接"></a></h4>
+<section id="uboot-2018">
+<span id="id22"></span><h5>uboot-2018<a class="headerlink" href="#uboot-2018" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>进入Device Drivers</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span><span class="w"> </span><span class="n">Drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">    </span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">SPI</span><span class="w"> </span><span class="n">Suppport</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">    </span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Sunxi</span><span class="w"> </span><span class="n">flash</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="uboot_menuconfig1" src="../../../_images/tupian12.png" /></p>
+<ul class="simple">
+<li><p>进入SPI Support</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span><span class="w"> </span><span class="n">Drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">SPI</span><span class="w"> </span><span class="n">Suppport</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">    	</span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Sunxi</span><span class="w"> </span><span class="n">SPI</span><span class="w"> </span><span class="n">driver</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="uboot_menuconfig2" src="../../../_images/tupian13.png" /></p>
+<ul class="simple">
+<li><p>进入sunxi_flash_support</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span><span class="w"> </span><span class="n">Drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Sunxi</span><span class="w"> </span><span class="n">flash</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">    	</span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Support</span><span class="w"> </span><span class="n">sunxi</span><span class="w"> </span><span class="n">spinor</span><span class="w"> </span><span class="n">devices</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="uboot_menuconfig3" src="../../../_images/tupian15.png" /></p>
+</section>
+<section id="uboot-2023">
+<span id="id23"></span><h5>uboot-2023<a class="headerlink" href="#uboot-2023" title="此标题的永久链接"></a></h5>
+<p>首先打开spi驱动</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">uboot</span> <span class="n">BSP</span> <span class="o">---&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">SUNXI</span> <span class="n">SPI</span> <span class="n">driver</span>
+</pre></div>
+</div>
+<p><img alt="" src="../../../_images/uboot2023_support_spi.png" /></p>
+<p>接着打开uboot-bsp仓库中的spinor配置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">uboot</span> <span class="n">BSP</span> <span class="o">---&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span> <span class="n">AW</span><span class="o">-</span><span class="n">SPINOR</span> <span class="n">Support</span>  <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Support</span> <span class="n">sunxi</span> <span class="n">spinor</span> <span class="n">devices</span>                                                                                           
+</pre></div>
+</div>
+<p><img alt="" src="../../../_images/uboot2023_support_spinor.png" /></p>
+<p>打开支持不同flah厂商的defconfig</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span> <span class="n">MTD</span> <span class="n">Support</span> <span class="o">---&gt;</span> <span class="n">SPI</span> <span class="n">Flash</span> <span class="n">Support</span> <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Atmel</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                             
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">EON</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                       
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">GigaDevice</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                        <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">ISSI</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                               <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Macronix</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                          <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Spansion</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                          
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">STMicro</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                           
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">SST</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                               <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Winbond</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                                                                           
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">XMC</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>                                       
+<span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">XTX</span> <span class="n">SPI</span> <span class="n">flash</span> <span class="n">support</span>            
+</pre></div>
+</div>
+</section>
+</section>
+<section id="kernel">
+<span id="id24"></span><h4>KERNEL配置<a class="headerlink" href="#kernel" title="此标题的永久链接"></a></h4>
+<section id="spinor">
+<span id="id25"></span><h5>SPINOR-驱动配置<a class="headerlink" href="#spinor" title="此标题的永久链接"></a></h5>
+<section id="linux4-9-5-4">
+<h6>linux4.9/5.4<a class="headerlink" href="#linux4-9-5-4" title="此标题的永久链接"></a></h6>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1">##cd kernel/liunx-4.9</span>
+<span class="c1">##make ARCH=arm menuconfig</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>进入Device Drivers</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span><span class="w"> </span><span class="n">Drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="o">&lt;*&gt;</span><span class="n">Memory</span><span class="w"> </span><span class="n">Technology</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">(</span><span class="n">MTD</span><span class="p">)</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">SPI</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig1" src="../../../_images/tupian3.png" /></p>
+<ul class="simple">
+<li><p>进入Menory Technology Device(MTD) support</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span><span class="w"> </span><span class="n">Drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="o">&lt;*&gt;</span><span class="n">Memory</span><span class="w"> </span><span class="n">Technology</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">(</span><span class="n">MTD</span><span class="p">)</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">		</span><span class="o">&lt;*&gt;</span><span class="n">SUNXI</span><span class="w"> </span><span class="n">partitioning</span><span class="w"> </span><span class="n">support</span><span class="w"></span>
+<span class="w">		</span><span class="o">&lt;*&gt;</span><span class="n">Direct</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="n">access</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">MTD</span><span class="w"> </span><span class="n">devices</span><span class="w"></span>
+<span class="w">		</span><span class="o">&lt;*&gt;</span><span class="n">Caching</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="n">access</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">MTD</span><span class="w"> </span><span class="n">devices</span><span class="w"></span>
+<span class="w">		</span><span class="n">Self</span><span class="o">-</span><span class="n">contained</span><span class="w"> </span><span class="n">MTD</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="n">drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">		</span><span class="n">SPI</span><span class="o">-</span><span class="n">NOR</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig2" src="../../../_images/tupian4.png" /></p>
+<ul class="simple">
+<li><p>进入Self-contained MTD device drivers（5.4内核不需要选择此项）</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span><span class="w"> </span><span class="n">Drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="o">&lt;*&gt;</span><span class="n">Memory</span><span class="w"> </span><span class="n">Technology</span><span class="w"> </span><span class="n">Device</span><span class="w"> </span><span class="p">(</span><span class="n">MTD</span><span class="p">)</span><span class="w"> </span><span class="n">support</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">		</span><span class="n">Self</span><span class="o">-</span><span class="n">contained</span><span class="w"> </span><span class="n">MTD</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="n">drivers</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">			</span><span class="o">&lt;*&gt;</span><span class="n">Support</span><span class="w"> </span><span class="n">most</span><span class="w"> </span><span class="n">SPI</span><span class="w"> </span><span class="n">Flash</span><span class="w"> </span><span class="n">chips</span><span class="w"> </span><span class="p">(</span><span class="n">AT16DF</span><span class="p">,</span><span class="w"> </span><span class="n">M25P</span><span class="p">.....)</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig3" src="../../../_images/tupian5.png" /></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Boot</span><span class="w"> </span><span class="n">opttions</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig5" src="../../../_images/tupian7.png" /></p>
+<ul class="simple">
+<li><p>进入Boot options</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Boot</span><span class="w"> </span><span class="n">opttions</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="n">Kernel</span><span class="w"> </span><span class="n">command</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig6" src="../../../_images/tupian8.png" /></p>
+<ul class="simple">
+<li><p>进入kernel command line type</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">Boot</span><span class="w"> </span><span class="n">opttions</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">	</span><span class="n">Kernel</span><span class="w"> </span><span class="n">command</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">----&gt;</span><span class="w"></span>
+<span class="w">		</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="n">Use</span><span class="w"> </span><span class="n">bootloade</span><span class="w"> </span><span class="n">kernel</span><span class="w"> </span><span class="n">arguments</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">available</span><span class="w"></span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig7" src="../../../_images/tupian9.png" /></p>
+</section>
+<section id="linux5-4-ansc-5-10-5-15-6-6">
+<h6>Linux5.4-ansc/5.10/5.15/6.6<a class="headerlink" href="#linux5-4-ansc-5-10-5-15-6-6" title="此标题的永久链接"></a></h6>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span> <span class="o">---&gt;</span><span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span><span class="n">Memory</span> <span class="n">Technology</span> <span class="n">Device</span><span class="p">(</span><span class="n">MTD</span><span class="p">)</span> <span class="n">support</span>
+
+</pre></div>
+</div>
+<p><img alt="spinor-config" src="../../../_images/linux5.10-spinor-config.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span> <span class="o">---&gt;</span><span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span><span class="n">SPI</span> <span class="n">Drivers</span>
+
+</pre></div>
+</div>
+<p><img alt="menuconfig-spi" src="../../../_images/linxu5.10-menuconfig-spi.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span> <span class="o">---&gt;</span><span class="n">Device</span> <span class="n">Drivers</span> <span class="o">---&gt;</span><span class="n">DMA</span> <span class="n">Drivers</span>
+
+</pre></div>
+</div>
+<p><img alt="menuconfig-dma" src="../../../_images/linxu5.10-menuconfig-dma.png" /></p>
+</section>
+</section>
+<section id="id26">
+<span id="id27"></span><h5>文件系统配置<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>进入File systems</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">File</span> <span class="n">system</span> <span class="o">----&gt;</span>
+	<span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Miscellaneous</span> <span class="n">filesystems</span> <span class="o">----&gt;</span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig8" src="../../../_images/tupian10.png" /></p>
+<ul class="simple">
+<li><p>进入Miscellaneous filesystems</p>
+<ul>
+<li><p>Incluede support for ZLIB compressed file systems (NEW)</p></li>
+<li><p>Incluede support for LZ4 compressed file systems (NEW)</p></li>
+<li><p>Incluede support for LZO compressed file systems (NEW)</p></li>
+<li><p>Incluede support for XZ compressed file systems (NEW)</p></li>
+</ul>
+</li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">File</span> <span class="n">system</span> <span class="o">----&gt;</span>
+	<span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Miscellaneous</span> <span class="n">filesystems</span> <span class="o">----&gt;</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span><span class="n">Incluede</span> <span class="n">support</span> <span class="k">for</span> <span class="n">XZ</span> <span class="n">compressed</span> <span class="n">file</span> <span class="n">systems</span> <span class="p">(</span><span class="n">NEW</span><span class="p">)(</span><span class="n">压缩方式选择如下</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><img alt="kernel_menuconfig9" src="../../../_images/tupian11.png" /></p>
+<p>以上的压缩方式（ZLIB/LZ4/LZO/XZ）具体选择哪一种需要根据longan/build/mkcmd.sh中如下代码使用的压缩方式而定，如下代码使用的是gzip压缩方式，则内核File systems中配置需选择LZO压缩方式，若使用的是xz, 则需选择XZ压缩方式。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>${ROOTFS} ${LICHEE_PLAT_OUT}/rootfs.squashfs -root-owned -no-progress -comp gzip -noappend
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id28">
+<span id="id29"></span><h3>源码目录介绍<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h3>
+<section id="id30">
+<span id="id31"></span><h4>UBOOT源码目录<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="se">\u</span>-boot-2018<span class="se">\d</span>rivers
+├──sunxi_flash		---sunxi_flash的初始化/退出/读/写/擦除等flash接口
+├─mmc		        ---mmc接口代码
+├─nand		        ---nand接口代码
+├─spinor	        ---spi nor接口代码
+├─sunxi_flash.c	    ---sunxi_flash操作接口
+└──其他      
+├── spi			    --sunxi_spi的接口代码
+├─sunxi_spi.c		---具体代码的实现
+├──mtd
+├─spi
+├─sf_probe.c		---nand接口代码
+├─spinor	        ---spi nor接口代码
+├─sunxi_flash.c	    ---sunxi_flash操作接口
+└── makefile  		---编译文件
+</pre></div>
+</div>
+</section>
+<section id="id32">
+<span id="id33"></span><h4>KERNEL源码目录<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h4>
+<section id="id34">
+<span id="id35"></span><h5>Linux4.9/5.4<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h5>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="se">\l</span>ongan<span class="se">\k</span>ernel<span class="se">\l</span>inux-4.9<span class="se">\d</span>rivers<span class="se">\</span>
+├── mtd
+├─spi-nor		
+├─spi-nor.c		---spi nor驱动代码
+└──其他      
+├── spi			--spi的接口代码
+└── makefile    ---编译文件
+</pre></div>
+</div>
+</section>
+<section id="linux5-10-5-15-6-6">
+<span id="id36"></span><h5>Linux5.10/5.15/6.6<a class="headerlink" href="#linux5-10-5-15-6-6" title="此标题的永久链接"></a></h5>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>bsp/drivers/mtd/spi-nor/
+├── atmel.c
+├── catalyst.c
+├── controllers
+│   ├── aspeed-smc.c
+│   ├── hisi-sfc.c
+│   ├── intel-spi.c
+│   ├── intel-spi.h
+│   ├── intel-spi-pci.c
+│   ├── intel-spi-platform.c
+│   ├── Kconfig
+│   ├── Makefile
+│   └── nxp-spifi.c
+├── core.c
+├── core.h
+├── eon.c
+├── esmt.c
+├── everspin.c
+├── fujitsu.c
+├── gigadevice.c
+├── intel.c
+├── issi.c
+├── Kconfig
+├── macronix.c
+├── Makefile
+├── micron-st.c
+├── sfdp.c
+├── sfdp.h
+├── spansion.c
+├── sst.c
+├── winbond.c
+├── xilinx.c
+└── xmc.c
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="id37">
+<span id="id38"></span><h2>接口描述<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h2>
+<section id="id39">
+<span id="id40"></span><h3>驱动物理层接口<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<section id="spi-nor-erase">
+<span id="id41"></span><h4>spi_nor_erase<a class="headerlink" href="#spi-nor-erase" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_erase</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">erase_info</span><span class="w"> </span><span class="o">*</span><span class="n">instr</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**mtd erase interface</p>
+<p><strong>&#64;mtd：</strong> MTD device structure</p>
+<p><strong>&#64;instr：</strong> erase operation descrition structure</p>
+<p>**return：**success return 0， fail return fail code</p>
+</section>
+<section id="spi-nor-read">
+<span id="id42"></span><h4>spi_nor_read<a class="headerlink" href="#spi-nor-read" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_read</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"></span>
+<span class="w">                        </span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">retlen</span><span class="p">,</span><span class="w"> </span><span class="n">u_char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd read interface</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;from：</strong> offset to read from MTD device</p>
+<p><strong>&#64;len：</strong> data len</p>
+<p><strong>&#64;retlen：</strong> had read data len</p>
+<p><strong>&#64;buf：</strong> data buffer</p>
+<p>**return：**success return max_bitflips， fail return fail code</p>
+</section>
+<section id="spi-nor-write">
+<span id="id43"></span><h4>spi_nor_write<a class="headerlink" href="#spi-nor-write" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_write</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"></span>
+<span class="w">                         </span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">retlen</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">u_char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd write data interface</p>
+<p><strong>&#64;to：</strong> offset to MTD device</p>
+<p><strong>&#64;len：</strong> want write data len</p>
+<p>**&#64;retlen：**return the writen len</p>
+<p><strong>&#64;buf：</strong> data buffer</p>
+<p><strong>return：</strong> success return 0, fail return code fail</p>
+</section>
+<section id="spi-nor-lock">
+<span id="id44"></span><h4>spi_nor_lock<a class="headerlink" href="#spi-nor-lock" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_lock</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">ofs</span><span class="p">,</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**check block is badblock or not</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;ofs:</strong> offset the mtd device start (align to simu block size)</p>
+<p>**&#64;len：**The length of the operating</p>
+<p><strong>return：</strong> success return 0, fail return code fail</p>
+</section>
+<section id="spi-nor-unlock">
+<span id="id45"></span><h4>spi_nor_unlock<a class="headerlink" href="#spi-nor-unlock" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_unlock</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">ofs</span><span class="p">,</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**check block is badblock or not</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;ofs:</strong> offset the mtd device start (align to simu block size)</p>
+<p>**&#64;len：**The length of the operating</p>
+<p><strong>return：</strong> success return 0, fail return code fail</p>
+</section>
+<section id="spi-nor-is-locked">
+<span id="id46"></span><h4>spi_nor_is_locked<a class="headerlink" href="#spi-nor-is-locked" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_is_locked</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">ofs</span><span class="p">,</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>**description：**check block is badblock or not</p>
+<p>**&#64;mtd：**MTD device structure</p>
+<p><strong>&#64;ofs:</strong> offset the mtd device start (align to simu block size)</p>
+<p>**&#64;len：**The length of the operating</p>
+<p><strong>return：</strong> Is lock return 1, else return 0</p>
+</section>
+<section id="spi-nor-has-lock-erase">
+<span id="id47"></span><h4>spi_nor_has_lock_erase<a class="headerlink" href="#spi-nor-has-lock-erase" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_has_lock_erase</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">erase_info</span><span class="w"> </span><span class="o">*</span><span class="n">instr</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd has lock erase interface，First unlock to operate space, after the completion of the flash lock up</p>
+<p><strong>&#64;mtd：</strong> MTD device structure</p>
+<p><strong>&#64;instr：</strong> erase operation descrition structure</p>
+<p>**return：**success return 0， fail return fail code</p>
+</section>
+<section id="spi-nor-has-lock-write">
+<span id="id48"></span><h4>spi_nor_has_lock_write<a class="headerlink" href="#spi-nor-has-lock-write" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">spi_nor_has_lock_write</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mtd_info</span><span class="w"> </span><span class="o">*</span><span class="n">mtd</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"></span>
+<span class="w">								</span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">retlen</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">u_char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd has lock write data interface，First unlock to operate space, after the completion of the flash lock up</p>
+<p><strong>&#64;to：</strong> offset to MTD device</p>
+<p><strong>&#64;len：</strong> want write data len</p>
+<p>**&#64;retlen：**return the writen len</p>
+<p><strong>&#64;buf：</strong> data buffer</p>
+<p><strong>return：</strong> success return 0, fail return code fail</p>
+</section>
+</section>
+<section id="id49">
+<span id="id50"></span><h3>Uboot应用接口<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h3>
+<section id="sunxi-flash-spinor-probe">
+<span id="id51"></span><h4>sunxi_flash_spinor_probe<a class="headerlink" href="#sunxi-flash-spinor-probe" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_probe</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**SPINOR initialization，Set the storage type。</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-init">
+<span id="id52"></span><h4>sunxi_flash_spinor_init<a class="headerlink" href="#sunxi-flash-spinor-init" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_init</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">boot_mode</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">res</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**SPINOR initialization。</p>
+<p>**&#64;boot_mode：**Working mode</p>
+<p>**&#64;res：**The default is 0</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-exit">
+<span id="id53"></span><h4>sunxi_flash_spinor_exit<a class="headerlink" href="#sunxi-flash-spinor-exit" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_exit</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Release registration is a resource for applications.</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-write">
+<span id="id54"></span><h4>sunxi_flash_spinor_write<a class="headerlink" href="#sunxi-flash-spinor-write" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_write</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">start_block</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">nblock</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd write data interface.</p>
+<p>**&#64;start_block：**want write start sector</p>
+<p>**&#64;nblock：**want write sectorcount</p>
+<p>**&#64;buffer：**data buffer</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="id55">
+<span id="id56"></span><h4>sunxi_flash_spinor_write<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_write</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">start_block</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">nblock</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**mtd readdata interface.</p>
+<p>**&#64;start_block：**want read start sector</p>
+<p>**&#64;nblock：**want read sector count</p>
+<p>**&#64;buffer：**data buffer</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-erase">
+<span id="id57"></span><h4>sunxi_flash_spinor_erase<a class="headerlink" href="#sunxi-flash-spinor-erase" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_erase</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">erase</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">mbr_buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**erase boot || partition data.</p>
+<p>**&#64;erase：**erase flag</p>
+<p>**&#64;buffer：**The default is NULL</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-force-erase">
+<span id="id58"></span><h4>sunxi_flash_spinor_force_erase<a class="headerlink" href="#sunxi-flash-spinor-force-erase" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_force_erase</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**erase boot &amp; partition data.</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-flush">
+<span id="id59"></span><h4>sunxi_flash_spinor_flush<a class="headerlink" href="#sunxi-flash-spinor-flush" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_flush</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**Flush physical cache data to flash.</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-download-spl">
+<span id="id60"></span><h4>sunxi_flash_spinor_download_spl<a class="headerlink" href="#sunxi-flash-spinor-download-spl" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_download_spl</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ext</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**write boot0.</p>
+<p>**&#64;buf：**boot0 data buffer</p>
+<p>**&#64;len：**boot0 data len</p>
+<p>**&#64;ext：**storage type</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+<section id="sunxi-flash-spinor-download-toc">
+<span id="id61"></span><h4>sunxi_flash_spinor_download_toc<a class="headerlink" href="#sunxi-flash-spinor-download-toc" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sunxi_flash_spinor_download_toc</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w">  </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ext</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**description：**write uboot.</p>
+<p>**&#64;buf：**uboot data buffer</p>
+<p>**&#64;len：**uboot data len</p>
+<p>**&#64;ext：**storage type</p>
+<p>**return：**zero on success, else a negative error code.</p>
+</section>
+</section>
+</section>
+<section id="id62">
+<span id="id63"></span><h2>功能开发<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h2>
+<section id="id64">
+<span id="id65"></span><h3>功能概述<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h3>
+<p>主要介绍boot、内核态、用户态访问flash时的流程说明。</p>
+</section>
+<section id="id66">
+<span id="id67"></span><h3>开发流程<a class="headerlink" href="#id66" title="此标题的永久链接"></a></h3>
+<section id="boot0">
+<span id="id68"></span><h4>BOOT0 读取数据<a class="headerlink" href="#boot0" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* 头文件依赖 */</span><span class="w"></span>
+<span class="cp">##include &lt;arch/spinor.h&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">spinor_read</span><span class="p">(</span><span class="n">uint</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">uint</span><span class="w"> </span><span class="n">sector_cnt</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>参数说明：</p>
+<p>**start：**起始扇区，一个扇区等于512byte</p>
+<p>V853快起方案我们约定好数据偏移112扇区（这个需要注意，要求boot0 size要小于112个扇区大小，即56k）</p>
+<p>**sector_cnt：**要读取的扇区数</p>
+<p>V853快起方案预留4个扇区给ISP</p>
+<p>**buffer：**存放数据的缓存</p>
+</section>
+<section id="uboot-shell">
+<span id="id69"></span><h4>uboot shell使用<a class="headerlink" href="#uboot-shell" title="此标题的永久链接"></a></h4>
+<p>mem_addr：内存地址，0x40000000之后可以随便选取 如：0x45000000，0x46000000</p>
+<p>part_name：分区文件名，boot-resource、env、boot、rootfs</p>
+<p>size：可以省略，默认读取整个分区文件</p>
+<ol class="arabic">
+<li><p>sunxi_flash read  &lt;mem_addr&gt; &lt;part_name&gt; [size]   读取 flash 中的分区文件到内存中</p>
+<p>例：使用sunxi_flash read 命令将 boot 分区读入到 0x49000000中，然后使用 md 命令读取 0x49000000 中的内容。</p>
+<p><img alt="sunxi flash read" src="../../../_images/tupian421.png" /></p>
+<p>验证方法：</p>
+<ol class="arabic simple">
+<li><p>0x49000000读入前与读入后数据有没有发生变化</p></li>
+<li><p>在 <strong>out/pack_out</strong> 目录下找到对应的分区文件，使用 <strong>hexdump -Cv boot.fex -n 500</strong>命令输出分区文件的数据，对比一致即读入成功。</p></li>
+</ol>
+</li>
+</ol>
+<p><img alt="hexdump" src="../../../_images/tupian431.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>sunxi_flash write &lt;mem_addr&gt; &lt;part_name&gt; [size]   将内存中的数据，写入到分区中</p></li>
+</ol>
+<p>​		例：</p>
+<p>​			1）使用 mm 命令修改内存内容</p>
+<p><img alt="mm - md" src="../../../_images/tupian441.png" /></p>
+<p>​		2）使用 sunxi_flash write 0x44000000 env 将内存中的数据写入 env 分区</p>
+<p><img alt="sunxi flash write" src="../../../_images/tupian451.png" /></p>
+<p>​		3）重新将 env 分区读入内存中，对比一致表示写入成功</p>
+<p><img alt="sunxi flash read2" src="../../../_images/tupian461.png" /></p>
+</section>
+<section id="flash">
+<span id="id70"></span><h4>内核态访问flash<a class="headerlink" href="#flash" title="此标题的永久链接"></a></h4>
+<p><strong>代码示例</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* 头文件依赖 */</span><span class="w"></span>
+<span class="cp">##include &lt;linux/fs.h&gt;</span>
+<span class="cp">##include &lt;linux/uaccess.h&gt;</span>
+
+<span class="kt">char</span><span class="w"> </span><span class="n">part_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;/dev/mtd0&quot;</span><span class="p">;</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">file</span><span class="w"> </span><span class="o">*</span><span class="n">fp</span><span class="p">;</span><span class="w"></span>
+<span class="n">mm_segment_t</span><span class="w"> </span><span class="n">fs</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">fp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">filp_open</span><span class="p">(</span><span class="n">part_name</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="n">_RDONLT</span><span class="p">,</span><span class="w"> </span><span class="mo">0444</span><span class="p">);</span><span class="w"></span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">IS_ERR</span><span class="p">(</span><span class="n">fp</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printk</span><span class="p">(</span><span class="s">&quot;open %s error</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">part_name</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="n">fs</span><span class="w"> </span><span class="o">=</span><span class="n">get_fs</span><span class="p">();</span><span class="w"></span>
+<span class="n">set_fs</span><span class="p">(</span><span class="n">KERNEL_DS</span><span class="p">);</span><span class="w"></span>
+
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vfs_read</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">);</span><span class="w"></span>
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vfs_write</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">);</span><span class="w"></span>
+
+<span class="n">filp_close</span><span class="p">(</span><span class="n">fp</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span><span class="w"></span>
+<span class="n">set_fs</span><span class="p">(</span><span class="n">fs</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>下面注意说明一下vfs_write接口</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">vfs_write</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">file</span><span class="w"> </span><span class="o">*</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">loff_t</span><span class="w"> </span><span class="o">*</span><span class="n">pos</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>**file：**传入filp_open的返回值</p>
+<p>**buf：**要写入的数据buf</p>
+<p>**count：**要写入的数据大小，byte为单位</p>
+<p>**pos：**要写入的数据偏移，byte为单位</p>
+</section>
+<section id="id71">
+<span id="id72"></span><h4>用户态访问flash<a class="headerlink" href="#id71" title="此标题的永久链接"></a></h4>
+<p><strong>代码示例</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;stdio.h&gt;</span>
+<span class="cp">##include &lt;fcntl.h&gt;</span>
+<span class="cp">##include &lt;unistd.h&gt;</span>
+<span class="cp">##include &lt;string.h&gt;</span>
+<span class="cp">##include &lt;sys/ioctl.h&gt;</span>
+<span class="cp">##include &lt;linux/mtd/mtd-user.h&gt;</span>
+
+<span class="cp">##define DEVICE &quot;/dev/mtdblock0&quot; </span><span class="c1">// 替换为实际的 mtdblock 设备节点</span>
+<span class="cp">##define BUFFER_SIZE 4096</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="n">BUFFER_SIZE</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 打开 mtdblock 设备</span>
+<span class="w">    </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fd</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">&quot;Failed to open mtdblock device&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 读取数据</span>
+<span class="w">    </span><span class="kt">ssize_t</span><span class="w"> </span><span class="n">bytes_read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">BUFFER_SIZE</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes_read</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">&quot;Failed to read from mtdblock device&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Read %zd bytes from %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_read</span><span class="p">,</span><span class="w"> </span><span class="n">DEVICE</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 打印读取的数据</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">ssize_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">bytes_read</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;%02x &quot;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="p">)</span><span class="n">buffer</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 写入数据</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">data_to_write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Hello MTD!&quot;</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kt">ssize_t</span><span class="w"> </span><span class="n">bytes_written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">data_to_write</span><span class="p">,</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">data_to_write</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes_written</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">perror</span><span class="p">(</span><span class="s">&quot;Failed to write to mtdblock device&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Wrote %zd bytes to %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_written</span><span class="p">,</span><span class="w"> </span><span class="n">DEVICE</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 关闭设备</span>
+<span class="w">    </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>参数介绍</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DEVICE</span></code></strong>: 设备节点的路径，例如 <code class="docutils literal notranslate"><span class="pre">/dev/mtdblock0</span></code>。根据系统中的实际设备进行修改。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">open()</span></code></strong>: 用于打开设备文件。参数 <code class="docutils literal notranslate"><span class="pre">O_RDWR</span></code> 表示以读写方式打开设备。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">read(fd,</span> <span class="pre">buffer,</span> <span class="pre">BUFFER_SIZE)</span></code></strong>:</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">fd</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">open()</span></code> 返回的文件描述符。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">buffer</span></code></strong>: 存储读取数据的缓冲区。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BUFFER_SIZE</span></code></strong>: 要读取的字节数。</p></li>
+</ul>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">write(fd,</span> <span class="pre">data_to_write,</span> <span class="pre">strlen(data_to_write))</span></code></strong>:</p>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">fd</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">open()</span></code> 返回的文件描述符。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">data_to_write</span></code></strong>: 要写入的数据。</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">strlen(data_to_write)</span></code></strong>: 要写入的字节数。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id73">
+<span id="id74"></span><h3>注意事项<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>设备节点</strong>: 确保使用正确的设备节点路径，设备节点可能因系统配置而异。</p></li>
+<li><p><strong>权限</strong>: 确保你有足够的权限访问 <code class="docutils literal notranslate"><span class="pre">mtdblock</span></code> 设备，通常需要 root 权限。</p></li>
+<li><p><strong>数据对齐</strong>: MTD 设备的读写通常需要特定的对齐，具体取决于硬件特性。</p></li>
+<li><p><strong>数据持久性</strong>: 在写入数据之前，了解设备的擦除块和页面大小，以避免损坏数据。</p></li>
+<li><p><strong>错误处理</strong>: 在实际应用中，建议在每个系统调用后添加错误处理代码，以处理可能的失败情况。</p></li>
+</ol>
+</section>
+</section>
+<section id="id75">
+<span id="id76"></span><h2>日志分析<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sunxi:sunxi_spif-44f00000.spif:<span class="o">[</span>INFO<span class="o">]</span>: sample_mode:0 sample_delay:16
+sunxi:sunxi_spif-44f00000.spif:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">[</span>spi-flash0<span class="o">]</span> mclk <span class="m">24000000</span>
+sunxi:sunxi_spif-44f00000.spif:<span class="o">[</span>INFO<span class="o">]</span>: <span class="o">[</span>spi-flash0<span class="o">]</span> working clk <span class="m">100000000</span>
+sunxi_spif 44f00000.spif: xt25p1288 <span class="o">(</span><span class="m">16384</span> Kbytes<span class="o">)</span> IO DTR
+<span class="m">8</span> sunxipart partitions found on MTD device spif
+Creating <span class="m">8</span> MTD partitions on <span class="s2">&quot;spif&quot;</span>:
+0x000000000000-0x000000100000 : <span class="s2">&quot;uboot&quot;</span>
+0x000000100000-0x000000110000 : <span class="s2">&quot;boot-resource&quot;</span>
+0x000000110000-0x000000130000 : <span class="s2">&quot;env&quot;</span>
+0x000000130000-0x000000150000 : <span class="s2">&quot;env-redund&quot;</span>
+0x000000150000-0x000000360000 : <span class="s2">&quot;boot&quot;</span>
+0x000000360000-0x000000680000 : <span class="s2">&quot;rootfs&quot;</span>
+0x000000680000-0x000000700000 : <span class="s2">&quot;rootfs_data&quot;</span>
+0x000000700000-0x000001000000 : <span class="s2">&quot;UDISK&quot;</span>
+sunxi:sunxi_spif-44f00000.spif:<span class="o">[</span>INFO<span class="o">]</span>: probe succeed <span class="o">(</span>Version <span class="m">1</span>.0.2<span class="o">)</span>
+</pre></div>
+</div>
+<p>SPINOR驱动成功加载时，会有以上日志，下面介绍一些关键信息：</p>
+<p><code class="docutils literal notranslate"><span class="pre">sample_mode:0</span> <span class="pre">sample_delay:16</span></code>：代码spiflash控制器的采样模式，由于电路的传输延时和nor设备接受命令后的响应延时，我们在读取数据时，发送完成命令后，需要delay一段时间，再发送clock进行数据读出，确保数据的准确性，启动对应的采样模式（sample_mode）和采样延时（sample_delay），要烧写时try出来，然后启动更新到设备树的。</p>
+<p><code class="docutils literal notranslate"><span class="pre">working</span> <span class="pre">clk</span> <span class="pre">100000000</span></code>：spiflash的工作时钟是100MHz</p>
+<p><code class="docutils literal notranslate"><span class="pre">xt25p1288</span> <span class="pre">(16384</span> <span class="pre">Kbytes)</span> <span class="pre">IO</span> <span class="pre">DTR</span></code> ：型号是xt25p1288，大小16M，支持IO、DTR功能</p>
+<p><code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">sunxipart</span> <span class="pre">partitions</span></code>：一个8个mtd分区，对应的起始地址、结束地址和分区名字</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="n">起始地址</span>        <span class="n">结束地址</span>        <span class="n">分区名</span>
+<span class="mh">0x000000000000</span><span class="o">-</span><span class="mh">0x000000100000</span> <span class="p">:</span> <span class="s2">&quot;uboot&quot;</span>
+<span class="mh">0x000000100000</span><span class="o">-</span><span class="mh">0x000000110000</span> <span class="p">:</span> <span class="s2">&quot;boot-resource&quot;</span>
+<span class="mh">0x000000110000</span><span class="o">-</span><span class="mh">0x000000130000</span> <span class="p">:</span> <span class="s2">&quot;env&quot;</span>
+<span class="mh">0x000000130000</span><span class="o">-</span><span class="mh">0x000000150000</span> <span class="p">:</span> <span class="s2">&quot;env-redund&quot;</span>
+<span class="mh">0x000000150000</span><span class="o">-</span><span class="mh">0x000000360000</span> <span class="p">:</span> <span class="s2">&quot;boot&quot;</span>
+<span class="mh">0x000000360000</span><span class="o">-</span><span class="mh">0x000000680000</span> <span class="p">:</span> <span class="s2">&quot;rootfs&quot;</span>
+<span class="mh">0x000000680000</span><span class="o">-</span><span class="mh">0x000000700000</span> <span class="p">:</span> <span class="s2">&quot;rootfs_data&quot;</span>
+<span class="mh">0x000000700000</span><span class="o">-</span><span class="mh">0x000001000000</span> <span class="p">:</span> <span class="s2">&quot;UDISK&quot;</span>
+</pre></div>
+</div>
+</section>
+<section id="id77">
+<span id="id78"></span><h2>调试方法<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h2>
+<section id="id79">
+<span id="id80"></span><h3>调试节点<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h3>
+<p><strong>查看spi flash控制器相关信息</strong></p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>cat /sys/devices/platform/soc@2002000/44f00000.spif/info
+IP <span class="nv">Version</span> <span class="o">=</span> V10002
+pdev-&gt;id   <span class="o">=</span> <span class="m">0</span>
+pdev-&gt;name <span class="o">=</span> 44f00000.spif
+pdev-&gt;num_resources <span class="o">=</span> <span class="m">2</span>
+sspi-&gt;base_addr <span class="o">=</span> 0xa0478000
+sspi-&gt;irq <span class="o">=</span> <span class="m">143</span>
+sspi-&gt;data-&gt;bus_num   <span class="o">=</span> <span class="m">0</span>
+sspi-&gt;data-&gt;chip_select <span class="o">=</span> <span class="m">0</span>
+sspi-&gt;data-&gt;min_speed_hz  <span class="o">=</span> <span class="m">25000000</span>
+sspi-&gt;data-&gt;max_speed_hz  <span class="o">=</span> <span class="m">100000000</span>
+sspi-&gt;sample_mode  <span class="o">=</span> 0x0
+sspi-&gt;sample_delay <span class="o">=</span> 0x18
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">IP</span> <span class="pre">Version</span></code>：控制器版本</p>
+<p><code class="docutils literal notranslate"><span class="pre">sspi-&gt;data-&gt;chip_select</span></code>：片选</p>
+<p><code class="docutils literal notranslate"><span class="pre">sspi-&gt;data-&gt;min_speed_hz</span></code>：最小工作频率，未升频前的初始频率</p>
+<p><code class="docutils literal notranslate"><span class="pre">sspi-&gt;data-&gt;max_speed_hz</span></code>：最大工作频率</p>
+<p><strong>查看spi flash控制器寄存器信息</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">@</span><span class="mi">2002000</span><span class="o">/</span><span class="mi">44</span><span class="n">f00000</span><span class="o">.</span><span class="n">spif</span><span class="o">/</span><span class="n">dump</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="n">spif</span><span class="o">-&gt;</span><span class="n">base_addr</span> <span class="o">=</span> <span class="mi">0</span><span class="n">x</span><span class="p">(</span><span class="n">ptrval</span><span class="p">),</span> <span class="n">the</span> <span class="n">SPIF</span> <span class="n">control</span> <span class="n">register</span><span class="p">:</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">VER</span><span class="p">]</span> <span class="mh">0x00</span> <span class="o">=</span> <span class="mh">0x00010002</span><span class="p">,</span> <span class="p">[</span><span class="n">GC</span><span class="p">]</span>  <span class="mh">0x04</span> <span class="o">=</span> <span class="mh">0x00000101</span><span class="p">,</span> <span class="p">[</span><span class="n">GCA</span><span class="p">]</span> <span class="mh">0x08</span> <span class="o">=</span> <span class="mh">0x00000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">TCR</span><span class="p">]</span> <span class="mh">0x0c</span> <span class="o">=</span> <span class="mh">0x00100058</span><span class="p">,</span> <span class="p">[</span><span class="n">TDS</span><span class="p">]</span> <span class="mh">0x10</span> <span class="o">=</span> <span class="mh">0x00002018</span><span class="p">,</span> <span class="p">[</span><span class="n">INT</span><span class="p">]</span> <span class="mh">0x14</span> <span class="o">=</span> <span class="mh">0x00000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">STA</span><span class="p">]</span> <span class="mh">0x18</span> <span class="o">=</span> <span class="mh">0x00000010</span><span class="p">,</span> <span class="p">[</span><span class="n">CSD</span><span class="p">]</span> <span class="mh">0x1c</span> <span class="o">=</span> <span class="mh">0x00050606</span><span class="p">,</span> <span class="p">[</span><span class="n">PHC</span><span class="p">]</span> <span class="mh">0x20</span> <span class="o">=</span> <span class="mh">0x10000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">TCF</span><span class="p">]</span> <span class="mh">0x24</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">TCS</span><span class="p">]</span> <span class="mh">0x28</span> <span class="o">=</span> <span class="mh">0x06000000</span><span class="p">,</span> <span class="p">[</span><span class="n">TNM</span><span class="p">]</span> <span class="mh">0x2c</span> <span class="o">=</span> <span class="mh">0x10000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">PSR</span><span class="p">]</span> <span class="mh">0x30</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">PSA</span><span class="p">]</span> <span class="mh">0x34</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">PEA</span><span class="p">]</span> <span class="mh">0x38</span> <span class="o">=</span> <span class="mh">0x00000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">PMA</span><span class="p">]</span> <span class="mh">0x3c</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">DMA</span><span class="p">]</span> <span class="mh">0x40</span> <span class="o">=</span> <span class="mh">0x00000200</span><span class="p">,</span> <span class="p">[</span><span class="n">DSC</span><span class="p">]</span> <span class="mh">0x44</span> <span class="o">=</span> <span class="mh">0x20d92800</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">DFT</span><span class="p">]</span> <span class="mh">0x48</span> <span class="o">=</span> <span class="mh">0x00000600</span><span class="p">,</span> <span class="p">[</span><span class="n">CFT</span><span class="p">]</span> <span class="mh">0x4c</span> <span class="o">=</span> <span class="mh">0x64106410</span><span class="p">,</span> <span class="p">[</span><span class="n">CFS</span><span class="p">]</span> <span class="mh">0x50</span> <span class="o">=</span> <span class="mh">0x00000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">BAT</span><span class="p">]</span> <span class="mh">0x54</span> <span class="o">=</span> <span class="mh">0x000000a0</span><span class="p">,</span> <span class="p">[</span><span class="n">BAC</span><span class="p">]</span> <span class="mh">0x58</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">TB</span><span class="p">]</span>  <span class="mh">0x5c</span> <span class="o">=</span> <span class="mh">0x00000000</span>
+<span class="p">[</span>  <span class="mf">242.135910</span><span class="p">]</span> <span class="p">[</span><span class="n">RB</span><span class="p">]</span>  <span class="mh">0x60</span> <span class="o">=</span> <span class="mh">0x00000000</span>
+</pre></div>
+</div>
+<p><strong>查看spinor flash相关工作信息</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">@</span><span class="mi">2002000</span><span class="o">/</span><span class="mi">44</span><span class="n">f00000</span><span class="o">.</span><span class="n">spif</span><span class="o">/</span><span class="n">spinor</span><span class="o">-</span><span class="n">info</span>
+<span class="n">flash_size</span><span class="p">:</span><span class="mi">16384</span> <span class="n">Kbytes</span>
+<span class="n">page_size</span><span class="p">:</span><span class="mi">256</span> <span class="n">Byte</span>
+<span class="n">addr_width</span><span class="p">:</span><span class="mi">3</span>
+<span class="n">flags</span><span class="p">:</span><span class="mh">0x0</span>
+<span class="n">read_opcode</span><span class="p">:</span><span class="mh">0xed</span>
+<span class="n">read_proto</span><span class="p">:</span><span class="mh">0x1010404</span>
+<span class="n">read_dummy</span><span class="p">:</span><span class="mi">7</span>
+<span class="n">program_opcode</span><span class="p">:</span><span class="mh">0x32</span>
+<span class="n">write_proto</span><span class="p">:</span><span class="mh">0x10104</span>
+<span class="n">erase_opcode</span><span class="p">:</span><span class="mh">0xd8</span>
+<span class="n">hwcaps</span> <span class="n">mask</span><span class="p">:</span><span class="mh">0x305d9</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">flash_size</span></code>：flash size</p>
+<p><code class="docutils literal notranslate"><span class="pre">page_size</span></code>：page size</p>
+<p><code class="docutils literal notranslate"><span class="pre">addr_width</span></code>：地址位数</p>
+<p><code class="docutils literal notranslate"><span class="pre">read_opcode</span></code>：读命令</p>
+<p><code class="docutils literal notranslate"><span class="pre">read_proto</span></code>：读模式</p>
+<p><code class="docutils literal notranslate"><span class="pre">read_dummy</span></code>：dummy数</p>
+<p><code class="docutils literal notranslate"><span class="pre">program_opcode</span></code>：写命令</p>
+<p><code class="docutils literal notranslate"><span class="pre">write_proto</span></code>：写模式</p>
+<p><code class="docutils literal notranslate"><span class="pre">erase_opcode</span></code>：擦除命令</p>
+</section>
+<section id="debug">
+<span id="id81"></span><h3>驱动debug信息<a class="headerlink" href="#debug" title="此标题的永久链接"></a></h3>
+<p>驱动路径：bsp/drivers/mtd/spi-nor-xxx/controllers/sunxi-spif.c</p>
+<p><strong>打开debug打印，SPIF_DEBUG宏改为1</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##define SPIF_DEBUG 1</span>
+</pre></div>
+</div>
+<p><strong>SPIF_DEBUG为1后， 设置节点，打印每次传输对应的描述符和寄存器信息</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">module</span><span class="o">/</span><span class="n">sunxi_spif</span><span class="o">/</span><span class="n">parameters</span><span class="o">/</span><span class="n">spif_debug_mask</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id82"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id83">
+<span id="id84"></span><h3>硬件排查<a class="headerlink" href="#id83" title="此标题的永久链接"></a></h3>
+<section id="norpcb">
+<span id="id85"></span><h4>NOR的PCB检查<a class="headerlink" href="#norpcb" title="此标题的永久链接"></a></h4>
+<p>1、 规划性能板的时候，如果要引入Socket的，要尽量让Socket和贴片靠近，这样信号会好。</p>
+<p>2、 要检查所有信号管脚的电压（VCCQ）是否为3.3V；目前NOR的样片只有3.3V的信号电压，但控制器端的GPIO电压是可选择的，需要找准IO电压来源。</p>
+</section>
+<section id="id86">
+<span id="id87"></span><h4>检查供电电源<a class="headerlink" href="#id86" title="此标题的永久链接"></a></h4>
+<p>供电要求，一般都在Flash data sheet最前面的Features章节，如下截图中的红框，这里只列举几种，请根据实际情况参考对应Flash 物料的data sheet举一反三。</p>
+<p><img alt="features" src="../../../_images/features.png" /></p>
+<p><img alt="features2" src="../../../_images/features2.png" /></p>
+</section>
+<section id="id88">
+<span id="id89"></span><h4>检查硬件板<a class="headerlink" href="#id88" title="此标题的永久链接"></a></h4>
+<p>(1)检查电路是否虚焊。</p>
+<p>(2)检查电路是否与原理图一致。</p>
+<p>(3)检查设备端(flash)是否有问题（更换设备）。</p>
+<p>常见的SPI接口NOR封装类型有8-PIN的SOIC、8-PIN的LAND以及16-PIN的SOIC，如下图所示</p>
+<p><img alt="flash封装类型_1" src="../../../_images/tupian27.png" /></p>
+<p><img alt="flash封装类型_2" src="../../../_images/tupian28.png" /></p>
+<p><img alt="flash封装类型_3" src="../../../_images/tupian29.png" /></p>
+<p>不论哪一类型封装，主控端控制的有效的信号线是CS#、SO/SIO1、SI/SIO0、SCLK，在我们常用的接口电路中，<strong>CS#、WP#和HOLD#都是上拉</strong>。检查SPI接口的模块时，需要确定主控端是否已经预留对应的IO口，并且确保IO已经和模块连接上。</p>
+<p><img alt="原理图" src="../../../_images/tupian30.png" /></p>
+<p><img alt="原理图" src="../../../_images/tupian31.png" /></p>
+<p><img alt="原理图" src="../../../_images/tupian32.png" /></p>
+<p><img alt="原理图" src="../../../_images/tupian33.png" /></p>
+</section>
+<section id="id90">
+<span id="id91"></span><h4>对比实验<a class="headerlink" href="#id90" title="此标题的永久链接"></a></h4>
+<p>(1)不同硬件板，同一设备，做对比实验；</p>
+<p>(2)同一硬件板，不同设备，做对比实验；</p>
+<p>(3)对比实验结果分析；</p>
+<p>a.怀疑整体：</p>
+<p>机器是一个整体，其他部件有问题，也是可能导致出错的。比如说DRAM出错，这一点在量产的时候尤为明显。</p>
+<p>b.怀疑设备：</p>
+<p>这个模块，事实上是一个主从关系，有问题，设备端的几率也是十分大。毕竟设备端千差百异。另外，当报大规模烧录不良的时候，要对设备端进行分析。</p>
+<p>排查方法：</p>
+<p>(1)（良品）设备端差异，换不同设备如果问题就不出现，设备端问题几率比较大。</p>
+<p>(2)（黑片）对于怀疑是黑片、次品，可先用工具对样品做全盘读写测试，有必要的时候，可以做rwcheck工具进行读写压力测试。</p>
+</section>
+</section>
+<section id="id92">
+<span id="id93"></span><h3>常见问题及排查方法<a class="headerlink" href="#id92" title="此标题的永久链接"></a></h3>
+<section id="id94">
+<span id="id95"></span><h4>打包报错<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h4>
+<p><strong>现象：</strong></p>
+<p><img alt="分区不够大" src="../../../_images/tupian25.png" /></p>
+<p><strong>解决方法：</strong></p>
+<p>修改分区表</p>
+<p>接将rootfs_nor.fex分区大小调大，比17352大就可以，但是大小要保证为128的倍数（需要按block对齐，nor block 64k，即128个扇区）。</p>
+<p>路径：平台目录下device/config/chips/xxx/configs/xxx/linux/sys_partition_nor.fex</p>
+</section>
+<section id="id">
+<span id="id96"></span><h4>读ID失败<a class="headerlink" href="#id" title="此标题的永久链接"></a></h4>
+<p><strong>现象：</strong></p>
+<p><img alt="硬件异常" src="../../../_images/tupian26.png" /></p>
+<p><strong>解决方法：</strong></p>
+<p>通常读出为全FF一般是硬件问题，先进行NOR原理图检查，参考<a class="reference internal" href="##%E6%A3%80%E6%9F%A5%E7%A1%AC%E4%BB%B6%E6%9D%BF"><span class="xref myst">检查硬件板章节</span></a>。</p>
+</section>
+<section id="env">
+<span id="id97"></span><h4>烧写正常，启动找不到正常env<a class="headerlink" href="#env" title="此标题的永久链接"></a></h4>
+<p><strong>现象</strong></p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Loading Environment from SUNXI_FLASH... *** Warning - bad CRC, using default environment
+
+*** Warning - no device, using default environment
+</pre></div>
+</div>
+<p><strong>问题描述：</strong> 烧写正常，启动找不到正常env</p>
+<p><strong>问题根因及解决方法：</strong></p>
+<ul>
+<li><p><strong>排查方向1</strong></p>
+<p><img alt="spinor布局1" src="../../../_images/spinorbuju1.png" /></p>
+<p>烧写时，由于uboot size大于 <code class="docutils literal notranslate"><span class="pre">CONFIG_SPINOR_LOGICAL_OFFSET</span> <span class="pre">-</span> <span class="pre">CONFIG_SPINOR_UBOOT_OFFSET</span></code>，分区表被破坏</p>
+<p>请检查<code class="docutils literal notranslate"><span class="pre">u-boot-2018/configs/sunxiwxp1_nor_defconfig</span> </code>宏 <code class="docutils literal notranslate"><span class="pre">CONFIG_SPINOR_LOGICAL_OFFSET</span></code>、<code class="docutils literal notranslate"><span class="pre">CONFIG_SPINOR_UBOOT_OFFSET</span></code> 和<code class="docutils literal notranslate"><span class="pre">out/pack_out/boot_package_nor.cfg</span></code> 大小</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>CONFIG_SPINOR_LOGICAL_OFFSET - <span class="nv">CONFIG_SPINOR_UBOOT_OFFSET</span> <span class="o">=</span> <span class="nv">1888扇区</span> <span class="o">=</span> 944KB
+
+:$ ls out/pack_out/boot_package_nor.cfg  -alh
+-rwxrwxr-x <span class="m">1</span> xxx xxx <span class="m">356</span> Mar  <span class="m">8</span> <span class="m">15</span>:21 out/pack_out/boot_package_nor.cfg
+</pre></div>
+</div>
+</li>
+<li><p><strong>排查方向2</strong></p>
+<p>若使用备份env功能，需要将下面配置同时配置上，若不使用备份env功能，需要将下面配置都删除，不然就会出现读env失败问题</p>
+<p><strong>打开备份env功能配置如下：</strong> device/config/chips/xxx/configs/default/BoardConfig（_nor）.mk</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">LICHEE_REDUNDANT_ENV_SIZE</span><span class="o">:=</span><span class="mh">0x20000</span>
+</pre></div>
+</div>
+<p>u-boot-2018/configs/sunxiwxp1_defconfig</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Environment</span>
+<span class="n">CONFIG_SUNXI_REDUNDAND_ENVIRONMENT</span><span class="o">=</span><span class="n">y</span>
+<span class="n">CONFIG_SYS_REDUNDAND_ENVIRONMENT</span><span class="o">=</span><span class="n">y</span>
+<span class="n">CONFIG_SUNXI_ENV_REDUNDAND_PARTITION</span><span class="o">=</span><span class="s2">&quot;env-redund&quot;</span>
+<span class="n">CONFIG_ENV_SIZE</span><span class="o">=</span><span class="mh">0x20000</span>
+</pre></div>
+</div>
+<p>若使用备份env功能，上述配置需要同时配置上</p>
+</li>
+</ul>
+</section>
+<section id="mtdopen">
+<span id="id98"></span><h4>mtd设备不能open<a class="headerlink" href="#mtdopen" title="此标题的永久链接"></a></h4>
+<p>**解决方法：**通过menuconfig打开CONFIG_MTD_CHAR配置即可</p>
+</section>
+<section id="id99">
+<span id="id100"></span><h4>环境变量参数更新失败<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h4>
+<p>对于uboot 2014的代码，spinor会有cache数据缓存层，而在更新env参数时，没有进行刷cache，导致环境变量参数更新失败问题。</p>
+<p>修改补丁如下：http://gerrit.allwinnertech.com:8081/c/lichee/brandy/+/96663</p>
+<p>路径：<strong>u-boot-2014.07/common/env_sunxi_flash.c</strong></p>
+<p><img alt="flush_env_patch" src="../../../_images/flush_env_patch.png" /></p>
+<p>在更新env写完数据时，调用flush接口</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi_flash_flush</span><span class="p">();</span>
+</pre></div>
+</div>
+</section>
+<section id="jffs2">
+<span id="id101"></span><h4>jffs2文件系统异常<a class="headerlink" href="#jffs2" title="此标题的永久链接"></a></h4>
+<p>**现象：**挂载异常</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>    <span class="m">1</span>.141435<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f70: 0x0144 instead
+<span class="o">[</span>    <span class="m">1</span>.150994<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f74: 0x912a instead
+<span class="o">[</span>    <span class="m">1</span>.160547<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f78: 0x0002 instead
+<span class="o">[</span>    <span class="m">1</span>.170127<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f7c: 0x000d instead
+<span class="o">[</span>    <span class="m">1</span>.180689<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f80: 0x81a4 instead
+<span class="o">[</span>    <span class="m">1</span>.190183<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f84: 0x03e8 instead
+<span class="o">[</span>    <span class="m">1</span>.199668<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f88: 0x11d8 instead
+<span class="o">[</span>    <span class="m">1</span>.209151<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f8c: 0xdec2 instead
+<span class="o">[</span>    <span class="m">1</span>.218634<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f90: 0xdec2 instead
+<span class="o">[</span>    <span class="m">1</span>.228102<span class="o">]</span> jffs2: jffs2_scan_eraseblock<span class="o">()</span>: Magic bitmask 0x1985 not found at 0x00000f94: 0xdec2 instead
+</pre></div>
+</div>
+<p><strong>根本原因：</strong></p>
+<p>jffs2制作文件系统工具是按照64K制作的镜像，内核按照4K访问并产生了4K的读写数据，之后内核升级又改为64K访问该分区，导致之前4K生成的数据无法正常识别，文件系统挂载报错，挂载为只读。</p>
+<p><strong>解决方法：</strong></p>
+<ol class="arabic simple">
+<li><p>如果文件系统数据不重要，丢弃文件jffs2系统旧数据，重新烧写jffs2文件系统分区。</p></li>
+<li><p>如果想保留之前文件系统原数据，则内核需要OTA将擦除单位改为旧的配置，以4K进行擦写数据。</p></li>
+</ol>
+</section>
+<section id="id102">
+<span id="id103"></span><h4>数据丢失<a class="headerlink" href="#id102" title="此标题的永久链接"></a></h4>
+<section id="id104">
+<span id="id105"></span><h5>有掉电场景<a class="headerlink" href="#id104" title="此标题的永久链接"></a></h5>
+<p><strong>背景：</strong></p>
+<ul>
+<li><p><strong>检查掉电时序</strong></p>
+<p>在部分情况，由于掉电比较慢，可能会出现在电压不稳定的情况下还在进行工作（如<a class="reference internal" href="##%E6%A3%80%E6%9F%A5%E4%BE%9B%E7%94%B5%E7%94%B5%E6%BA%90"><span class="xref myst">检查供电电源</span></a>，检查供电电源 低于2.7V），这样会导致传输数据异常，如果的写擦命令的地址位数据异常，就会出现误擦，丢数据情况。</p>
+</li>
+</ul>
+<p><strong>解决方案：</strong></p>
+<ol class="arabic">
+<li><p>检查RTC spec，是否有RTC电压检查寄存器</p>
+<p><img alt="RTC寄存器" src="../../../_images/RTCjicunqi.png" /></p>
+<p>如果有，打上下列补丁（**注：**补丁是针对平台的，请根据相应平台进行修改）</p>
+<p>连接：http://gerrit.allwinnertech.com:8081/c/lichee/brandy-2.0/u-boot-2018/+/174167</p>
+</li>
+</ol>
+<p><img alt="补丁1" src="../../../_images/buding1.png" /></p>
+<p><img alt="补丁2" src="../../../_images/buding2.png" /></p>
+<ol class="arabic" start="2">
+<li><p>如果没有RTC功能，可以使用lock功能来规避，误擦写问题。</p>
+<p>SPINOR flash支持两种lock功能，分别如下：</p>
+<p><strong>block保护</strong></p>
+<p><img alt="block-lock" src="../../../_images/block-lock.png" /></p>
+<p><strong>区域保护</strong></p>
+<p><img alt="area-lock" src="../../../_images/area-lock.png" /></p>
+</li>
+</ol>
+<p>如果flash支持<strong>block保护</strong>，需要在ID 表配置下列参数，和增加设备树配置。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define SPI_NOR_HAS_LOCK	BIT(8)	</span><span class="cm">/* Flash supports lock/unlock via SR */</span><span class="cp"></span>
+<span class="cp">##define SPI_NOR_INDIVIDUAL_LOCK BIT(16) </span><span class="cm">/* individual block/sector lock mode */</span><span class="cp"></span>
+<span class="cp">##define SPI_NOR_HAS_LOCK_HANDLE BIT(17) </span><span class="cm">/* OP/ERASE for lock operation */</span><span class="cp"></span>
+</pre></div>
+</div>
+<p>例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">INFO</span><span class="p">(</span><span class="s">&quot;w25q128jv&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0xef7018</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"></span>
+<span class="w">			</span><span class="n">SECT_4K</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_DUAL_READ</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_QUAD_READ</span><span class="w"> </span><span class="o">|</span><span class="w"></span>
+<span class="w">			</span><span class="n">SPI_NOR_HAS_LOCK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_INDIVIDUAL_LOCK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_HAS_LOCK_HANDLE</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>dts：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">spi_board0</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">individual_lock</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>如果flash支持<strong>区域保护</strong>，需要在ID 表配置下列参数</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define SPI_NOR_HAS_LOCK	BIT(8)	</span><span class="cm">/* Flash supports lock/unlock via SR */</span><span class="cp"></span>
+<span class="cp">##define SPI_NOR_HAS_LOCK_HANDLE BIT(17) </span><span class="cm">/* OP/ERASE for lock operation */</span><span class="cp"></span>
+</pre></div>
+</div>
+<p>例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">INFO</span><span class="p">(</span><span class="s">&quot;gd25lq128&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0xc86018</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"></span>
+<span class="w">			</span><span class="n">SECT_4K</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_DUAL_READ</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_QUAD_READ</span><span class="w"> </span><span class="o">|</span><span class="w"></span>
+<span class="w">			</span><span class="n">SPI_NOR_HAS_LOCK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">SPI_NOR_HAS_LOCK_HANDLE</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>如果出现下列打印，说明lock配置有问题，再检查一些配置。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>individual_lock fail
+
+not support individual global unlock nor
+
+not support individual global lock nor
+</pre></div>
+</div>
+</section>
+<section id="id106">
+<span id="id107"></span><h5>无掉电场景<a class="headerlink" href="#id106" title="此标题的永久链接"></a></h5>
+<p>无掉电场景发生的数据丢失问题，首先排查是否存在误擦写的应用场景。曾经遇到过客户在uboot增加擦动作，误擦了data分区，导致文件缺失。</p>
+</section>
+</section>
+<section id="byte4byte">
+<span id="id108"></span><h4>3byte、4byte地址码<a class="headerlink" href="#byte4byte" title="此标题的永久链接"></a></h4>
+<p><strong>问题描述：</strong></p>
+<p>​	A40I平台，sys_config.fex 中默认 nor flash 的大小配置为 16MB，在 uboot 模式下，输入reset命令，系统可以正常重启。把 sys_config.fe 中 nor flash 大小设置成32MB， 在Uboot下，输入reset命令，板子会调整到烧录模式。</p>
+<p><strong>问题原因：</strong></p>
+<p>​	在2014旧版本的u-boot版本中nor falsh 容量大小是在sun*iw_defconfig文件中定义的，当设置的nor flash参数大于16M，并且bootloader阶段没有支持 4 byte地址码的转换策略，将会出现参数设置错误进入FEL烧写模式。</p>
+<p><img alt="Flash size" src="../../../_images/flash_size.png" /></p>
+<p>注：</p>
+<p><strong>3 byte address mode</strong>：3字节地址码，寻址范围 0x000000 ~ 0xFFFFFF，最大支持16M大小flash。</p>
+<p><strong>4 byte address mode</strong>：4字节地址码，寻址范围 0x00000000 ~ 0xFFFFFFFF，最大支持4G大小flash。</p>
+<p><strong>解决方法：</strong></p>
+<p>​	u-boot 2014  bootloader支持4线地址策略。</p>
+<p>​	补丁：http://gerrit.allwinnertech.com:8081/c/lichee/brandy/+/6212</p>
+<p>​	路径：<strong>u-boot-2014.07/drivers/spinor/sunxi_spinor.c</strong></p>
+<p><img alt="4addr_patch1" src="../../../_images/4addr_patch1.png" /></p>
+<p><img alt="4addr_patch2" src="../../../_images/4addr_patch2.png" /></p>
+<p><img alt="4addr_patch3" src="../../../_images/4addr_patch3.png" /></p>
+<p><img alt="4addr_patch4" src="../../../_images/4addr_patch4.png" /></p>
+<p><img alt="4addr_patch5" src="../../../_images/4addr_patch5.png" /></p>
+<p><img alt="4addr_patch6" src="../../../_images/4addr_patch6.png" /></p>
+</section>
+<section id="nor-flash">
+<span id="id109"></span><h4>自定义nor flash烧写布局<a class="headerlink" href="#nor-flash" title="此标题的永久链接"></a></h4>
+<p><img alt="spinor布局1" src="../../../_images/spinorbuju1.png" /></p>
+<p>​	spinor flash布局划分如上图所示，但实际烧写的各个镜像文件一般小于划分区域，如果想尽用 spinor flash可以根据镜像文件的实际大下重新划分烧写布局。</p>
+<p><strong>1. 查看镜像文件大小</strong></p>
+<p>​	path: out/pack_out</p>
+<p>​	命令：ls -alh</p>
+<p><img alt="镜像文件大小" src="../../../_images/jingxiangwenjiandaxiao.png" /></p>
+<p>boot0实际大小32K，64扇区</p>
+<p>boot_package(uboot)实际大小 624K，1248扇区</p>
+<p><strong>2.计算偏移地址</strong></p>
+<p>boot0 大小 64 扇区，boot_para 8扇区，<strong>u-boot起始扇区</strong> =  64 + 8 = 72，uboot 的起始扇区可以设置为 72 + 一定预留（可不预留，或预留几个分区）</p>
+<p>boot_package(uboot) 大小为 1248 扇区，<strong>MBR起始扇区</strong> = 64 + 8 +1248 = 1320，MBR起始扇区可以设置为 1320 + 一定预留（可不预留，或预留几个分区）</p>
+<p>分区表中也可以根据分区文件的实际大小，设置分区大小，patch：device/config/chips/v853/configs/default/<strong>sys_partition_nor.fex</strong></p>
+<p><strong>3.参数设置方法</strong></p>
+<p>​	以sun8iw21p1为例，需要在spinor.mk、sun8iw21p1_nor_defconfig、sun8iw21p1_defconfig将 uboot 偏移、MBR偏移设置为上面计算的起始扇区数</p>
+<p>1）boot0参数修改   路径：/brandy/brandy-2.0/spl/board/sun8iw21p1/<strong>spinor.mk</strong></p>
+<p><img alt="spinor.mk" src="../../../_images/spinorMK.png" /></p>
+<p>2）u-boot参数修改   路径：/brandy/brandy-2.0/u-boot-2018/configs/<strong>sun8iw21p1_nor_defconfig   、sun8iw21p1_defconfig</strong></p>
+<p><img alt="sun8iw21p1_nor_defconfig" src="../../../_images/spinor_defconfig.png" /></p>
+<p>3）内核参数修改   路径：linux4.9/drivers/mtd/sunxipart.c 中的MBR_OFFSET宏</p>
+<p>MBR_OFFSET 宏修改为 ( (<strong>MBR起始扇区</strong> + 32) / 2  -  16) * 1024</p>
+<p>若通过 cmdlink 传参，需要修改 linux4.9/arch/arm/boot/dts/sun8iw21p1.dtsi 中 bootargs 中的 mbr_offset 值为 ( (起始扇区 + 32) / 2  -  16) * 1024</p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_SPINAND_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_SPI_NG_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

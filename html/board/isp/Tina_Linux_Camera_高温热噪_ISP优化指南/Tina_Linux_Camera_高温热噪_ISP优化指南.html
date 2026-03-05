@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_Camera_高温热噪_ISP优化指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_MPP_ISP_开发指南" href="../Tina_Linux_MPP_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_MPP_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="isp" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">board</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_SDK_使用指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_快速入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ/V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ.html">V821_Tina_Linux_方案FAQ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../WiFi_BT/index.html">WiFi_BT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">isp</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_Camera_高温热噪_ISP优化指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前  言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">读者对象</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">功能概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#isp">ISP高温联动策略</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id12">ISP高温联动策略介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#sensor">Sensor驱动获取温度</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sensor-get-temp">实现 sensor_get_temp 函数</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#vidioc-vin-sensor-get-temp">添加 VIDIOC_VIN_SENSOR_GET_TEMP</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id17">Sensor温度曲线拟合实例</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id19">Sensor 自带温度传感器示例</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id21">Sensor 无温度传感器示例</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#sensor-blc">读取Sensor BLC寄存器，实测数据拟合</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#sensor-blc-fae">读取Sensor BLC寄存器，使用 FAE 提供的数据进行线性插值拟合</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#sensor-cpu">Sensor无法拟合温度曲线，使用 CPU 温度参考</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id24">调试ISP高温联动模块</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id26">查看 Sensor 温度信息</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id28">高温热噪调试策略</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_MPP_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_MPP_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_MPP_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Sensor_List_%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/Tina_Linux_Sensor_List_%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">Tina_Linux_Sensor_List_配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Sensor%E9%A9%B1%E5%8A%A8_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_Sensor%E9%A9%B1%E5%8A%A8_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_Sensor驱动_调试指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../mpp/index.html">mpp</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../other/index.html">other</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">board</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">isp</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_Camera_高温热噪_ISP优化指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux-camera-isp">
+<h1>Tina_Linux_Camera_高温热噪_ISP优化指南<a class="headerlink" href="#tina-linux-camera-isp" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前  言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>概述<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本指南主要介绍ISP高温策略改善 Camera（Sensor）热噪的方法和说明。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>读者对象<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>本文档（本指南）主要适用于以下工程师：</p>
+<ul class="simple">
+<li><p>技术支持工程师</p></li>
+<li><p>软件开发工程师</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>适用的SOC平台：</p>
+<ul class="simple">
+<li><p>适用于 V、R、A等系列平台</p></li>
+</ul>
+<p>硬件要求：Sensor 属于 RAW Sensor，需要经过 ISP Pipeline 进行图像处理和输出。</p>
+<p>软件要求：Sensor 驱动已点亮并能够正常出图。</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>功能概述<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<p>ISP高温策略应用场景：</p>
+<ul class="simple">
+<li><p>由于Sensor处于高温环境或长时间工作，本身积热严重形成热噪，噪声对图像效果产生比较大的影响，通过实时读取Sensor温度，适时调整ISP模块表现来优化画质表现。</p></li>
+</ul>
+<p><img alt="热噪示例图" src="../../../_images/rezaoshilitu.jpg" /></p>
+</section>
+<section id="isp">
+<span id="id11"></span><h2>ISP高温联动策略<a class="headerlink" href="#isp" title="此标题的永久链接"></a></h2>
+<section id="id12">
+<span id="id13"></span><h3>ISP高温联动策略介绍<a class="headerlink" href="#id12" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>Sensor驱动获取温度（标定拟合的温度曲线）</p></li>
+<li><p>调试ISP高温联动模块</p></li>
+</ul>
+<p>通过实时获取Sensor温度，联动 ISP Pipeline 的 Denoise、TDNF、BLC、Sharp、Saturation等模块来实时调整图像表现，例如高温下热噪严重，读取Sensor温度处于较高水平时，对应加强降噪模块的强度，减弱锐化模块的强度，使得图像不会因为热噪而变得十分异常。</p>
+<p>如图所示，ISP高温策略通过获取Sensor温度进行联动，温度值归一化在【55℃, 120℃】范围内（意味着Sensor获取温度值后，需要将其归一化在这个范围内）。</p>
+<p><img alt="ISP高温联动策略" src="../../../_images/ISPgaowenliandongcelve.png" /></p>
+<p>如图所示，ISP高温联动模块的参数是各个模块强度（降噪、锐化、饱和度、BLC等）的补偿系数。</p>
+<ul class="simple">
+<li><p>以256为默认值，小于256为衰减补偿，大于256为增强补偿。</p></li>
+<li><p>如下表所示，BLC的补偿值系数默认值为0，补偿系数是在原有的BLC模块基础值上进行补偿偏移。</p></li>
+</ul>
+<p><img alt="ISP高温策略联动范围" src="../../../_images/ISPgaowencelveliandongfanwei.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>2D Black	2D暗部降噪联动系数，数值越大降噪越强，取值范围【0，4095】，默认值：256
+2D White	2D亮部降噪联动系数，数值越大降噪越强，取值范围【0，4095】，默认值：256
+3D Black	3D暗部降噪联动系数，数值越大降噪越强，取值范围【0，4095】，默认值：256
+3D Black	3D亮部降噪联动系数，数值越大降噪越强，取值范围【0，4095】，默认值：256
+DTC Stren	D3D DTC 强度联动系数，数值越大噪声越多，取值范围【0，256】，默认值：256
+BLC_R   	黑电平 R 分量偏移，取值范围【-4095，4095】，默认值：0
+BLC_G   	黑电平 G 分量偏移，取值范围【-4095，4095】，默认值：0
+BLC_B   	黑电平 B 分量偏移，取值范围【-4095，4095】，默认值：0
+Sharp	    锐化强度联动系数，数值越大锐化越强，取值范围【0，4095】，默认值：256
+Satu_Low	低亮饱和度联动系数，数值越大低亮区域饱和度越强，取值范围【0，512】，默认值：256
+Satu_Mid	中亮饱和度联动系数，数值越大中亮区域饱和度越强，取值范围【0，512】，默认值：256
+Satu_High	高亮饱和度联动系数，数值越大高亮区域饱和度越强，取值范围【0，512】，默认值：256
+</pre></div>
+</div>
+</section>
+<section id="sensor">
+<span id="id14"></span><h3>Sensor驱动获取温度<a class="headerlink" href="#sensor" title="此标题的永久链接"></a></h3>
+<section id="sensor-get-temp">
+<span id="id15"></span><h4>实现 sensor_get_temp 函数<a class="headerlink" href="#sensor-get-temp" title="此标题的永久链接"></a></h4>
+<p>Sensor驱动可以通过读取Sensor自带的温度寄存器（或BLC寄存器）来拟合当前CMOS温度并上报给ISP，驱动上需要实现 sensor_get_temp 回调函数。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="nb">int</span> <span class="n">sensor_get_temp</span><span class="p">(</span><span class="n">struct</span> <span class="n">v4l2_subdev</span> <span class="o">*</span><span class="n">sd</span><span class="p">,</span> <span class="n">struct</span> <span class="n">sensor_temp</span> <span class="o">*</span><span class="n">temp</span><span class="p">)</span>
+<span class="p">{</span>
+	<span class="n">data_type</span> <span class="n">rdval_high</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">rdval_low</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+	<span class="o">//</span> <span class="n">读取</span> <span class="n">Sensor</span> <span class="n">表征温度的寄存器</span>
+	<span class="o">//</span> <span class="n">通过拟合公式换算当前温度</span>
+	<span class="n">temp</span><span class="o">-&gt;</span><span class="n">temp</span> <span class="o">=</span> <span class="n">xxxx</span><span class="p">;</span>	<span class="o">//</span> <span class="n">传递温度值</span>
+	<span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="vidioc-vin-sensor-get-temp">
+<span id="id16"></span><h4>添加 VIDIOC_VIN_SENSOR_GET_TEMP<a class="headerlink" href="#vidioc-vin-sensor-get-temp" title="此标题的永久链接"></a></h4>
+<p>在 sensor_ioctl 中添加 VIDIOC_VIN_SENSOR_GET_TEMP case。</p>
+<p><img alt="VIDIOC_VIN_SENSOR_GET_TEMP" src="../../../_images/VIDIOC_VIN_SENSOR_GET_TEMP.png" /></p>
+</section>
+<section id="id17">
+<span id="id18"></span><h4>Sensor温度曲线拟合实例<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h4>
+<p>Sensor温度常见的拟合方式：</p>
+<ul class="simple">
+<li><p>Sensor自带温度传感器，可以在寄存器读取并通过拟合公式来换算温度值（拟合公式一般由FAE提供）。</p></li>
+<li><p>Sensor无温度传感器，通过自身的BLC寄存器值来拟合温度（拟合公式一般由FAE提供），如果没有拟合公式也可以通过实测来标定。</p></li>
+<li><p>Sensor无温度传感器，BLC寄存器值无法拟合温度，考虑使用 CPU 温度辅助参考。</p></li>
+</ul>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>Sensor温度曲线拟合实例</th>
+<th>驱动支持情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensor自带温度传感器</td>
+<td>MIS2008</td>
+</tr>
+<tr>
+<td>Sensor无温度传感器，通过BLC值拟合温度</td>
+<td>SC1346、SC2336、SC3335、SC4336、SC4336P、OS02G10、GC2083、GC1084</td>
+</tr>
+<tr>
+<td>Sensor无温度传感器，BLC值无法拟合温度，使用 CPU 温度参考</td>
+<td>F37P</td>
+</tr>
+</tbody>
+</table>
+<section id="id19">
+<span id="id20"></span><h5>Sensor 自带温度传感器示例<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h5>
+<p>以MIS2008为例，在规格书中会详细描述温度传感器的寄存器信息及温度对应关系。</p>
+<p><img alt="MIS2008温度寄存器1" src="../../../_images/MIS2008wendujicunqi1.png" /></p>
+<p><img alt="MIS2008温度寄存器2" src="../../../_images/MIS2008wendujicunqi2.png" /></p>
+<p>MIS2008温度传感器与温度对应关系：</p>
+<p><img alt="MIS2008温度曲线" src="../../../_images/MIS2008wenduquxian.png" /></p>
+<p>规格书中描述的对应关系并不一定正确，具体拟合方式还是要与FAE沟通清楚，下述拟合公式由FAE提供，减去的偏移量也需要在实际使用中调整：</p>
+<p><img alt="MIS2008温度拟合公式" src="../../../_images/MIS2008wendunihegongshi.jpg" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>TEMP_VALUE	温度
+0x668	-40.3
+0x669	-40.1
+0x670	-40
+0x671	-39.9
+0x672	-39.7
+0x673	-39.6
+0x674	-39.5
+​``````	``````
+0xB22	124.7
+0xB23	124.8
+0xB24	125
+0xB25	125.1
+0xB26	125.2
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">//</span> <span class="n">MIS2008</span> <span class="n">获取温度代码参考</span>
+<span class="c1">##define SENSOR_TEMPER_REGS_HIGH 0x3802</span>
+<span class="c1">##define SENSOR_TEMPER_REGS_LOW  0x3803</span>
+
+<span class="n">static</span> <span class="nb">int</span> <span class="n">sensor_get_temp</span><span class="p">(</span><span class="n">struct</span> <span class="n">v4l2_subdev</span> <span class="o">*</span><span class="n">sd</span><span class="p">,</span>  <span class="n">struct</span> <span class="n">sensor_temp</span> <span class="o">*</span><span class="n">temp</span><span class="p">)</span>
+<span class="p">{</span>
+	<span class="n">struct</span> <span class="n">sensor_info</span> <span class="o">*</span><span class="n">info</span> <span class="o">=</span> <span class="n">to_state</span><span class="p">(</span><span class="n">sd</span><span class="p">);</span>
+	<span class="n">data_type</span> <span class="n">rdval</span><span class="p">,</span><span class="n">temp_value</span><span class="p">;</span>
+	<span class="nb">int</span> <span class="n">cnt</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+	<span class="n">sensor_read</span><span class="p">(</span><span class="n">sd</span><span class="p">,</span> <span class="n">SENSOR_TEMPER_REGS_HIGH</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">rdval</span><span class="p">);</span>
+	<span class="n">rdval</span> <span class="o">&amp;=</span> <span class="mh">0x0F</span><span class="p">;</span>
+	<span class="n">temp_value</span> <span class="o">=</span> <span class="n">rdval</span><span class="p">;</span>
+	<span class="n">rdval</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+	<span class="n">sensor_read</span><span class="p">(</span><span class="n">sd</span><span class="p">,</span> <span class="n">SENSOR_TEMPER_REGS_LOW</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">rdval</span><span class="p">);</span>
+	<span class="n">rdval</span> <span class="o">&amp;=</span> <span class="mh">0x0FF</span><span class="p">;</span>
+	<span class="n">temp_value</span> <span class="o">=</span> <span class="n">temp_value</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">;</span>
+	<span class="n">temp_value</span> <span class="o">|=</span> <span class="n">rdval</span><span class="p">;</span>
+	<span class="n">temp_value</span> <span class="o">=</span> <span class="p">(</span><span class="n">temp_value</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">839</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">/</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">52</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">-</span> <span class="mi">222</span><span class="p">;</span>
+	<span class="n">temp</span><span class="o">-&gt;</span><span class="n">temp</span> <span class="o">=</span> <span class="n">temp_value</span><span class="p">;</span>
+	<span class="n">sensor_dbg</span><span class="p">(</span><span class="s2">&quot;sensor_get_temp temp </span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span><span class="n">temp_value</span><span class="p">);</span>
+
+	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="id21">
+<span id="id22"></span><h5>Sensor 无温度传感器示例<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h5>
+<section id="sensor-blc">
+<h6>读取Sensor BLC寄存器，实测数据拟合<a class="headerlink" href="#sensor-blc" title="此标题的永久链接"></a></h6>
+<p>以SC2336为例，它没有温度传感器可以输出当前温度，针对这种情况，主流做法是通过读取Sensor的BLC寄存器值来拟合当前温度（咨询FAE给到的方案也是如此）。</p>
+<p>PS：BLC寄存器值和Sensor增益相关联，同一温度下不同增益下，BLC值也会有所差异，需要通过实测收集数据，如下图所示。</p>
+<p><img alt="SC2336温度数据" src="../../../_images/SC2336wendushuju.png" /></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>// SC2336 获取温度代码参考
+static int sensor_get_temp(struct v4l2_subdev *sd, struct sensor_temp *temp)
+{
+	data_type rdval_high = 0, rdval_low = 0;
+	int rdval_total = 0;
+	int ret = 0;
+
+	ret = sensor_read(sd, 0x3911, &amp;rdval_high);	// FAE提供 SC2336 BLC 寄存器：0x3911、0x3912
+	ret = sensor_read(sd, 0x3912, &amp;rdval_low);
+	rdval_total |= rdval_high &lt;&lt; 8;
+	rdval_total |= rdval_low;
+	sensor_dbg(&quot;rdval_total = 0x%x\n&quot;, rdval_total);
+	temp-&gt;temp = ((rdval_total - 3500) / 20) + 50;	// 由于读取到的寄存器值比较大，通过计算归一化到【55, 120】范围内
+
+	return ret;
+}
+</pre></div>
+</div>
+</section>
+<section id="sensor-blc-fae">
+<h6>读取Sensor BLC寄存器，使用 FAE 提供的数据进行线性插值拟合<a class="headerlink" href="#sensor-blc-fae" title="此标题的永久链接"></a></h6>
+<p>以GC2083为例，它也是通过读取BLC寄存器来表征温度，如下图所示，GC FAE 也提供了 BLC 寄存器值与温度、增益的连动关系，那么也可以使用这个表格进行双线性插值来拟合温度：</p>
+<p><img alt="GC2083温度曲线" src="../../../_images/GC2083wenduquxian.png" /></p>
+<p>上图表格数据只提供了离散的温度趋势，在实际应用中表现欠佳，不够平滑和稳定；因为实际的增益值是连续的，并不是离散的4x、8x、32x，BLC寄存器值也是如此，所以需要通过插值来把温度曲线串连起来。</p>
+<p>插值目标：获取近似连续的温度值。</p>
+<ul class="simple">
+<li><p>在同一增益档位，通过 BLC 维度插值出温度值。</p></li>
+<li><p>在相邻的增益档位，通过增益维度插值出温度值。</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>举例：当前模拟增益 = 24x，BLC寄存器值 = 0x15，通过线性插值，如何计算当前拟合的温度值？
+
+通过已知信息和上方表格可知：
+（1）增益处于【16x, 32x】之间
+（2）BLC = 0x15，在 16x 档位，这个寄存器值表征的温度应该处于50℃ - 60℃之间，那么通过 (0x11, 50)，(0x17, 60) 这两个点可以线性插值出16x档位中 (0x15, temp)中的temp值，获得 (16x, temp) 这个温度点
+（3）以此类推，在 32x 档位，BLC = 0x15 表征的温度处于 (0x12, 50) 和 (0x2a, 60) 这两个点之间，通过线性插值计算出32x档位中 (0x15, temp)中的temp值，获得 (32x, temp)
+（4）最后，通过 (16x, temp) 和 (32x, temp) 这两个点线性插值出 (24x, temp) 对应的温度值
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>// GC2083 获取温度代码参考
+typedef struct {
+    int blc_val;	// 读取的 BLC 值
+    int temper;		// 拟合温度
+} sensor_bcl_temper_entity;
+sensor_bcl_temper_entity sensor_blc_temper_table[] = {
+// 声明 BLC &amp; 温度 &amp; 增益关系，其中边界值可以先手动填充，再实测后进行修正即可
+// blc_val, temp
+	// 1x idx = 0
+	{1,    20},
+	{2,    30},
+	{3,    40},
+	{4,    50},
+	{5,    60},
+	{9,    70},
+	{0xFF, 80},
+	// 8x idx = 7
+	{3,    20},
+	{4,    30},
+	{5,    40},
+	{7,    50},
+	{0x0C, 60},
+	{0x2D, 70},
+	{0xFF, 80},
+	// 16x
+	{3,    20},
+	{5,    30},
+	{6,    40},
+	{0x0B, 50},
+	{0x17, 60},
+	{0x5C, 70},
+	{0xFF, 80},
+	// 32x
+	{3,    20},
+	{7,    30},
+	{0x0A, 40},
+	{0x12, 50},
+	{0x2A, 60},
+	{0xAD, 70},
+	{0xFF, 80},
+	// 64x
+	{3,    20},
+	{0x0B, 30},
+	{0x10, 40},
+	{0x1E, 50},
+	{0x53, 60},
+	{0xF9, 70},
+	{0xFF, 80},
+	// 124x
+	{3,    20},
+	{0x10, 30},
+	{0x19, 40},
+	{0x2D, 50},
+	{0x98, 60},
+	{0xFF, 70},
+	{0xFF, 80}
+};
+static int numEntries = sizeof(sensor_blc_temper_table) / sizeof(sensor_bcl_temper_entity);
+typedef struct {
+    int again_val;
+    int temper_idx;
+} sensor_again_temper_idx_entity;
+sensor_again_temper_idx_entity sensor_again_temper_idx_table[] = {
+	// 声明表中增益&amp;温度的索引
+	{1,    0},
+	{8,    7},
+	{16,  14},
+	{32,  21},
+	{64,  28},
+	{124, 35}
+};
+static int again_idx_total = sizeof(sensor_again_temper_idx_table) / sizeof(sensor_again_temper_idx_entity);
+typedef struct {
+    int again_val;	// 当前模拟增益值
+    int temper_val;	// 拟合温度
+} gain_temper_entity;
+
+// 线性插值函数实现
+static int ValueInterp(int curr, int x_low, int x_high, int y_low, int y_high)
+{
+	if ((x_high - x_low) == 0)
+		return y_low;
+
+	if (curr &lt;= x_low)
+		return y_low;
+	else if (curr &gt;= x_high)
+		return y_high;
+
+	return (y_low + (y_high - y_low)*(curr - x_low) / (x_high - x_low));
+}
+// 插值函数——BLC维度
+static int blc_valueinterp_for_temper(int cur_blc_val, sensor_bcl_temper_entity blc_low, sensor_bcl_temper_entity blc_high)
+{
+	int temper_reslut;
+
+	temper_reslut = ValueInterp(cur_blc_val, blc_low.blc_val, blc_high.blc_val, blc_low.temper, blc_high.temper);
+
+	return temper_reslut;
+}
+// 插值函数——模拟增益维度
+static int gain_valueinterp_for_temper(gain_temper_entity cur_gain, gain_temper_entity gain_low, gain_temper_entity gain_high)
+{
+	int temper_reslut;
+
+	temper_reslut = ValueInterp(cur_gain.again_val, gain_low.again_val, gain_high.again_val, gain_low.temper_val, gain_high.temper_val);
+
+	return temper_reslut;
+}
+
+##define SENSOR_TEMPER_REGS 0x040c
+##define BLC_CUMU_CNT 5
+##define GAIN_1X_TEMP_OFFSET 12
+##define GAIN_OVER_1X_TEMP_OFFSET 12
+
+static int sensor_get_temp(struct v4l2_subdev *sd,  struct sensor_temp *temp)
+{
+	gain_temper_entity gain_low, gain_high, curr_gain_reslut;
+	data_type blc_val = 0;
+	int blc_val_sum = 0;
+	int blc_get_cnt = 0;
+	int temper_idx = 0;
+	int again_idx = 0;
+	int cur_again = 0;
+	int eRet;
+
+	memset(&amp;gain_low, 0, sizeof(gain_temper_entity));
+	memset(&amp;gain_high, 0, sizeof(gain_temper_entity));
+	memset(&amp;curr_gain_reslut, 0, sizeof(gain_temper_entity));
+
+	while (blc_get_cnt &lt; BLC_CUMU_CNT) {	// 均值滤波，消除寄存器值波动
+		eRet = sensor_read(sd, SENSOR_TEMPER_REGS, &amp;blc_val);
+		if (eRet &lt; 0) {
+			sensor_err(&quot;read SENSOR_TEMPER_REGS:0x040c failed!!\n&quot;);
+			return -1;
+		} else {
+			blc_val_sum += blc_val;
+			blc_get_cnt++;
+		}
+	}
+
+	blc_val = blc_val_sum / BLC_CUMU_CNT;
+	sensor_g_gain(sd, &amp;cur_again);	// 获取当前模拟增益
+	if (cur_again &lt;= 16) {
+		cur_again = 16;
+	}
+	cur_again = cur_again &gt;&gt; 4;
+
+	for (again_idx = 0; again_idx &lt; again_idx_total; again_idx++) {
+		if (cur_again &gt;= 124) {	// 限定索引边界
+			gain_low.again_val = sensor_again_temper_idx_table[again_idx_total - 1].again_val;
+			temper_idx = sensor_again_temper_idx_table[again_idx_total - 1].temper_idx;
+			break;
+		}
+		if ((sensor_again_temper_idx_table[again_idx].again_val &lt;= cur_again) &amp;&amp; (cur_again &lt; sensor_again_temper_idx_table[again_idx + 1].again_val)) {	// 获取当前增益索引
+			temper_idx = sensor_again_temper_idx_table[again_idx].temper_idx;
+			gain_low.again_val = sensor_again_temper_idx_table[again_idx].again_val;
+			gain_high.again_val = sensor_again_temper_idx_table[again_idx + 1].again_val;
+			break;
+		}
+	}
+
+	for (; temper_idx &lt; numEntries; temper_idx++) {	// 完成同一增益档位下 BLC 维度插值
+			if (blc_val &gt;= sensor_blc_temper_table[temper_idx].blc_val &amp;&amp; blc_val &lt; sensor_blc_temper_table[temper_idx + 1].blc_val) {
+				gain_low.temper_val = blc_valueinterp_for_temper(blc_val, sensor_blc_temper_table[temper_idx], sensor_blc_temper_table[temper_idx + 1]);
+				break;
+			}
+	}
+
+	if (cur_again &gt;= 124) {
+		sensor_print(&quot;special sulo\n&quot;);
+		temp-&gt;temp = gain_low.temper_val;
+	} else {
+		/* search next_gain&#39;s blc_temper */
+		temper_idx = sensor_again_temper_idx_table[again_idx + 1].temper_idx;
+		for (; temper_idx &lt; numEntries; temper_idx++) {	// 完成同一增益档位下 BLC 维度插值
+			if (blc_val &gt;= sensor_blc_temper_table[temper_idx].blc_val &amp;&amp; blc_val &lt; sensor_blc_temper_table[temper_idx + 1].blc_val) {
+				gain_high.temper_val = blc_valueinterp_for_temper(blc_val, sensor_blc_temper_table[temper_idx], sensor_blc_temper_table[temper_idx + 1]);
+				break;
+			}
+		}
+		// 完成相邻增益档位维度的插值，求出最终的温度值
+		curr_gain_reslut.temper_val = gain_valueinterp_for_temper(curr_gain_reslut, gain_low, gain_high);
+		temp-&gt;temp = curr_gain_reslut.temper_val;
+	}
+
+	if (cur_again &lt; 8) {	// 由于 1X 档位下 BLC 映射的温度范围较窄，添加偏移量进行修正，在实测中调整这个偏移量
+		/* 1x temper range is too short */
+		temp-&gt;temp = temp-&gt;temp - GAIN_1X_TEMP_OFFSET;
+	} else {	// 在实测中，添加偏移量将温度值映射到【55℃, 120℃】范围内
+		temp-&gt;temp = temp-&gt;temp + GAIN_OVER_1X_TEMP_OFFSET;
+	}
+	//sensor_print(&quot;cur_again = %d, blc_val = 0x%x, gain: low(%d, %d), high(%d, %d), numEntries = %d, temp = %d\n&quot;,
+	//		cur_again, blc_val, gain_low.again_val, gain_low.temper_val, gain_high.again_val, gain_high.temper_val, numEntries, temp-&gt;temp);
+
+	return 0;
+}
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="sensor-cpu">
+<span id="id23"></span><h4>Sensor无法拟合温度曲线，使用 CPU 温度参考<a class="headerlink" href="#sensor-cpu" title="此标题的永久链接"></a></h4>
+<p>部分 Sensor 没有可供拟合温度的寄存器信息，或者拟合的温度表现比较异常无法参考，如果 Sensor 是 ON_BOARD 设计（与 SOC 在一块主板上）且挨得比较近，那么可以考虑通过获取 CPU 温度来近似参考，但这个方案的误差也比较大，尽量慎重使用。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>make kernel_menuconfig，确认以下内核配置打开：
+CONFIG_AW_THERMAL=y
+CONFIG_THERMAL_STATISTICS=y
+CONFIG_THERMAL_WRITABLE_TRIPS=y
+CONFIG_THERMAL_DEFAULT_GOV_POWER_ALLOCATOR=y
+CONFIG_THERMAL_GOV_FAIR_SHARE=y
+CONFIG_THERMAL_GOV_STEP_WISE=y
+CONFIG_THERMAL_GOV_BANG_BANG=y
+CONFIG_THERMAL_GOV_USER_SPACE=y
+CONFIG_CPU_THERMAL=y
+CONFIG_THERMAL_EMULATION=y
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">//</span> <span class="n">在驱动代码中包含相关头文件</span>
+<span class="c1">##ifdef CONFIG_THERMAL</span>
+<span class="c1">##include &lt;linux/thermal.h&gt;</span>
+<span class="c1">##endif</span>
+
+<span class="o">//</span> <span class="n">获取</span> <span class="n">CPU</span> <span class="n">温度示例</span>
+<span class="n">static</span> <span class="nb">int</span> <span class="n">sensor_get_temp</span><span class="p">(</span><span class="n">struct</span> <span class="n">v4l2_subdev</span> <span class="o">*</span><span class="n">sd</span><span class="p">,</span>  <span class="n">struct</span> <span class="n">sensor_temp</span> <span class="o">*</span><span class="n">temp</span><span class="p">)</span>
+<span class="p">{</span>
+	<span class="n">struct</span> <span class="n">sensor_info</span> <span class="o">*</span><span class="n">info</span> <span class="o">=</span> <span class="n">to_state</span><span class="p">(</span><span class="n">sd</span><span class="p">);</span>
+
+<span class="c1">##ifdef CONFIG_THERMAL</span>
+	<span class="nb">int</span> <span class="n">ret</span><span class="p">;</span>
+	<span class="nb">int</span> <span class="n">temp1</span><span class="p">;</span>
+	<span class="n">struct</span> <span class="n">thermal_zone_device</span> <span class="o">*</span><span class="n">thermal_dev</span> <span class="o">=</span> <span class="n">NULL</span><span class="p">;</span>
+
+	<span class="n">thermal_dev</span> <span class="o">=</span> <span class="n">thermal_zone_get_zone_by_name</span><span class="p">(</span><span class="s2">&quot;cpu_thermal_zone&quot;</span><span class="p">);</span>
+	 <span class="k">if</span> <span class="p">(</span><span class="n">IS_ERR</span><span class="p">(</span><span class="n">thermal_dev</span><span class="p">))</span> <span class="p">{</span>
+	       <span class="n">sensor_err</span><span class="p">(</span><span class="s2">&quot;thermal_zone_get_zone_by_name fail </span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">);</span>
+	       <span class="n">ERR_PTR</span><span class="p">(</span><span class="o">-</span><span class="n">EPROBE_DEFER</span><span class="p">);</span>
+	       <span class="k">return</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+	 <span class="p">}</span>
+	 <span class="k">else</span><span class="p">{</span>
+	       <span class="n">ret</span> <span class="o">=</span>  <span class="n">thermal_zone_get_temp</span><span class="p">(</span><span class="n">thermal_dev</span> <span class="p">,</span> <span class="o">&amp;</span><span class="n">temp1</span><span class="p">);</span>
+	       <span class="k">if</span><span class="p">(</span><span class="n">ret</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+	            <span class="n">sensor_err</span><span class="p">(</span><span class="s2">&quot;get temp erro </span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">);</span>
+				<span class="k">return</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+		   <span class="p">}</span>
+
+		<span class="n">sensor_dbg</span><span class="p">(</span><span class="s2">&quot;thermal temp :</span><span class="si">%d</span><span class="s2"> </span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">temp1</span><span class="p">);</span>
+	 <span class="p">}</span>
+	 <span class="n">temp</span><span class="o">-&gt;</span><span class="n">temp</span><span class="o">=</span><span class="n">temp1</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">;</span>
+<span class="c1">##else</span>
+	<span class="n">temp</span><span class="o">-&gt;</span><span class="n">temp</span> <span class="o">=</span> <span class="mi">25</span><span class="p">;</span>
+<span class="c1">##endif</span>
+
+	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>调试ISP高温联动模块<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<section id="id26">
+<span id="id27"></span><h4>查看 Sensor 温度信息<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h4>
+<p>在驱动实现获取温度的功能函数后，可以在通路运行时抓取 ISP_DEBUGFS 结点来获知当前 Sensor 的拟合温度值。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">//</span> <span class="n">查看</span> <span class="n">ISP_DEBUGFS</span> <span class="n">结点命令</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">mpp</span><span class="o">/</span><span class="n">isp</span>
+</pre></div>
+</div>
+<p><img alt="ISP结点的温度信息" src="../../../_images/ISPjiediandewenduxinxi.png" /></p>
+<p>如果已经连接ISP调试工具，那么可以打开 ISO LOG，查看当前 Sensor 温度信息。</p>
+<p><img alt="ISP_调试工具_ISO_LOG" src="../../../_images/ISP_tiaoshigongju_ISO_LOG.png" /></p>
+<p>如果没有连接ISP调试工具，则使用下述命令也可以查看 ISO LOG，ISO LOG 除了打印当前温度，还会打印当前高温联动策略的参数值。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>// 在串口执行下述命令打开 ISO 打印，关闭打印则将 0x80000 改为 0x0 即可
+echo 0x80000 &gt; /sys/class/video4linux/video0/device/vinc0/vin_log_mask
+</pre></div>
+</div>
+<p><img alt="ISO_LOG" src="../../../_images/ISO_LOG.png" /></p>
+</section>
+<section id="id28">
+<span id="id29"></span><h4>高温热噪调试策略<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h4>
+<p>高温热噪的现象通常比较好分辨，如图所示，整个画面闪动的噪声会十分严重（特别是四角），随着时间流逝，清晰度也逐渐变差，与此同时，图像的颜色也会出现一些偏差。</p>
+<p><img alt="热噪示例图" src="../../../_images/rezaoshilitu.jpg" /></p>
+<p>画面颜色偏差主要还是 Sensor BLC 在这个场景下有偏移导致，例如原本 BLC 只需要由平台扣除16，但受高温影响后实际需要扣除的BLC已经比16更大了。所以调试中需要观察每个温度档位下，图像中黑色的被摄物体是否有发红的表现，然后相应调整高温联动模块中的 BLC 参数和饱和度参数。</p>
+<p>从上图中可以看到，受温度的影响，图像噪声十分严重，那么就可以根据温度档位，适当调整降噪强度补偿和锐化强度补偿（下图参数仅作为示例，参数设置以实际情况调试为准），让画面恢复到比较正常的表现。</p>
+<p><img alt="调试参数示例" src="../../../_images/tiaoshicanshushili.png" /></p>
+<p>下图为高温联动策略生效后的效果，即使是高温条件下，图像也能够调整回相对正常的状态。</p>
+<p>PS：如果通过高温联动策略也未能调整好图像，那么只能考虑从机器的模具设计、Sensor 选型来避免此类问题。</p>
+<p><img alt="优化热噪示例图" src="../../../_images/youhuarezaoshilitu.jpg" /></p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../index.html" class="btn btn-neutral float-left" title="isp" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_MPP_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_MPP_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_MPP_ISP_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

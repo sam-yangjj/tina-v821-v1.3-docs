@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_DMAC_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_Device_Tree_使用指南" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_CPUHOTPLUG_开发指南" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_DMAC_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#dma-engine"><code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>框架</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id10">基本概述</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#dma">DMA控制器</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">DMA Engine</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">术语约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id17">功能简介</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">基本结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id21">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">可编程数据宽度</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree"><code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">tree</span></code>源码结构和路径</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#device-treedma"><code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">tree</span></code>对<code class="docutils literal notranslate"><span class="pre">DMA</span></code>控制器的通用配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id29"><code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">tree</span></code>对<code class="docutils literal notranslate"><span class="pre">DMA</span></code>申请者的配置</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id31">模式</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id33">内存拷贝</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id35">散列表</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id37">循环缓存</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">模块接口说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#dma-request-chan"><code class="docutils literal notranslate"><span class="pre">dma_request_chan</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dma-release-channel"><code class="docutils literal notranslate"><span class="pre">dma_release_channel</span> </code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-slave-config"><code class="docutils literal notranslate"><span class="pre">dmaengine_slave_config</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-prep-dma-cyclic"><code class="docutils literal notranslate"><span class="pre">dmaengine_prep_dma_cyclic</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-submit"><code class="docutils literal notranslate"><span class="pre">dmaengine_submit</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dma-async-issue-pending"><code class="docutils literal notranslate"><span class="pre">dma_async_issue_pending</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-terminate-all"><code class="docutils literal notranslate"><span class="pre">dmaengine_terminate_all</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-pause"><code class="docutils literal notranslate"><span class="pre">dmaengine_pause</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-resume"><code class="docutils literal notranslate"><span class="pre">dmaengine_resume</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dmaengine-tx-status"><code class="docutils literal notranslate"><span class="pre">dmaengine_tx_status</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id51"><code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>使用流程</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id53">基本流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id55">注意事项</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id57">使用范例</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id59">常见问题调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#sunxi-dump">利用sunxi_dump读写相应寄存器</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_DMAC_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-dmac">
+<h1>Linux_DMAC_开发指南<a class="headerlink" href="#linux-dmac" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍<code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>  模块及其接口使用方法：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dma</span> <span class="pre">driver</span> <span class="pre">framework</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">API</span></code>介绍</p></li>
+<li><p>使用范例及注意事项</p></li>
+</ol>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Table:适用内核驱动列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>IP</th>
+<th>驱动文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMA(SGDMA)</td>
+<td>{SDK}/bsp/drivers/dma/sunxi-dma.c</td>
+</tr>
+<tr>
+<td>NDMA</td>
+<td>{SDK}/bsp/drivers/dma/sunxi-ndma.c</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意</strong>：若外发SDK中使用BSP独立驱动，均与对应的SDK内核版本相适用，不局限域上述已列的内核版本。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DMA</span></code>模块使用者</p></li>
+<li><p>驱动模块负责人</p></li>
+</ul>
+</section>
+</section>
+<section id="dma-engine">
+<span id="id9"></span><h2><code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>框架<a class="headerlink" href="#dma-engine" title="此标题的永久链接"></a></h2>
+<section id="id10">
+<span id="id11"></span><h3>基本概述<a class="headerlink" href="#id10" title="此标题的永久链接"></a></h3>
+<section id="dma">
+<span id="id12"></span><h4>DMA控制器<a class="headerlink" href="#dma" title="此标题的永久链接"></a></h4>
+<p>DMA控制器主要实现传输将数据从一个地址空间复制到另一个地址空间，提供在外设和存储器之间或者存储器和存储器之间的高速数据传输。
+当CPU初始化这个传输动作，传输动作本身是由DMA控制器来实现和完成的。
+DMA传输方式无需CPU直接控制传输，也没有中断处理方式那样保留现场和恢复现场过程，通过硬件为RAM和IO设备开辟一条直接传输数据的通道，使得CPU的效率大大提高。
+控制器提供了多个通道，每个通道都支持外设和MEM的DMA请求。</p>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>DMA Engine<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>是<code class="docutils literal notranslate"><span class="pre">Linux</span></code>内核<code class="docutils literal notranslate"><span class="pre">DMA</span></code>驱动框架，针对<code class="docutils literal notranslate"><span class="pre">DMA</span></code>驱动的混乱局面内核社区提出了一个全新的框架驱动，目标在统一<code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">API</span></code>让各个模块使用<code class="docutils literal notranslate"><span class="pre">DMA</span></code>时不用关心硬件细节，同时提高代码复用性，降低CPU负载。</p>
+</section>
+<section id="id15">
+<span id="id16"></span><h4>术语约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>Table: <code class="docutils literal notranslate"><span class="pre">DMA</span></code>模块相关术语介绍</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUNXI</td>
+<td>Allwinner一系列SOC硬件平台</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>Direct Memory Access(直接内存存取)</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td>DMA通道</td>
+</tr>
+<tr>
+<td>Slave</td>
+<td>从通道，一般指设备通道</td>
+</tr>
+<tr>
+<td>Master</td>
+<td>主通道，一般指内存</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id17">
+<span id="id18"></span><h4>功能简介<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>向使用者提供统一的接口，不同的模式下使用不同的<code class="docutils literal notranslate"><span class="pre">DMA</span></code>接口，降低使用者过多对硬件接口的关注。</p>
+</section>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>基本结构<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<p>DMA基本框架结构如下：module为实际使用DMA的模块； dma drivers为DMA底层驱动；dmaengine为DMA内核框架；hardware为DMA硬件；</p>
+<p><img alt="DMA Engine框架图" src="../../../_images/1.jpg" /></p>
+</section>
+<section id="id21">
+<span id="id22"></span><h3>源码结构<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>${SDK}
+    ├─bsp/drivers/dma
+                   ├── Kconfig
+                   ├── Makefile
+                   └── sunxi-dma.c
+</pre></div>
+</div>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>可编程数据宽度<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>DMA控制器的通道可支持以不同数据宽度为单位进行一次搬运：1Byte，2Byte, 4Byte，8Byte；
+通过在如下数据结构体中xx_width参数进行设置，可传输给DMA控制器，进行不同数据宽度的搬运。
+DMA控制器的通道可支持配置一次搬运的数据长度（以位宽为基础成倍数）：1，4，8；
+通过在如下数据结构体中xx_max_burst参数进行设置，可传输给DMA控制器，进行一次搬运数据长度的配置。
+通常情况下需要设置width×burst与设备端fifo trigger level成倍数关系。
+若trigger level设置为24，则width×burst需被24整除（如12）或等于24。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>      struct dma_slave_config {
+          enum dma_transfer_direction direction;
+          dma_addr_t src_addr;
+          dma_addr_t dst_addr;
+          enum dma_slave_buswidth src_addr_width;
+          enum dma_slave_buswidth dst_addr_width;
+          u32 src_maxburst;
+          u32 dst_maxburst;
+          bool device_fc;
+          unsigned int slave_id;
+      };
+
+src_addr_width:     源数据宽度，byte整数倍，取值1，2，4，8;在代码中对应DMA_SLAVE_BUSWIDTH_1_BYTE~DMA_SLAVE_BUSWIDTH_8_BYTE
+
+dst_addr_width:     目的数据宽度，取值同上
+
+src_max_burst:     源突发长度，取值1，4，8
+
+dst_max_burst:     目的突发长度，取值同上
+
+</pre></div>
+</div>
+</section>
+<section id="id25">
+<span id="id26"></span><h3>模块配置<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<section id="kernel-menuconfig">
+<span id="id27"></span><h4>kernel menuconfig配置<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>若板型支持系统DMA，需要确保如下配置打开，方可正常使用系统DMA：</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">CONFIG_AW_DMA</span><span class="o">=</span>y
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>若板型支持系统NDMA，需要确保如下配置打开，方可正常使用系统DMA：</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">CONFIG_AW_NDMA</span><span class="o">=</span>y
+</pre></div>
+</div>
+<p><strong>说明</strong>：客户可根据实际需求，配置成build-in或者配置成ko均可；但是Allwinner SDK默认均已打开系统DMA配置，客户无需重复配置。</p>
+</section>
+<section id="device-tree">
+<span id="id28"></span><h4><code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">tree</span></code>源码结构和路径<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>设备树文件的配置是该<code class="docutils literal notranslate"><span class="pre">SoC</span></code>所有方案的通用配置，例如<code class="docutils literal notranslate"><span class="pre">linux-5.10</span></code>设备树配置目录：<code class="docutils literal notranslate"><span class="pre">$SDK/bsp/configs/linux-5.10/${chip}.dtsi</span></code>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">linux5.10</span> <span class="pre">device</span> <span class="pre">tree</span></code>的源码结构关系如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">board</span><span class="p">.</span><span class="n">dts</span><span class="w"></span>
+<span class="w">  </span><span class="o">|--------</span><span class="n">$</span><span class="p">{</span><span class="n">chip</span><span class="p">}.</span><span class="n">dtsi</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="device-treedma">
+<span id="device-tree-dma"></span><h4><code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">tree</span></code>对<code class="docutils literal notranslate"><span class="pre">DMA</span></code>控制器的通用配置<a class="headerlink" href="#device-treedma" title="此标题的永久链接"></a></h4>
+<p>在<code class="docutils literal notranslate"><span class="pre">sun*.dtsi</span></code>文件中，配置了该<code class="docutils literal notranslate"><span class="pre">SoC</span></code>的<code class="docutils literal notranslate"><span class="pre">DMA</span></code>控制器的通用配置信息，一般不建议修改，由dma驱动维护者维护。</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">compatible</span> <span class="pre">=</span> <span class="pre">&quot;allwinner,dma-v100&quot;;</span></code></p></li>
+</ol>
+<p><strong>无需更改配置项</strong>：此配置表示该SOC支持系统DMA的哪个版本驱动，客户无需更改；</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">reg</span> <span class="pre">=</span> <span class="pre">&lt;0x0</span> <span class="pre">0x03002000</span> <span class="pre">0x0</span> <span class="pre">0x1000&gt;;</span></code></p></li>
+</ol>
+<p><strong>无需更改配置项</strong>：此配置表示该SOC系统DMA寄存器基地址和范围，客户无需更改，用于使用<code class="docutils literal notranslate"><span class="pre">sunxi_dump</span></code>调试时参考；</p>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">dma-channels</span> <span class="pre">=</span> <span class="pre">&lt;8&gt;;</span></code></p></li>
+</ol>
+<p><strong>可选更改配置项</strong>：此配置表示该SOC系统DMA支持的DMA通道数，客户视情况更改，但是Allwinner SDK已配置正常，一般无需更改；</p>
+<div class="note docutils">
+<p>当使用场景存在多核复用同一<code class="docutils literal notranslate"><span class="pre">DMA</span></code>控制器的情况时，若DMA通道总数为16，则一般Linux端通道数仅配置为8；另外8个通道在其他系统进行使用；
+此时上述配置中dma通道配置如下设置：
+dma-channels = &lt;8&gt;;</p>
+</div>
+<ol class="arabic simple" start="4">
+<li><p><code class="docutils literal notranslate"><span class="pre">dma-requests</span> <span class="pre">=</span> <span class="pre">&lt;52&gt;;</span></code></p></li>
+</ol>
+<p><strong>无需更改配置项</strong>：此配置表示该SOC系统DMA支持的最大DMA DRQ号，客户无需更改；</p>
+<p><strong>说明</strong>：其他配置项均为常规参数配置，我们默认已配置正常，上述几项参数均为客户需要知晓的配置，若还有其他配置需要客户关注，会像上述参数一样针对性说明，并及时更新本文档。</p>
+</section>
+<section id="id29">
+<span id="id30"></span><h4><code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">tree</span></code>对<code class="docutils literal notranslate"><span class="pre">DMA</span></code>申请者的配置<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h4>
+<p>在<code class="docutils literal notranslate"><span class="pre">sun*.dtsi</span></code>文件中，配置了<code class="docutils literal notranslate"><span class="pre">SoC</span> <span class="pre">DMA</span></code>控制器的申请者信息，以spi0驱动为例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>spi0: spi@5010000 {
+    ......
+    dmas = &lt;&amp;dma 22&gt;, &lt;&amp;dma 22&gt;;           //dma 通道号，参考dma spec，注意&quot;&amp;dma&quot;部分需要根据模块所用dma控制器实际情况填写，常用&quot;&amp;dma&quot;控制器或&quot;&amp;dma1&quot;控制器
+    dma-names = &quot;tx&quot;, &quot;rx&quot;;                //dma 通道名字,与驱动对应
+    ......
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id31">
+<span id="id32"></span><h3>模式<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<section id="id33">
+<span id="id34"></span><h4>内存拷贝<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<p>纯粹的内存拷贝，即从指定的源地址拷贝到指定的目的地址。传输完毕会发生一个中断，并调用回调函数。</p>
+<p><img alt="DMA Engine 内存拷贝示意图" src="../../../_images/2.jpg" /></p>
+</section>
+<section id="id35">
+<span id="id36"></span><h4>散列表<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<p>散列模式是把不连续的内存块直接传输到指定的目的地址。当传输完毕会发生一个中断，并调用回调函数。</p>
+<p><img alt="DMA Engine 散列拷贝示意图(slave与master)" src="../../../_images/3.jpg" /></p>
+<p>上述的散列拷贝操作是针对于<code class="docutils literal notranslate"><span class="pre">Slave</span></code>设备而言的，它支持的是<code class="docutils literal notranslate"><span class="pre">Slave</span></code>与<code class="docutils literal notranslate"><span class="pre">Master</span></code>之间的拷贝，还有另一散列拷贝是专门对内存进行操作的，即<code class="docutils literal notranslate"><span class="pre">Master</span></code>与<code class="docutils literal notranslate"><span class="pre">Master</span></code>之间进行操作，具体形式图如下。</p>
+<p><img alt="DMA Engine 散列拷贝示意图(master与master)" src="../../../_images/4.jpg" /></p>
+</section>
+<section id="id37">
+<span id="id38"></span><h4>循环缓存<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h4>
+<p>循环模式就是把一块<code class="docutils literal notranslate"><span class="pre">Ring</span> <span class="pre">buffer</span></code>切成若干片，周而复始的传输，每传完一个片会发生一个中断，同时调用回调函数。</p>
+<p><img alt="DMA Engine 循环拷贝示意图" src="../../../_images/5.jpg" />
+注：NDMA不支持循环缓存模式（cyclic）</p>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>模块接口说明<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<section id="dma-request-chan">
+<span id="id41"></span><h4><code class="docutils literal notranslate"><span class="pre">dma_request_chan</span></code><a class="headerlink" href="#dma-request-chan" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">dma_chan</span> <span class="pre">*dma_request_chan(struct</span> <span class="pre">device</span> <span class="pre">*dev,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*name)</span></code></p></li>
+<li><p>作用：申请一个可用通道，返回dma通道操作句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">dev</span></code>:指向dma申请者的指针。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>:通道名字，与设备树的<code class="docutils literal notranslate"><span class="pre">dma-names</span></code>对应。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道操作句柄。</p></li>
+<li><p>失败，返回<code class="docutils literal notranslate"><span class="pre">NULL</span></code>。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="dma-release-channel">
+<span id="id42"></span><h4><code class="docutils literal notranslate"><span class="pre">dma_release_channel</span> </code><a class="headerlink" href="#dma-release-channel" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">dma_release_channel(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan)</span> </code></p></li>
+<li><p>作用：释放指定的<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要释放的<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="dmaengine-slave-config">
+<span id="id43"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_slave_config</span></code><a class="headerlink" href="#dmaengine-slave-config" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"> <span class="pre">int</span> <span class="pre">dmaengine_slave_config(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan,</span> <span class="pre">struct</span> <span class="pre">dma_slave_config</span> <span class="pre">*config)</span></code></p></li>
+<li><p>作用：散列模式下，配置<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道的<code class="docutils literal notranslate"><span class="pre">slave</span></code>信息。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要操作的<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道句柄。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config</span></code>:<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道<code class="docutils literal notranslate"><span class="pre">slave</span></code>的参数。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p><code class="docutils literal notranslate"><span class="pre">dma_slave_config</span></code>结构说明如下：</p>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>      struct dma_slave_config {
+          enum dma_transfer_direction direction;
+          dma_addr_t src_addr;
+          dma_addr_t dst_addr;
+          enum dma_slave_buswidth src_addr_width;
+          enum dma_slave_buswidth dst_addr_width;
+          u32 src_maxburst;
+          u32 dst_maxburst;
+          bool device_fc;
+          unsigned int slave_id;
+      };
+
+direction:     传输方向，取值MEM_TO_DEV DEV_TO_MEM
+
+src_addr:     源地址，必须是物理地址
+
+dst_addr:     目的地址，必须是物理地址
+
+src_addr_width:     源数据宽度，对应byte整数倍，取值1，2，4，8;在代码中对应DMA_SLAVE_BUSWIDTH_1_BYTE~DMA_SLAVE_BUSWIDTH_8_BYTE
+
+dst_addr_width:     目的数据宽度，取值同上
+
+src_max_burst:     源突发长度，取值1，4，8
+
+dst_max_burst:     目的突发长度，取值同上
+
+slave_id: 从通道id号，此处用作DRQ的设置，具体取值参照dma datasheet中典型应用章节drq表使用。
+</pre></div>
+</div>
+</section>
+<section id="dmaengine-prep-dma-cyclic">
+<span id="id44"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_prep_dma_cyclic</span></code><a class="headerlink" href="#dmaengine-prep-dma-cyclic" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型： <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">dma_async_tx_descriptor</span> <span class="pre">*dmaengine_prep_dma_cyclic(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan,</span> <span class="pre">dma_addr_t</span> <span class="pre">buf_addr,</span> <span class="pre">size_t</span> <span class="pre">buf_len,</span> <span class="pre">size_t</span> <span class="pre">period_len,</span> <span class="pre">enum</span> <span class="pre">dma_transfer_direction</span> <span class="pre">direction,</span> <span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">flags)</span></code></p></li>
+<li><p>作用：循环模式下，配置通道描述符信息</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要操作的<code class="docutils literal notranslate"><span class="pre">DMA</span></code>通道句柄。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">buf_addr</span></code>:本次传输ring buff地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">buf_len</span></code> : 本次传输的ring buff长度</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period_len</span></code> : 本次传输每包数据的长度</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">direction</span></code> ：取值MEM_TO_DEV DEV_TO_MEM</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flags</span></code>: 用于控制本次传输操作，具体详见dmaengine.h中dma_ctrl_flags</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回结构体指针。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>传输描述符介绍：</p>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>　　struct dma_async_tx_descriptor {
+　　    dma_cookie_t cookie;
+　　    enum dma_ctrl_flags flags; /* not a &#39;long&#39; to pack with cookie */
+　　    dma_addr_t phys;
+　　    struct dma_chan *chan;
+　　    dma_cookie_t (*tx_submit)(struct dma_async_tx_descriptor *tx);
+　　    dma_async_tx_callback callback;
+　　    void *callback_param;
+　　};
+
+cookie：        本次传输的cookie，在此通道上唯一
+
+tx_submit：      本次传输的提交执行函数
+
+callback：       传输完成后的回调函数
+
+callback_param： 回调函数的参数
+</pre></div>
+</div>
+</section>
+<section id="dmaengine-submit">
+<span id="id45"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_submit</span></code><a class="headerlink" href="#dmaengine-submit" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"> <span class="pre">dma_cookie_t</span> <span class="pre">dmaengine_submit(struct</span> <span class="pre">dma_async_tx_descriptor</span> <span class="pre">*desc)</span></code></p></li>
+<li><p>作用：提交已经做好准备的传输。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">desc</span></code>:指向要提交的传输描述符。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回一个大于0的<code class="docutils literal notranslate"><span class="pre">cookie</span></code>。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="dma-async-issue-pending">
+<span id="id46"></span><h4><code class="docutils literal notranslate"><span class="pre">dma_async_issue_pending</span></code><a class="headerlink" href="#dma-async-issue-pending" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">dma_async_issue_pending(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan)</span> </code></p></li>
+<li><p>作用：启动通道传输。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要使用的通道。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="dmaengine-terminate-all">
+<span id="id47"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_terminate_all</span></code><a class="headerlink" href="#dmaengine-terminate-all" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"> <span class="pre">int</span> <span class="pre">dmaengine_terminate_all(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan)</span></code></p></li>
+<li><p>作用：停止通道上的所有传输。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要终止的通道。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>此功能会丢弃未开始的传输。</p>
+</div>
+</section>
+<section id="dmaengine-pause">
+<span id="id48"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_pause</span></code><a class="headerlink" href="#dmaengine-pause" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">dmaengine_pause(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan)</span></code></p></li>
+<li><p>作用：暂停某通道的传输。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要暂停传输的通道</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="dmaengine-resume">
+<span id="id49"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_resume</span></code><a class="headerlink" href="#dmaengine-resume" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">dmaengine_resume(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan)</span></code></p></li>
+<li><p>作用：恢复某通道的传输。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:指向要恢复传输的通道。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="dmaengine-tx-status">
+<span id="id50"></span><h4><code class="docutils literal notranslate"><span class="pre">dmaengine_tx_status</span></code><a class="headerlink" href="#dmaengine-tx-status" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：<code class="docutils literal notranslate"><span class="pre">enum</span> <span class="pre">dma_status</span> <span class="pre">dmaengine_tx_status(struct</span> <span class="pre">dma_chan</span> <span class="pre">*chan,</span> <span class="pre">dma_cookie_t</span> <span class="pre">cookie,</span> <span class="pre">struct</span> <span class="pre">dma_tx_state</span> <span class="pre">*state)</span></code></p></li>
+<li><p>作用：查询某次提交的状态。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chan</span></code>:指向要查询传输状态的通道。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cookie</span></code>:<code class="docutils literal notranslate"><span class="pre">dmaengine_submit</span></code>接口返回的<code class="docutils literal notranslate"><span class="pre">id</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">state</span></code>:用于获取状态的变量地址。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">DMA_SUCCESS</span></code>，表示传输成功完成。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DMA_IN_PROGRESS</span></code>，表示提交尚未处理或处理中。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DMA_PAUSE</span></code>，表示传输已经暂停。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DMA_ERROR</span></code>，表示传输失败。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id51">
+<span id="id52"></span><h2><code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>使用流程<a class="headerlink" href="#id51" title="此标题的永久链接"></a></h2>
+<p>本章节主要是讲解<code class="docutils literal notranslate"><span class="pre">DMA</span> <span class="pre">Engine</span></code>的使用流程，以及注意事项</p>
+<section id="id53">
+<span id="id54"></span><h3>基本流程<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h3>
+<p><img alt="DMA Engine 使用流程" src="../../../_images/6.jpg" /></p>
+<p>其中：Callback Func 在本包（循环模式）/笔（散列模式）数据输出完成时，在dma中断中会调用使用dma模块注册的callback函数，此时模块需根据业务需求在callback函数中处理。</p>
+</section>
+<section id="id55">
+<span id="id56"></span><h3>注意事项<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>回调函数里不允许休眠，以及调度</p></li>
+<li><p>回调函数时间不宜过长</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pending</span></code>并不是立即传输而是等待软中断的到来，<code class="docutils literal notranslate"><span class="pre">cyclic</span></code>模式除外</p></li>
+</ul>
+</section>
+</section>
+<section id="id57">
+<span id="id58"></span><h2>使用范例<a class="headerlink" href="#id57" title="此标题的永久链接"></a></h2>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">　　</span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_chan</span><span class="w"> </span><span class="o">*</span><span class="n">chan</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="n">dma_cap_mask_t</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="n">dma_cookie_t</span><span class="w"> </span><span class="n">cookie</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_slave_config</span><span class="w"> </span><span class="n">config</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_tx_state</span><span class="w"> </span><span class="n">state</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_async_tx_descriptor</span><span class="w"> </span><span class="o">*</span><span class="n">tx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">src_buf</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="n">dma_addr_t</span><span class="w"> </span><span class="n">src_dma</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">dma_cap_zero</span><span class="p">(</span><span class="n">mask</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">dma_cap_set</span><span class="p">(</span><span class="n">DMA_SLAVE</span><span class="p">,</span><span class="w"> </span><span class="n">mask</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">dma_cap_set</span><span class="p">(</span><span class="n">DMA_CYCLIC</span><span class="p">,</span><span class="w"> </span><span class="n">mask</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="cm">/* 申请一个可用通道 */</span><span class="w"></span>
+<span class="w">    </span><span class="n">chan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dma_request_channel</span><span class="p">(</span><span class="n">dt</span><span class="o">-&gt;</span><span class="n">mask</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">chan</span><span class="p">){</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">　　</span><span class="n">src_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kmalloc</span><span class="p">(</span><span class="mi">1024</span><span class="o">*</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">GFP_KERNEL</span><span class="p">);</span><span class="w"></span>
+<span class="w">　　</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">src_buf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">　　    </span><span class="n">dma_release_channel</span><span class="p">(</span><span class="n">chan</span><span class="p">);</span><span class="w"></span>
+<span class="w">　　    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="p">}</span><span class="w"></span>
+
+<span class="w">　　</span><span class="cm">/* 映射地址用DMA访问 */</span><span class="w"></span>
+<span class="w">　　</span><span class="n">src_dma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dma_map_single</span><span class="p">(</span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">src_buf</span><span class="p">,</span><span class="w"> </span><span class="mi">1024</span><span class="o">*</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TO_DEVICE</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_MEM_TO_DEV</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">src_dma</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x01c</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_addr_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BUSWIDTH_2_BYTES</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_addr_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BUSWIDTH_2_BYTES</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_maxburst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_maxburst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">slave_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_slave_id</span><span class="p">(</span><span class="n">DRQDST_AUDIO_CODEC</span><span class="p">,</span><span class="w"> </span><span class="n">DRQSRC_SDRAM</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">dmaengine_slave_config</span><span class="p">(</span><span class="n">chan</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">config</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">　　</span><span class="n">tx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dmaengine_pre_dma_cyclic</span><span class="p">(</span><span class="n">chan</span><span class="p">,</span><span class="w"> </span><span class="n">scr_dma</span><span class="p">,</span><span class="w"> </span><span class="mi">1024</span><span class="o">*</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_MEM_TO_DEV</span><span class="p">,</span><span class="w"></span>
+<span class="w">　　                   </span><span class="n">DMA_PREP_INTERRUPT</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">DMA_CTRL_ACK</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">　　</span><span class="cm">/* 设置回调函数 */</span><span class="w"></span>
+<span class="w">　　</span><span class="n">tx</span><span class="o">-&gt;</span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dma_callback</span><span class="p">;</span><span class="w"></span>
+<span class="w">　　</span><span class="n">tx</span><span class="o">-&gt;</span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">　　</span><span class="cm">/* 提交及启动传输 */</span><span class="w"></span>
+<span class="w">　　</span><span class="n">cookie</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dmaengine_submit</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span><span class="w"></span>
+<span class="w">　　</span><span class="n">dma_async_issue_pending</span><span class="p">(</span><span class="n">chan</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id59">
+<span id="id60"></span><h2>常见问题调试方法<a class="headerlink" href="#id59" title="此标题的永久链接"></a></h2>
+<section id="sunxi-dump">
+<span id="id61"></span><h3>利用sunxi_dump读写相应寄存器<a class="headerlink" href="#sunxi-dump" title="此标题的永久链接"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>cd /sys/class/sunxi_dump/
+1.查看一个寄存器
+  echo 0x03002000 &gt; dump ;cat dump
+
+结果如下：
+cupid-p1:/sys/class/sunxi_dump # echo 0x03002000 &gt; dump ;cat dump
+0x00000022
+
+2.写值到寄存器上
+  echo 0x03002000 0x1 &gt; write ;cat write
+
+3.查看一片连续寄存器
+  echo 0x03002000,0x03002fff &gt; dump;cat dump
+
+结果如下：
+cupid-p1:/sys/class/sunxi_dump # echo 0x03002000,0x03002fff &gt; dump;cat dump
+
+0x0000000003002000: 0x00000022 0x00000000 0x00000000 0x00000000
+0x0000000003002010: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002020: 0x000000ff 0x00000000 0x00000007 0x00000000
+0x0000000003002030: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002040: 0x00030000 0x00000000 0x00000000 0x00000000
+0x0000000003002050: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002060: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002070: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002080: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002090: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020a0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020e0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002100: 0x00000000 0x00000000 0xfc0000e0 0x83460240
+0x0000000003002110: 0xfc106500 0x05096020 0x00000b80 0x00010008
+0x0000000003002120: 0x00000000 0x00000000 0x0000000c 0xfc0000c0
+0x0000000003002130: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002140: 0x00000000 0x00000000 0xfc0001e0 0x83430240
+0x0000000003002150: 0xfc506200 0x05097030 0x00000e80 0x00010008
+0x0000000003002160: 0x00000000 0x00000000 0x0000000c 0xfc0001c0
+0x0000000003002170: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002180: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002190: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021a0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030021b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021e0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030021f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002200: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002210: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002220: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002230: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002240: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002250: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002260: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002270: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002280: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002290: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022a0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030022b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022e0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030022f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002300: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002310: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002320: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002330: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002340: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002350: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002360: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002370: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002380: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002390: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023a0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030023b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023e0: 0x00000000 0x00000001 0x00000000 0x00000000
+</pre></div>
+</div>
+<p>通过上述步骤，可以查看每个DMA通道寄存器的数据，即对照寄存器手册，检查通道是否使能、源地址、目的地址、搬运剩余数据量等等，例：</p>
+<p>(1) 通过偏移地址0x100，即上述的0x03002100寄存器，可以确认当前通道的使能位为0；</p>
+<p>(2) 通过偏移地址0x110，即上述的0x03002110寄存器，可以确认当前DMA通道搬运数据的源地址为0xfc106500；</p>
+<p>通过上述方法，可以清楚当前DMA工作的状态是否符合预期，或者查看问题所在。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_CPUHOTPLUG_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_Device_Tree_使用指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_GPIO_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_HWSPINLOCK_开发指南" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_GPADC_开发指南" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_GPIO_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1  前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">1.1  文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">1.2 目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">1.3 适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">1.4 相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">1.4.1 软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id13">2 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id15">2.1 模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">2.2 模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-device-tree">2.2.1 Kernel Device Tree 配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#device-tree">2.2.1.1 device tree源码结构和路径</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#device-treegpio">device tree对gpio控制器的通用配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#board-dts">2.2.1.3 board.dts 板级配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">2.2.2 menuconfig配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id24">2.3 源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id26">2.4 软件框架</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#state-pinmux-pinconfig">2.5 state/pinmux/pinconfig</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id29">3 模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#pinctrl">3.1 pinctrl接口说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#pinctrl-get">3.1.1 pinctrl_get</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pinctrl-put">3.1.2 pinctrl_put</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#devm-pinctrl-get">3.1.3 devm_pinctrl_get(推荐使用)</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#devm-pinctrl-put">3.1.4 devm_pinctrl_put(推荐使用)</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pinctrl-lookup-state">3.1.5 pinctrl_lookup_state</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pinctrl-select-state">3.1.6 pinctrl_select_state</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#devm-pinctrl-get-select">3.1.7 devm_pinctrl_get_select</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#devm-pinctrl-get-select-default">3.1.8 devm_pinctrl_get_select_default</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#gpio">3.2 gpio接口说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-request">3.2.1 gpio_request</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-free">3.2.2 gpio_free</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-direction-input">3.2.3 gpio_direction_input</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-direction-output">3.2.4 gpio_direction_output</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-get-value">3.2.5 __gpio_get_value</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-set-value">3.2.6 __gpio_set_value</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#of-get-named-gpio">3.2.7 of_get_named_gpio</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#of-get-named-gpio-flags">3.2.8 of_get_named_gpio_flags</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id49">4 调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id51">4.1 内核驱动调试节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-dump">4.1.1 利用sunxi_dump读写相应寄存器</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-pinctrldebug">4.1.2 利用sunxi_pinctrl的debug节点</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pinctrl-coredebug">4.1.3 利用pinctrl core的debug节点</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id56">4.2 用户层调试节点</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id58">5 使用示例</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#pindts">5.1 使用pin的驱动dts配置示例</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id61">5.1.1 配置通用GPIO功能/中断功能</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id63">5.1.2 用法二</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id65">5.2 接口使用示例</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id67">5.2.1 配置设备引脚</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id69">5.2.2 获取GPIO号</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id71">5.2.3 GPIO属性配置</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id73">5.3 设备驱动使用GPIO中断功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#debounce">5.4 设备驱动设置中断debounce功能</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">6 FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id77">6.1 GPIO中断问题排查步骤</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id79">6.1.1 GPIO中断一直响应</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id81">6.1.2  GPIO检测不到中断</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#pd-pk-pj">6.2 如何使用PD/PK/PJ引脚</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_GPIO_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-gpio">
+<h1>Linux_GPIO_开发指南<a class="headerlink" href="#linux-gpio" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1  前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>1.1  文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档对内核的GPIO接口使用进行详细的阐述，让用户明确掌握GPIO配置、申请等操作的编程方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>1.2 目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>本文档适用于所有需要在Linux内核sunxi平台上开发设备驱动的相关人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>1.3 适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+———————+—————————+
+| 内核版本            | 驱动文件                  |
++=====================+===========================+
+| Linux-5.4-ansc      | pinctrl-sunxi.c           |
++———————+—————————+
+| Linux-5.10          | pinctrl-sunxi.c           |
++———————+—————————+
+| Linux-5.15          | pinctrl-sunxi.c           |
++———————+—————————+
+| Linux-6.6           | pinctrl-sunxi.c           |
++———————+—————————+</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>1.4 相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>1.4.1 软件术语<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<p>Table: Pinctrl模块相关术语介绍</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUNXI</td>
+<td>Allwinner一系列SOC硬件平台</td>
+</tr>
+<tr>
+<td>Pin controller</td>
+<td>是对硬件模块的软件抽象，通常用来表示硬件控制器。能够处理引脚复用、属性配置等功能</td>
+</tr>
+<tr>
+<td>Pin</td>
+<td>根据芯片不同的封装方式，可以表现为球形、针型等。软件上采用常用一组无符号的整数[0-maxpin]来表示</td>
+</tr>
+<tr>
+<td>Pin groups</td>
+<td>外围设备通常都不只一个引脚，比如SPI，假设接在SoC的{0,8,16,24}管脚，而另一个设备I2C接在SoC的{24,25}管脚。我们可以说这里有两个pin groups。很多控制器都需要处理pin groups。因此管脚控制器子系统需要一个机制用来枚举管脚组且检索一个特定组中实际枚举的管脚</td>
+</tr>
+<tr>
+<td>Pinconfig</td>
+<td>管脚可以被软件配置成多种方式，多数与它们作为输入/输出时的电气特性相关。例如，可以设置一个输出管脚处于高阻状态，或是“三态”（意味着它被有效地断开连接）。或者可以通过设置将一个输入管脚与VDD或GND相连(上拉/下拉)，以便在没有信号驱动管脚时使管脚拥有确认值</td>
+</tr>
+<tr>
+<td>Pinmux</td>
+<td>引脚复用功能，使用一个特定的物理管脚（ball/pad/finger/等等）进行多种扩展复用，以支持不同功能的电气封装习惯</td>
+</tr>
+<tr>
+<td>Device tree</td>
+<td>犹如它的名字，是一棵包括cpu的数量和类别、内存基地址、总线与桥、外设连接，中断控制器和gpio以及clock等系统资源的树，Pinctrl驱动支持从device tree中定义的设备节点获取pin的配置信息</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="id13">
+<span id="id14"></span><h2>2 模块介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h2>
+<p>Pinctrl框架是linux系统为统一各SoC厂商pin管理，避免各SoC厂商各自实现相同pin管理子系统而提出的。目的是为了减少SoC厂商系统移植工作量。</p>
+<section id="id15">
+<span id="id16"></span><h3>2.1 模块功能<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<p>许多SoC 内部都包含pin 控制器，通过pin 控制器，我们可以配置一个或一组引脚的功能和特性。在软件上，Linux 内核pinctrl驱动可以操作pin 控制器为我们完成如下工作：</p>
+<ul class="simple">
+<li><p>枚举并且命名pin控制器可控制的所有引脚。</p></li>
+<li><p>提供引脚的复用能力。</p></li>
+<li><p>提供配置引脚的能力，如驱动能力、上拉下拉、数据属性等。</p></li>
+<li><p>与gpio子系统的交互。</p></li>
+<li><p>实现pin中断。</p></li>
+</ul>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>2.2 模块配置<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="kernel-device-tree">
+<span id="id19"></span><h4>2.2.1 Kernel Device Tree 配置说明<a class="headerlink" href="#kernel-device-tree" title="此标题的永久链接"></a></h4>
+<section id="device-tree">
+<span id="id20"></span><h5>2.2.1.1 device tree源码结构和路径<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h5>
+<p>对于Linux5.10及以上平台:</p>
+<ul class="simple">
+<li><p>设备树文件的配置是该SoC所有方案的通用配置，Linux-5.10及以上内核中不再维护单独的pinctrl的dtsi，直接将pin的信息放在了：bsp/configs/{kernel_ver}/sun*.dtsi。</p></li>
+<li><p>板级设备树(board.dts)路径：/device/config/chips/{IC}/configs/{IC}/{kernel_ver}/board.dts。</p></li>
+</ul>
+<ul class="simple">
+<li><p>device tree的源码包含关系如下：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">board</span><span class="o">.</span><span class="n">dts</span>
+  <span class="o">|--------</span><span class="n">sun</span><span class="o">*.</span><span class="n">dtsi</span>
+</pre></div>
+</div>
+</section>
+<section id="device-treegpio">
+<span id="id21"></span><h5>device tree对gpio控制器的通用配置<a class="headerlink" href="#device-treegpio" title="此标题的永久链接"></a></h5>
+<p>目前，在sunxi平台，我们根据电源域，注册两个pinctrl设备：r_pio设备(PL0后的所有pin)和pio设备(PL0前的所有pin)，两个设备的通用配置信息如下：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>	r_pio: pinctrl@07022000 {
+		compatible = &quot;allwinner,sun50iw9p1-r-pinctrl&quot;;	//兼容属性，用于驱动和设备绑定
+		reg = &lt;0x0 0x07022000 0x0 0x400&gt;;		//寄存器基地址0x07022000和范围0x400
+		clocks = &lt;&amp;clk_cpurpio&gt;;			//r_pio设置使用的时钟
+		device_type = &quot;r_pio&quot;;				//设备类型属性
+		gpio-controller;				//表示是一个gpio控制器
+		interrupt-controller;				//表示一个中断控制器，不支持中断可以删除
+		#interrupt-cells = &lt;3&gt;;				//pin中断属性需要配置的参数个数，不支持中断可以删除
+		#size-cells = &lt;0&gt;;				//没有使用，配置0
+		#gpio-cells = &lt;3&gt;;
+
+		/*
+		 * 以下配置为模块使用的pin的配置，模块通过引用相应的节点对pin进行操作
+		 * 由于不同板级的pin经常改变，建议通过板级dts修改（参考下一小节）
+		 */
+		s_rsb0_pins_a: s_rsb0@0 {
+			allwinner,pins = &quot;PL0&quot;, &quot;PL1&quot;;
+			allwinner,function = &quot;s_rsb0&quot;;
+			allwinner,muxsel = &lt;2&gt;;
+			allwinner,drive = &lt;2&gt;;
+			allwinner,pull = &lt;1&gt;;
+		};
+
+		/*
+		 * 以下配置为linux-5.10及以上内核模块使用pin的配置，模块通过引用相应的节点对pin进行操作
+		 * 由于不同板级的pin经常改变，建议将模块pin的引用放到board dts中
+		 *（类似pinctrl-0 = &lt;&amp;scr1_ph_pins&gt;;),并使用scr1_ph_pins这种更有标识性的名字）。
+		 */
+		scr1_ph_pins: scr1-ph-pins {
+			pins = &quot;PH0&quot;, &quot;PH1&quot;;
+			function = &quot;sim1&quot;;
+			drive-strength = &lt;10&gt;;
+			bias-pull-up;
+		};
+	};
+
+	pio: pinctrl@0300b000 {
+		compatible = &quot;allwinner,sun50iw9p1-pinctrl&quot;; //兼容属性，用于驱动和设备绑定
+		reg = &lt;0x0 0x0300b000 0x0 0x400&gt;;            //寄存器基地址0x0300b000和范围0x400
+		interrupts = &lt;GIC_SPI 51 IRQ_TYPE_LEVEL_HIGH&gt;,  /* AW1823_GIC_Spec: GPIOA: 83-32=51 */
+			     &lt;GIC_SPI 52 IRQ_TYPE_LEVEL_HIGH&gt;,
+			     &lt;GIC_SPI 53 IRQ_TYPE_LEVEL_HIGH&gt;,
+			     &lt;GIC_SPI 54 IRQ_TYPE_LEVEL_HIGH&gt;,
+			     &lt;GIC_SPI 55 IRQ_TYPE_LEVEL_HIGH&gt;,
+			     &lt;GIC_SPI 56 IRQ_TYPE_LEVEL_HIGH&gt;,
+			     &lt;GIC_SPI 57 IRQ_TYPE_LEVEL_HIGH&gt;;    //该设备每个bank支持的中断配置和gic中断号，每个中断号对应一个支持中断的bank
+		device_type = &quot;pio&quot;;       //设备类型属性
+		clocks = &lt;&amp;clk_pio&gt;, &lt;&amp;clk_losc&gt;, &lt;&amp;clk_hosc&gt;;   //该设备使用的时钟
+		gpio-controller;                 //表示是一个gpio控制器
+		interrupt-controller;            //表示是一个中断控制器
+		#interrupt-cells = &lt;3&gt;;          //pin中断属性需要配置的参数个数，不支持中断可以删除
+		#size-cells = &lt;0&gt;;               //没有使用
+		#gpio-cells = &lt;3&gt;;
+		/* takes the debounce time in usec as argument */
+	}
+</pre></div>
+</div>
+<div class="warning docutils">
+<p>在配置pinctrl的配置时，我司提供两种配置驱动能力的方式：</p>
+<ol class="arabic simple">
+<li><p>allwinner,drive = &lt;0&gt;， 参数可选择0 、1、2、3 ，此处的配置仅代表芯片手册中的不同驱动能力档位。</p></li>
+<li><p>drive-strength = &lt;10&gt;，参数可选择10、20、30、40，此处的配置仅代表芯片手册中的不同驱动能力档位。</p></li>
+</ol>
+<p><strong>建议选择配置方式1</strong>，具体配置哪个档位根据模块需求选择。</p>
+</div>
+</section>
+<section id="board-dts">
+<span id="id22"></span><h5>2.2.1.3 board.dts 板级配置<a class="headerlink" href="#board-dts" title="此标题的永久链接"></a></h5>
+<p>board.dts用于保存每个板级平台的设备信息(如demo板、demo2.0板等等)，以demo板为例，board.dts路径如下：</p>
+<p>/device/config/chips/{CHIP}/configs/demo/board.dts</p>
+<p>在board.dts中的配置信息如果在*.dtsi中(如sun50iw9p1.dtsi等)存在，则会存在以下覆盖规则：</p>
+<ul class="simple">
+<li><p>相同属性和结点，board.dts的配置信息会覆盖*.dtsi中的配置信息。</p></li>
+<li><p>新增加的属性和结点，会追加到最终生成的dtb文件中。</p></li>
+</ul>
+<p>对于linux-5.10及以上内核，修改驱动pinctrl-0引用的节点。</p>
+<p>linux-5.10及以上内核上面board.dts的配置如下：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>&amp;pio{
+	input-debounce = &lt;0 0 0 0 1 0 0 0 0&gt;;	//配置中断采样频率，每个对应一个支持中断的bank，单位us
+	vcc-pe-supply = &lt;&amp;reg_pio1_8&gt;;		//配置IO口耐压值，例如这里的含义是将pe口设置成1.8v耐压值
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="menuconfig">
+<span id="id23"></span><h4>2.2.2 menuconfig配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<p>进入{SDK}根目录，执行./build.sh menuconfig</p>
+<p>进入配置主界面，并按以下步骤操作:</p>
+<p>首先，选择Allwinner BSP选项进入下一级配置，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	<span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>			<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+	<span class="n">General</span> <span class="n">setup</span>  <span class="o">---&gt;</span>
+	<span class="n">Platform</span> <span class="n">selection</span>  <span class="o">---&gt;</span>
+	<span class="n">Kernel</span> <span class="n">Features</span>  <span class="o">---&gt;</span>
+	<span class="n">Boot</span> <span class="n">options</span>  <span class="o">---&gt;</span>
+	<span class="n">Power</span> <span class="n">management</span> <span class="n">options</span>  <span class="o">---&gt;</span>
+	<span class="n">CPU</span> <span class="n">Power</span> <span class="n">Management</span>  <span class="o">---&gt;</span>
+<span class="p">[</span> <span class="p">]</span> <span class="n">Virtualization</span>  <span class="o">---</span>
+<span class="o">&lt;</span><span class="n">ul</span><span class="o">&gt;</span>
+<span class="o">&lt;</span><span class="n">li</span> <span class="n">style</span><span class="o">=</span><span class="s2">&quot;list-style-type:none&quot;</span><span class="o">&gt;&lt;/</span><span class="n">li</span><span class="o">&gt;</span>
+<span class="o">&lt;/</span><span class="n">ul</span><span class="o">&gt;</span>
+<span class="p">[</span> <span class="p">]</span> <span class="n">ARM64</span> <span class="n">Accelerated</span> <span class="n">Cryptographic</span> <span class="n">Algorithms</span>  <span class="o">----</span>
+
+	<span class="n">General</span> <span class="n">architecture</span><span class="o">-</span><span class="n">dependent</span> <span class="n">options</span>  <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Enable</span> <span class="n">loadable</span> <span class="n">module</span> <span class="n">support</span>  <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Enable</span> <span class="n">the</span> <span class="n">block</span> <span class="n">layer</span>  <span class="o">---&gt;</span>
+	<span class="n">IO</span> <span class="n">Schedulers</span>  <span class="o">---&gt;</span>
+	<span class="n">Executable</span> <span class="n">file</span> <span class="n">formats</span>  <span class="o">---&gt;</span>
+	<span class="n">Memory</span> <span class="n">Management</span> <span class="n">options</span>  <span class="o">---&gt;</span>
+<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Networking</span> <span class="n">support</span>  <span class="o">---&gt;</span>
+	<span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">File</span> <span class="n">systems</span>  <span class="o">---&gt;</span>
+	<span class="n">Security</span> <span class="n">options</span>  <span class="o">---&gt;</span>
+<span class="o">-*-</span> <span class="n">Cryptographic</span> <span class="n">API</span>  <span class="o">---&gt;</span>
+	<span class="n">Library</span> <span class="n">routines</span>  <span class="o">---&gt;</span>
+	<span class="n">Kernel</span> <span class="n">hacking</span>  <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<p>选择Device Drivers，进入下级配置，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="n">Platform</span> <span class="n">Information</span>  <span class="o">---&gt;</span>
+ <span class="n">Allwinner</span><span class="s1">&#39;s Debugging Options  ---&gt;</span>
+ <span class="n">Allwinner</span><span class="s1">&#39;s Turbo Options  ---&gt;</span>
+ <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>			<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+ <span class="n">Library</span> <span class="n">routines</span>  <span class="o">---&gt;</span>
+ <span class="n">NAND</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">GPU</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<p>选择Pinctrl Drivers，进入下级配置，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="n">Clock</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">Pinctrl</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>			<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+ <span class="n">UART</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">Timer</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">DMA</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">RTC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">Bus</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">Dump</span><span class="o">-</span><span class="n">Reg</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">Watchdog</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">IOMMU</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">MBUS</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">SD</span><span class="o">/</span><span class="n">MMC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="n">SUNXI</span> <span class="n">UFS</span> <span class="n">Drivers</span>  <span class="o">----</span>
+ <span class="n">NAND</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+ <span class="o">......</span>
+</pre></div>
+</div>
+<p>选择Pinctrl Support for Allwinner SoCs，并选择对应平台，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="o">&lt;*&gt;</span> <span class="n">Pinctrl</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">Allwinner</span> <span class="n">SoCs</span>		<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+ <span class="n">Pinctrl</span> <span class="n">Debugfs</span> <span class="n">Driver</span>
+	<span class="o">...</span>
+ <span class="o">&lt;*&gt;</span>   <span class="n">SUNxxIWx</span> <span class="n">PIO</span>			<span class="o">/*</span> <span class="n">选中对应平台</span> <span class="o">*/</span>
+ <span class="o">&lt;*&gt;</span>   <span class="n">SUNxxIWx</span> <span class="n">R_PIO</span>		<span class="o">/*</span> <span class="n">选中对应平台</span> <span class="o">*/</span>
+	<span class="o">...</span>
+ <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Enable</span> <span class="n">pinctrl</span> <span class="n">dynamic</span> <span class="n">debug</span>			<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>2.3 源码结构<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>.bsp
+├── drivers
+	├── pinctrl
+        ├── Kconfig
+        ├── Makefile
+        ├── pinctrl-debugfs.c
+        ├── pinctrl-sunXXiwX.c		/* 不同平台驱动源码 */
+        ├── pinctrl-sunxi.c
+        └── pinctrl-sunxi.h
+</pre></div>
+</div>
+</section>
+<section id="id26">
+<span id="id27"></span><h3>2.4 软件框架<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h3>
+<p>Sunxi Pinctrl 驱动模块的框架如下图所示，整个驱动模块可以分成4个部分：pinctrl api、pinctrl common frame、sunxi pinctrl driver，以及board configuration。（图中最上面一层device driver表示Pinctrl驱动的使用者）</p>
+<p><img alt="pinctrl驱动整体框架图" src="../../../_images/figure6.png" /></p>
+<p>Pinctrl api: pinctrl提供给上层用户调用的接口。</p>
+<p>Pinctrl  framework： Linux提供的pinctrl 驱动框架。</p>
+<p>Pinctrl sunxi driver： sunxi平台需要实现的驱动。</p>
+<p>Board configuration： 设备pin配置信息，一般采用设备树进行配置。</p>
+</section>
+<section id="state-pinmux-pinconfig">
+<span id="id28"></span><h3>2.5 state/pinmux/pinconfig<a class="headerlink" href="#state-pinmux-pinconfig" title="此标题的永久链接"></a></h3>
+<p>Pinctrl framework 主要处理pinstate、pinmux 和pinconfig三个功能，pinstate和pinmux、pinconfig映射关系如下图所示。</p>
+<p><img alt="pinctrl驱动framework图" src="../../../_images/figure5.png" /></p>
+<p>系统运行在不同的状态，pin配置有可能不一样，比如系统正常运行时，设备的pin需要一组配置，但系统进入休眠时，为了节省功耗，设备pin需要另一组配置。Pinctrl framwork能够有效管理设备在不同状态下的引脚配置。</p>
+</section>
+</section>
+<section id="id29">
+<span id="id30"></span><h2>3 模块接口说明<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h2>
+<section id="pinctrl">
+<span id="id31"></span><h3>3.1 pinctrl接口说明<a class="headerlink" href="#pinctrl" title="此标题的永久链接"></a></h3>
+<section id="pinctrl-get">
+<span id="id32"></span><h4>3.1.1 pinctrl_get<a class="headerlink" href="#pinctrl-get" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：struct pinctrl *pinctrl_get(struct device *dev)</p></li>
+<li><p>作用：获取设备的pin操作句柄，所有pin操作必须基于此pinctrl句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev：指向申请pin操作句柄的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回pinctrl句柄。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinctrl-put">
+<span id="id33"></span><h4>3.1.2 pinctrl_put<a class="headerlink" href="#pinctrl-put" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：void pinctrl_put(struct pinctrl *p)</p></li>
+<li><p>作用：释放pinctrl句柄，必须与pinctrl_get配对使用。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>p：指向释放的pinctrl句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>没有返回值。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>必须与pinctrl_get配对使用。</p>
+</div>
+</section>
+<section id="devm-pinctrl-get">
+<span id="id34"></span><h4>3.1.3 devm_pinctrl_get(推荐使用)<a class="headerlink" href="#devm-pinctrl-get" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：struct pinctrl *devm_pinctrl_get(struct device *dev)</p></li>
+<li><p>作用：根据设备获取pin操作句柄，所有pin操作必须基于此pinctrl句柄，与pinctrl_get功能完全一样，只是devm_pinctrl_get会将申请到的pinctrl句柄做记录，绑定到设备句柄信息中。设备驱动申请pin资源， 推荐优先使用devm_pinctrl_get接口。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev：指向申请pin操作句柄的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回pinctrl句柄。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="devm-pinctrl-put">
+<span id="id35"></span><h4>3.1.4 devm_pinctrl_put(推荐使用)<a class="headerlink" href="#devm-pinctrl-put" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：void devm_pinctrl_put(struct pinctrl *p)</p></li>
+<li><p>作用：释放pinctrl句柄，必须与devm_pinctrl_get配对使用。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>p：指向释放的pinctrl句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>没有返回值。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>必须与devm_pinctrl_get配对使用，可以不显式的调用该接口。</p>
+</div>
+</section>
+<section id="pinctrl-lookup-state">
+<span id="id36"></span><h4>3.1.5 pinctrl_lookup_state<a class="headerlink" href="#pinctrl-lookup-state" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：struct pinctrl_state *pinctrl_lookup_state(struct pinctrl *p, const char *name)</p></li>
+<li><p>作用：根据pin操作句柄，查找state状态句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>p：指向要操作的pinctrl句柄。</p></li>
+<li><p>name：指向状态名称，如”default”、”sleep”等。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回执行pin 状态的句柄struct pinctrl_state *。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinctrl-select-state">
+<span id="id37"></span><h4>3.1.6 pinctrl_select_state<a class="headerlink" href="#pinctrl-select-state" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int pinctrl_select_state(struct pinctrl *p, struct pinctrl_state *s)</p></li>
+<li><p>作用：将pin句柄对应的pinctrl设置为state句柄对应的状态。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>p：指向要操作的pinctrl句柄。</p></li>
+<li><p>s：指向state 句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="devm-pinctrl-get-select">
+<span id="id38"></span><h4>3.1.7 devm_pinctrl_get_select<a class="headerlink" href="#devm-pinctrl-get-select" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：struct pinctrl *devm_pinctrl_get_select(struct device *dev, const char *name)</p></li>
+<li><p>作用：获取设备的pin操作句柄，并将句柄设定为指定状态。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev：指向管理pin操作句柄的设备句柄。</p></li>
+<li><p>name：要设置的state名称，如”default”、”sleep”等。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回pinctrl句柄。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="devm-pinctrl-get-select-default">
+<span id="id39"></span><h4>3.1.8 devm_pinctrl_get_select_default<a class="headerlink" href="#devm-pinctrl-get-select-default" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：struct pinctrl *devm_pinctrl_get_select_default(struct device *dev)</p></li>
+<li><p>作用：获取设备的pin操作句柄，并将句柄设定为默认状态。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev：指向管理pin操作句柄的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回pinctrl句柄。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="gpio">
+<span id="id40"></span><h3>3.2 gpio接口说明<a class="headerlink" href="#gpio" title="此标题的永久链接"></a></h3>
+<section id="gpio-request">
+<span id="id41"></span><h4>3.2.1 gpio_request<a class="headerlink" href="#gpio-request" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int gpio_request(unsigned gpio, const char *label)</p></li>
+<li><p>作用：申请gpio，获取gpio的访问权。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio：gpio编号。</p></li>
+<li><p>label：gpio名称，可以为NULL。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="gpio-free">
+<span id="id42"></span><h4>3.2.2 gpio_free<a class="headerlink" href="#gpio-free" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：void gpio_free(unsigned gpio)</p></li>
+<li><p>作用：释放gpio。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio：gpio编号。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="gpio-direction-input">
+<span id="id43"></span><h4>3.2.3 gpio_direction_input<a class="headerlink" href="#gpio-direction-input" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int gpio_direction_input(unsigned gpio)</p></li>
+<li><p>作用：设置gpio为input。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio：gpio编号。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="gpio-direction-output">
+<span id="id44"></span><h4>3.2.4 gpio_direction_output<a class="headerlink" href="#gpio-direction-output" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int gpio_direction_output(unsigned gpio, int value)</p></li>
+<li><p>作用：设置gpio为output。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio：gpio编号。</p></li>
+<li><p>value：期望设置的gpio电平值，非0表示高, 0表示低。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0.</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="gpio-get-value">
+<span id="id45"></span><h4>3.2.5 __gpio_get_value<a class="headerlink" href="#gpio-get-value" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int __gpio_get_value(unsigned gpio)</p></li>
+<li><p>作用：获取gpio电平值(gpio已为input/output状态)。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio：gpio编号。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>返回gpio对应的电平逻辑，1表示高, 0表示低。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="gpio-set-value">
+<span id="id46"></span><h4>3.2.6 __gpio_set_value<a class="headerlink" href="#gpio-set-value" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：void __gpio_set_value(unsigned gpio, int value)</p></li>
+<li><p>作用：设置gpio电平值(gpio已为input/output状态)。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio：gpio编号。</p></li>
+<li><p>value：期望设置的gpio电平值，非0表示高, 0表示低。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="of-get-named-gpio">
+<span id="id47"></span><h4>3.2.7 of_get_named_gpio<a class="headerlink" href="#of-get-named-gpio" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int of_get_named_gpio(struct device_node *np, const char *propname, int index)</p></li>
+<li><p>作用：通过名称从dts解析gpio属性并返回gpio编号。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>np：指向使用gpio的设备结点。</p></li>
+<li><p>propname：dts中属性的名称。</p></li>
+<li><p>index：dts中<gpio>属性的索引值。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回gpio编号。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="of-get-named-gpio-flags">
+<span id="id48"></span><h4>3.2.8 of_get_named_gpio_flags<a class="headerlink" href="#of-get-named-gpio-flags" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int of_get_named_gpio_flags(struct device_node *np, const char *list_name, int index, enum of_gpio_flags *flags)</p></li>
+<li><p>作用：通过名称从dts解析gpio属性并返回gpio编号。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>np：指向使用gpio的设备结点。</p></li>
+<li><p>propname：dts中属性的名称。</p></li>
+<li><p>index：dts中<gpio>属性的索引值</p></li>
+<li><p>flags：在sunxi 平台上，必须定义为struct gpio_config *类型变量，因为sunxi pinctrl的pin支持上下拉，驱动能力等信息，而内核enum of_gpio_flags *类型变量只能包含输入、输出信息，后续sunxi平台需要标准化该接口。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回gpio编号。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>linux-5.10及以上内核已经标准化该接口，直接采用enum of_gpio_flags的定义。</p>
+<p>linux-6.6内核不在支持该接口，请替换为of_get_named_gpio。</p>
+</div>
+</section>
+</section>
+</section>
+<section id="id49">
+<span id="id50"></span><h2>4 调试方法<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h2>
+<section id="id51">
+<span id="id52"></span><h3>4.1 内核驱动调试节点<a class="headerlink" href="#id51" title="此标题的永久链接"></a></h3>
+<section id="sunxi-dump">
+<span id="id53"></span><h4>4.1.1 利用sunxi_dump读写相应寄存器<a class="headerlink" href="#sunxi-dump" title="此标题的永久链接"></a></h4>
+<p>需要开启SUNXI_DUMP模块：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">kernel_menuconfig</span>
+
+<span class="n">选择AW_DUMP_REG</span> <span class="p">[</span><span class="o">=</span><span class="n">y</span><span class="p">]</span>
+<span class="n">选择AW_DUMPREG_DYNAMIC_DEBUG</span> <span class="p">[</span><span class="o">=</span><span class="n">y</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>使用方法：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>cd /sys/class/sunxi_dump
+1.查看一个寄存器
+  echo 0x0300b048 &gt; dump ;cat dump
+
+2.写值到寄存器上
+  echo 0x0300b058 0xfff &gt; write ;cat write
+
+3.查看一片连续寄存器
+  echo 0x0300b000,0x0300bfff &gt; dump;cat dump
+
+4.写一组寄存器的值
+  echo 0x0300b058 0xfff,0x0300b0a0 0xfff &gt; write;cat write
+
+通过上述方式，可以查看，修改相应gpio的寄存器，从而发现问题所在。
+</pre></div>
+</div>
+</section>
+<section id="sunxi-pinctrldebug">
+<span id="id54"></span><h4>4.1.2 利用sunxi_pinctrl的debug节点<a class="headerlink" href="#sunxi-pinctrldebug" title="此标题的永久链接"></a></h4>
+<p>需要开启CONFIG_DEBUG_FS与CONFIG_AW_PINCTRL_DEBUGFS：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>make kernel_menuconfig
+
+---&gt; Kernel hacking
+  ---&gt; Generic Kernel Debugging Instruments  ---&gt;
+    ---&gt; Debug Filesystem	/* 选中 */
+
+---&gt; Allwinner BSP  ---&gt;
+	---&gt; Device Drivers  ---&gt;
+		---&gt; Pinctrl Drivers  ---&gt;
+			---&gt; Pinctrl Debugfs Driver	/* 选中 */
+</pre></div>
+</div>
+<p>挂载文件节点，并进入相应目录：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>mount -t debugfs none /sys/kernel/debug
+cd /sys/kernel/debug/sunxi_pinctrl
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>指定debug的pin域</p></li>
+</ol>
+<p>查看/修改pin的配置前，需要指定当前需要查看的pin域。可通过查看pinctrl节点下的pin设备名称来确定，如下所示：</p>
+<p>一般有两类设备名称：</p>
+<ul class="simple">
+<li><p>第一种是以addr+pinctrl的方式命名，如下：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">sunxi_pinctrl</span> <span class="c1"># ls ../pinctrl/</span>
+<span class="mf">2000000.</span><span class="n">pinctrl</span>  <span class="n">pinctrl</span><span class="o">-</span><span class="n">devices</span>  <span class="n">pinctrl</span><span class="o">-</span><span class="n">maps</span>
+<span class="mf">7022000.</span><span class="n">pinctrl</span>  <span class="n">pinctrl</span><span class="o">-</span><span class="n">handles</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第二种是以pio或者r_pio命名，如下：</p></li>
+</ul>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>/sys/kernel/debug/sunxi_pinctrl # ls ../pinctrl/
+pio  pinctrl-devices  pinctrl-maps
+r_pio  pinctrl-handles
+</pre></div>
+</div>
+<p>若需要查看PA~PK引脚配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mf">2000000.</span><span class="n">pinctrl</span> <span class="o">&gt;</span> <span class="n">dev_name</span>
+<span class="n">或者</span>
+<span class="n">echo</span> <span class="n">pio</span> <span class="o">&gt;</span> <span class="n">dev_name</span>
+</pre></div>
+</div>
+<p>若需要查看PL~PM引脚配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mf">7022000.</span><span class="n">pinctrl</span> <span class="o">&gt;</span> <span class="n">dev_name</span>
+<span class="n">或者</span>
+<span class="n">echo</span> <span class="n">r_pio</span> <span class="o">&gt;</span> <span class="n">dev_name</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>查看pin的配置</p></li>
+</ol>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>  echo PC2 &gt; sunxi_pin
+  cat sunxi_pin_configure
+</pre></div>
+</div>
+<p>结果如下图所示：</p>
+<p><img alt="查看pin配置图" src="../../../_images/figure7.png" /></p>
+<ol class="arabic simple" start="3">
+<li><p>修改pin属性</p></li>
+</ol>
+<p>每个pin都有四种属性，如复用(function)，数据(data)，驱动能力(dlevel)，上下拉(pull)，修改pin属性的命令如下：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>echo PC2 1 &gt; pull;cat pull
+cat sunxi_pin_configure       //查看修改情况
+</pre></div>
+</div>
+<p>修改后结果如下图所示：</p>
+<p><img alt="修改结果图" src="../../../_images/figure8.png" /></p>
+</section>
+<section id="pinctrl-coredebug">
+<span id="id55"></span><h4>4.1.3 利用pinctrl core的debug节点<a class="headerlink" href="#pinctrl-coredebug" title="此标题的永久链接"></a></h4>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>mount -t debugfs none /sys/kernel/debug
+
+cd /sys/kernel/debug/pinctrl
+</pre></div>
+</div>
+<p>1.查看pin的管理设备：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>cat pinctrl-devices
+</pre></div>
+</div>
+<p>结果如下图所示:</p>
+<p><img alt="pin设备图" src="../../../_images/figure11.png" /></p>
+<p>2.查看pin的状态和对应的使用设备</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>cat pinctrl-handles
+</pre></div>
+</div>
+<p>结果如下图log所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">console</span><span class="p">:</span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">pinctrl</span> <span class="c1"># ls</span>
+<span class="n">pinctrl</span><span class="o">-</span><span class="n">devices</span> <span class="n">pinctrl</span><span class="o">-</span><span class="n">handles</span> <span class="n">pinctrl</span><span class="o">-</span><span class="n">maps</span> <span class="n">pio</span> <span class="n">r_pio</span>
+<span class="n">console</span><span class="p">:</span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">pinctrl</span> <span class="c1"># cat pinctrl-handles</span>
+<span class="n">Requested</span> <span class="n">pin</span> <span class="n">control</span> <span class="n">handlers</span> <span class="n">their</span> <span class="n">pinmux</span> <span class="n">maps</span><span class="p">:</span>
+<span class="n">device</span><span class="p">:</span> <span class="n">twi3</span> <span class="n">current</span> <span class="n">state</span><span class="p">:</span> <span class="n">sleep</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PA10</span> <span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">twi3</span> <span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PA10</span> <span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PA11</span> <span class="p">(</span><span class="mi">11</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">twi3</span> <span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PA11</span> <span class="p">(</span><span class="mi">11</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">sleep</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PA10</span> <span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PA10</span> <span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PA11</span> <span class="p">(</span><span class="mi">11</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PA11</span> <span class="p">(</span><span class="mi">11</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+<span class="n">device</span><span class="p">:</span> <span class="n">twi5</span> <span class="n">current</span> <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PL0</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">s_twi0</span> <span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span> <span class="n">PL0</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PL1</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">s_twi0</span> <span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span> <span class="n">PL1</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">sleep</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PL0</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span> <span class="n">PL0</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PL1</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">r_pio</span> <span class="n">group</span> <span class="n">PL1</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+<span class="n">device</span><span class="p">:</span> <span class="n">soc</span><span class="o">@</span><span class="mi">03000000</span><span class="p">:</span><span class="n">pwm5</span><span class="o">@</span><span class="mi">0300</span><span class="n">a000</span> <span class="n">current</span> <span class="n">state</span><span class="p">:</span> <span class="n">active</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">active</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PA12</span> <span class="p">(</span><span class="mi">12</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">pwm5</span> <span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PA12</span> <span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="n">config</span> <span class="mi">00000001</span>
+<span class="n">config</span> <span class="mi">00000000</span>
+<span class="n">config</span> <span class="mi">00000000</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">sleep</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PA12</span> <span class="p">(</span><span class="mi">12</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PA12</span> <span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="n">config</span> <span class="mi">00000001</span>
+<span class="n">config</span> <span class="mi">00000000</span>
+<span class="n">config</span> <span class="mi">00000000</span>
+<span class="n">device</span><span class="p">:</span> <span class="n">uart0</span> <span class="n">current</span> <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">sleep</span>
+<span class="n">device</span><span class="p">:</span> <span class="n">uart1</span> <span class="n">current</span> <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">default</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG6</span> <span class="p">(</span><span class="mi">95</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">uart1</span> <span class="p">(</span><span class="mi">37</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG6</span> <span class="p">(</span><span class="mi">95</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG7</span> <span class="p">(</span><span class="mi">96</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">uart1</span> <span class="p">(</span><span class="mi">37</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG7</span> <span class="p">(</span><span class="mi">96</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG8</span> <span class="p">(</span><span class="mi">97</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">uart1</span> <span class="p">(</span><span class="mi">37</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG8</span> <span class="p">(</span><span class="mi">97</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG9</span> <span class="p">(</span><span class="mi">98</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">uart1</span> <span class="p">(</span><span class="mi">37</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG9</span> <span class="p">(</span><span class="mi">98</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000005</span>
+  <span class="n">state</span><span class="p">:</span> <span class="n">sleep</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG6</span> <span class="p">(</span><span class="mi">95</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG6</span> <span class="p">(</span><span class="mi">95</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG7</span> <span class="p">(</span><span class="mi">96</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG7</span> <span class="p">(</span><span class="mi">96</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG8</span> <span class="p">(</span><span class="mi">97</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG8</span> <span class="p">(</span><span class="mi">97</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+<span class="n">config</span> <span class="mi">00000001</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">MUX_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span><span class="p">:</span> <span class="n">PG9</span> <span class="p">(</span><span class="mi">98</span><span class="p">)</span> <span class="n">function</span><span class="p">:</span> <span class="n">io_disabled</span> <span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">type</span><span class="p">:</span> <span class="n">CONFIGS_GROUP</span> <span class="n">controller</span> <span class="n">pio</span> <span class="n">group</span> <span class="n">PG9</span> <span class="p">(</span><span class="mi">98</span><span class="p">)</span><span class="n">config</span> <span class="mi">00001409</span>
+    <span class="o">....</span>
+</pre></div>
+</div>
+<p>从上面的部分log可以看到那些设备管理的pin以及pin当前的状态是否正确。以twi3设备为例，twi3管理的pin有PA10/PA11，分别有两组状态sleep和default，default状态表示使用状态，sleep状态表示pin处于io disabled状态，表示pin不可正常使用，twi3设备使用的pin当前状态处于sleep状态的。</p>
+</section>
+</section>
+<section id="id56">
+<span id="id57"></span><h3>4.2 用户层调试节点<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h3>
+<p>需要打开内核配置项：<code class="docutils literal notranslate"><span class="pre">GPIO_SYSFS</span></code></p>
+<p>启动后小机端会存在<code class="docutils literal notranslate"><span class="pre">sys/class/gpio</span></code>节点</p>
+<p><strong>节点说明：</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">/sys/class/gpio/export</span></code>： 通过向该文件写入 GPIO 编号，可以将 GPIO 引脚导出（export）为用户空间可见的节点。导出后，可以访问相应的 GPIO 目录。</p>
+<p><code class="docutils literal notranslate"><span class="pre">/sys/class/gpio/unexport</span></code>： 通过向该文件写入 GPIO 编号，可以取消导出（unexport）已导出的 GPIO 引脚，使其不再可见。</p>
+<p><code class="docutils literal notranslate"><span class="pre">/sys/class/gpio/gpioX/direction</span></code>： 该文件用于设置 GPIO 引脚的方向，可以将其配置为输入（input）或输出（output）。通过向文件写入 “in” 或 “out”，可以设置相应的方向。</p>
+<p><code class="docutils literal notranslate"><span class="pre">/sys/class/gpio/gpioX/value</span></code>： 对于配置为输出的 GPIO 引脚，可以通过读取或写入该文件来获取或设置引脚的电平值。读取文件可以获取当前的引脚电平值（0 或 1），写入文件可以将引脚设置为高电平（1）或低电平（0）。</p>
+<p><strong>使用示例如下：</strong></p>
+<p>如果需要将PB3设置为高电平，操作流程如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">gpio</span>
+
+<span class="n">echo</span> <span class="mi">35</span> <span class="o">&gt;</span> <span class="n">export</span> <span class="o">/*</span> <span class="n">将PB3引脚导出</span> <span class="o">*/</span>
+<span class="n">echo</span> <span class="n">out</span> <span class="o">&gt;</span> <span class="n">gpio35</span><span class="o">/</span><span class="n">direction</span> <span class="o">/*</span> <span class="n">将引脚设置为output</span> <span class="o">*/</span>
+<span class="n">echo</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="n">gpio35</span><span class="o">/</span><span class="n">value</span> <span class="o">/*</span> <span class="n">设置引脚为高电平</span> <span class="o">*/</span>
+</pre></div>
+</div>
+<p><strong>如何计算引脚对应的值</strong>：</p>
+<p>GPIO分为多个bank，比如PA、PB、PC、PD.. 每个bank最多有32个引脚比如PA0…PA30…</p>
+<p>PA0对应的值为0，PB0对应的值为32</p>
+<p>若需要计算PF9，则计算公式为：<code class="docutils literal notranslate"><span class="pre">PF9</span> <span class="pre">=</span> <span class="pre">5</span> <span class="pre">*</span> <span class="pre">32</span> <span class="pre">+</span> <span class="pre">9</span></code></p>
+</section>
+</section>
+<section id="id58">
+<span id="id59"></span><h2>5 使用示例<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h2>
+<section id="pindts">
+<span id="id60"></span><h3>5.1 使用pin的驱动dts配置示例<a class="headerlink" href="#pindts" title="此标题的永久链接"></a></h3>
+<p>对于使用pin的驱动来说，驱动主要设置pin的常用的几种功能，列举如下：</p>
+<ul class="simple">
+<li><p>驱动使用者只配置通用GPIO,即用来做输入、输出和中断的。</p></li>
+<li><p>驱动使用者设置pin的pin mux，如uart设备的pin,lcd设备的pin等，用于特殊功能。</p></li>
+<li><p>驱动使用者既要配置pin的通用功能，也要配置pin的特性。</p></li>
+</ul>
+<p>下面对常见使用场景进行分别介绍。</p>
+<section id="id61">
+<span id="id62"></span><h4>5.1.1 配置通用GPIO功能/中断功能<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h4>
+<p>用法一：配置GPIO中断，device tree配置demo如下所示：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>soc{
+	...
+	gpiokey {
+		device_type = &quot;gpiokey&quot;;
+		compatible = &quot;gpio-keys&quot;;
+
+		ok_key {
+			device_type = &quot;ok_key&quot;;
+			label = &quot;ok_key&quot;;
+			gpios = &lt;&amp;r_pio 0 4 GPIO_ACTIVE_HIGH&gt;;
+			linux,input-type = &quot;1&gt;&quot;;
+			linux,code = &lt;0x1c&gt;;
+			wakeup-source = &lt;0x1&gt;;
+		};
+	};
+	...
+};
+</pre></div>
+</div>
+<div class="note docutils">
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>说明：gpio in/gpio out/ interrupt采用dts的配置方法，配置参数解释如下：
+
+对于linux-5.10及以上内核:
+gpios = &lt;&amp;r_pio 0 4 GPIO_ACTIVE_HIGH&gt;;
+							|   	|   	|
+							|   	|  		 `-------------------gpio active时状态，如果需要上下拉，还可以或上GPIO_PULL_UP、			 				  |		  |										GPIO_PULL_DOWN标志
+							|   	`-----------------------哪个bank
+							`---------------------------指向哪个pio，属于cpus要用&amp;r_pio
+</pre></div>
+</div>
+</div>
+</section>
+<section id="id63">
+<span id="id64"></span><h4>5.1.2 用法二<a class="headerlink" href="#id63" title="此标题的永久链接"></a></h4>
+<p>用法二：配置设备引脚，device tree配置demo如下所示：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>device tree对应配置
+soc{
+	pio: pinctrl@0300b000 {
+		...
+		mmc2_ds_pin: mmc2-ds-pin {
+			pins = &quot;PC1&quot;;
+			function = &quot;mmc2&quot;;
+			drive-strength = &lt;30&gt;;
+			bias-pull-up;
+		};
+		...
+	}；
+	...
+	uart0: uart@05000000 {
+		compatible = &quot;allwinner,sun8i-uart&quot;;
+		device_type = &quot;uart0&quot;;
+		reg = &lt;0x0 0x05000000 0x0 0x400&gt;;
+		interrupts = &lt;GIC_SPI 49 IRQ_TYPE_LEVEL_HIGH&gt;;
+		clocks = &lt;&amp;clk_uart0&gt;;
+		pinctrl-names = &quot;default&quot;, &quot;sleep&quot;;
+		pinctrl-0 = &lt;&amp;uart0_pins_a&gt;;
+		pinctrl-1 = &lt;&amp;uart0_pins_b&gt;;
+		uart0_regulator = &quot;vcc-io&quot;;
+		uart0_port = &lt;0&gt;;
+		uart0_type = &lt;2&gt;;
+	};
+	...
+};
+</pre></div>
+</div>
+<p>其中：</p>
+<ul class="simple">
+<li><p>pinctrl-0对应pinctrl-names中的default，即模块正常工作模式下对应的pin配置。</p></li>
+<li><p>pinctrl-1对应pinctrl-names中的sleep，即模块休眠模式下对应的pin配置。</p></li>
+</ul>
+</section>
+</section>
+<section id="id65">
+<span id="id66"></span><h3>5.2 接口使用示例<a class="headerlink" href="#id65" title="此标题的永久链接"></a></h3>
+<section id="id67">
+<span id="id68"></span><h4>5.2.1 配置设备引脚<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h4>
+<p>一般设备驱动只需要使用一个接口devm_pinctrl_get_select_default就可以申请到设备所有pin资源。</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static int sunxi_pin_req_demo(struct platform_device *pdev)
+{
+	struct pinctrl *pinctrl;
+
+	/* request device pinctrl, set as default state */
+	pinctrl = devm_pinctrl_get_select_default(&amp;pdev-&gt;dev);
+	if (IS_ERR_OR_NULL(pinctrl))
+		return -EINVAL;
+
+	return 0;
+}
+</pre></div>
+</div>
+</section>
+<section id="id69">
+<span id="id70"></span><h4>5.2.2 获取GPIO号<a class="headerlink" href="#id69" title="此标题的永久链接"></a></h4>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static int sunxi_pin_req_demo(struct platform_device *pdev)
+{
+	struct device *dev = &amp;pdev-&gt;dev;
+	struct device_node *np = dev-&gt;of_node;
+	unsigned int gpio;
+
+	#get gpio config in device node.
+	gpio = of_get_named_gpio(np, &quot;vdevice_3&quot;, 0);
+	if (!gpio_is_valid(gpio)) {
+		if (gpio != -EPROBE_DEFER)
+			dev_err(dev, &quot;Error getting vdevice_3\n&quot;);
+		return gpio;
+	}
+}
+</pre></div>
+</div>
+</section>
+<section id="id71">
+<span id="id72"></span><h4>5.2.3 GPIO属性配置<a class="headerlink" href="#id71" title="此标题的永久链接"></a></h4>
+<p>通过pin_config_set/pin_config_get/pin_config_group_set/pin_config_group_get接口单独控制指定pin或group的相关属性。</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static int pctrltest_request_all_resource(void)
+{
+	struct device *dev;
+	struct device_node *node;
+	struct pinctrl *pinctrl;
+	struct sunxi_gpio_config *gpio_list = NULL;
+	struct sunxi_gpio_config *gpio_cfg;
+	unsigned gpio_count = 0;
+	unsigned gpio_index;
+	unsigned long config;
+	int ret;
+
+	dev = bus_find_device_by_name(&amp;platform_bus_type, NULL, sunxi_ptest_data-&gt;dev_name);
+	if (!dev) {
+		pr_warn(&quot;find device [%s] failed...\n&quot;, sunxi_ptest_data-&gt;dev_name);
+		return -EINVAL;
+	}
+
+	node = of_find_node_by_type(NULL, dev_name(dev));
+	if (!node) {
+		pr_warn(&quot;find node for device [%s] failed...\n&quot;, dev_name(dev));
+		return -EINVAL;
+	}
+	dev-&gt;of_node = node;
+
+
+	pr_warn(&quot;++++++++++++++++++++++++++++%s++++++++++++++++++++++++++++\n&quot;, __func__);
+	pr_warn(&quot;device[%s] all pin resource we want to request\n&quot;, dev_name(dev));
+	pr_warn(&quot;-----------------------------------------------\n&quot;);
+
+	pr_warn(&quot;step1: request pin all resource.\n&quot;);
+	pinctrl = devm_pinctrl_get_select_default(dev);
+	if (IS_ERR_OR_NULL(pinctrl)) {
+		pr_warn(&quot;request pinctrl handle for device [%s] failed...\n&quot;, dev_name(dev));
+		return -EINVAL;
+	}
+
+	pr_warn(&quot;step2: get device[%s] pin count.\n&quot;, dev_name(dev));
+	ret = dt_get_gpio_list(node, &amp;gpio_list, &amp;gpio_count);
+	if (ret &lt; 0 || gpio_count == 0) {
+		pr_warn(&quot; devices own 0 pin resource or look for main key failed!\n&quot;);
+		return -EINVAL;
+	}
+
+	pr_warn(&quot;step3: get device[%s] pin configure and check.\n&quot;, dev_name(dev));
+	for (gpio_index = 0; gpio_index &lt; gpio_count; gpio_index++) {
+		gpio_cfg = &amp;gpio_list[gpio_index];
+
+		/*check function config */
+		config = SUNXI_PINCFG_PACK(SUNXI_PINCFG_TYPE_FUNC, 0xFFFF);
+		pin_config_get(SUNXI_PINCTRL, gpio_cfg-&gt;name, &amp;config);
+		if (gpio_cfg-&gt;mulsel != SUNXI_PINCFG_UNPACK_VALUE(config)) {
+			pr_warn(&quot;failed! mul value isn&#39;t equal as dt.\n&quot;);
+			return -EINVAL;
+		}
+
+		/*check pull config */
+		if (gpio_cfg-&gt;pull != GPIO_PULL_DEFAULT) {
+			config = SUNXI_PINCFG_PACK(SUNXI_PINCFG_TYPE_PUD, 0xFFFF);
+			pin_config_get(SUNXI_PINCTRL, gpio_cfg-&gt;name, &amp;config);
+			if (gpio_cfg-&gt;pull != SUNXI_PINCFG_UNPACK_VALUE(config)) {
+				pr_warn(&quot;failed! pull value isn&#39;t equal as dt.\n&quot;);
+				return -EINVAL;
+			}
+		}
+
+		/*check dlevel config */
+		if (gpio_cfg-&gt;drive != GPIO_DRVLVL_DEFAULT) {
+			config = SUNXI_PINCFG_PACK(SUNXI_PINCFG_TYPE_DRV, 0XFFFF);
+			pin_config_get(SUNXI_PINCTRL, gpio_cfg-&gt;name, &amp;config);
+			if (gpio_cfg-&gt;drive != SUNXI_PINCFG_UNPACK_VALUE(config)) {
+				pr_warn(&quot;failed! dlevel value isn&#39;t equal as dt.\n&quot;);
+				return -EINVAL;
+			}
+		}
+
+		/*check data config */
+		if (gpio_cfg-&gt;data != GPIO_DATA_DEFAULT) {
+			config = SUNXI_PINCFG_PACK(SUNXI_PINCFG_TYPE_DAT, 0XFFFF);
+			pin_config_get(SUNXI_PINCTRL, gpio_cfg-&gt;name, &amp;config);
+			if (gpio_cfg-&gt;data != SUNXI_PINCFG_UNPACK_VALUE(config)) {
+				pr_warn(&quot;failed! pin data value isn&#39;t equal as dt.\n&quot;);
+				return -EINVAL;
+			}
+		}
+	}
+
+	pr_warn(&quot;-----------------------------------------------\n&quot;);
+	pr_warn(&quot;test pinctrl request all resource success!\n&quot;);
+	pr_warn(&quot;++++++++++++++++++++++++++++end++++++++++++++++++++++++++++\n\n&quot;);
+	return 0;
+}
+注：需要注意，存在SUNXI_PINCTRL和SUNXI_R_PINCTRL两个pinctrl设备，cpus域的pin需要使用SUNXI_R_PINCTRL
+</pre></div>
+</div>
+<div class="warning docutils">
+<p>linux5.10及以上内核中使用pinctrl_gpio_set_config配置gpio属性，对应使用pinconf_to_config_pack生成config参数：</p>
+<ul class="simple">
+<li><p>SUNXI_PINCFG_TYPE_FUNC 已不再生效，暂未支持FUNC配置（建议使用pinctrl_select_state接口代替）。</p></li>
+<li><p>SUNXI_PINCFG_TYPE_PUD 更新为内核标准定义（PIN_CONFIG_BIAS_PULL_UP/PIN_CONFIG_BIAS_PULL_DOWN）。</p></li>
+<li><p>SUNXI_PINCFG_TYPE_DRV 更新为内核标准定义（PIN_CONFIG_DRIVE_STRENGTH），相应的val对应关系为（0-&gt;10, 1-&gt;20…）。</p></li>
+<li><p>SUNXI_PINCFG_TYPE_DAT 已不再生效，暂未支持DAT配置（建议使用gpio_direction_output或者__gpio_set_value设置电平值）。</p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="id73">
+<span id="id74"></span><h3>5.3 设备驱动使用GPIO中断功能<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h3>
+<p>方式一：通过gpio_to_irq获取虚拟中断号，然后调用申请中断函数即可。</p>
+<p>目前sunxi-pinctrl使用irq-domain为gpio中断实现虚拟irq的功能，使用gpio中断功能时，设备驱动只需要通过gpio_to_irq获取虚拟中断号后，其他均可以按标准irq接口操作。</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static int sunxi_gpio_eint_demo(struct platform_device *pdev)
+{
+    struct device *dev = &amp;pdev-&gt;dev;
+    int virq;
+    int ret;
+    /* map the virq of gpio */
+    virq = gpio_to_irq(GPIOA(0));
+    if (IS_ERR_VALUE(virq)) {
+        pr_warn(&quot;map gpio [%d] to virq failed, errno = %d\n&quot;,
+        GPIOA(0), virq);
+        return -EINVAL;
+    }
+    pr_debug(&quot;gpio [%d] map to virq [%d] ok\n&quot;, GPIOA(0), virq);
+    /* request virq, set virq type to high level trigger */
+    ret = devm_request_irq(dev, virq, sunxi_gpio_irq_test_handler,
+    IRQF_TRIGGER_HIGH, &quot;PA0_EINT&quot;, NULL);
+    if (IS_ERR_VALUE(ret)) {
+        pr_warn(&quot;request virq %d failed, errno = %d\n&quot;, virq, ret);
+        return -EINVAL;
+    }
+    return 0;
+}
+</pre></div>
+</div>
+<p>方式二：通过dts配置gpio中断，通过dts解析函数获取虚拟中断号，最后调用申请中断函数即可，demo如下所示：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>dts配置如下：
+soc{
+  ...
+  Vdevice: vdevice@0 {
+    compatible = &quot;allwinner,sun8i-vdevice&quot;;
+    device_type = &quot;Vdevice&quot;;
+    interrupt-parent = &lt;&amp;pio&gt;;                /*依赖的中断控制器(带interrupt-controller属性的结点)*/
+    interrupts = &lt; PD 3 IRQ_TYPE_LEVEL_HIGH&gt;;
+                    | |      `------------------中断触发条件、类型
+                    | `-------------------------pin bank内偏移
+                    `---------------------------哪个bank
+    pinctrl-names = &quot;default&quot;;
+    pinctrl-0 = &lt;&amp;vdevice_pins_a&gt;;
+    test-gpios = &lt;&amp;pio PC 3 1 2 2 1&gt;;
+    status = &quot;okay&quot;;
+  };
+  ...
+};
+</pre></div>
+</div>
+<p>在驱动中，通过platform_get_irq()标准接口获取虚拟中断号，如下所示：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static int sunxi_pctrltest_probe(struct platform_device *pdev)
+{
+	struct device_node *np = pdev-&gt;dev.of_node;
+	struct gpio_config config;
+	int gpio, irq;
+	int ret;
+
+	if (np == NULL) {
+		pr_err(&quot;Vdevice failed to get of_node\n&quot;);
+		return -ENODEV;
+	}
+  ....
+  irq = platform_get_irq(pdev, 0);
+  if (irq &lt; 0) {
+    printk(&quot;Get irq error!\n&quot;);
+    return -EBUSY;
+  }
+  .....
+  sunxi_ptest_data-&gt;irq = irq;
+  ......
+  return ret;
+}
+
+//申请中断：
+static int pctrltest_request_irq(void)
+{
+	int ret;
+	int virq = sunxi_ptest_data-&gt;irq;
+	int trigger = IRQF_TRIGGER_HIGH;
+
+	reinit_completion(&amp;sunxi_ptest_data-&gt;done);
+
+	pr_warn(&quot;step1: request irq(%s level) for irq:%d.\n&quot;,
+			trigger == IRQF_TRIGGER_HIGH ? &quot;high&quot; : &quot;low&quot;, virq);
+	ret = request_irq(virq, sunxi_pinctrl_irq_handler_demo1,
+					trigger, &quot;PIN_EINT&quot;, NULL);
+	if (IS_ERR_VALUE(ret)) {
+		pr_warn(&quot;request irq failed !\n&quot;);
+		return -EINVAL;
+	}
+
+	pr_warn(&quot;step2: wait for irq.\n&quot;);
+	ret = wait_for_completion_timeout(&amp;sunxi_ptest_data-&gt;done, HZ);
+	if (ret == 0) {
+		pr_warn(&quot;wait for irq timeout!\n&quot;);
+		free_irq(virq, NULL);
+		return -EINVAL;
+	}
+
+	free_irq(virq, NULL);
+
+	pr_warn(&quot;-----------------------------------------------\n&quot;);
+	pr_warn(&quot;test pin eint success !\n&quot;);
+	pr_warn(&quot;+++++++++++++++++++++++++++end++++++++++++++++++++++++++++\n\n\n&quot;);
+
+	return 0;
+}
+</pre></div>
+</div>
+</section>
+<section id="debounce">
+<span id="id75"></span><h3>5.4 设备驱动设置中断debounce功能<a class="headerlink" href="#debounce" title="此标题的永久链接"></a></h3>
+<p>方式一：通过dts配置每个中断bank的debounce，以pio设备为例，如下所示：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>&amp;pio {
+	/* takes the debounce time in usec as argument */
+	input-debounce = &lt;0 0 0 0 0 0 0&gt;;
+						| | | | | | `----------PA bank
+						| | | | | `------------PC bank
+						| | | | `--------------PD bank
+						| | | `----------------PF bank
+						| | `------------------PG bank
+						| `--------------------PH bank
+	 					`----------------------PI bank
+};
+</pre></div>
+</div>
+<p>注意：input-debounce的属性值中需把pio设备支持中断的bank都配上，如果缺少，会以bank的顺序设置相应的属性值到debounce寄存器，缺少的bank对应的debounce应该是默认值（启动时没修改的情况）。debounce取值范围是0~1000000（单位：ns）。</p>
+<p>方式二：驱动模块调用内核gpio相关接口设置中断debounce</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static inline int gpio_set_debounce(unsigned gpio, unsigned debounce);	/* 较旧的接口，直接使用GPIO编号 */
+int gpiod_set_debounce(struct gpio_desc *desc, unsigned debounce);		/* 较新的接口，使用GPIO描述符（struct gpio_desc *） */
+</pre></div>
+</div>
+<p>在驱动中，调用上面两个接口即可设置gpio对应的中断debounce寄存器；</p>
+<p>注意：</p>
+<p>​	1.1.7版本之前的pinctrl-sunxi.c驱动中的debounce参数是以us为单位；</p>
+<p>​	1.1.7版本之后的pinctrl-sunxi.c驱动中的debounce参数是以ns为单位；</p>
+</section>
+</section>
+<section id="faq">
+<span id="id76"></span><h2>6 FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id77">
+<span id="id78"></span><h3>6.1 GPIO中断问题排查步骤<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h3>
+<section id="id79">
+<span id="id80"></span><h4>6.1.1 GPIO中断一直响应<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>排查中断信号是否一直触发中断。</p></li>
+<li><p>利用sunxi_dump节点，确认中断pending位是否没有清(参考6.1.1小节)。</p></li>
+<li><p>是否在gpio中断服务程序里对中断检测的gpio进行pin mux的切换，不允许这样切换，否则会导致中断异常。</p></li>
+</ol>
+</section>
+<section id="id81">
+<span id="id82"></span><h4>6.1.2  GPIO检测不到中断<a class="headerlink" href="#id81" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>排查中断信号是否正常，若不正常，则排查硬件，若正常，则跳到步骤2。</p></li>
+<li><p>利用sunxi_dump节点，查看gpio中断pending位是否置起，若已经置起，则跳到步骤5，否则跳到步骤3。</p></li>
+<li><p>利用sunxi_dump节点，查看gpio的中断触发方式是否配置正确，若正确，则跳到步骤4，否则跳到步骤5。</p></li>
+<li><p>检查中断的采样时钟，默认应该是32k，可以通过sunxi_dump节点，切换gpio中断采样时钟到24M进行实验。</p></li>
+<li><p>利用sunxi_dump，确认中断是否使能。</p></li>
+</ol>
+</section>
+</section>
+<section id="pd-pk-pj">
+<span id="id83"></span><h3>6.2 如何使用PD/PK/PJ引脚<a class="headerlink" href="#pd-pk-pj" title="此标题的永久链接"></a></h3>
+<p>针对<code class="docutils literal notranslate"><span class="pre">sun55iw3</span></code>系列产品，若需要使用<code class="docutils literal notranslate"><span class="pre">PD</span></code>、<code class="docutils literal notranslate"><span class="pre">PK</span></code>、<code class="docutils literal notranslate"><span class="pre">PJ</span></code>作为普通<code class="docutils literal notranslate"><span class="pre">GPIO</span></code>使用，需要在<code class="docutils literal notranslate"><span class="pre">dts</span></code>中加上以下配置。具体操作如下：</p>
+<p>在<code class="docutils literal notranslate"><span class="pre">board.dts</span></code>中增加节点：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">pd1</span> <span class="p">{</span>
+	<span class="o">/*</span> <span class="n">pk</span> <span class="o">*/</span>
+	<span class="n">pd1_vi</span><span class="nd">@A523_PCK_VI</span> <span class="p">{</span>
+		<span class="n">ppu</span><span class="o">-</span><span class="n">always</span><span class="o">-</span><span class="n">on</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="o">/*</span> <span class="n">pd</span> <span class="o">*/</span>
+	<span class="n">pd1_vo0</span><span class="nd">@A523_PCK_VO0</span> <span class="p">{</span>
+		<span class="n">ppu</span><span class="o">-</span><span class="n">always</span><span class="o">-</span><span class="n">on</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="o">/*</span> <span class="n">pj</span> <span class="o">*/</span>
+	<span class="n">pd1_vo1</span><span class="nd">@A523_PCK_VO1</span> <span class="p">{</span>
+		<span class="n">ppu</span><span class="o">-</span><span class="n">always</span><span class="o">-</span><span class="n">on</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_GPADC_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_HWSPINLOCK_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_HWSPINLOCK_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_ISP_开发指南" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_GPIO_开发指南" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_HWSPINLOCK_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1 概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">1.1 编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">1.2 适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">1.3 相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">2 相关术语介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">2.1 硬件术语</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">2.2 软件术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id15">3 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id17">3.1 模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">3.2 模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">3.2.1 Device Tree配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">3.2.2 kernel menuconfig配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">3.3 模块源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id25">3.4 典型使用场景</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">3.5 软硬通路分析</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id29">3.5.1 硬件通路</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id31">3.5.2 软件通路</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id33">3.6 工作方式</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id35">3.6.1 切换状态</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id37">3.6.2 中断应用</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id39">4 软件设计</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id41">4.1 关键数据结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#hwspinlock">4.1.1 hwspinlock结构体</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hwspinlock-device">4.1.2 hwspinlock_device结构体</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-hwspinlock-device">4.1.3 sunxi_hwspinlock_device结构体</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hwspinlock-ops">4.1.4 hwspinlock_ops结构体</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id47">4.2 接口介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id49">4.2.1 对外提供的接口</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#hwspin-lock-register">hwspin_lock_register()</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#hwspin-lock-unregister">hwspin_lock_unregister()</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#hwspin-lock-request">hwspin_lock_request()</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#hwspin-lock-request-specific">hwspin_lock_request_specific()</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#hwspin-lock-free">hwspin_lock_free()</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id56">4.2.2 内部使用的接口</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-hwspinlock-trylock">sunxi_hwspinlock_trylock()</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-hwspinlock-unlock">sunxi_hwspinlock_unlock()</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sunxi-hwspinlock-relax">sunxi_hwspinlock_relax()</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id61">5 使用示例</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">6 FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_HWSPINLOCK_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-hwspinlock">
+<h1>Linux_HWSPINLOCK_开发指南<a class="headerlink" href="#linux-hwspinlock" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1 概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>1.1 编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍linux内核中hwspinlock的使用方法，为hwspinlock设备驱动开发提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>1.2 适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th><strong>内核版本</strong></th>
+<th><strong>驱动文件</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux-5.10</td>
+<td>bsp/drivers/hwspinlock/sunxi_hwspinlock.c</td>
+</tr>
+<tr>
+<td>Linux-5.15</td>
+<td>bsp/drivers/hwspinlock/sunxi_hwspinlock.c</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>1.3 相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>hwspinlock驱动的开发/维护人员。</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>2 相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>2.1 硬件术语<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th><strong>术语</strong></th>
+<th><strong>解释说明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hwspinlock</td>
+<td>硬件自旋锁模块,为同步提供硬件辅助以及异构系统中处理器之间的互斥</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>2.2 软件术语<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>暂无</p>
+</section>
+</section>
+<section id="id15">
+<span id="id16"></span><h2>3 模块介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h2>
+<section id="id17">
+<span id="id18"></span><h3>3.1 模块功能介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<p>在多核系统中，hwspinlock提供一种硬件同步机制，lock操作可以防止多处理器同时处理共享数据，保证数据的一致性。</p>
+<ul class="simple">
+<li><p>有32个lock单位</p></li>
+<li><p>两种lock状态：Locked 和 Unlocked</p></li>
+<li><p>处理器的Lock时间是可预见的（少于200cycles）</p></li>
+</ul>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>3.2 模块配置介绍<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<section id="device-tree">
+<span id="id21"></span><h4>3.2.1 Device Tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>在BSP独立仓库中dtsi的文件路径为：<code class="docutils literal notranslate"><span class="pre">sdk/bsp/configs/linux-{KERN_VER}/sun***.dtsi</span></code>。下面以A523AW1890为例进行介绍：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>hwspinlock: hwspinlock@3005000 {
+    compatible = &quot;allwinner,sunxi-hwspinlock&quot;;
+    reg = &lt;0x0 0x3005000 0x0 0x1000&gt;;
+    #hwlock-cells = &lt;1&gt;;
+    clocks = &lt;&amp;ccu CLK_SPINLOCK&gt;;
+    clock-names = &quot;clk_hwspinlock_bus&quot;;
+    resets = &lt;&amp;ccu RST_BUS_SPINLOCK&gt;;
+    reset-names = &quot;rst&quot;;
+    num-locks = &lt;32&gt;;
+    status = &quot;okay&quot;;
+};
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>compatible: 用来匹配驱动，固定为<strong>allwinner,sunxi-hwspinlock</strong></p></li>
+<li><p>reg: 寄存器地址</p></li>
+<li><p>hwlock-cells : 用于指定其他驱动使用mbox的时候要传的参数个数</p></li>
+<li><p>clocks: 时钟源</p></li>
+<li><p>clock-names: 时钟名</p></li>
+<li><p>resets: reset_control控制模块复位</p></li>
+<li><p>resets-names: 模块复位控制器名称</p></li>
+<li><p>num-locks: hwspinlock锁个数</p></li>
+<li><p>status: 模块设备的打开或关闭，当打开该模块时，<code class="docutils literal notranslate"><span class="pre">status=&quot;okay&quot;;</span></code>关闭该模块时，<code class="docutils literal notranslate"><span class="pre">status=&quot;disabled&quot;;</span></code></p></li>
+</ul>
+<p><strong>注意</strong>：上述配置使用过程中无需修改，直接采用默认配置即可</p>
+</section>
+<section id="kernel-menuconfig">
+<span id="id22"></span><h4>3.2.2 kernel menuconfig配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>1.直接在SDK的根目录执行./build.sh menuconfig或者make kernel_menuconfig，进入menuconfig配置界面。</p>
+<p>2.搜索选择并打开配置：<code class="docutils literal notranslate"><span class="pre">CONFIG_AW_HWSPINLOCK</span></code></p>
+<ul class="simple">
+<li><p>y 选择将此模块build-in 编译进内核镜像</p></li>
+<li><p>m 选择将此模块编译成ko</p></li>
+</ul>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>3.3 模块源码结构<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">kernel端</span>
+<span class="o">================================================================</span>
+<span class="n">linux</span><span class="o">-</span><span class="mf">5.15</span><span class="o">/</span><span class="n">drivers</span><span class="o">/</span><span class="n">hwspinlock</span><span class="o">/</span><span class="n">hwspinlock_core</span><span class="o">.</span><span class="n">c</span>    <span class="n">hwspinlock核心框架代码</span>
+<span class="n">bsp</span><span class="o">/</span><span class="n">drivers</span><span class="o">/</span><span class="n">hwspinlock</span><span class="o">/</span><span class="n">sunxi_hwspinlock</span><span class="o">.</span><span class="n">c</span>   <span class="n">hwspinlock驱动代码</span>
+<span class="o">================================================================</span>
+
+<span class="n">用户层接口</span>
+<span class="o">================================================================</span>
+<span class="n">include</span><span class="o">/</span><span class="n">linux</span><span class="o">/</span><span class="n">hwspinlock</span><span class="o">.</span><span class="n">h</span>               <span class="n">提供hwspinlock调用接口</span>
+<span class="o">================================================================</span>
+</pre></div>
+</div>
+<p>外部使用的接口目录文件：linux5.15/include/linux/hwspinlock.h</p>
+<p><img alt="外部接口" src="../../../_images/waibujiekou.png" /></p>
+</section>
+<section id="id25">
+<span id="id26"></span><h3>3.4 典型使用场景<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>在多核系统中，Hwspinlock提供一种硬件同步机制，lock操作可以防止多处理器同时处理共享数据。保证数据的一致性。</p>
+<p>当某处理器lock spinlock0，状态锁定后，执行特定的代码，完成后进行解锁，释放其他处理器进行读写操作。</p>
+<img src="figures/2.png" title="" alt="spinlock典型应用" data-align="center">
+<p>当处理器使用hwspinlock的时候，需要通过SPINLOCK_STATUS_REG寄存器读取hwspinlock状态。</p>
+<p><img alt="SPINLOCK_STATUS_REG寄存器" src="../../../_images/3.png" /></p>
+<ul class="simple">
+<li><p>读操作：读SPINLOCK_LOCK_REG返回0时，说明进入locked状态；再次读SPINLOCK_STATUS_REG该状态位，返回1，说明已经成为locked状态</p></li>
+<li><p>写操作：当spinlock处于locked状态时，写SPINLOCK_LOCK_REG为0可转化为unlocked状态，其他状态写操作均无效</p></li>
+<li><p>reset操作：reset操作后，默认为unlocked</p></li>
+</ul>
+<p><img alt="SPINLOCK状态机转换图" src="../../../_images/4.png" /></p>
+<p><strong>hwspinlock状态总结:</strong></p>
+<p>1）当spinlock处于unlocked状态时，写0/1均无效</p>
+<p>2）当spinlock处于unlocked状态，读操作，返回0说明进入locked状态</p>
+<p>3）当spinlock处于locked状态时，写0可转换为unlocked状态</p>
+<p>4）当spinlock处于locked状态，写1无效</p>
+<p>5）当spinlock处于locked状态时，再次读该状态位，返回1，说明已经是locked状态</p>
+<p>6）reset操作后默认为unlocked状态</p>
+<p><strong>注</strong>:当Free lock动作产生(即lock状态由locked变为unlocked时)，即可产生中断</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>3.5 软硬通路分析<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="id29">
+<span id="id30"></span><h4>3.5.1 硬件通路<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h4>
+<p><img alt="系统框架图" src="../../../_images/17.png" /></p>
+</section>
+<section id="id31">
+<span id="id32"></span><h4>3.5.2 软件通路<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h4>
+<p><img alt="hwspinlock驱动框架图" src="../../../_images/spinlock_driver.png" /></p>
+<ul class="simple">
+<li><p>driver里probe函数中的的hwspin_lock_register填充hwspinlock_tree数据结构</p></li>
+<li><p>core中的hwspin_lock_request函数申请得到hwspinlock_tree数据结构</p></li>
+</ul>
+</section>
+</section>
+<section id="id33">
+<span id="id34"></span><h3>3.6 工作方式<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h3>
+<section id="id35">
+<span id="id36"></span><h4>3.6.1 切换状态<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>SPINLOCKN_LOCK_REG(0~31)读0，进入locked状态</p></li>
+<li><p>执行应用代码，当前SPINLOCK_STATUS_REG对应位状态为1</p></li>
+<li><p>SPINLOCKN_LOCK_REG(0~31)写0，进入unlocked状态，释放相应的spinlock</p></li>
+</ul>
+</section>
+<section id="id37">
+<span id="id38"></span><h4>3.6.2 中断应用<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>首先使能中断寄存器SPINLOCK_IRQ_EN_REG;将对应的通道位置1开启中断</p></li>
+<li><p>当锁n被释放，产生中断，SPINLOCK_IRQ_STA_REG的第 n bit位置1，通知其他CPU执行中断处理函数，中断处理函数中会检测32个硬件锁对应的中断状态寄存器（SPINLOCK_IRQ_STA_REG）每个bit位，如果检测到自己申请的n通道的lock已经被free释放，则拿到锁</p></li>
+<li><p>执行完中断处理函数，清pending位</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h2>4 软件设计<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h2>
+<section id="id41">
+<span id="id42"></span><h3>4.1 关键数据结构<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h3>
+<section id="hwspinlock">
+<span id="id43"></span><h4>4.1.1 hwspinlock结构体<a class="headerlink" href="#hwspinlock" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
+<span class="cm"> * struct hwspinlock - this struct represents a single hwspinlock instance</span>
+<span class="cm"> * @bank: the hwspinlock_device structure which owns this lock</span>
+<span class="cm"> * @lock: initialized and used by hwspinlock core</span>
+<span class="cm"> * @priv: private data, owned by the underlying platform-specific hwspinlock drv</span>
+<span class="cm"> */</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock_device</span><span class="w"> </span><span class="o">*</span><span class="n">bank</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 拥有此锁的 hwspinlock_device 结构 */</span><span class="w"></span>
+<span class="w">    </span><span class="n">spinlock_t</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">priv</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="hwspinlock-device">
+<span id="id44"></span><h4>4.1.2 hwspinlock_device结构体<a class="headerlink" href="#hwspinlock-device" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
+<span class="cm"> * struct hwspinlock_device - a device which usually spans numerous hwspinlocks</span>
+<span class="cm"> * @dev: underlying device, will be used to invoke runtime PM api</span>
+<span class="cm"> * @ops: platform-specific hwspinlock handlers</span>
+<span class="cm"> * @base_id: id index of the first lock in this device</span>
+<span class="cm"> * @num_locks: number of locks in this device</span>
+<span class="cm"> * @lock: dynamically allocated array of &#39;struct hwspinlock&#39;</span>
+<span class="cm"> */</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock_device</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 底层设备 */</span><span class="w"></span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock_ops</span><span class="w"> </span><span class="o">*</span><span class="n">ops</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 各个平台的hwspinlock处理程序 */</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">base_id</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 此设备中第一个锁的id索引 */</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">num_locks</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 此设备中的锁数 */</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock</span><span class="w"> </span><span class="n">lock</span><span class="p">[];</span><span class="w">  </span><span class="cm">/* 动态分配的“struct hwspinlock”数组 */</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="sunxi-hwspinlock-device">
+<span id="id45"></span><h4>4.1.3 sunxi_hwspinlock_device结构体<a class="headerlink" href="#sunxi-hwspinlock-device" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_hwspinlock_device</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock_device</span><span class="w"> </span><span class="o">*</span><span class="n">bank</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">clk</span><span class="w"> </span><span class="o">*</span><span class="n">bus_clk</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">reset_control</span><span class="w"> </span><span class="o">*</span><span class="n">reset</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="hwspinlock-ops">
+<span id="id46"></span><h4>4.1.4 hwspinlock_ops结构体<a class="headerlink" href="#hwspinlock-ops" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/**</span>
+<span class="cm"> * struct hwspinlock_ops - platform-specific hwspinlock handlers</span>
+<span class="cm"> *</span>
+<span class="cm"> * @trylock: make a single attempt to take the lock. returns 0 on</span>
+<span class="cm"> *         failure and true on success. may _not_ sleep.</span>
+<span class="cm"> * @unlock:  release the lock. always succeed. may _not_ sleep.</span>
+<span class="cm"> * @relax:   optional, platform-specific relax handler, called by hwspinlock</span>
+<span class="cm"> *         core while spinning on a lock, between two successive</span>
+<span class="cm"> *         invocations of @trylock. may _not_ sleep.</span>
+<span class="cm"> */</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock_ops</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">trylock</span><span class="p">)(</span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock</span><span class="w"> </span><span class="o">*</span><span class="n">lock</span><span class="p">);</span><span class="w">  </span><span class="cm">/* 尝试一次获取锁 */</span><span class="w"></span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">unlock</span><span class="p">)(</span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock</span><span class="w"> </span><span class="o">*</span><span class="n">lock</span><span class="p">);</span><span class="w">  </span><span class="cm">/* 释放锁 */</span><span class="w"></span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">relax</span><span class="p">)(</span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock</span><span class="w"> </span><span class="o">*</span><span class="n">lock</span><span class="p">);</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id47">
+<span id="id48"></span><h3>4.2 接口介绍<a class="headerlink" href="#id47" title="此标题的永久链接"></a></h3>
+<section id="id49">
+<span id="id50"></span><h4>4.2.1 对外提供的接口<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h4>
+<p>内核提供了一系列的hwspinlock接口，都定义在了<code class="docutils literal notranslate"><span class="pre">drivers/hwspinlock/hwspinlock_core.c</span></code>，下面介绍一些重要的hwspinlock接口。</p>
+<section id="hwspin-lock-register">
+<span id="id51"></span><h5>hwspin_lock_register()<a class="headerlink" href="#hwspin-lock-register" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：int hwspin_lock_register(struct hwspinlock_device *bank, struct device *dev, const struct hwspinlock_ops *ops, int base_id, int num_locks)</p></li>
+<li><p>功能描述：注册一个新的硬件自旋锁设备实例</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>bank: hwspinlock 设备，通常提供大量硬件锁</p></li>
+<li><p>dev：支持的设备</p></li>
+<li><p>ops：此设备的 hwspinlock 处理程序</p></li>
+<li><p>base_id：这个bank中第一个硬件自旋锁的id</p></li>
+<li><p>num_locks：这个设备能提供的hwspinlock的数量</p></li>
+</ul>
+</li>
+<li><p>返回值：成功时返回 0，失败时返回错误码</p></li>
+</ul>
+</section>
+<section id="hwspin-lock-unregister">
+<span id="id52"></span><h5>hwspin_lock_unregister()<a class="headerlink" href="#hwspin-lock-unregister" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：int hwspin_lock_unregister(struct hwspinlock_device *bank)</p></li>
+<li><p>功能描述：注销硬件自旋锁设备</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>bank: hwspinlock 设备，通常提供大量硬件锁</p></li>
+</ul>
+</li>
+<li><p>返回值：成功时返回 0，失败时返回错误码</p></li>
+</ul>
+</section>
+<section id="hwspin-lock-request">
+<span id="id53"></span><h5>hwspin_lock_request()<a class="headerlink" href="#hwspin-lock-request" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：struct hwspinlock *hwspin_lock_request(void)</p></li>
+<li><p>功能描述：请求 hwspinlock。hwspinlock设备用户调用此函数，以便为他们动态分配未使用的 hwspinlock,<strong>(动态申请)</strong>。应该从进程上下文调用（可能睡眠）。</p></li>
+<li><p>参数说明：无</p></li>
+<li><p>返回值：返回分配的 hwspinlock 的地址，或在错误时返回 NULL</p></li>
+</ul>
+</section>
+<section id="hwspin-lock-request-specific">
+<span id="id54"></span><h5>hwspin_lock_request_specific()<a class="headerlink" href="#hwspin-lock-request-specific" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：struct hwspinlock *hwspin_lock_request_specific(unsigned int id)</p></li>
+<li><p>功能描述：请求特定的 hwspinlock，用户应该调用此函数，以便为他们分配特定的 hwspinlock,<strong>(静态申请)</strong>。应该从进程上下文调用（可能睡眠）。</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>id：请求的特定 hwspinlock 的索引</p></li>
+</ul>
+</li>
+<li><p>返回值：返回分配的 hwspinlock 的地址，或在错误时返回 NULL</p></li>
+</ul>
+</section>
+<section id="hwspin-lock-free">
+<span id="id55"></span><h5>hwspin_lock_free()<a class="headerlink" href="#hwspin-lock-free" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：int hwspin_lock_free(struct hwspinlock *hwlock)</p></li>
+<li><p>功能描述：释放特定的 hwspinlock。应该从进程上下文调用（可能睡眠）</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>hwlock：要释放的特定hwspinlock。</p></li>
+</ul>
+</li>
+<li><p>返回值：成功时返回 0，失败时返回错误码</p></li>
+</ul>
+</section>
+</section>
+<section id="id56">
+<span id="id57"></span><h4>4.2.2 内部使用的接口<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h4>
+<section id="sunxi-hwspinlock-trylock">
+<span id="id58"></span><h5>sunxi_hwspinlock_trylock()<a class="headerlink" href="#sunxi-hwspinlock-trylock" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：static int sunxi_hwspinlock_trylock(struct hwspinlock *lock)</p></li>
+<li><p>功能描述：获取锁资源</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>lock：要获取的特定hwspinlock。</p></li>
+</ul>
+</li>
+<li><p>返回值：成功时返回 1，失败时返回0</p></li>
+</ul>
+</section>
+<section id="sunxi-hwspinlock-unlock">
+<span id="id59"></span><h5>sunxi_hwspinlock_unlock()<a class="headerlink" href="#sunxi-hwspinlock-unlock" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：static void sunxi_hwspinlock_unlock(struct hwspinlock *lock)</p></li>
+<li><p>功能描述：释放锁资源</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>lock：要释放的特定hwspinlock。</p></li>
+</ul>
+</li>
+<li><p>返回值：无</p></li>
+</ul>
+</section>
+<section id="sunxi-hwspinlock-relax">
+<span id="id60"></span><h5>sunxi_hwspinlock_relax()<a class="headerlink" href="#sunxi-hwspinlock-relax" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>函数原型：static void sunxi_hwspinlock_relax(struct hwspinlock *lock)</p></li>
+<li><p>功能描述：获取锁资源</p></li>
+<li><p>参数说明：</p></li>
+<li><p>返回值：无</p></li>
+</ul>
+</section>
+</section>
+</section>
+</section>
+<section id="id61">
+<span id="id62"></span><h2>5 使用示例<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h2>
+<p>在下述示例中，USE_HWSPINLOCK_ID表示我们需要使用的hwspinlock的ID号，在上锁前先调用hwspin_lock_request_specific()获取锁资源，然后调用__hwspin_trylock()执行上锁行为；在解锁时需要先调用__hwspin_unlock()解锁，再调用hwspin_lock_free()接口释放锁资源。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define	USE_HWSPINLOCK_ID	10</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_hwspinlock_test</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">hwspinlock</span><span class="w"> </span><span class="o">*</span><span class="n">hwlock</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">flag</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">sunxi_hwspinlock_taken</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_hwspinlock_test</span><span class="w"> </span><span class="o">*</span><span class="n">hwlock_test</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">err</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hwspin_lock_request_specific</span><span class="p">(</span><span class="n">USE_HWSPINLOCK_ID</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">			</span><span class="n">pr_err</span><span class="p">(</span><span class="s">&quot;Lock request is failed!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EIO</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">__hwspin_trylock</span><span class="p">(</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="p">,</span><span class="w"> </span><span class="n">HWLOCK_IN_ATOMIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">flag</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="p">){</span><span class="w"></span>
+<span class="w">		</span><span class="n">pr_err</span><span class="p">(</span><span class="s">&quot;lock is already taken!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EBUSY</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="n">pr_info</span><span class="p">(</span><span class="s">&quot;lock-%d is taken successfully!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">USE_HWSPINLOCK_ID</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">err</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">sunxi_hwspinlock_free</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_hwspinlock_test</span><span class="w"> </span><span class="o">*</span><span class="n">hwlock_test</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">err</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">pr_err</span><span class="p">(</span><span class="s">&quot;lock is already free!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EIO</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="n">__hwspin_unlock</span><span class="p">(</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="p">,</span><span class="w"> </span><span class="n">HWLOCK_IN_ATOMIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">flag</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hwspin_lock_free</span><span class="p">(</span><span class="n">hwlock_test</span><span class="o">-&gt;</span><span class="n">hwlock</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">pr_info</span><span class="p">(</span><span class="s">&quot;Lock release failed!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EIO</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="n">pr_info</span><span class="p">(</span><span class="s">&quot;Lock-%d free successfully!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">USE_HWSPINLOCK_ID</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">err</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="faq">
+<span id="id63"></span><h2>6 FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<p>暂无</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_GPIO_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_ISP_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

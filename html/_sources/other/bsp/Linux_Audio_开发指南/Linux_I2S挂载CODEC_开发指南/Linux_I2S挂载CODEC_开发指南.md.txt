@@ -1,0 +1,972 @@
+---
+title: Linux I2S挂载CODEC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.11.25
+  author: AWA1692
+  desc: |
+		初始版本
+- ver: 1.1
+  date: 2024.04.29
+  author: AWA2136
+  desc: |
+        增加数据延迟说明
+- ver: 1.2
+  date: 2025.04.07
+  author: AWA2077
+  desc: |
+        新增支持的内核版本
+---
+
+# Linux_I2S挂载CODEC_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档基于sunxi平台基础音频框架介绍，能够让使用者在sunxi平台开发使用I2S音频驱动，并绑定挂载CODEC，内容分五大部分。
+
+1. I2S 接口介绍；
+2. 适配步骤；
+3. I2S 格式参数获取与设置；
+4. 挂载 CODEC 测试验证；
+5. FAQ。
+
+
+(目标读者)=
+### 目标读者
+
+音频系统相关人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table: 适用产品列表
+
+| 产品名称 |  内核版本  |           驱动文件           |
+| :------: | :--------: | :--------------------------: |
+|    -     | Linux-4.9  |     sound/soc/sunxi_v2/*     |
+|    -     | Linux-5.4  |     sound/soc/sunxi_v2/*     |
+|    -     | Linux-5.10 | bsp/drivers/sound/platform/* |
+|    -     | Linux-5.15 | bsp/drivers/sound/platform/* |
+|    -     | Linux-6.6  | bsp/drivers/sound/platform/* |
+
+
+(相关术语)=
+### 相关术语
+
+Table: 硬件术语
+
+| 相关术语 | 解释说明                                                   |
+| -------- | ---------------------------------------------------------- |
+| CODEC    | 芯片外部音频编解码芯片                                     |
+| I2S/PCM  | 外置数字音频接口，常用于外接CODEC模块。                    |
+| AHUB     | 音频集线器，内部集成I2S接口及DAM混音器，可实现多路输入播放 |
+|          | 及硬件混音功能。                                           |
+
+Table: 软件术语
+
+| 相关术语     | 解释说明                                                    |
+| ------------ | ----------------------------------------------------------- |
+| ALSA         | Advanced Linux Sound Architecture                           |
+| ASoC         | ALSA System on Chip                                         |
+| samplebit    | 样本精度，记录音频数据最基本的单位，常见的有16位。          |
+| channel      | 通道数，该参数为1表示单声道，2表示立体声，大于2表示多声道。 |
+| rate         | 采样率，每秒钟采样次数，该次数是针对帧而言。                |
+| frame        | 帧，记录了一个声音单元，其长度为样本长度与通道数的乘积。    |
+| period size  | 每次硬件中断处理音频数据的帧数。                            |
+| period count | 处理完一个 buffer 数据所需的硬件中断次数。                  |
+| buffer size  | 数据缓冲区大小 (period size * period count)                 |
+| tinyalsa     | 在 Linux 内核中与 ALSA 接口对接的库，可用于基本播录。       |
+| alsalib      | 在 Linux 内核中与 ALSA 接口对接的库，可用于基本播录，       |
+|              | 并可与常见音频算法组合使用。                                |
+
+
+(I2S 接口介绍)=
+## I2S 接口介绍
+
+
+(概述)=
+### 概述
+
+I2S(Inter-IC Sound 或 Integrated Interchip Sound) 为数字音频设备之间的音频数据传输而制定的一种总线标准，该总线专门用于音频设备之间的数据传输，广泛应用于各种多媒体系统。
+
+
+(硬件接口定义)=
+### 硬件接口定义
+
+![I2S 标准格式](figures/I2S_Justified.png)
+
+**I2S 引脚：**
+
+* BCLK     : 位同步时钟引脚(必须)；
+* FSYNC    : 帧同步时钟引脚，等于音频采样率(必须)；
+* DIN[0-3] : 音频数据接收引脚，正常1至4线(非必须)；
+* DOUT[0-3]: 音频数据发送引脚，正常1至4线(非必须)；
+* MCLK     : 非 I2S 引脚，为 CPU 提供给 CODEC 的工作时钟(非必须)。
+
+::: note
+
+FSYNC 时钟引脚也可使用 LRCK 名称代替。
+
+:::
+
+**I2S 引脚特性：**
+
+* MCLK 和 DOUT 为输出引脚，DIN 为输入引脚；
+* 音频数据接收和发送引脚分开，即支持全双工工作；
+* BCLK & FSYNC 根据所定义的 I2S 主从格式可定义为输入模式或输出模式；
+* 一条 I2S 总线至少由3条传输线组成，为 FSYNC, BCLK 以及 DIN 或 DOUT。
+
+
+(协议参数介绍)=
+### 协议参数介绍
+
+I2S 协议具备多种参数，只有 CPU 端和 CODEC 端的 I2S 接口协议设置为一致，才可正常传输音频数据，I2S 协议参数及与常用配套参数内容如下。
+
+
+(MCLK 频率(非 I2S 协议内容))=
+#### MCLK 频率(非 I2S 协议内容)
+
+**参数说明：**
+
+为 CPU 提供给 CODEC 的工作时钟的频率，以使模拟/数字转换器的内部操作同步，对于可自行生成工作所需时钟的 CODEC，可无需使用 MCLK。
+
+**参数范围：**
+
+0 ~ pll_audio (CPU 端最高工作频率)。
+
+**常用值：**
+
+* 0: 无需 MCLK；
+* n * fs: 采样率的整数倍，随采样率变化而变化(n 常见为 128 等)；
+* 11.2896MHz 或 12.288MHz 等较高频率，作为固定频率供 CODEC 工作。
+
+
+(I2S 模式)=
+#### I2S 模式
+
+**参数说明：**
+
+I2S 协议模式，由标准 I2S 模式拓展，共5种。
+
+**参数范围：**
+
+I2S、I2S_L、I2S_R、DSP_A、DSP_B。
+
+**常用值：**
+
+标准 I2S。
+
+
+(主从模式)=
+#### 主从模式
+
+**参数说明：**
+
+BCLK 和 FSYNC 信号发出方为 CPU 还是 CODEC。
+
+**参数范围：**
+
+* CBM_CFM: BCLK CODEC 做主，FSYNC CODEC 做主；
+* CBS_CFM: BCLK CODEC 做从，FSYNC CODEC 做主；
+* CBM_CFS: BCLK CODEC 做主，FSYNC CODEC 做从；
+* CBS_CFS: BCLK CODEC 做从，FSYNC CODEC 做从。
+
+**常用值：**
+
+CBM_CFM 和 CBS_CFS。
+
+
+(BCLK & FSYNC 时钟翻转)=
+#### BCLK & FSYNC 时钟翻转
+
+**参数说明：**
+
+通常情况下，BCLK 和 FSYNC 的电平在不同模式下有着不同的意义，如标准 I2S 模式情况，LRCK 为低电平时代表第一通道(也称左声道)，高电平则为第二通道，BCLK 电平则在 FSYNC 发生电平变化后从低电平开始，该种电平状态为时钟不翻转(其它 I2S 模式可见附录)，而翻转状态则电平相反。
+
+**参数范围：**
+
+* NB_NF: BCLK 正常模式，FSYNC 正常模式；
+* NB_IF: BCLK 正常模式，FSYNC 翻转模式；
+* IB_NF: BCLK 翻转模式，FSYNC 正常模式；
+* IB_IF: BCLK 翻转模式，FSYNC 翻转模式。
+
+**常用值：**
+
+NB_NF。
+
+
+(短帧 & 长帧)=
+#### 短帧 & 长帧
+
+**参数说明：**
+
+该参数仅对 PCM 模式生效，即 DSP_A、DSP_B 模式。该模式下 FSYNC 时钟不再是 I2S 模式的方波，而是一个脉冲(FSYNC 波形可见附录)，当脉冲宽度为 1 个 BCLK clock 时为短帧模式，大于 1 个 BCLK clock 时为长帧模式。
+
+**参数范围：**
+
+* 短帧：1 BCLK clock；
+* 长帧：大于 1 BCLK clock，小于 FSYNC 周期。
+
+**常用值：**
+
+* 短帧：1 BCLK clock；
+* 长帧：2 BCLK clock。
+
+
+(数据传输顺序)=
+#### 数据传输顺序
+
+**参数说明：**
+
+I2S 接口传输数据时是按照高比特发生至低比特，或低比特发生至高比特。
+
+**参数范围：**
+
+* MSB: 高比特发生至低比特；
+* LSB: 低比特发生至高比特。
+
+**常用值：**
+
+MSB.
+
+
+(数据拓展位)=
+#### 数据拓展位
+
+**参数说明：**
+
+通常情况下，若传输的音频数据位数小于 I2S 接口所设置的传输宽度，则需要进行数据拓展，保证有足够的数据供 I2S 接口传输。
+
+**参数范围：**
+
+0数据 或 数据最低位。
+
+**常用值：**
+
+0数据。
+
+
+(slot 个数)=
+#### slot 个数
+
+**参数说明：**
+
+slot 个数即为 I2S 接口一帧内可传输的最大通道数。
+
+**参数范围：**
+
+正常为 2 的倍数，最大值取决于 I2S 的工作时钟、采样率、slot 宽度。
+
+**常用值：**
+
+无常用值，按需设置。
+
+
+(slot 宽度)=
+#### slot 宽度
+
+**参数说明：**
+
+slot 宽度即为 I2S 接口传输一通道数据内的最大比特位。
+
+**参数范围：**
+
+8 ~ 32bit.
+
+**常用值：**
+
+无常用值，按需设置。
+
+
+(数据延迟)=
+#### 数据延迟
+
+**参数说明：**
+
+采样点相对于LRCK间隔的BCLK脉冲个数。
+
+**参数范围：**
+
+* I2S     : 固定为1;
+* I2S_L   ：固定为0;
+* I2S_R   ：固定为0;
+* DSP_A   : 默认为1，取值范围为0-3;
+* DSP_B   : 默认为0，取值范围为0-3。
+
+官方对PCM MODE A(DSP_A)和PCM MODE B(DSP_B)在定义上的主要区别是，DSP_A的数据延迟固定为1 bclk，而DSP_B的数据延迟固定为0 bclk。
+我司对此做了拓展，DSP_A和DSP_B均可根据实际设置数据延迟值，取值范围为0~3 bclk。
+即可不区分DSP_A与DSP_B，另行命名为PCM early mode(data late:0),PCM late1 mode(data late:1),PCM late2 mode(data late:2),PCM late3 mode(data late:3)
+
+
+(通道映射(非 I2S 协议内容))=
+#### 通道映射(非 I2S 协议内容)
+
+**参数说明：**
+
+待传输的音频数据通道序号和 slot 序号的映射。
+
+**参数范围：**
+
+一一映射即可，如将通道0映射至 data[0] 数据线的第0个 slot，通道1映射至 data[1] 数据线的第3个 slot。
+
+**常用值：**
+
+通道序号按照 data 数据线 slot 序号一一对应。
+
+
+(适配步骤)=
+## 适配步骤
+
+I2S 接口挂载 CODEC 可分为 3 种情况，分别如下。
+
+1. 芯片内部连接，已固化芯片内部模块间的引脚连接，并用内部总线控制；
+2. 外部引脚连接，外部 CODEC 固化某种 I2S 格式，无需控制接口；
+3. 外部引脚连接，外部 CODEC 可变更 I2S 格式，需要控制接口。
+
+针对以上三种情况，本文着重说明情况3，也是较为常见的场景。
+
+
+(I2S 接口与 CODEC 硬件连接确认)=
+### I2S 接口与 CODEC 硬件连接确认
+
+芯片内部连接：芯片内部将 I2S 引脚固化连接至芯片内部的 CODEC 模块，如通过 I2S 传输数据的内置 CODEC 模块、HDMI 音频播放模块等，该种情况下通常无需关注引脚功能复用，仅需确认所使用的 I2S 引脚有哪些即可。
+
+外部引脚连接(不带控制)：通过外部引脚连接外部 CODEC 模块，确认所使用的 I2S 引脚和功能复用。
+
+外部引脚连接(带控制)：通过外部引脚连接外部 CODEC 模块，确认所使用的 I2S 引脚和功能复用，控制接口常用通用接口，如 TWI, SPI 等。
+
+
+(I2S 接口引脚确认)=
+#### I2S 接口引脚确认
+
+I2S 引脚有 {MCLK, BCLK, FSYNC, DIN[0-3], DOUT[0-3]}， 外部引脚连接依据外部 CODEC 需求而定，需求依据如下。
+
+**I2S 接口挂载单个外部 CODEC：**
+
+1. BCLK 和 FSYNC 是必须使用的引脚；
+2. 确认外部 CODEC 是否需要工作时钟，若需要则使用 MCLK 引脚；
+3. 确认外部 CODEC 是否有录音功能，需要几线，若需要则使用 DIN 引脚；
+4. 确认外部 CODEC 是否有播放功能，需要几线，若需要则使用 DOUT 引脚；
+
+**I2S 接口挂载多个外部 CODEC：**
+
+1. BCLK 和 FSYNC 是必须使用的引脚，同时连接至所有 CODEC；
+2. 确认外部 CODEC 是否需要工作时钟，若需要则使用 MCLK，同时连接至所有 CODEC；
+3. 确认外部 CODEC 是否有录音功能，需要几线，若需要则将 DIN 按序连接至所有 CODEC；
+4. 确认外部 CODEC 是否有播放功能，需要几线，若需要则将 DOUT 按序连接至所有 CODEC；
+
+
+(控制接口引脚确认)=
+#### 控制接口引脚确认
+
+按控制接口类型在原理图索引对应引脚即可。
+
+
+(I2S 接口与 CODEC 硬件连接示例)=
+#### I2S 接口与 CODEC 硬件连接示例
+
+> 以单个外部 CODEC AC107 为例。
+
+![I2S 外部接口连接 SOC 端](figures/I2Syingjianlianjie-SOC.png)
+
+![I2S 外部接口连接 CODEC 端](figures/I2Syingjianlianjie-AC107.png)
+
+**I2S 接口**
+
+1. BCLK 对应引脚 PB5，FSYNC 对应引脚 PB6；
+2. 需要工作时钟，使用 MCLK，对应引脚 PB4；
+3. 需要录音功能，为单线，使用 DIN[0]，对应引脚 PB8；
+4. 无需播放功能，不需要使用 DOUT 引脚；
+
+**控制接口**
+
+需要控制接口，接口为 TWI1，TWI-SCK 对应引脚 PH2，TWI-SDA 对应引脚 PH3。
+
+
+(配置 CODEC Linux 驱动源码)=
+### 配置 CODEC Linux 驱动源码
+
+> 适用于 I2S 接口外部引脚连接 CODEC 且需控制接口，若其它情况，则跳过该步骤。
+
+
+(添加 CODEC 驱动源码)=
+#### 添加 CODEC 驱动源码
+
+CODEC 驱动源码由 CODEC 原厂提供，获取到驱动源码后将其添加至 Linux 内核源码目录下，不同内核版本目录如下。
+
+|  内核版本  |       CODEC 目录        |
+| :--------: | :---------------------: |
+| Linux-4.9  |     sound/soc/codec     |
+| Linux-5.4  |     sound/soc/codec     |
+| Linux-5.10 | bsp/drivers/sound/codec |
+| Linux-5.15 | bsp/drivers/sound/codec |
+| Linux-6.6  | bsp/drivers/sound/codec |
+
+添加完毕后仿照原有的其它 CODEC 源码，修改其同目录下的 Kconfig 和 Makefile 文件，让其加入编译即可。
+
+
+(添加编译配置)=
+#### 添加编译配置
+
+Kconfig 和 Makefile 文件修改示例如下(以 AC107 为例)。
+
+**Kconfig**
+
+```
+config SND_SOC_AC107
+	tristate "Allwinner AC107 CODEC"
+	depends on I2C
+	default n
+	help
+	  Enable support for the Allwinner AC107 CODEC.
+	  The device provides a I2S/TDM/PDM interface for audio data
+	  and a standard I2C interface for control data communication.
+	  Select this if your sound card has AC107.
+```
+
+**Makefile**
+
+```
+snd-soc-ac107-objs := ac107.o
+
+obj-$(CONFIG_SND_SOC_AC107)	+= snd-soc-ac107.o
+```
+
+
+(CODEC 端 I2S 协议参数获取)=
+### CODEC 端 I2S 协议参数获取
+
+I2S 接口是 CPU 端和 CODEC 端进行音频传输的接口，其协议具备多种参数，只有 CPU 端和 CODEC 端的 I2S 接口协议一致，才可正常传输音频数据，同时两端的 I2S 接口通常不会支持全规格的 I2S 协议，因此需要 CPU 端和 CODEC 端所支持的协议存在重叠才可使用。
+
+由于 CPU 端的所支持的 I2S 协议格式较多，因此在 I2S 协议参数获取与设置上，优先确认 CODEC 端协议参数，再将 CPU 端协议参数设置为与 CODEC 端一致。
+
+::: note
+
+I2S 协议参数介绍参考 [协议参数介绍](#协议参数介绍) 章节。
+
+:::
+
+
+(功能需求)=
+#### 功能需求
+
+1. 仅播放、仅录音、同时支持播放和录音三种功能需求；
+2. 数据线为单线模式、数据线为多线模式(需确认使用哪些数据线)。
+
+
+(常用协议参数)=
+#### 常用协议参数
+
+1. MCLK 频率(非 I2S 协议内容)
+	* 无需 MCLK 提供频率
+	* 需要 MCLK 提供 n*fs 频率
+	* 需要 MCLK 提供固定频点频率
+2. I2S 模式
+	* I2S、I2S_L、I2S_R、DSP_A、DSP_B
+3. 主从模式
+	* CBM_CFM、CBS_CFM、CBM_CFS、CBS_CFS
+4. BCLK & FSYNC 时钟翻转
+	* NB_NF、NB_IF、IB_NF、IB_IF
+5. slot 个数
+	* 2 ~ 16(需2的倍数)
+6. slot 宽度
+	* 8 ~ 32bit
+
+
+(非常用协议参数)=
+#### 非常用协议参数
+
+1. 数据传输顺序
+	* MSB、LSB
+2. 数据拓展位
+	* 0数据 或 数据最低位。
+3. 短帧 & 长帧
+	* 短帧：1 BCLK clock；
+	* 长帧：大于 1 BCLK clock，小于 FSYNC 周期。
+4. 通道映射(非 I2S 协议内容)
+	* slot 序号和音频通道的映射关系。
+
+::: note
+
+通常仅需更改常用协议参数即可，非常用协议参数保持默认。
+
+:::
+
+
+(CODEC 端 I2S 协议参数示例)=
+#### CODEC 端 I2S 协议参数示例
+
+> 以 AC107 为例。
+
+**功能需求**
+
+仅录音，数据线为单线模式。
+
+**常用协议参数**
+
+1. MCLK 频率(非 I2S 协议内容): 固定频点(11.2896MHz 或 12.288MHz)
+2. I2S 模式: I2S
+3. 主从模式: CBS_CFS
+4. BCLK & FSYNC 时钟翻转: NB_NF
+5. slot 个数: 2
+6. slot 宽度: 32bit
+
+**非常用协议参数**
+
+1. 数据传输顺序: MSB
+2. 数据拓展位: 0 数据
+3. 短帧 & 长帧: I2S 模式无需该参数
+4. 通道映射(非 I2S 协议内容): slot 序号与音频通道序号一致。
+
+
+(设备树配置)=
+### 设备树配置
+
+设备树一般分为 chip 级和 board 级共两个配置文件，在芯片端 I2S 驱动已完成开发的情况下，适配 CODEC 仅需更改 board 级设备树。
+
+对于不同挂载情况，设备树配置步骤有所不同，分别如下。
+
+1. 芯片内部连接，配置 I2S 驱动、配置 CODEC 驱动；
+2. 外部引脚连接，配置 I2S 驱动、配置 I2S 引脚；
+3. 外部引脚连接，配置 I2S 驱动、配置 I2S 引脚、配置控制引脚、配置 CODEC 驱动。
+
+
+(配置引脚)=
+#### 配置引脚
+
+Table: GPIO 功能复用配置项
+
+| 配置项名称    | 配置值范围                | 配置项说明                        |
+| ------------- | ------------------------- | --------------------------------- |
+| pinctrl-used  | 注释为 false, 反之为 ture | 是否使用引脚复用功能。            |
+| pinctrl-names | "default","sleep"         | 对 pinctrl 属性内容进行名称定义， |
+|               |                           | 用于辅助 pinctrl 属性获取。       |
+| pinctrl-0     | 模块pin功能复用节点       | 对应 pinctrl-names 第0个属性。    |
+| pinctrl-1     | 模块pin功能复用节点       | 对应 pinctrl-names 第1个属性。    |
+
+Table: 模块引脚组定义说明(linux-4.9)
+
+| 节点配置           | 解释说明                                              |
+| ------------------ | ----------------------------------------------------- |
+| allwinner,pins     | 模块需要使用到的引脚组定义。                          |
+| allwinner,function | 模块引脚组复用名称。                                  |
+| allwinner,muxsel   | 模块引脚组复用类型，需和function对应。                |
+| allwinner,driver   | 模块引脚驱动力，可选值为 0,1,2,3，默认配置为1即可。   |
+| allwinner,pull     | 0:关闭上下拉，1:支持上拉，2:支持下拉（默认配置为0）。 |
+
+Table: 模块引脚组定义说明(linux-5.4, linux-5.10, linux-5.15, linux-6.6)
+
+| 节点配置       | 解释说明                                                 |
+| -------------- | -------------------------------------------------------- |
+| pins           | 模块需要使用到的引脚组定义。                             |
+| function       | 模块引脚组复用名称。                                     |
+| drive-strength | 模块引脚驱动力，可选值为 10,20,30,40，默认配置为20即可。 |
+| bias-disable   | 关闭上下拉（默认选择该项）。                             |
+| bias-pull-up   | 支持上拉（默认关闭）。                                   |
+| bias-pull-down | 支持下拉（默认关闭）。                                   |
+
+> 以 I2S0 接口连接外部单颗 CODEC AC107为例。
+
+**I2S 引脚**
+
+```
+daudio0_pins_a: daudio0@0 {
+	/* MCLK, BCLK, FSYNC, DIN[0] */
+	pins = "PB4", "PB5", "PB6", "PB8";
+	function = "i2s0";
+	drive-strength = <20>;
+	bias-disable;
+};
+
+daudio0_pins_b: daudio0_sleep@0 {
+	pins = "PB4", "PB5", "PB6", "PB8";
+	function = "io_disabled";
+	drive-strength = <20>;
+	bias-disable;
+};
+
+&daudio0_plat {
+	pinctrl-names	= "default","sleep";
+	pinctrl-0		= <&daudio0_pins_a>;
+	pinctrl-1		= <&daudio0_pins_b>;
+};
+```
+
+使用 I2S0 连接，需要 MCLK，无需播放功能，使用单线，为 DIN[0]。
+
+daudio0_pins_a: 将 "PB4", "PB5", "PB6", "PB8" 引脚复用为 i2s0，驱动能力为20；
+
+daudio0_pins_b: 将 "PB4", "PB5", "PB6", "PB8" 引脚关闭。
+
+**控制引脚**
+
+```
+twi1_pins_a: twi1@0 {
+	/* SCK, SDA */
+	pins = "PH2", "PH3";
+	function = "twi1";
+	drive-strength = <10>;
+};
+
+twi1_pins_b: twi1@1 {
+	pins = "PH2", "PH3";
+	function = "io_disabled";
+};
+
+&twi1 {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&twi1_pins_a>;
+	pinctrl-1 = <&twi1_pins_b>;
+}
+```
+
+使用 twi1 连接，TWI-SCK 对应引脚 PH2，TWI-SDA 对应引脚 PH3。
+
+twi1_pins_a: 将 "PH2", "PH3" 引脚复用为 twi1，驱动能力为10；
+
+twi1_pins_b: 将 "PH2", "PH3" 引脚关闭。
+
+
+(配置 CODEC 驱动)=
+#### 配置 CODEC 驱动
+
+> 以 AC107 控制接口为 twi1 为例。
+
+```
+&twi1 {
+	clock-frequency = <400000>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&twi1_pins_a>;
+	pinctrl-1 = <&twi1_pins_b>;
+	status = "okay";
+	ac107: ac107@36 {
+		#sound-dai-cells	= <0>;
+		compatible			= "allwinner,sunxi-ac107";
+		reg					= <0x36>;
+		pllclk-src			= "MCLK";
+		sysclk-src			= "MCLK";
+		pcm-bit-first		= "MSB";
+		frame-sync-width	= <1>;
+		rx-chmap			= <0xaaaa>;
+		ch1-dig-vol			= <160>;
+		ch2-dig-vol			= <160>;
+		ch1-pga-gain		= <31>;
+		ch2-pga-gain		= <31>;
+		status				= "okay";
+	};
+};
+```
+
+因为 AC107 驱动是当作 TWI 设备注册，因此需要在 TWI1 节点下添加 ac107 子节点，同时需将 TWI1 和 AC107 节点的 status 属性均设置为 "okay"。
+
+其中 AC107 节点的各个属性值则依据 TWI 地址、驱动源码特性等按需配置，和 CODEC 原厂获取相关配置使用说明即可。
+
+
+(配置 I2S 驱动)=
+#### 配置 I2S 驱动
+
+> 以 AC107 I2S 接口为 I2S0 为例。
+
+**I2S 设备节点属性说明**
+
+Table: I2S/PCM 模块板级配置项
+
+| 配置项名称         | 配置值范围                | 配置项说明                    |
+| ------------------ | ------------------------- | ----------------------------- |
+| status             | "okay", "disabled"        | 使能或关闭该节点驱动          |
+| tdm-num            | 0~1                       | 指定I2S序号，                 |
+|                    |                           | 需和daudio(n)_plat的(n)对应。 |
+| tx-pin             | 0~3                       | 指定I2S所使用的DOUT引脚序号   |
+| rx-pin             | 0~3                       | 指定I2S所使用的DIN引脚序号    |
+| tx-hub-en          | 注释为false, 反之为ture   | 选择是否注册txhub控件         |
+| rx-sync-en         | 注释为false, 反之为ture   | 选择是否注册rxsync控件        |
+| format             | "i2s","right_j","left_j", | 选择tdm协议格式               |
+|                    | "dsp_a","dsp_b"           |                               |
+| frame-master       | cpu子节点，codec子节点    | 选择LRCK信号主模式            |
+| bitclock-master    | cpu子节点，codec子节点    | 选择BCLK信号主模式            |
+| frame-inversion    | 注释为false, 反之为ture   | LRCK信号是否翻转              |
+| bitclock-inversion | 注释为false, 反之为ture   | BCLK信号是否翻转              |
+| slot-num           | 1~16                      | slot数量（可简单理解为        |
+|                    |                           | 支持最大通道数）              |
+| slot-width         | 8, 16, 24, 32             | 单个slot宽度（可简单理解为    |
+|                    |                           | 支持最大数据精度）            |
+| mclk-fp            | 注释为false, 反之为ture   | ture: mclk以固定频段输出      |
+|                    |                           | false: mclk以采样率倍数输出   |
+| mclk-fs            | u32                       | 固定频段：mclk =              |
+|                    |                           | mclk-fs * 12.288M or 11.2896M |
+|                    |                           | 采样率倍数：mclk =            |
+|                    |                           | mclk-fs * pcm rate            |
+
+**配置 I2S 驱动配置示例**
+
+```
+&daudio0_plat {
+	tdm-num		= <0>;						/* I2S 接口为 0 */
+	tx-pin		= <0>;						/* 使用 DOUT[0] */
+	rx-pin		= <0>;						/* 使用 DIN[0] */
+	pinctrl-used;
+	pinctrl-names	= "default","sleep";	/* 工作时引脚状态为 pinctrl-0 */
+	pinctrl-0		= <&daudio0_pins_a>;	/* 工作时 I2S 引脚复用 */
+	pinctrl-1		= <&daudio0_pins_b>;	/* 不工作时 I2S 引脚复用 */
+	status = "okay";						/* 使能该节点驱动 */
+};
+
+&daudio0_mach {
+	soundcard-mach,format			= "i2s";	/* I2S 接口格式为 "i2s" */
+	soundcard-mach,frame-master		= <&daudio0_cpu>;	/* FSYNC 由 CPU 做主 */
+	soundcard-mach,bitclock-master	= <&daudio0_cpu>;	/* BCLK 由 CPU 做主 */
+	/* soundcard-mach,frame-inversion; */		/* FSYNC 信号不翻转 */
+	/* soundcard-mach,bitclock-inversion; */	/* BCLK 信号不翻转 */
+	soundcard-mach,slot-num			= <2>;		/* slot 个数为 2 */
+	soundcard-mach,slot-width		= <32>;		/* slot 宽度为 32 */
+	status = "okay";							/* 使能该节点驱动 */
+	daudio0_cpu: soundcard-mach,cpu {
+		sound-dai = <&daudio0_plat>;		/* I2S CPU 端驱动为 daudio0_plat */
+		soundcard-mach,pll-fs	= <1>;		/* CPU 端驱动父时钟频率系数，无需关注 */
+		soundcard-mach,mclk-fp;				/* CPU 端 MCLK 频率为固定频点 */
+		soundcard-mach,mclk-fs	= <1>;		/* CPU 端 MCLK 频率为
+											   mclk-fs * 12.288M or 11.2896M */
+	};
+	daudio0_codec: soundcard-mach,codec {
+		sound-dai = <&ac107>;				/* I2S CODEC 端驱动为 ac107 */
+	};
+};
+```
+
+daudio0_plat 节点: CPU 端 I2S0 的设置，按需设置 I2S 引脚。
+
+daudio0_mach 节点: 根据 CODEC 端所需的协议格式，将 CPU 端 I2S 接口协议格式设置为一致，并引用 CPU 端和 CODEC 端的驱动，将其进行绑定。
+
+
+(配置 menuconfig)=
+### 配置 menuconfig
+
+**I2S 驱动 menuconfig 配置**
+
+Linux-5.4 之前(包含 Linux-5.4)的版本。
+
+```
+Device Drivers  --->
+	<*> Sound card support  --->
+		<*> Advanced Linux Sound Architecture  --->
+			<*> ALSA for SoC audio support  --->
+				Allwinner SoC Audio support V2  --->
+					<M> Allwinner DAUDIO support
+					<M> Allwinner Function Components
+					<M>   Components Rx Sync
+					<M>   Components Debug
+```
+
+Linux-5.4 之后的版本。
+
+```
+Allwinner BSP  --->
+	Device Drivers  --->
+		SOUND Drivers  --->
+			Platform drivers  --->
+				<M> Allwinner DAUDIO Support
+				<M> Allwinner Function Components
+				<M>   Components Rx Sync
+				<M>   Components Debug
+```
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+**CODEC 驱动 menuconfig 配置**
+
+按照 CODEC 添加编译方式进行相应配置即可。
+
+
+(声卡确认)=
+### 声卡确认
+
+上述步骤完成后，即可编译生成固件，等待系统启动后查看是否生成对应声卡。
+
+查看声卡命令。
+
+```bash
+cat /proc/asound/cards
+```
+
+如果没有对应声卡，根据 log 查看 [FAQ](#FAQ) 章节。
+
+::: note
+
+若 menuconfig 配置为（M），则系统启动后按顺序加载 ko，再查看是否生成声卡。
+
+:::
+
+
+(挂载 CODEC 测试验证)=
+## 挂载 CODEC 测试验证
+
+> 适用于声卡创建成功的情况。
+
+
+(软件测试验证)=
+### 软件测试验证
+
+使用 tinyalsa 工具进行播放或录音测试，如挂载 AC107，则使用 tinymix 工具配置相应通路，再用 tinycap 工具进行录音，并查看录音结果是否正确。
+
+
+(硬件测试验证)=
+### 硬件测试验证
+
+> 适用于外部引脚连接 CODEC 场景。
+
+在播放或录音的过程中，使用示波器查看 I2S 相关引脚 {MCLK, BCLK, FSYNC, DIN[0-3], DOUT[0-3]} 波形是否正确，波形频率、幅度以及各信号之间的关系可查看附录中的 [I2S格式协议图](#I2S格式协议图) 章节。
+
+MCLK 频率验证：根据 MCLK 频率配置，需和所配置一致，否则为验证失败；
+
+BCLK 频率验证：BCLK 频率 = slot * slot_width * fs，若不一致，则验证失败；
+
+LRCK 频率验证：LRCK 频率 = fs，若不一致，则验证失败；
+
+DIN 和 DOUT 波形：与所录或所播音频数据相关，无固定频率，有声音情况下应有波形跳变。
+
+::: note
+
+上述中 fs 表示播放或录音时所使用的采样率，如 44.1kHz，48KHz 等。
+
+:::
+
+
+(FAQ)=
+## FAQ
+
+
+(无任何相关log打印)=
+### 无任何相关log打印
+
+**解决方法**
+
+1. 是否有加载模块；
+2. 是否有正确编译音频相关驱动；
+3. 设备树是否将相关节点的 status 属性设置未 "okay"；
+4. 音频驱动依赖模块是否已成功加载（如 dma 驱动等）。
+
+
+(引脚冲突)=
+### 引脚冲突
+
+**关键 log 示例**
+
+```
+pinctrl: pin PA0 already requested by 5002000.twi; cannot claim for 5002c00.twi
+pinctrl: pin-0 (5002c00.twi) status -22
+pinctrl: could not request pin 0 (PA0) from group PA0  on device 300b000.pinctrl
+```
+
+**解决方法**
+
+将其它模块的冲突引脚注释。
+
+
+(TWI 通信失败)=
+### TWI 通信失败
+
+**关键 log 示例**
+
+```
+sunxi-i2c sunxi-i2c1: SLA+W has been transmitted; ACK not received
+sunxi-i2c sunxi-i2c1: engine mode: I2C BUS error state is 0x20
+sunxi-i2c sunxi-i2c1: engine-mode: xfer failed(dev addr:0x36)
+```
+
+**解决方法**
+
+1. 外部 codec 是否正常供电；
+2. twi信号是否有上拉；
+3. twi地址是否正确配置。
+
+
+(录音数据为 0 数据)=
+### 录音数据为 0 数据
+
+**解决方法**
+
+1. 是否正确焊接录音器件，且正常供电；
+2. 是否开启 CODEC 调试模式；
+3. I2S 数据线是否正确配置。
+
+
+(播放或录音速度异常)=
+### 播放或录音速度异常
+
+**解决方法**
+
+确认 I2S 模块父时钟是否不准确。
+
+
+(播放无声音)=
+### 播放无声音
+
+**解决方法**
+
+1. 是否正确接播放设备，且正常供电；
+2. I2S 数据线是否正确配置。
+
+
+(附录)=
+## 附录
+
+
+(I2S格式协议图)=
+### I2S 格式协议图(普通模式)
+
+![I2S 标准格式](figures/I2S_Justified.png)
+
+![I2S 左对齐格式](figures/I2S_Left_Justified.png)
+
+![I2S 右对齐格式](figures/I2S_Right_Justified.png)
+
+![I2S DSP_A/PCM LATE1 格式](figures/PCM_LATE_1_MODE.png)
+
+![I2S DSP_A/PCM LATE1 长帧格式](figures/PCM_LATE_1_MODE-longFS.png)
+
+![I2S DSP_B/PCM EARLY 格式](figures/PCM_EARLY_MODE.png)
+
+![I2S DSP_B/PCM EARLY 长帧格式](figures/PCM_EARLY_MODE-longFS.png)
+
+![I2S PCM LATE2 格式](figures/PCM_LATE_2_MODE.png)
+
+![I2S DSP_A/PCM LATE2 长帧格式](figures/PCM_LATE_2_MODE-longFS.png)
+
+![I2S PCM LATE3 格式](figures/PCM_LATE_3_MODE.png)
+
+![I2S DSP_A/PCM LATE3 长帧格式](figures/PCM_LATE_3_MODE-longFS.png)
+
+
+(I2S 格式协议图(TDM模式))=
+### I2S 格式协议图(TDM模式)
+
+![I2S 标准格式-TDM模式](figures/I2S_Justified-TDM.png)
+
+![I2S 左对齐格式-TDM模式](figures/I2S_Left_Justified-TDM.png)
+
+![I2S 右对齐格式-TDM模式](figures/I2S_Right_Justified-TDM.png)
+
+![I2S DSP_A/PCM LATE1-TDM 格式](figures/PCM_LATE_1_MODE-TDM.png)
+
+![I2S DSP_A/PCM LATE1-TDM 长帧格式](figures/PCM_LATE_1_MODE-longFS-TDM.png)
+
+![I2S DSP_B/PCM EARLY-TDM 格式](figures/PCM_EARLY_MODE-TDM.png)
+
+![I2S DSP_B/PCM EARLY-TDM 长帧格式](figures/PCM_EARLY_MODE-longFS-TDM.png)
+
+![I2S PCM LATE2-TDM 格式](figures/PCM_LATE_2_MODE-TDM.png)
+
+![I2S DSP_A/PCM LATE2-TDM 长帧格式](figures/PCM_LATE_2_MODE-longFS-TDM.png)
+
+![I2S PCM LATE3-TDM 格式](figures/PCM_LATE_3_MODE-TDM.png)
+
+![I2S DSP_A/PCM LATE3-TDM 长帧格式](figures/PCM_LATE_3_MODE-longFS-TDM.png)

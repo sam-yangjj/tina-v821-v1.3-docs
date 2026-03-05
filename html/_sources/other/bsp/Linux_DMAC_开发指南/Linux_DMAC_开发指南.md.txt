@@ -1,0 +1,692 @@
+---
+title: Linux DMAC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.07.28
+  author: AWA0270
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2022.08.03
+  author: AWA0270
+  desc: |
+        修改错误配合以及错误描述
+- ver: 1.2
+  date: 2022.11.07
+  author: AWA0190
+  desc: |
+        添加适用范围
+- ver: 1.3
+  date: 2022.12.07
+  author: AWA0190
+  desc: |
+        根据评审意见修改（修改dtsi配置等）
+- ver: 1.4
+  date: 2023.02.15
+  author: AWA0190
+  desc: |
+        添加DMA控制器等介绍
+- ver: 1.5
+  date: 2023.03.16
+  author: AWA0190
+  desc: |
+        修改2.4章节英文字体格式
+- ver: 1.6
+  date: 2023.04.23
+  author: AWA0190
+  desc: |
+        修改1.2.2章节文字描述
+- ver: 1.7
+  date: 2023.04.28
+  author: AWA0190
+  desc: |
+        1.8.3章节添加多核公用dma控制器时注意事项
+- ver: 1.8
+  date: 2024.03.13
+  author: XAA0228
+  desc: |
+        优化2.5章节config配置和dts配置指导
+- ver: 1.9
+  date: 2024.07.24
+  author: XAA0250
+  desc: |
+        新增NDMA配置方法及说明.
+- ver: 1.10
+  date: 2024.10.22
+  author: XAA0249
+  desc: |
+        1.修复部分图片不能显示的问题和标题问题
+- ver: 1.11
+  date: 2025.2.25
+  author: XAA0249
+  desc: |
+        1.补充部分细节描述
+---
+
+# Linux_DMAC_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+介绍`DMA Engine`  模块及其接口使用方法：
+
+1. `dma driver framework`
+2. `API`介绍
+3. 使用范例及注意事项
+
+
+(适用范围)=
+### 适用范围
+Table:适用内核驱动列表
+
+| IP         | 驱动文件                       |
+| ---------- | ------------------------------ |
+| DMA(SGDMA) | {SDK}/bsp/drivers/dma/sunxi-dma.c  |
+| NDMA       | {SDK}/bsp/drivers/dma/sunxi-ndma.c |
+
+**注意**：若外发SDK中使用BSP独立驱动，均与对应的SDK内核版本相适用，不局限域上述已列的内核版本。
+
+
+(相关人员)=
+### 相关人员
+
+* `DMA`模块使用者
+* 驱动模块负责人
+
+
+(`DMA Engine`框架)=
+## `DMA Engine`框架
+
+
+(基本概述)=
+### 基本概述
+
+
+(DMA控制器)=
+#### DMA控制器
+DMA控制器主要实现传输将数据从一个地址空间复制到另一个地址空间，提供在外设和存储器之间或者存储器和存储器之间的高速数据传输。
+当CPU初始化这个传输动作，传输动作本身是由DMA控制器来实现和完成的。
+DMA传输方式无需CPU直接控制传输，也没有中断处理方式那样保留现场和恢复现场过程，通过硬件为RAM和IO设备开辟一条直接传输数据的通道，使得CPU的效率大大提高。
+控制器提供了多个通道，每个通道都支持外设和MEM的DMA请求。
+
+
+(DMA Engine)=
+#### DMA Engine
+`DMA Engine`是`Linux`内核`DMA`驱动框架，针对`DMA`驱动的混乱局面内核社区提出了一个全新的框架驱动，目标在统一`DMA API`让各个模块使用`DMA`时不用关心硬件细节，同时提高代码复用性，降低CPU负载。
+
+
+(术语约定)=
+#### 术语约定
+
+Table: `DMA`模块相关术语介绍
+
+| 术语    | 解释说明                            |
+| ------- | ----------------------------------- |
+| SUNXI   | Allwinner一系列SOC硬件平台          |
+| DMA     | Direct Memory Access(直接内存存取)  |
+| Channel | DMA通道                             |
+| Slave   | 从通道，一般指设备通道              |
+| Master  | 主通道，一般指内存                  |
+
+
+(功能简介)=
+#### 功能简介
+
+`DMA Engine`向使用者提供统一的接口，不同的模式下使用不同的`DMA`接口，降低使用者过多对硬件接口的关注。
+
+
+(基本结构)=
+### 基本结构
+
+DMA基本框架结构如下：module为实际使用DMA的模块； dma drivers为DMA底层驱动；dmaengine为DMA内核框架；hardware为DMA硬件；
+
+![DMA Engine框架图](./figures/1.jpg)
+
+
+
+(源码结构)=
+### 源码结构
+
+```c
+${SDK}
+    ├─bsp/drivers/dma
+                   ├── Kconfig
+                   ├── Makefile
+                   └── sunxi-dma.c
+```
+
+(可编程数据宽度)=
+### 可编程数据宽度
+DMA控制器的通道可支持以不同数据宽度为单位进行一次搬运：1Byte，2Byte, 4Byte，8Byte；
+通过在如下数据结构体中xx_width参数进行设置，可传输给DMA控制器，进行不同数据宽度的搬运。
+DMA控制器的通道可支持配置一次搬运的数据长度（以位宽为基础成倍数）：1，4，8；
+通过在如下数据结构体中xx_max_burst参数进行设置，可传输给DMA控制器，进行一次搬运数据长度的配置。
+通常情况下需要设置width×burst与设备端fifo trigger level成倍数关系。
+若trigger level设置为24，则width×burst需被24整除（如12）或等于24。
+
+```c
+      struct dma_slave_config {
+          enum dma_transfer_direction direction;
+          dma_addr_t src_addr;
+          dma_addr_t dst_addr;
+          enum dma_slave_buswidth src_addr_width;
+          enum dma_slave_buswidth dst_addr_width;
+          u32 src_maxburst;
+          u32 dst_maxburst;
+          bool device_fc;
+          unsigned int slave_id;
+      };
+
+src_addr_width:     源数据宽度，byte整数倍，取值1，2，4，8;在代码中对应DMA_SLAVE_BUSWIDTH_1_BYTE~DMA_SLAVE_BUSWIDTH_8_BYTE
+
+dst_addr_width:     目的数据宽度，取值同上
+
+src_max_burst:     源突发长度，取值1，4，8
+
+dst_max_burst:     目的突发长度，取值同上
+
+```
+
+
+
+(模块配置)=
+### 模块配置
+
+
+(kernel menuconfig配置)=
+#### kernel menuconfig配置
+
+1.  若板型支持系统DMA，需要确保如下配置打开，方可正常使用系统DMA：
+
+```shell
+CONFIG_AW_DMA=y
+```
+
+2. 若板型支持系统NDMA，需要确保如下配置打开，方可正常使用系统DMA：
+
+```shell
+CONFIG_AW_NDMA=y
+```
+
+**说明**：客户可根据实际需求，配置成build-in或者配置成ko均可；但是Allwinner SDK默认均已打开系统DMA配置，客户无需重复配置。
+
+
+(`device tree`源码结构和路径)=
+#### `device tree`源码结构和路径
+
+ 设备树文件的配置是该`SoC`所有方案的通用配置，例如`linux-5.10`设备树配置目录：`$SDK/bsp/configs/linux-5.10/${chip}.dtsi`。
+
+`linux5.10 device tree`的源码结构关系如下：
+
+```c
+board.dts
+  |--------${chip}.dtsi
+```
+
+
+(`device tree`对`DMA`控制器的通用配置)=
+#### `device tree`对`DMA`控制器的通用配置
+
+在`sun*.dtsi`文件中，配置了该`SoC`的`DMA`控制器的通用配置信息，一般不建议修改，由dma驱动维护者维护。
+
+1.  `compatible = "allwinner,dma-v100";`
+
+**无需更改配置项**：此配置表示该SOC支持系统DMA的哪个版本驱动，客户无需更改；
+
+2.  `reg = <0x0 0x03002000 0x0 0x1000>;`
+
+**无需更改配置项**：此配置表示该SOC系统DMA寄存器基地址和范围，客户无需更改，用于使用`sunxi_dump`调试时参考；
+
+3.  `dma-channels = <8>;`
+
+**可选更改配置项**：此配置表示该SOC系统DMA支持的DMA通道数，客户视情况更改，但是Allwinner SDK已配置正常，一般无需更改；
+
+:::note
+
+  当使用场景存在多核复用同一`DMA`控制器的情况时，若DMA通道总数为16，则一般Linux端通道数仅配置为8；另外8个通道在其他系统进行使用；
+  此时上述配置中dma通道配置如下设置：
+  dma-channels = <8>;
+
+:::
+
+4.  `dma-requests = <52>;`
+
+**无需更改配置项**：此配置表示该SOC系统DMA支持的最大DMA DRQ号，客户无需更改；
+
+
+
+**说明**：其他配置项均为常规参数配置，我们默认已配置正常，上述几项参数均为客户需要知晓的配置，若还有其他配置需要客户关注，会像上述参数一样针对性说明，并及时更新本文档。
+
+
+
+(`device tree`对`DMA`申请者的配置)=
+#### `device tree`对`DMA`申请者的配置
+
+在`sun*.dtsi`文件中，配置了`SoC DMA`控制器的申请者信息，以spi0驱动为例：
+
+```c
+spi0: spi@5010000 {
+    ......
+    dmas = <&dma 22>, <&dma 22>;           //dma 通道号，参考dma spec，注意"&dma"部分需要根据模块所用dma控制器实际情况填写，常用"&dma"控制器或"&dma1"控制器
+    dma-names = "tx", "rx";                //dma 通道名字,与驱动对应
+    ......
+};
+```
+
+
+(模式)=
+### 模式
+
+
+(内存拷贝)=
+#### 内存拷贝
+
+纯粹的内存拷贝，即从指定的源地址拷贝到指定的目的地址。传输完毕会发生一个中断，并调用回调函数。
+
+![DMA Engine 内存拷贝示意图](./figures/2.jpg)
+
+
+(散列表)=
+#### 散列表
+
+散列模式是把不连续的内存块直接传输到指定的目的地址。当传输完毕会发生一个中断，并调用回调函数。
+
+![DMA Engine 散列拷贝示意图(slave与master)](./figures/3.jpg)
+
+上述的散列拷贝操作是针对于`Slave`设备而言的，它支持的是`Slave`与`Master`之间的拷贝，还有另一散列拷贝是专门对内存进行操作的，即`Master`与`Master`之间进行操作，具体形式图如下。
+
+![DMA Engine 散列拷贝示意图(master与master)](./figures/4.jpg)
+
+
+(循环缓存)=
+#### 循环缓存
+
+循环模式就是把一块`Ring buffer`切成若干片，周而复始的传输，每传完一个片会发生一个中断，同时调用回调函数。
+
+![DMA Engine 循环拷贝示意图](./figures/5.jpg)
+注：NDMA不支持循环缓存模式（cyclic）
+
+
+(模块接口说明)=
+### 模块接口说明
+
+
+(`dma_request_chan`)=
+#### `dma_request_chan`
+
+* 原型：```struct dma_chan *dma_request_chan(struct device *dev, const char *name)```
+* 作用：申请一个可用通道，返回dma通道操作句柄。
+* 参数：
+	- `dev`:指向dma申请者的指针。
+	- `name`:通道名字，与设备树的`dma-names`对应。
+* 返回：
+	- 成功，返回`DMA`通道操作句柄。
+	- 失败，返回`NULL`。
+
+
+(`dma_release_channel `)=
+#### `dma_release_channel `
+
+* 原型：```void dma_release_channel(struct dma_chan *chan) ```
+* 作用：释放指定的`DMA`通道。
+* 参数：
+	- `chan`:指向要释放的`DMA`通道句柄。
+* 返回：
+	- 无返回值
+
+
+(`dmaengine_slave_config`)=
+#### `dmaengine_slave_config`
+
+* 原型：``` int dmaengine_slave_config(struct dma_chan *chan, struct dma_slave_config *config)```
+* 作用：散列模式下，配置`DMA`通道的`slave`信息。
+* 参数：
+	- `chan`:指向要操作的`DMA`通道句柄。
+	- `config`:`DMA`通道`slave`的参数。
+* 返回：
+	- 成功，返回0。
+	- 失败，返回错误码。
+
+:::note
+
+  `dma_slave_config`结构说明如下：
+
+:::
+
+```c
+      struct dma_slave_config {
+          enum dma_transfer_direction direction;
+          dma_addr_t src_addr;
+          dma_addr_t dst_addr;
+          enum dma_slave_buswidth src_addr_width;
+          enum dma_slave_buswidth dst_addr_width;
+          u32 src_maxburst;
+          u32 dst_maxburst;
+          bool device_fc;
+          unsigned int slave_id;
+      };
+
+direction:     传输方向，取值MEM_TO_DEV DEV_TO_MEM
+
+src_addr:     源地址，必须是物理地址
+
+dst_addr:     目的地址，必须是物理地址
+
+src_addr_width:     源数据宽度，对应byte整数倍，取值1，2，4，8;在代码中对应DMA_SLAVE_BUSWIDTH_1_BYTE~DMA_SLAVE_BUSWIDTH_8_BYTE
+
+dst_addr_width:     目的数据宽度，取值同上
+
+src_max_burst:     源突发长度，取值1，4，8
+
+dst_max_burst:     目的突发长度，取值同上
+
+slave_id: 从通道id号，此处用作DRQ的设置，具体取值参照dma datasheet中典型应用章节drq表使用。
+```
+
+
+(`dmaengine_prep_dma_cyclic`)=
+#### `dmaengine_prep_dma_cyclic`
+* 函数原型： ```struct dma_async_tx_descriptor *dmaengine_prep_dma_cyclic(struct dma_chan *chan, dma_addr_t buf_addr, size_t buf_len, size_t period_len, enum dma_transfer_direction direction, unsigned long flags)```
+
+* 作用：循环模式下，配置通道描述符信息
+
+* 参数：
+	- `chan`:指向要操作的`DMA`通道句柄。
+	- `buf_addr`:本次传输ring buff地址。
+	- `buf_len` : 本次传输的ring buff长度
+	- `period_len` : 本次传输每包数据的长度
+	- `direction` ：取值MEM_TO_DEV DEV_TO_MEM
+	- `flags`: 用于控制本次传输操作，具体详见dmaengine.h中dma_ctrl_flags
+* 返回：
+	- 成功，返回结构体指针。
+	- 失败，返回NULL。
+
+:::note
+
+  传输描述符介绍：
+
+:::
+
+```c
+　　struct dma_async_tx_descriptor {
+　　    dma_cookie_t cookie;
+　　    enum dma_ctrl_flags flags; /* not a 'long' to pack with cookie */
+　　    dma_addr_t phys;
+　　    struct dma_chan *chan;
+　　    dma_cookie_t (*tx_submit)(struct dma_async_tx_descriptor *tx);
+　　    dma_async_tx_callback callback;
+　　    void *callback_param;
+　　};
+
+cookie：        本次传输的cookie，在此通道上唯一
+
+tx_submit：      本次传输的提交执行函数
+
+callback：       传输完成后的回调函数
+
+callback_param： 回调函数的参数
+```
+
+
+(`dmaengine_submit`)=
+#### `dmaengine_submit`
+
+* 原型：``` dma_cookie_t dmaengine_submit(struct dma_async_tx_descriptor *desc)```
+* 作用：提交已经做好准备的传输。
+* 参数：
+	- `desc`:指向要提交的传输描述符。
+* 返回：
+	- 成功，返回一个大于0的`cookie`。
+	- 失败，返回错误码。
+
+
+(`dma_async_issue_pending`)=
+#### `dma_async_issue_pending`
+
+* 原型：```void dma_async_issue_pending(struct dma_chan *chan) ```
+* 作用：启动通道传输。
+* 参数：
+	- `chan`:指向要使用的通道。
+* 返回：
+	- 无返回值。
+
+
+
+(`dmaengine_terminate_all`)=
+#### `dmaengine_terminate_all`
+
+* 原型：``` int dmaengine_terminate_all(struct dma_chan *chan)```
+* 作用：停止通道上的所有传输。
+* 参数：
+	- `chan`:指向要终止的通道。
+* 返回：
+	- 成功，返回0。
+	- 失败，返回错误码。
+
+:::warning
+此功能会丢弃未开始的传输。
+:::
+
+
+(`dmaengine_pause`)=
+#### `dmaengine_pause`
+
+* 原型：```int dmaengine_pause(struct dma_chan *chan)```
+* 作用：暂停某通道的传输。
+* 参数：
+	- `chan`:指向要暂停传输的通道
+* 返回：
+	- 成功，返回0。
+	- 失败，返回错误码。
+
+
+(`dmaengine_resume`)=
+#### `dmaengine_resume`
+
+* 原型：```int dmaengine_resume(struct dma_chan *chan)```
+* 作用：恢复某通道的传输。
+* 参数：
+	- chan:指向要恢复传输的通道。
+* 返回：
+	- 成功，返回0。
+	- 失败，返回错误码。
+
+
+(`dmaengine_tx_status`)=
+#### `dmaengine_tx_status`
+
+* 原型：```enum dma_status dmaengine_tx_status(struct dma_chan *chan, dma_cookie_t cookie, struct dma_tx_state *state)```
+* 作用：查询某次提交的状态。
+* 参数：
+	- `chan`:指向要查询传输状态的通道。
+	- `cookie`:`dmaengine_submit`接口返回的`id`。
+	- `state`:用于获取状态的变量地址。
+* 返回：
+	- `DMA_SUCCESS`，表示传输成功完成。
+	- `DMA_IN_PROGRESS`，表示提交尚未处理或处理中。
+	- `DMA_PAUSE`，表示传输已经暂停。
+	- `DMA_ERROR`，表示传输失败。
+
+
+(`DMA Engine`使用流程)=
+## `DMA Engine`使用流程
+
+本章节主要是讲解`DMA Engine`的使用流程，以及注意事项
+
+
+(基本流程)=
+### 基本流程
+
+![DMA Engine 使用流程](./figures/6.jpg)
+
+其中：Callback Func 在本包（循环模式）/笔（散列模式）数据输出完成时，在dma中断中会调用使用dma模块注册的callback函数，此时模块需根据业务需求在callback函数中处理。
+
+
+(注意事项)=
+### 注意事项
+
+* 回调函数里不允许休眠，以及调度
+* 回调函数时间不宜过长
+* `Pending`并不是立即传输而是等待软中断的到来，`cyclic`模式除外
+
+
+(使用范例)=
+## 使用范例
+
+```c
+　　struct dma_chan *chan;
+　　dma_cap_mask_t mask;
+　　dma_cookie_t cookie;
+　　struct dma_slave_config config;
+　　struct dma_tx_state state;
+　　struct dma_async_tx_descriptor *tx = NULL;
+　　void *src_buf;
+　　dma_addr_t src_dma;
+
+    dma_cap_zero(mask);
+    dma_cap_set(DMA_SLAVE, mask);
+    dma_cap_set(DMA_CYCLIC, mask);
+
+    /* 申请一个可用通道 */
+    chan = dma_request_channel(dt->mask, NULL, NULL);
+    if (!chan){
+        return -EINVAL;
+    }
+
+　　src_buf = kmalloc(1024*4, GFP_KERNEL);
+　　if (!src_buf) {
+　　    dma_release_channel(chan);
+　　    return -EINVAL;
+　　}
+
+　　/* 映射地址用DMA访问 */
+　　src_dma = dma_map_single(NULL, src_buf, 1024*4, DMA_TO_DEVICE);
+
+    config.direction = DMA_MEM_TO_DEV;
+    config.src_addr = src_dma;
+    config.dst_addr = 0x01c;
+    config.src_addr_width = DMA_SLAVE_BUSWIDTH_2_BYTES;
+    config.dst_addr_width = DMA_SLAVE_BUSWIDTH_2_BYTES;
+    config.src_maxburst = 1;
+    config.dst_maxburst = 1;
+    config.slave_id = sunxi_slave_id(DRQDST_AUDIO_CODEC, DRQSRC_SDRAM);
+
+    dmaengine_slave_config(chan, &config);
+
+　　tx = dmaengine_pre_dma_cyclic(chan, scr_dma, 1024*4, 1024, DMA_MEM_TO_DEV,
+　　                   DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
+
+　　/* 设置回调函数 */
+　　tx->callback = dma_callback;
+　　tx->callback = NULL;
+
+　　/* 提交及启动传输 */
+　　cookie = dmaengine_submit(tx);
+　　dma_async_issue_pending(chan);
+```
+
+
+(常见问题调试方法)=
+## 常见问题调试方法
+
+
+(利用sunxi_dump读写相应寄存器)=
+### 利用sunxi_dump读写相应寄存器
+
+```c
+cd /sys/class/sunxi_dump/
+1.查看一个寄存器
+  echo 0x03002000 > dump ;cat dump
+
+结果如下：
+cupid-p1:/sys/class/sunxi_dump # echo 0x03002000 > dump ;cat dump
+0x00000022
+
+2.写值到寄存器上
+  echo 0x03002000 0x1 > write ;cat write
+
+3.查看一片连续寄存器
+  echo 0x03002000,0x03002fff > dump;cat dump
+
+结果如下：
+cupid-p1:/sys/class/sunxi_dump # echo 0x03002000,0x03002fff > dump;cat dump
+
+0x0000000003002000: 0x00000022 0x00000000 0x00000000 0x00000000
+0x0000000003002010: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002020: 0x000000ff 0x00000000 0x00000007 0x00000000
+0x0000000003002030: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002040: 0x00030000 0x00000000 0x00000000 0x00000000
+0x0000000003002050: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002060: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002070: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002080: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002090: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020a0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020e0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030020f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002100: 0x00000000 0x00000000 0xfc0000e0 0x83460240
+0x0000000003002110: 0xfc106500 0x05096020 0x00000b80 0x00010008
+0x0000000003002120: 0x00000000 0x00000000 0x0000000c 0xfc0000c0
+0x0000000003002130: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002140: 0x00000000 0x00000000 0xfc0001e0 0x83430240
+0x0000000003002150: 0xfc506200 0x05097030 0x00000e80 0x00010008
+0x0000000003002160: 0x00000000 0x00000000 0x0000000c 0xfc0001c0
+0x0000000003002170: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002180: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002190: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021a0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030021b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030021e0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030021f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002200: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002210: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002220: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002230: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002240: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002250: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002260: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002270: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002280: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002290: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022a0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030022b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030022e0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030022f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002300: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002310: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002320: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002330: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002340: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002350: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002360: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000003002370: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002380: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003002390: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023a0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x00000000030023b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030023e0: 0x00000000 0x00000001 0x00000000 0x00000000
+```
+
+通过上述步骤，可以查看每个DMA通道寄存器的数据，即对照寄存器手册，检查通道是否使能、源地址、目的地址、搬运剩余数据量等等，例：
+
+(1) 通过偏移地址0x100，即上述的0x03002100寄存器，可以确认当前通道的使能位为0；
+
+(2) 通过偏移地址0x110，即上述的0x03002110寄存器，可以确认当前DMA通道搬运数据的源地址为0xfc106500；
+
+通过上述方法，可以清楚当前DMA工作的状态是否符合预期，或者查看问题所在。

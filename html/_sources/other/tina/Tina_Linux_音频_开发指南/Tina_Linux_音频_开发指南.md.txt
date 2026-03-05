@@ -1,0 +1,2719 @@
+---
+title: Tina Linux 音频
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2019.03.07
+  author: AW0985
+  desc: |
+    初始版本。
+- ver: 1.1
+  date: 2019.06.12
+  author: AW0985
+  desc: |
+    添加对R6,R11,R16,R18,R30,R311平台的描述。
+- ver: 1.2
+  date: 2019.07.15
+  author: AW0985
+  desc: |
+    添加对R7s,R58,R332,R333,MR133,T7平台的描述。
+- ver: 1.3
+  date: 2020.05.15
+  author: AW0985
+  desc: |
+    添加对R329平台的描述。
+- ver: 1.4
+  date: 2020.05.20
+  author: AW0985
+  desc: |
+    R329平台增加双声卡配置说明。
+- ver: 1.5
+  date: 2020.06.01
+  author: AW0985
+  desc: |
+    添加对MR813, R818平台的描述。
+- ver: 1.6
+  date: 2020.06.15
+  author: AW0985
+  desc: |
+    R329增加部分dts配置描述。
+- ver: 1.7
+  date: 2020.08.04
+  author: AW0985
+  desc: |
+    调整文档格式;修改个别错误描述;增加sound procfs描述。
+- ver: 1.8
+  date: 2021.04.06
+  author: AW0985
+  desc: |
+    添加对R528平台的描述。
+- ver: 1.9
+  date: 2021.05.15
+  author: AW0985
+  desc: |
+    完善R528部分描述
+- ver: 2.0
+  date: 2021.10.18
+  author: AW0985
+  desc: |
+    R528平台添加RX_SYNC描述
+- ver: 2.1
+  date: 2021.12.03
+  author: AW1417
+  desc: |
+    R329平台修改ADC数目、spdif配置以及完善部分描述
+- ver: 2.2
+  date: 2022.03.14
+  author: AWA0099
+  desc: |
+    添加V853平台的描述
+- ver: 2.3
+  date: 2022.07.14
+  author: KPA0506
+  desc: |
+    添加F133平台的描述
+- ver: 2.4
+  date: 2022.07.15
+  author: AWA1903
+  desc: |
+    添加R853平台的描述,调整文档格式
+- ver: 2.5
+  date: 2023.01.09
+  author: AW0985
+  desc: |
+    文档重构，并适配Tina5.0。
+- ver: 2.6
+  date: 2023.02.03
+  author: AWA1987
+  desc: |
+    增加音频处理的描述
+- ver: 2.7
+  date: 2025.03.11
+  author: AWA1987
+  desc: |
+    增加调试方式和FAQ
+---
+
+# Tina_Linux_音频_开发指南
+
+
+(1 概述)=
+## 1 概述
+
+
+(1.1 编写目的)=
+### 1.1 编写目的
+
+介绍Tina平台音频模块的使用方法。
+
+
+(1.2 适用范围)=
+### 1.2 适用范围
+
+Allwinner软件平台Tina。
+
+主要涉及通用软件包及配置部分，与硬件无关。
+
+
+(1.3 相关人员)=
+### 1.3 相关人员
+
+Tina平台下进行音频模块开发的工程师。
+
+
+(1.4 相关术语)=
+### 1.4 相关术语
+
+-----------------------------------------------------------------------------------------------------
+术语                  解释说明
+-------------------   -------------------------------------------------------------------------------
+ALSA                  Advanced Linux Sound Architecture，高级Linux声音架构。
+
+DMA                   直接内存存取, 指数据不经CPU, 直接在设备和内存, 内存和内存, 设备和设备之间传输。
+
+ASoC                  ALSA System on Chip，是建立在标准ALSA驱动层上，为了更好地支持嵌入式处理器和移动设备中的音频Codec的一套软件体系。
+
+sample                样本长度，样本是记录音频数据最基本的单位，常使用16位。
+
+channel               通道数，该参数为1表示单声道，2则是立体声。
+
+frame                 帧，帧记录了一个声音单元，其长度为样本长度与通道数的乘积。
+
+rate                  采样率，每秒钟采样次数，该次数是针对帧而言。
+
+period                周期，音频设备一次处理所需要的帧数，对于音频设备的数据访问以及音频数据的存储，都是以此为单位。
+
+interleaved           交错模式，是一种音频数据的记录模式，在交错模式下，数据以连续帧的形式存放，即首先记录完帧1的左声道样本和右声道样本（假设为立体声格式），再开始帧2的记录，而在非交错模式下，首先记录的是一个周期内所有帧的左声道样本，再记录右声道样本，数据是以连续通道的方式存储。不过多数情况下，我们只需要使用交错模式就可以了。
+
+AudioCodec            芯片内置音频接口。
+
+Daudio                数字音频接口，可配置成I2S/PCM标准音频接口。
+
+DMIC                  数字麦接口。
+
+MAD                   Mic Activity Detector，语音能量检测模块。
+
+AGC                   Automatic Gain Control，自动增益控制。
+
+DRC                   Dynamic Range Control，动态范围控制。
+
+-------------------------------------------------------------------------------------------------------------
+
+
+(2 模块介绍)=
+## 2 模块介绍
+
+Linux中的音频子系统采用ALSA架构实现。ALSA目前已经成为了Linux的主流音频体系结构。在内核设备驱动层，ALSA提供了alsa-driver，同时在应用层，ALSA为我们提供了alsa-lib，应用程序只要调用alsa-lib提供的API，即可以完成对底层音频硬件的控制。
+
+
+(2.1 驱动框架)=
+### 2.1 驱动框架
+
+Tina SDK对各个平台的音频设备驱动均采用ASoC架构实现。ASoC是建立在标准alsa驱动层上，为了更好地支持嵌入式处理器和移动设备中的音频codec的一套软件体系，ASoC将音频系统分为3部分：Codec、Platform和Machine。
+
+ 1. Codec驱动
+
+    ASoC中的一个重要设计原则就是要求Codec驱动是平台无关的,它包含了一些音频的控件(Controls),音频接口,DAMP(动态音频电源管理)的定义和某些 Codec IO 功能。为了保证硬件无关性,任何特定于平台和机器的代码都要移到 Platform 和 Machine 驱动中。
+
+    所有的 Codec 驱动都要提供以下特性：
+    * Codec DAI (Digital Audio Interface) 和 PCM 的配置信息；
+    * Codec 的 IO 控制方式(I2C,SPI 等);
+    * Mixer和其他的音频控件;
+    * Codec和ALSA音频操作接口。
+
+
+ 2. Platform驱动
+
+    它包含了该SoC平台的音频DMA和音频接口的配置和控制（I2S，PCM，AC97等等）；一般不包含与板子或codec相关的代码。
+
+ 3. Machine驱动
+    单独的Platform和Codec驱动是不能工作的，它必须由Machine驱动把它们结合在一起才能完成整个设备的音频处理工作。
+
+![ASoC框图](figures/ASoCkuangtu.png)
+
+
+
+
+
+(3 常用工具及调试方法)=
+## 3 常用工具及调试方法
+
+
+(3.1 alsa-utils)=
+### 3.1 alsa-utils
+
+标准ALSA工具,它使用到alsa-lib标准库，一般常用到的有amixer,aplay,arecord等。
+
+
+(3.1.1 amixer)=
+#### 3.1.1 amixer
+
+amixer是命令行的ALSA声卡驱动调节器工具，用于设置mixer control。
+
+使用方法：
+
+* 常用选项
+
+    -------------------------------------------------------------------------------------
+    选项           功能
+    -------------  ----------------------------------------------------------------------
+    `-D,--device`    指定声卡设备,默认使用default
+
+    -------------------------------------------------------------------------------------
+
+* 常用命令
+
+    -------------------------------------------------------------------------------------
+    命令           功能
+    -----------    ----------------------------------------------------------------------
+    controls       列出指定声卡的所有控件
+
+    contents       列出指定声卡的所有控件的具体信息
+
+    cget           获取指定控件的信息
+
+    cset           设定指定控件的值
+
+    -------------------------------------------------------------------------------------
+
+    举例：
+
+    ```
+        获取audiocodec声卡的所有控件名
+        amixer -Dhw:audiocodec controls
+
+        获取当前硬件音量
+        amixer -Dhw:audiocodec cget name='LINEOUT volume'
+
+        设置当前硬件音量
+        amixer -Dhw:audiocodec cget name='LINEOUT volume' 25
+
+    ```
+
+
+
+(3.1.2 aplay)=
+#### 3.1.2 aplay
+
+aplay是命令行的ALSA声卡驱动的播放工具，用于播放功能。
+
+使用方法：
+
+-------------------------------------------------------------------------------------
+选项                功能
+------------------- -----------------------------------------------------------------
+`-D,--device`       指定声卡设备,默认使用default
+
+`-l,--list-devices` 列出当前所有声卡
+
+`-t,--file-type`    指定播放文件的格式,如voc,wav,raw,不指定的情况下会去读取文件头部作识别
+
+`-c,--channels`     指定通道数
+
+`-f,--format`       指定采样格式
+
+`-r,--rate`         采样率
+
+`-d,--duration`     指定播放的时间
+
+`--period-size`     指定period size
+
+`--buffer-size`     指定buffer size
+
+-------------------------------------------------------------------------------------
+
+
+如果播放的是wav文件，可以解析头部，识别通道数，采样率等参数。
+
+举例：
+
+```
+    aplay -Dhw:audiocodec /mnt/UDISK/test.wav
+```
+
+
+(3.1.3 arecord)=
+#### 3.1.3 arecord
+
+arecord是命令行的ALSA声卡驱动的录音工具，用于录音功能。
+
+使用方法：
+
+-------------------------------------------------------------------------------------
+选项                功能
+------------------- -----------------------------------------------------------------
+`-D,--device`       指定声卡设备,默认使用default
+
+`-l,--list-devices` 列出当前所有声卡
+
+`-t,--file-type`    指定播放文件的格式,如voc,wav,raw,不指定的情况下会去读取文件头部作识别
+
+`-c,--channels`     指定通道数
+
+`-f,--format`       指定采样格式
+
+`-r,--rate`         采样率
+
+`-d,--duration`     指定播放的时间
+
+`--period-size`     指定period size
+
+`--buffer-size`     指定buffer size
+
+-------------------------------------------------------------------------------------
+
+举例：
+
+```
+    录制5s,通道数为2, 采样率为16000, 采样精度为16bit, 保存为wav文件
+    arecord -Dhw:audiocodec -f S16_LE -r 16000 -c 2 -d 5 /mnt/UDISK/test.wav
+```
+
+
+(alsaconf_header)=
+#### 3.1.4 alsaconf
+
+alsaconf指的是ALSA configuration file，使用alsa-lib打开声卡，操作pcm, mixer时，会加载相关位置上的配置文件，用于指导操作pcm,mixer设备。
+
+首先会读取配置文件/usr/share/alsa/alsa.conf，其中有下面一段hooks。
+
+```
+@hooks [
+    {
+        func load
+        files [
+            {
+                @func concat
+                strings [
+                    { @func datadir }
+                    "/alsa.conf.d/"
+                ]
+            }
+            "/etc/asound.conf"
+            "~/.asoundrc"
+        ]
+        errors false
+    }
+]
+```
+
+这里设定了一个钩子，去读取相关目录配置文件：
+
+```
+/usr/share/alsa/alsa.conf.d/
+/etc/asound.conf
+~/.asoundrc
+```
+
+这些配置文件可以设定defaut声卡，自定义pcm设备,alsa插件等功能，具体可以参考:
+
+<https://www.alsa-project.org/alsa-doc/alsa-lib/conf.html>
+
+<https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html>
+
+tina sdk下有相关软件包会设置/etc/asound.conf，可以用作参考。
+
+
+- 对于Tina5.0之前的版本：
+
+使用方法：
+
+tina根目录下执行make menuconfig,选择alsa-conf-aw软件包。
+
+
+![menuconfig allwinner](figures/menuconfig-alsaconf-1.png)
+![menuconfig alsa-conf-aw](figures/menuconfig-alsaconf-2.png)
+
+- 对于Tina5.0及之后的版本：
+
+一般放在方案配置目录下，例如：
+```
+TinaSDK/openwrt/target/$(CHIP)/$(CHIP)-$(BOARD)/目录下的
+busybox-init-base-files/etc/asound.conf
+或者
+base-files/etc/asound.conf
+
+(前者是busybox init启动方式，后者是procd init启动方式)
+```
+
+它会生成/etc/asound.conf文件，下面作简单介绍：
+
+```
+设定amixer操作的defautl声卡(执行snd_hctl_open会获取该配置)
+ctl.!default {
+    type hw
+    card audiocodec
+}
+
+设定default声卡(执行snd_pcm_open会获取该配置)
+pcm.!default {
+    type asym
+    playback.pcm "PlaybackDmix"
+    capture.pcm "CaptureDsnoop"
+}
+
+使用dmix插件，可以混合播歌，即支持多次打开声卡进行播歌
+pcm.PlaybackDmix {
+        type plug
+        slave.pcm {
+            type dmix
+            ipc_key 1111
+            ipc_perm 0666
+            slave {
+                    pcm "hw:audiocodec"
+                    rate 48000
+                    channels 2
+            }
+        }
+}
+
+使用dsnoop插件，可以混合录音，即支持多次打开声卡进行录音
+pcm.CaptureDsnoop {
+    type plug
+    slave.pcm {
+        type dsnoop
+        ipc_key 1111
+        ipc_perm 0666
+        slave {
+            pcm "hw:audiocodec,0"
+            rate 48000
+            channels 2
+        }
+    }
+}
+
+使用dmix插件以及softvol插件，softvol插件可以增加一个control，用于控制音量(软件上作调节)
+pcm.PlaybackDmix {
+    type plug
+    slave.pcm {
+        type softvol
+        slave.pcm {
+            type dmix
+            ipc_key 1111
+            ipc_perm 0666
+            slave {
+                pcm "hw:audiocodec,0"
+                rate 48000
+                channels 1
+            }
+        }
+        control {
+            name "Soft Volume Master"
+            card audiocodec
+        }
+        min_dB -51.0
+        max_dB 0.0
+        resolution 256
+    }
+}
+
+```
+
+
+(3.2 tinyalsa-utils)=
+### 3.2 tinyalsa-utils
+
+tinyalsa是alsa-lib的一个简化版。它提供了pcm和control的基本接口；没有太多太复杂的操作、功能。可以按需使用接口。
+tinyalsa-utils是基于tinyalsa的一些工具，下面对几个常用的工具作介绍。
+
+
+(3.2.1 tinymix)=
+#### 3.2.1 tinymix
+
+与amixer作用类似，用于操作mixer control。
+
+* 常用选项
+
+-------------------------------------------------------------------------------------
+选项         功能
+---------    ------------------------------------------------------------------------
+-D,--card    指定声卡设备,默认使用card0
+
+-------------------------------------------------------------------------------------
+
+* 常用命令
+
+-------------------------------------------------------------------------------------
+命令         功能
+---------    ------------------------------------------------------------------------
+controls     列出指定声卡的所有控件
+
+contents     列出指定声卡的所有控件的具体信息
+
+get          获取指定控件的信息
+
+set          设定指定控件的值
+
+-------------------------------------------------------------------------------------
+
+举例：
+
+```
+    获取card0的所有控件名
+    tinymix -D 0 controls
+
+    获取card0当前硬件音量
+    tinymix -D 0 get 'LINEOUT volume'
+
+    设置card0当前硬件音量
+    tinymix -D 0 set 'LINEOUT volume' 25
+
+```
+
+
+
+(3.2.2 tinyplay)=
+#### 3.2.2 tinyplay
+
+与aplay作用类似,用于操作声卡设备进行播放。
+
+* 常用选项
+
+-------------------------------------------------------------------------------------
+选项               功能
+---------          ------------------------------------------------------------------
+-D,--card          指定声卡设备,默认使用card0
+
+-p,--period-size   指定period大小,单位为帧
+
+-c,--channels      指定通道数
+
+-r,--rate          指定采样率
+
+-b,--bits          指定采样精度
+
+-------------------------------------------------------------------------------------
+
+如果播放的是 wav 文件,可以解析头部,识别通道数,采样率等参数。
+
+举例：
+
+```
+tinyplay -D 0 /tmp/16000-stere-10s.wav
+```
+
+
+
+(3.2.3 tinycap)=
+#### 3.2.3 tinycap
+
+与arecord作用类似，用于操作声卡进行录音功能。
+
+* 常用选项
+
+-------------------------------------------------------------------------------------
+选项              功能
+----------------- -------------------------------------------------------------------
+-D,--device       指定声卡设备,默认使用card0
+
+-p,--period-size   指定period大小,单位为帧
+
+-c,--channels      指定通道数
+
+-r,--rate          指定采样率
+
+-b,--bits          指定采样精度
+
+-------------------------------------------------------------------------------------
+
+举例：
+
+```
+    录制通道数为2, 采样率为16000, 采样精度为16bit, 保存为wav文件
+    tinycap -D 0 -b 16 -r 16000 -c 2 /mnt/UDISK/test.wav
+```
+
+
+(dump_register)=
+### 3.3 dump寄存器
+
+我们sunxi平台均提供了sunxi_dump驱动，用于查看读写寄存器。
+
+节点位于/sys/class/sunxi_dump目录。
+
+但是audiocodec模拟寄存器的操作会有些特殊，我们一般在audio驱动中都会增加相关调试节点，去操作自己模块的寄存器,以便调试。
+
+
+(3.3.1 dump audiocodec寄存器)=
+#### 3.3.1 dump audiocodec寄存器
+
+
+audiocodec驱动的寄存器调试节点位于(部分平台才有，具体可以查看《Linux_Audio_开发指南》):
+
+```
+/sys/devices/platform/soc/codec/audio_reg_debug/audio_reg
+```
+
+使用方法:
+
+通过echo写入下列参数
+
+参数1: 0-read;  1-write
+
+参数2: 1-digitar reg;  2-analog reg
+
+参数3: reg value
+
+参数4: write value
+
+
+举例：
+
+查看所有寄存器状态:
+
+```
+cat /sys/devices/platform/soc/codec/audio_reg_debug/audio_reg
+
+打印如下(其中地址为0x300以上的寄存器为模拟寄存器，其他均为数字寄存器)：
+dump audio reg:
+SUNXI_DAC_DPC       [0x000]: 0x0           Save:0x0
+SUNXI_DAC_FIFO_CTL  [0x010]: 0x3004000     Save:0x0
+SUNXI_DAC_FIFO_STA  [0x014]: 0x80800c      Save:0x0
+SUNXI_DAC_CNT       [0x024]: 0xb4014       Save:0x0
+SUNXI_DAC_DG        [0x028]: 0x0           Save:0x0
+SUNXI_ADC_FIFO_CTL  [0x030]: 0xe000400     Save:0x0
+SUNXI_ADC_FIFO_STA  [0x038]: 0x0           Save:0x0
+SUNXI_ADC_CNT       [0x044]: 0x0           Save:0x0
+SUNXI_ADC_DG        [0x04c]: 0x0           Save:0x0
+SUNXI_DAC_DAP_CTL   [0x0f0]: 0x0           Save:0x0
+SUNXI_ADC_DAP_CTL   [0x0f8]: 0x0           Save:0x0
+SUNXI_HP_CTL        [0x300]: 0x0           Save:0x0
+SUNXI_MIX_DAC_CTL   [0x303]: 0x0           Save:0x0
+SUNXI_LINEOUT_CTL0  [0x305]: 0x10          Save:0x0
+SUNXI_LINEOUT_CTL1  [0x306]: 0x19          Save:0x0
+SUNXI_MIC1_CTL      [0x307]: 0x34          Save:0x0
+SUNXI_MIC2_MIC3_CTL [0x308]: 0x4           Save:0x0
+SUNXI_LADCMIX_SRC   [0x309]: 0x4           Save:0x0
+SUNXI_RADCMIX_SRC   [0x30a]: 0x8           Save:0x0
+SUNXI_XADCMIX_SRC   [0x30b]: 0x10          Save:0x0
+SUNXI_ADC_CTL       [0x30d]: 0x3           Save:0x0
+SUNXI_MBIAS_CTL     [0x30e]: 0x21          Save:0x0
+SUNXI_APT_REG       [0x30f]: 0xd6          Save:0x0
+SUNXI_OP_BIAS_CTL0  [0x310]: 0x55          Save:0x0
+SUNXI_OP_BIAS_CTL1  [0x311]: 0x55          Save:0x0
+SUNXI_ZC_VOL_CTL    [0x312]: 0x2           Save:0x0
+SUNXI_BIAS_CAL_CTRL [0x315]: 0x0           Save:0x0
+```
+
+查看某个数字寄存器状态：
+
+```
+echo 0,1,0x10 > /sys/devices/platform/soc/codec/audio_reg_debug/audio_reg
+
+打印如下：
+[  127.036609] sunxi-internal-codec codec: ret:3, reg_group:1, reg_offset:16, reg_val:0x0
+[  127.045557] sunxi-internal-codec codec:
+[  127.045557]
+[  127.045557]  Reg[0x10] : 0x03004000
+[  127.045557]
+
+表示0x10数字寄存器的值为0x03004000
+```
+
+查看某个模拟寄存器状态：
+
+```
+echo 0,2,0x5 > /sys/devices/platform/soc/codec/audio_reg_debug/audio_reg
+
+打印如下：
+[  306.126103] sunxi-internal-codec codec: ret:3, reg_group:2, reg_offset:5, reg_val:0x0
+[  306.134971] sunxi-internal-codec codec:
+[  306.134971]
+[  306.134971]  Reg[0x05] : 0x10
+[  306.134971]
+
+表示0x05模拟寄存器的值为0x10
+```
+
+改写某个数字寄存器:
+
+```
+echo 1,1,0x24,0 > /sys/devices/platform/soc/codec/audio_reg_debug/audio_reg
+表示将0x24数字寄存器写为0x0
+
+```
+
+改写某个模拟寄存器:
+
+```
+echo 1,2,0x3,0x1 > /sys/devices/platform/soc/codec/audio_reg_debug/audio_reg
+表示将0x03模拟寄存器写为0x1
+
+```
+
+
+(3.3.2 dump daudio寄存器)=
+#### 3.3.2 dump daudio寄存器
+
+查看spec可以知道i2s模块的寄存器基地址。
+
+```
+i2s0: 0x05090000
+i2s1: 0x05091000
+i2s2: 0x05092000
+```
+
+可以通过sunxi_dump节点查询寄存器状态，例如查看i2s0的寄存器:
+
+```
+cd /sys/class/sunxi_dump
+echo 0x05090000,0x050900a0 > dump
+cat dump
+```
+
+
+(3.3.3 dump dmic寄存器)=
+#### 3.3.3 dump dmic寄存器
+
+查看spec可以知道dmic模块的寄存器基地址。
+
+```
+dmic: 0x05095000
+```
+
+可以通过sunxi_dump节点查询寄存器状态:
+
+```
+cd /sys/class/sunxi_dump
+echo 0x05095000,0x05095050 > dump
+cat dump
+```
+
+
+(3.3.4 dump spdif寄存器)=
+#### 3.3.4 dump spdif寄存器
+
+查看spec可以知道spdif模块的寄存器基地址。
+
+```
+spdif: 0x05093000
+```
+
+可以通过sunxi_dump节点查询spdif寄存器状态:
+
+```
+cd /sys/class/sunxi_dump
+echo 0x05093000,0x05093040 > dump
+cat dump
+```
+
+
+(sound_procfs)=
+### 3.4 sound procfs
+
+通过procfs文件系统下面的声卡相关节点，可以得到各个声卡各个音频流的状态。实际调试中会非常有用。
+
+内核需要选中下面选项才能在procfs下生成对应节点：
+
+```
+  Device Drivers  --->
+  <*> Sound card support  --->
+     <*> Advanced Linux Sound Architecture  --->
+        [*]   Sound Proc FS Support
+        [*]     Verbose procfs contents
+```
+
+以card0为例看下提供的节点信息：
+
+```
+ddd
+/proc/asound/card0/
+├── id             /* 声卡名称 */
+├── pcm0c          /* pcm0 录音流 */
+│   ├── info       /* pcm信息 */
+│   └── sub0
+│       ├── hw_params  /* 硬件参数信息 */
+│       ├── info       /* pcm信息 */
+│       ├── status     /* pcm流运行状态 */
+│       └── sw_params  /* 软件参数信息 */
+└── pcm0p          /* pcm0 播放流 */
+    ├── info
+    └── sub0
+```
+
+其中，hw_params, status都能拿到比较有用的信息：
+
+```
+cat /proc/asound/card0/pcm0c/sub0/hw_params
+access: RW_INTERLEAVED              /* 交错模式排列通道 */
+format: S16_LE                      /* 当前音频流的采样精度 */
+subformat: STD
+channels: 2                         /* 通道数 */
+rate: 16000 (16000/1)               /* 采样率 */
+period_size: 320                    /* 周期(决定dma中断时间,例如这里period_time=320/16000=20ms) */
+buffer_size: 2560                   /* 内核ALSA框架中环形缓冲区大小,决定能够缓存多少个period */
+
+cat /proc/asound/card0/pcm0c/sub0/status
+state: RUNNING                      /* 音频流运行状态,RUNNING, SETUP等状态 */
+owner_pid   : 22653
+trigger_time: 81828.078175765
+tstamp      : 82373.796969347       /* 开始运行后的时间戳信息 */
+delay       : 256
+avail       : 256                   /* 当前可用音频数据帧数 */
+avail_max   : 320
+-----
+hw_ptr      : 8731456               /* 硬件逻辑指针，单位(帧) */
+appl_ptr    : 8731200               /* 应用逻辑指针，单位(帧) */
+
+```
+
+* 从period_size可以知道当前dma中断频率，太快会影响系统响应速度，太慢可能就存在一定延时。
+* buffer_size可以知道缓存区大小，太小容易因调度不及时出现xrun, 太大同样存在一定延时。
+* 从hw_ptr, appl_ptr可以知道当前录音/播音的帧数，是否发生过xrun等。
+
+
+
+(i2c_header)=
+### 3.5 i2c tools
+
+openwrt的配置方式：
+
+配置好板级后，输入make menuconfig来选中i2c-tools软件包。
+
+```
+  Utilities
+    <*> i2c-tools............................................ I2C tools for Linux
+```
+
+下面是buildroot的配置方式：
+
+配置好板级后，进入buildroot目录。
+
+```
+cd buildroot/buildroot-201902
+```
+
+输入make menuconfig来选中i2c-tools软件包。
+
+```
+  Target packages
+      Hardware handling
+         <*> i2c-tools
+```
+
+I2C Tools包含四个执行文件，分别为i2cdetect, i2cdump, i2cset, i2cget。
+
+
+(3.5.1 i2cdetect)=
+#### 3.5.1 i2cdetect
+
+i2c设备查询命令
+
+```
+Usage: i2cdetect [-y] [-a] [-q|-r] I2CBUS [FIRST LAST]
+       i2cdetect -F I2CBUS
+       i2cdetect -l
+  I2CBUS is an integer or an I2C bus name
+  If provided, FIRST and LAST limit the probing range.
+
+```
+
+示例：列出所有i2c总线控制器号
+
+```
+root@TinaLinux:/# i2cdetect -l
+i2c-0   i2c             twi0                                    I2C adapter
+i2c-1   i2c             twi1                                    I2C adapter
+i2c-2   i2c             twi2                                    I2C adapter
+i2c-3   i2c             twi3                                    I2C adapter
+i2c-4   i2c             twi4                                    I2C adapter
+```
+
+示例：扫描接在i2c4上所有I2C设备的地址
+
+```
+root@TinaLinux:/# i2cdetect -y 4
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                         -- -- -- -- -- -- -- --
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+30: -- -- -- -- UU -- -- -- -- -- -- -- -- -- -- --
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+70: -- -- -- -- -- -- -- --
+
+```
+
+从上面log看出现“incomplete xfer”主要是得不到ack应答， 一般是这个地址上没有相应设备或者设备不正常导致的。
+
+“UU”表示该设备被检测到。
+
+有些设备只有在工作的情况下，才会有i2c的应答，所以一般在设备运行下，查看才是最准确的。
+
+
+(3.5.2 i2cdump)=
+#### 3.5.2 i2cdump
+
+dump设备的所有寄存器
+
+```
+Usage: i2cdump [-f] [-y] [-r first-last] [-a] I2CBUS ADDRESS [MODE [BANK [BANKREG]]]
+  I2CBUS is an integer or an I2C bus name
+  ADDRESS is an integer (0x08 - 0x77, or 0x00 - 0x7f if -a is given)
+  MODE is one of:
+    b (byte, default)
+    w (word)
+    W (word on even register addresses)
+    s (SMBus block, deprecated)
+    i (I2C block)
+    c (consecutive byte)
+    Append p for SMBus PEC
+```
+
+示例：查询i2c4总线下 设备地址：0x34的寄存器。
+
+```
+i2cdump -y 4 0x34
+No size specified (using byte-data access)
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f    0123456789abcdef
+00: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+10: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+20: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+30: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+40: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+50: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+60: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+70: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+80: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+90: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+a0: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+b0: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+c0: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+d0: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+e0: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+f0: XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX XX    XXXXXXXXXXXXXXXX
+```
+
+
+(3.5.3 i2cset)=
+#### 3.5.3 i2cset
+
+寄存器数据写入命令
+
+```
+Usage: i2cset [-f] [-y] [-m MASK] [-r] [-a] I2CBUS CHIP-ADDRESS DATA-ADDRESS [VALUE] ... [MODE]
+  I2CBUS is an integer or an I2C bus name
+  ADDRESS is an integer (0x08 - 0x77, or 0x00 - 0x7f if -a is given)
+  MODE is one of:
+    c (byte, no value)
+    b (byte data, default)
+    w (word data)
+    i (I2C block data)
+    s (SMBus block data)
+    Append p for SMBus PEC
+```
+
+示例：修改i2c4的设备地址为0x34的0xf寄存器写入0x5
+
+```
+i2cset -y 4 0x34 0xf 0x5
+```
+
+
+(3.5.4 i2cget)=
+#### 3.5.4 i2cget
+
+寄存器数据读出命令
+
+```
+Usage: i2cget [-f] [-y] [-a] I2CBUS CHIP-ADDRESS [DATA-ADDRESS [MODE [LENGTH]]]
+  I2CBUS is an integer or an I2C bus name
+  ADDRESS is an integer (0x08 - 0x77, or 0x00 - 0x7f if -a is given)
+  MODE is one of:
+    b (read byte data, default)
+    w (read word data)
+    c (write byte/read byte)
+    s (read SMBus block data)
+    i (read I2C block data)
+    Append p for SMBus PEC
+  LENGTH is the I2C block data length (between 1 and 32, default 32)
+```
+
+
+示例：读出i2c4总线，地址为0x34设备的0xf寄存器地址的数据
+
+```
+i2cget -y 4 0x34 0xf
+```
+
+
+
+(3.6 硬件分析)=
+### 3.6 硬件分析
+
+
+(header1)=
+#### 3.6.1 万用表
+
+根据硬件电路原理图，以及芯片spec，确认电压和软件配置是否一致。
+
+例如，外放通常都需要检查pa的使能引脚是否被拉高。先查看原理图，找到需要测量的GPIO。
+
+![PA原理图](figures/PAyuanlitu.png)
+
+上述PA-SHDN可以查找到对应的GPIO是PH4。
+
+软件配置PA的供电检查以及对应电压。
+
+```
+&codec {
+	avcc-vol	= <1800000>;	/* uv */
+    ...
+	pa-pin-max	= <1>;		/* set pa */
+	pa-pin-0	= <&pio PH 4 1 1 1 1>;
+	pa-pin-level-0	= <1>;
+	pa-pin-msleep-0	= <0>;
+    ...
+    status		= "okay";
+};
+```
+
+在播放的时候，测试PA—SHDN对应的引脚是否被拉高，来确定功放是否正常工作。同时还可以量下功放的输入电压是否达到SPEC的要求。
+
+
+(header2)=
+#### 3.6.2 示波器
+
+使用示波器可以测量硬件信号的时钟频率，幅度等。
+
+在音频中的应用：
+
+* 查看功放输出的幅值是否失真
+* 查看I2S的输出频率是否正常
+* 查看pop音的时间间隔以及数据的抖动
+
+例如，在外挂codec的时候，会调试I2S的LRCK，BCLK，MCLK来确认输出频率是否正常。
+
+![I2S原理图](figures/I2Syuanlitu.png)
+
+找到电路板对应的PH0-PH3引脚，对应I2S0的MCLK，BCLK，LRCK。
+
+在驱动加载成功后，使用aplay或者arecord进行测试，然后在示波器上测试上面三个信号，是否满足I2S的配置的输出。
+
+LRCK = sample_rate, BLCK = slot * slot_width * sample_rate, MCLK对应配置的大小，一般是12.228Mhz。
+
+如果使用示波器量出的信号频率不满足上述要求，就需要查看I2S的配置。
+
+
+(header3)=
+#### 3.6.3 逻辑分析仪
+
+逻辑分析仪可以量出信号的频率和波形，替换示波器的频率测试。
+
+在分析信号延迟的时候，可以测试精确到us级别，比打印更加准确。
+
+通过改变gpio的高低电平，来测试函数调用的时间，在分析耗时的时候很有用。
+
+![逻辑分析仪测试](figures/luojifenxiyiceshi.png)
+
+GPIO电平由低电平变为高电平，分别加在函数调用的前后，就测试出该函数调用的耗时，用于分析系统延时。
+
+
+(3.6.4 AP分析仪)=
+#### 3.6.4 AP分析仪
+
+测试codec音频信号指标，包括Full Scale输出满幅度，SNR信噪比，DR动态范围，底噪，总谐波加噪声，频率响应，相位差等。
+
+Full Scale输出满幅度：播放1khz-0dB信号，设置音量大小，保证THD+N≤40dB/1%（内部规范），此时的音量为最大不失真音量。
+
+![输出满幅度](figures/shuchumanfudu.png)
+
+调试最大音量时，需要使用AP分析仪得到最大不失真音量，软件配置“DAC Volume”默认是0dB的数字增益，并且LINEOUT Volume也是配置为31最大。
+
+在没有达到失真的情况下，可以适当调节“DAC Volume”增益，或者功放外围电路，达到客户需要的最大音量输出。
+
+频率响应：播放扫频信号，会得到输出响应曲线。
+
+测试EQ的时候，可以使用扫频信号，得到不同频率的输出响应。
+
+![频率响应曲线](figures/pinlvxiangyingquxian.png)
+
+相位差：播放1khz-0dB信号，AP分析软件会计算出相位差。
+
+![相位差](figures/xiangweicha.png)
+
+
+
+(xrun_header)=
+### 3.7 xrun分析
+
+XRUN是缓冲区不足或者溢出，X表示不足或者溢出。
+
+在这两种情况下，都表明系统速度不够快，未能及时处理来自alsa音频缓冲区的数据。
+
+录音为例：
+如果应用程序读取数据不够快，那么音频缓冲区的数据将会被新数据覆盖，这种数据丢失情况被称为“Overrun”。
+
+播放为例：
+如果应用程序写入数据到缓冲区中的速度不够快，那么缓存区中没有数据，将会出现“饿死”，这种没有数据用的情况被称为“Underrun”。
+
+在alsa中，会将上述两种情况统称为XRUN。
+
+播放的时候，接口snd_pcm_writei返回-EPIPE，就是发生了Underrun，log中会打印“underrun”的关键字。
+现象：播放来说，声音就会出现断断续续，卡顿的现象。
+
+录音的时候，接口snd_pcm_readi返回-EPIPE，就是发生了Overrun，log中会打印“overrrun”的关键字。
+现象：录音来说，出现overrun时，音频的数据可能会被冲掉，声音会出现类型爆破音或者呲呲声等。
+
+详细分析可以[参考xrun](#XRUN_ERROR)。
+
+
+(3.7.1 内核xrun)=
+#### 3.7.1 内核xrun
+
+无论对于录音还是播放，ALSA处理xrun的流程都是一样的。首先内核的硬件中断处理函数是最先发现xrun。从调用栈能看出，当avail超过一个阈值时，立刻做xrun处理，其中就包含第一时间做snd_pcm_stop()。
+
+```
+irq_handler()
+    snd_pcm_period_elapsed()
+        snd_pcm_update_hw_ptr0()
+            snd_pcm_update_state()
+                if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
+                    avail = snd_pcm_playback_avail(runtime)
+                else
+                    avail = snd_pcm_capture_avail(runtime)
+                    if (avail >= runtime->stop_threshold)
+                        __snd_pcm_xrun(substream)        //返回-EPIPE
+                            snd_pcm_stop(substream, SNDRV_PCM_STATE_XRUN)  //停止传输
+
+```
+
+用户程序随即发现snd_pcm_writei或snd_pcm_readi失败，并且errno == EPIPE。在下次循环中，重新调用pcm_start()，以使xrun状态恢复。
+
+
+(3.7.2 查看音频流)=
+#### 3.7.2 查看音频流
+
+[参考sound procfs章节](#sound_procfs)
+
+
+
+(3.7.3 xrun debug)=
+#### 3.7.3 xrun debug
+
+1、内核需要选中下面的配置，才能调试xrun。
+
+```  
+Device Drivers  --->
+  <*> Sound card support  --->
+     <*> Advanced Linux Sound Architecture  --->
+        [*]   Sound Proc FS Support
+        [*]     Verbose procfs contents
+        [*]   Debug
+        [*]     Enable PCM ring buffer overrun/underrun debugging
+
+```
+
+* xrun调试开关
+
+-------------------------------------------------------------------------------------
+Bit值              描述
+---------          ------------------------------------------------------------------
+1                  Basic debugging - show xruns in ksyslog interface
+
+2                  Dump stack - dump stack for basic debugging
+
+4                  Jiffies check - compare the position with kernel jiffies (a sort of in-kernel monotonic clock),
+                    show what's changed when basic debugging is enabled
+
+8                  Dump positions on each period update call
+
+16                 Dump positions on each hardware pointer update call
+
+-------------------------------------------------------------------------------------
+
+2、使能声卡设备的xrun调试开关
+
+```
+echo 7 > /proc/asound/card0/pcm0p/xrun_debug
+```
+
+3、使用aplay或者arecord测试出现xrun的情况，就可以查看到内核log。
+
+
+(3.7.4 trace event)=
+#### 3.7.4 trace event
+
+1、内核需要选中下面的配置，才能打开tracer。
+
+```  
+Kernel hacking  --->
+  [*] Tracers  --->
+     -*-   Kernel Function Tracer
+     [*]     Kernel Function Graph Tracer 
+     [*]   Trace max stack
+     [*]   enable/disable function tracing dynamically
+
+```
+
+* alsa内核支持的trace event
+
+-----------------------------------------------------------------------------------------------
+trace event                   描述
+---------------------        ------------------------------------------------------------------
+snd_pcm:applptr               应用指针更新
+
+snd_pcm:hw_ptr_error          dma 指针出错
+
+snd_pcm:xrun                  xrun
+
+snd_pcm:hwptr                 dma 指针更新
+
+-----------------------------------------------------------------------------------------------
+
+2、使用aplay或者arecord测试出现xrun的情况，就可以查看到内核log。
+
+3、使能alsa的trace event，分析alsa的ringbuffer的读写指针
+
+```
+cd /sys/kernel/debug/tracing
+echo "snd_pcm:applptr" >> set_event
+echo "snd_pcm:hwptr" >> set_event
+echo "snd_pcm:xrun" >> set_event
+cat trace | head -20
+```
+
+
+(4 常用接口说明)=
+## 4 常用接口说明
+
+这里主要介绍alsa-lib中的常用接口。
+
+
+(4.1 control接口)=
+### 4.1 control接口
+
+为了方便操作访问，alsa-lib中封装了相关接口,通过control节点(/dev/snd/controlCX)去获取、设置control elements。
+
+主要涉及到的接口：
+
+```
+snd_ctl_open
+snd_ctl_elem_info_get_id
+snd_ctl_elem_info_set_id
+snd_ctl_elem_info
+snd_ctl_ascii_value_parse
+snd_ctl_elem_read
+snd_ctl_elem_write
+snd_ctl_close
+```
+
+详细control接口说明请查阅：
+
+<https://www.alsa-project.org/alsa-doc/alsa-lib/control.html>
+
+<https://www.alsa-project.org/alsa-doc/alsa-lib/group___control.html>
+
+下面是一个设置音量接口的例子:
+
+```
+##include <stdio.h>
+##include <stdlib.h>
+##include <stdbool.h>
+##include <stdint.h>
+##include <unistd.h>
+##include <string.h>
+
+##include <alsa/asoundlib.h>
+
+##define DEV_NAME	"hw:audiocodec"
+##define VOLUME_CONTROL	"name='LINEOUT volume'"
+
+/* Fuction to convert from percentage to volume. val = volume */
+static int convert_volume(int percent, long min, long max)
+{
+    long range = max - min;
+
+    if (range == 0)
+        return 0;
+    return (int)((range * percent / 100) + min);
+
+}
+
+bool controlVolume(int volume_percent)
+{
+    int err = -1;
+    snd_ctl_t *handle = NULL;
+    char *card = DEV_NAME;
+    char *volume_control = VOLUME_CONTROL;
+    char volume_string[4];
+    long min, max, raw;
+
+    snd_ctl_elem_info_t *info = NULL;
+    snd_ctl_elem_id_t *id = NULL;
+    snd_ctl_elem_value_t *control = NULL;
+
+    if (volume_percent > 100 || volume_percent < 0)
+        return false;
+
+    snd_ctl_elem_info_alloca(&info);
+    snd_ctl_elem_id_alloca(&id);
+    snd_ctl_elem_value_alloca(&control);
+
+    err = snd_ctl_ascii_elem_id_parse(id, volume_control);
+    if (err < 0) {
+        fprintf(stderr, "Wrong control identifier: %s\n", volume_control);
+        goto failed;
+    }
+    err = snd_ctl_open(&handle, card, 0);
+    if (err < 0) {
+        fprintf(stderr, "Control device %s open error:%s\n", card, snd_strerror(err));
+        goto failed;
+    }
+    snd_ctl_elem_info_set_id(info, id);
+    err = snd_ctl_elem_info(handle, info);
+    if (err < 0) {
+        fprintf(stderr, "Cannot find the given element from control %s\n", card);
+        goto failed;
+    }
+    snd_ctl_elem_info_get_id(info, id);
+    snd_ctl_elem_value_set_id(control, id);
+    err = snd_ctl_elem_read(handle, control);
+    if (err < 0) {
+        fprintf(stderr, "Cannot read the given element from control %s\n", card);
+        goto failed;
+    }
+    min = snd_ctl_elem_info_get_min(info);
+    max = snd_ctl_elem_info_get_max(info);
+    snprintf(volume_string, sizeof(volume_string), "%d", convert_volume(volume_percent, min, max));
+    /*printf("set volume %s, [%u%%]\n", volume_string, volume_percent);*/
+    err = snd_ctl_ascii_value_parse(handle, control, info, volume_string);
+    if (err < 0) {
+        fprintf(stderr, "Control %s parse error: %s\n", card, snd_strerror(err));
+        goto failed;
+    }
+    err = snd_ctl_elem_write(handle, control);
+    if (err < 0) {
+        fprintf(stderr, "Control %s write error: %s\n", card, snd_strerror(err));
+        goto failed;
+    }
+failed:
+    if (info)
+        snd_ctl_elem_info_free(info);
+    if (id)
+        snd_ctl_elem_id_free(id);
+    if (control)
+        snd_ctl_elem_value_free(control);
+    if (handle)
+        snd_ctl_close(handle);
+
+    return ((err < 0) ? false : true);
+}
+```
+
+
+(pcm_header)=
+### 4.2 PCM接口
+
+为了方便操作访问，alsa-lib中封装了相关接口,通过pcmCXDXp/pcmCXDXc节点(/dev/snd/pcmCXDXx)去实现播放、录音功能。
+
+主要涉及到的接口：
+
+```
+snd_pcm_open
+snd_pcm_info
+snd_pcm_hw_params_any
+snd_pcm_hw_params_set_access
+snd_pcm_hw_params_set_format
+snd_pcm_hw_params_set_channels
+snd_pcm_hw_params_set_rate_near
+snd_pcm_hw_params_set_buffer_size_near
+snd_pcm_hw_params
+snd_pcm_sw_params_current
+snd_pcm_sw_params
+snd_pcm_readi
+snd_pcm_writei
+snd_pcm_close
+
+```
+
+详细pcm接口说明请查阅：
+
+<https://www.alsa-project.org/alsa-doc/alsa-lib/pcm.html>
+
+<https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html>
+
+接口使用例子可以参考aplay,arecord的实现，代码可以在alsa-utils中找到(dl/alsa-utils-1.1.0.tar.bz2)。
+
+
+
+(5 通用音频软件包)=
+## 5 通用音频软件包
+
+
+
+(aw_eq_sectioon)=
+### 5.1 AW音效
+
+
+(5.1.1 awequal alsa插件)=
+#### 5.1.1 awequal alsa插件
+
+
+Tina Linux中会通过ALSA插件形式使用AW EQ功能。
+
+
+(5.1.1.1 tina编译eq插件)=
+##### 5.1.1.1 tina编译eq插件
+
+make menuconfig选中下面软件包：
+```
+Allwinner  --->
+  Audio  --->
+    <*> alsa-plugins-aw.............................. ALSA plugins from Allwinner
+      Customize plugins  --->
+        [*] awequal
+```
+
+编译固件烧写完成后，请确保该path下面有该动态链接库:
+```
+/usr/lib/alsa-lib/libasound_module_pcm_awequal.so
+```
+
+
+(5.1.1.2 使用eq插件)=
+##### 5.1.1.2 使用eq插件
+- 1,etc/asound.conf文件中，添加awequal插件
+
+```
+pcm.eq {
+     type awequal
+     slave.pcm "hw:audiocodec,0"      # replace this with your appropriate pcm device
+     config_file "/etc/awequal.conf"     # the path of the configuration file
+}
+```
+
+- 2,确保etc目录有awequal.conf配置文件，该配置文件保存的是调试eq的参数
+
+
+- 3,使用命令:aplay -Deq file.wav 即可调用eq插件进行播放
+
+
+
+(5.1.1.3 常见awequal插件的配置方法)=
+##### 5.1.1.3 常见awequal插件的配置方法
+
+因为EQ配置中的通道数，采样率等值不支持动态变化，因此需要利用ALSA插件去转换指定的通道数、采样率，例子如下：
+```
+pcm.lineout {
+    type plug
+    slave {
+        pcm {
+            type softvol
+            slave.pcm PlaybackAWEQ
+            control {
+                name "Lineout Soft Volume"
+                card audiocodec
+            }
+            min_dB -51.0
+            max_dB 0.0
+            resolution 256
+        }
+        channels 2
+        format S16_LE
+        rate 48000
+    }
+}
+
+pcm.PlaybackAWEQ {
+    type plug
+    slave.pcm {
+        type awequal
+        slave.pcm PlaybackDmix
+    }
+}
+```
+
+pcm.lineout中会通过plug插件将音源数据转换为2通道，48K，再经过awequal插件音效处理，然后给到PlaybackDmix(dmix插件)，最终给到指定硬件声卡中播放。
+
+
+(5.1.2 AW EQ工具)=
+#### 5.1.2 AW EQ工具
+
+
+(5.1.2.1 AW EQ使用方法说明)=
+##### 5.1.2.1 AW EQ使用方法说明
+
+###### 界面介绍
+![EQ工具主界面](./figures/EQgongjuzhujiemian.png)
+
+EQ是纯软件算法，所以如果获取到的其他芯片版本的音效工具也没关系，都是通用的。
+
+如上图所示是R328的PC端工具，可以点击EQ按钮进入音效配置界面。
+
+###### 音效调节
+
+![EQ工具参数调节](./figures/EQgongjucanshutiaojie.png)
+
+客户可以根据自己需求定制各段EQ效果。
+
+
+###### 音效参数解析
+
+把PC端工具配置好的结果填入awequal.conf中(主要是params参数)，下面对关键参数进行说明：
+
+------------------------------------------------------------------------------------------------------------------
+配置项                   含义
+----------------         -----------------------------------------------------------------------------------------
+channels                 通道数，目前仅支持2通道。如果音源是单声道，请注意通过alsa插件等方式转换为2声道。
+
+enabled                  是否使能awequal插件
+
+bin_num                  频段控制个数
+
+samplerate               采样率,常用48K
+
+params                   每段EQ控制参数，最多支持10段。
+
+                         params =type frequency gain Q
+
+                         第一个参数type: 滤波器类型。
+
+                                      0: Low pass shelving filter
+
+                                      1: Band pass peak filter
+
+                                      2: High pass shelving filter
+
+                                      3: Low pass filter
+
+                                      4: High pass filter
+
+                         第二个参数frequency: 信号频率，10~24K
+
+                         第三个参数gain: 增益，可配置范围:-20dB ~ 20dB
+
+                         第四个参数Q值: 可配置范围:0~50
+------------------------------------------------------------------------------------------------------------------
+
+###### 示例
+
+- PC端工具配置如下：
+
+![PC端EQ配置](./figures/PCduanEQpeizhi.png)
+
+- 以下是根据PC工具填写awequal.conf的配置文件：
+
+```
+
+(Basic parameters ####)=
+##### Basic parameters ####
+channels=2 # set according to file format (only support 2 channels)
+dump_flag=1 # dump params of struct eq_prms_t@eq.c
+enabled=1 # 1:enable awequal,0:disable
+bin_num=5 # number of bands
+samplerate=48000 #should be equal to formats of audio flie
+
+
+(Core parameters ####)=
+##### Core parameters ####
+##params =type frequency gain Q
+##type 0:Low pass shelving filter
+
+(1:Band pass peak filter)=
+## 1:Band pass peak filter
+
+(2:High pass shelving filter)=
+## 2:High pass shelving filter
+
+(3:Low pass filter)=
+## 3:Low pass filter
+
+(4:High pass filter)=
+## 4:High pass filter
+##frequency  : frequency point
+##gain       :-20db ~ 20db
+
+(note:must be 0 when type 3 and 4, this have been done in codes.)=
+## note:must be 0 when type 3 and 4, this have been done in codes.
+##Q  :0 ~ 50
+
+(note:only can be set when type 1, this have been done in codes.)=
+## note:only can be set when type 1, this have been done in codes.
+
+
+(The amount of followig params must be equal to @bin_num)=
+## The amount of followig params must be equal to @bin_num
+params=4 200 -6 0.8
+params=1 1000 -3 4.2
+params=1 2000 -3 4.2
+params=1 8000 -6 2.3
+params=3 16000 -12 0.8
+##params=1 660 0 1
+##params=1 1000 0 1
+##params=1 1600 0 1
+##params=1 2000 0 1
+##params=1 6200 0 1
+```
+
+- 小机端播放20~20K的扫频文件, 并使用AP测试结果如下：
+
+![AP测试结果](./figures/APceshijieguo.JPG)
+
+上图中，蓝色结果表示没有经过任何处理时的频响曲线；绿色是经过上述EQ处理后的结果。
+
+注意，测试结果中缺少18K之后数据的原因：测试用的是log型扫频文件，高频部分时间较短，并且根据当前EQ配置，该频段数据会经过较大衰减，所以AP仪器是有可能采集不到的。
+
+
+
+
+(5.2 AW重采样库)=
+### 5.2 AW重采样库
+
+软件包配置方式：
+```
+Allwinner  --->
+  Audio  --->
+    <*> alsa-plugins-aw.............................. ALSA plugins from Allwinner
+      Customize plugins  --->
+        [*] awrate
+```
+
+alsa配置：
+```
+通过alsa conf配置设定使用的重采样插件：
+
+pcm.Playback {
+    type plug
+    slave.pcm {
+        type softvol
+        slave.pcm PlaybackDmix
+        control {
+            name "Soft Volume Master"
+            card audiocodec
+        }
+        min_dB -51.0
+        max_dB 0.0
+        resolution 256
+    }
+    rate_converter "awrate"
+    slave.rate 48000
+    slave.format S16_LE
+    slave.channels 2
+}
+
+利用plug插件，判断需要重采样时，根据rate_converter字段使用指定的重采样alsa plugin库。
+```
+
+功能验证：
+```
+aplay -DPlayback /mnt/UDISK/test.wav -v
+通过aplay工具播放wav文件，并指定-v参数，可以看到重采样插件的使用情况。
+```
+
+
+(5.2 speex重采样插件)=
+### 5.2 speex重采样插件
+
+alsa库中默认自带有重采样功能(通过plug插件自动选用),但是它的效果及效率都不太好，一般我们会使用speex开源提供的重采样算法。
+
+配置方式：
+```
+Libraries  --->
+  -*- alsa-lib................ ALSA (Advanced Linux Sound Architecture) library
+  <*> alsa-plugins.... ALSA (Advanced Linux Sound Architecture) plugins library
+  -*- libspeexdsp... Open source speech compression codec library output to DSP
+```
+选中这些配置后，默认alsa plug插件会优先选用外部插件speex实现重采样功能。
+
+
+
+(5.3 aactd)=
+### 5.3 aactd
+
+aactd是用于在线调试音效(音效功能使用请参考[AW音效](#aw_eq_sectioon))的服务。它通过USB的adb forward功能与PC端的tigerAACT工具通信，
+实时从PC端获取到音效参数，并设置到alsa音效插件中，立即产生效果。
+
+
+(5.3.1 前置条件)=
+#### 5.3.1 前置条件
+
+配置方式：
+```
+Allwinner  --->
+  Audio  --->
+    <*> aactd............................ Allwinner Audio Calibration Tool Daemon
+    -*- aactd-lib....................... Allwinner Audio Calibration Tool Library
+```
+
+在/etc/asound.conf的awequal插件中，还需要配置tuning_support选项：
+
+```
+pcm.PlaybackEQ {
+    type plug
+    slave.pcm {
+        type awequal
+        slave.pcm "Playback"
+        config_file "/etc/awequal.conf"
+        tuning_support true
+        verbose true
+    }
+    slave.rate 48000
+    slave.format S16_LE
+    slave.channels 2
+}
+
+```
+
+verbose选项可选，当为true时，会多一些额外的打印，确认TigerAACT工具的参数是否传输正确。
+
+
+
+(5.3.2 使用方法)=
+#### 5.3.2 使用方法
+
+目前TigerAACT工具不支持 adb forward（tcp/ip）的通讯方式调试，支持自动将配置文件push到设备端指定路径进行实时调试。
+
+1、设备端运行aatcd程序，加上-v 1参数会有更多的打印，便于调试，即：aatcd -v 1
+
+2、设备端应用程序调用awequal插件进行播放，默认的参数会从config_file指定的配置文件读取。
+
+3、在PC的TigerAACT工具上调好EQ或者DRC的参数后，点击“send”按钮，就会将当前参数全部发送到设备端，并弹出“传输成功”的提示窗。正常情况下，在设备端能听到播放的声音改变了。
+
+4、调试好EQ或者DRC参数后，在PC 的TigerAACT 工具上点击“File” -> “Save” 保存当前的配置文件。
+
+
+(5.3.3 注意事项)=
+#### 5.3.3 注意事项
+
+每一次点击“Send” 之后，请确保将当前这次的“传输成功” 弹窗关掉后，再点击下一次的“Send”，不然后面参数的发送不会成功。
+
+即使有“传输成功” 的弹窗，也无法百分之百确保已经发送成功（因为有些传输错误是PC 端无法检测到的），比较保险的方法还是确认设备端的打印是否正确。
+
+在调试过程中，设备端的播放可以暂停，只要aactd是一直运行着，下次重新开始播放时，会继续使用上一次播放时的参数。
+
+请确保同一时刻设备端有且仅有一个aactd 程序在运行着，否则可能出现预想外的现象。（可通过ps 命令查看当前有多少aactd 程序，如果有多于一个，请全部kill 掉后重新运行）
+
+在adb shell中运行aactd时，需留意这个adb shell窗口是否中途异常退出。若中途退出了，之前在这个窗口中运行的aactd程序也会被kill掉，此时设备端会无法收到PC工具发送的参数。
+
+
+
+(5.4 音频处理)=
+### 5.4 音频处理
+
+音频处理：包括前处理和后处理。目前前处理包含AEC算法，用于1mic + 1ref的回声消除。后处理包含EQ音效算法。
+
+音频处理tina端的处理流程，tina端获取到音频数据（录音或播放），通过跨核接口把数据传输给DSP，DSP处理完后，再把数据传回给tina，继续播放或者用于录音。
+
+
+(5.4.1 EQ音效算法)=
+#### 5.4.1 EQ音效算法
+
+
+(5.4.1.1 tina编译音频前处理)=
+##### 5.4.1.1 tina编译音频前处理
+
+软件包配置方式：
+
+```
+Allwinner  --->
+  Audio  --->
+    <*> audio-process.............................................. Audio process
+    <*> audio-process-common-lib................... Tina audio-process common lib
+    <*> audio-process-post-lib....................... Tina audio-post-process lib
+    <*>   audio-process-post-demo................. Tina audio-post-process app demo
+
+```
+
+audio-process-common-lib：封装了alsa-lib的接口，便于调用。
+
+audio-process-post-lib：封装了跨核的接口以及EQ的插件，便于调用。
+
+audio-process-post-demo：音频后处理测试的demo程序。
+
+
+(5.4.1.2 使用DSP的EQ音效)=
+##### 5.4.1.2 使用DSP的EQ音效
+
+1、打开DSP的UART调试，并连接上第二条串口线。
+
+2、启动DSP。
+
+echo dsp.elf > /sys/class/remoteproc/remoteproc0/firmware
+echo start > /sys/class/remoteproc/remoteproc0/state
+
+3、在/etc/asound.conf文件中，添加eq插件，参考5.3.1。
+
+4、在tina端使用命令：
+
+post_eq_test -DPlaybackEQ -L 1024 -t wav -P /tmp/16000.wav
+
+5、在DSP的UART使用命令：
+
+aeq_test -L 1024 -l 1 -e 1
+
+
+(5.4.1.3 注意事项)=
+##### 5.4.1.3 注意事项
+
+在输入tina端的指令后，程序会等待DSP输入指令，这个时间大概是15s左右，超过15s，程序就会退出。
+
+tina端测试代码默认是使用喇叭播放通路。需要使用耳机或者其他播放，需要修改代码，配置通路。
+
+
+
+(5.4.2 AEC算法)=
+#### 5.4.2 AEC算法
+
+
+(5.4.2.1 tina编译音频前处理)=
+##### 5.4.2.1 tina编译音频前处理
+
+软件包配置方式：
+
+```
+Allwinner  --->
+  Audio  --->
+    <*> audio-process.............................................. Audio process
+    <*> audio-process-common-lib................... Tina audio-process common lib
+    <*> audio-process-pre-lib......................... Tina audio-pre-process lib
+    <*>   audio-process-pre-demo................... Tina audio-pre-process app demo
+
+```
+
+audio-process-common-lib：封装了alsa-lib的接口，便于调用。
+
+audio-process-pre-lib：封装了音频前处理跨核的接口，便于调用。
+
+audio-process-pre-demo：音频前处理测试的demo程序。
+
+
+
+(5.4.2.2 AEC回声消除的原理)=
+##### 5.4.2.2 AEC回声消除的原理
+
+根据硬件的方案不同，选择合适的软件方案。
+
+下面是只有mic录音，没有回采信号，因此使用了txhub+rxsync的方式来获取录音数据和参考音。
+
+
+![硬件同步(txhub+rxsync)AEC方案流程](./figures/yingjiantongbu(txhub+rxsync)AECfanganliucheng.png)
+
+
+以audiocodec为实际播放，同步播放过程需将audiocodec和snddaudio0播放通路使能和txhub功能使能，同时仅对audiocodec声卡输送播放数据，即可达到audiocodec和snddaudio0同步播放效果。
+
+以audiocodec为实际录音，同步录音过程需将audiocodec和snddaudio0录音通路使能
+和rxsync功能使能，同时对audiocodec和snddaudio0 声卡获取录音数据，即可达到audiocodec和snddaudio0同步录音效果。
+
+由于同步播放机制，即audiocodec声卡spk声音和snddaudio0声卡TX是同步播放的。
+
+由于同步录音机制，audiocodec声卡mic声音（环境音），和snddaudio0声卡loopback回录声音同步，其中loopback回录声音为spk的数字信号（参考音），即环境音和参考音的原始数据信号同步。
+
+
+(5.4.2.3 使用DSP的AEC回声消除算法)=
+##### 5.4.2.3 使用DSP的AEC回声消除算法
+
+1、打开DSP的UART调试，并连接上第二条串口线。
+
+2、启动DSP。
+
+echo dsp.elf > /sys/class/remoteproc/remoteproc0/firmware
+echo start > /sys/class/remoteproc/remoteproc0/state
+
+3、在/etc/asound.conf文件中，添加多声卡插件。
+
+```
+pcm.CaptureMulti1 {
+    type plug
+    slave.pcm {
+        type multi
+        slaves {
+            a { pcm "CaptureDsnoop1" channels 1 }
+            b { pcm "CaptureDaudio0" channels 2 }
+        }
+        bindings {
+            0 { slave a channel 0 }
+            1 { slave b channel 0 }
+            2 { slave b channel 1 }
+        }
+    }
+    ttable.0.0 1
+    ttable.1.1 1
+    ttable.2.1 1
+
+}
+
+```
+
+CaptureDsnoop1为声卡1，获取audiocodec的mic录制的音频，这里只有单声道。
+CaptureDaudio0为声卡2，获取i2s的loopback的数据，做为参考信号。这里把双声道合成了单声道。
+
+4、在tina端使用命令：
+
+pre_aec_test -Dhw:audiocodec -L 1024 -t wav  -m 1 -P /tmp/16000.wav
+
+先播放一段音乐，用做参考音。
+
+pre_aec_test -DCaptureMulti1 -L 2560 -f S16_LE -r 16000 -c 2 -t wav -m 2 -d 20 -C /tmp/test_aec_in.wav 
+
+-d来配置录音的时长，这里录制20s。
+
+-c表示录制的声道，是配置给多声卡的，也就是1mic+1ref。
+
+经过算法处理后的数据保存在test_aec_in.wav中，最终数据是单声道的。
+
+-m表示使用的模式。
+
+设置为0，是播放/录音。
+
+设置为1，打开了i2s0的声卡的playback，并且打开了txhub的功能。
+
+设置为2，打开了i2s0的声卡的capture，并且打开了rxsync的功能。
+
+5、在DSP的UART使用命令：
+
+rpbuf_aec_test  -L 2560  -l 1 -e 1
+
+DSP的AEC算法处理时间是由tina录音的时长来控制，当tina端录音完毕后，也会关闭DSP的处理。
+
+
+(5.4.2.4 注意事项)=
+##### 5.4.2.4 注意事项
+
+在输入tina端的指令后，程序会等待DSP输入指令，这个时间大概是15s左右，超过15s，程序就会退出。
+
+播放的音乐需要用到喇叭播放，这样才能做回声消除。
+
+
+
+(6 其他)=
+## 6 其他
+
+
+(6.1 开机音乐功能)=
+### 6.1 开机音乐功能
+
+这里开机音乐功能，指的是在uboot阶段开始启动dma将音频数据搬运到AudioCodec的FIFO中进行播歌，同时CPU继续开机流程进入内核。进入系统后，在合适的启动脚本中加载音频驱动模块(如果builtin，那么音乐会提前中止),这样开机音乐可以大大的提前，给用户一种迅速开机的错觉。
+
+目前SDK代码中支持uboot开机音乐功能的平台有:R6、R7s、R11、R16、R328、R311、MR133。
+
+配置使用方法都比较类似，下面以R328为例进行说明。
+
+
+(6.1.1 配置方法)=
+#### 6.1.1 配置方法
+
+1. 修改uboot配置文件
+
+    * 可修改默认配置
+    configs/sun8iw18p1_defconfig
+    增加下面几项：
+
+        ```
+        CONFIG_SOUND_SUNXI_SOC_RWFUNC=y
+        CONFIG_SOUND_SUNXI_SUN8IW18_CODEC=y
+        CONFIG_SOUND_SUNXI_BOOT_TONE=y
+        ```
+
+    * 也可以通过kconfig进行配置
+    lichee/brandy-2.0/u-boot-2018目录下执行make menuconfig ARCH=arm，选上对应功能项:
+    选中sun8iw18的codec驱动以及开机音乐功能：
+    ![开机音乐配置](figures/ubootkaijiyinyue.png)
+
+2. 修改sys_config文件
+
+    配置boottone_used为1,表示使用开机音乐功能：
+
+    ```
+    ;----------------------------------------------------------------------------------
+    ;boot tone configuration
+    ;
+    ;boottone_used ---boot tone enable
+    ;len_limit ---set size in bytes, normally do not need to set it and driver will use file size
+    ;----------------------------------------------------------------------------------
+    [boottone]
+    boottone_used = 1
+
+    ```
+
+    另外codec节点也需要配置正确,下面是部分重要配置：
+
+    ```
+    [codec]
+    codec_used = 0x1
+    lineout_vol =0x1a
+    gpio-spk = port:PH9<1><1><1><1>
+    ```
+
+3. 创建boottone分区
+
+    开机音乐的音频文件需要放置在单独一个分区中，例如boottone分区，修改sys_partition.fex文件：
+
+    ```
+    [partition]
+       name            = boottone
+       size               = 2048
+       downloadfile = "boottone.fex"
+       user_type      = 0x8000
+    ```
+
+    上述2048表示1M的空间,注意根据实际音频文件大小填写合适的size。
+
+    然后将音频文件重命名为boottone.fex,并放置到方案配置目录下，以cowbell-perf1方案为例：
+
+    ```
+    mv kaiji.wav target/allwinner/cowbell-perf1/configs/boottone.fex
+    ```
+
+4. 修改env配置文件
+
+    主要增下面几行：
+
+    ```
+    uboot_tone_addr=0x4327ffd4
+    boottone_partition=boottone
+    load_boottone=sunxi_flash read ${uboot_tone_addr} ${boottone_partition}
+    ```
+
+    uboot_tone_addr用于指定音频文件加载到dram的地址。
+
+    boottone_partition用于指定音频文件所在分区名。
+
+    load_boottone用于加载音频文件到dram的命令。
+
+5. 将内核AudioCodec驱动编译成模块
+
+    make kernel_menuconfig去除下面几个配置：
+
+    ```
+    @@ -702,14 +705,9 @@ CONFIG_SND_SOC_I2C_AND_SPI=y
+     # CONFIG_SND_SOC_WM8960 is not set
+     # CONFIG_SND_SOC_WM8974 is not set
+     # CONFIG_SND_SOC_WM8985 is not set
+    -CONFIG_SND_SUN8IW18_CODEC=y
+     # CONFIG_SND_SUNXI_MAD is not set
+    -CONFIG_SND_SUNXI_SOC=y
+    -CONFIG_SND_SUNXI_SOC_CPUDAI=y
+    -CONFIG_SND_SUNXI_SOC_DAUDIO=y
+    -CONFIG_SND_SUNXI_SOC_RWFUNC=y
+    -CONFIG_SND_SUNXI_SOC_SUN8IW18_CODEC=y
+    -CONFIG_SND_SUNXI_SOC_SUNXI_DAUDIO=y
+    +# CONFIG_SND_SUNXI_SOC_SUN8IW18_CODEC is not set
+    +# CONFIG_SND_SUNXI_SOC_SUNXI_DAUDIO is not set
+     # CONFIG_SND_SUNXI_SOC_SUNXI_DMIC is not set
+     # CONFIG_SND_SUNXI_SOC_SUNXI_SPDIF is not set
+     CONFIG_SND_SUPPORT_OLD_API=y
+    ```
+
+    make menuconfig增加驱动模块配置：
+
+    ```
+    @@ -2923,7 +2929,7 @@ CONFIG_PACKAGE_kmod-sound-core=y
+     # CONFIG_PACKAGE_kmod-sound-soc-ac97 is not set
+     # CONFIG_PACKAGE_kmod-sound-soc-core is not set
+     # CONFIG_PACKAGE_kmod-sound-via82xx is not set
+    -# CONFIG_PACKAGE_kmod-sunxi-sound is not set
+    +CONFIG_PACKAGE_kmod-sunxi-sound=y
+    ```
+
+
+(6.1.2 注意事项)=
+#### 6.1.2 注意事项
+
+1. uboot退出时，不能关掉dma。如果发生在跳转kenrel时声音变化或消失，请确认跳转到内核前是否调用了sunxi_dma_exit();
+2. 内核并不知道uboot将音频加载到dram的位置。理论上,kernel可能会在初始化过程中，用到那片内存，导致音乐播放不正常。
+
+    * 可以在dts中，将该片内存改为reserve属性，可以确保kernel不会使用到。
+    * 选用kernel初始化不会用到的内存块。
+
+3. 可以在uboot命令行下执行boottone命令进行调试。
+
+
+
+(6.2 音频通路的配置)=
+### 6.2 音频通路的配置
+
+每个芯片平台的音频硬件都可能存在差异，引起需要根据芯片及音频需求去进行配置音频通路，具体音频控件的列表可参考《Linux_Audio_开发指南》,也可以在板子上运行下面命令查看所有控件信息：
+```
+amixer -Dhw:audiocodec controls
+这里hw:audiocodec指的是默认芯片内置的codec，根据实际情况进行调整。
+```
+
+一般情况下,Tina开机脚本上会设置好播放、录音的音频通路,配置的地方：
+```
+如果是busybox init启动方式，一般在etc/init.d/rc.final这个脚本中进行设置。
+对应SDK路径：TinaSDK/openwrt/target/$(CHIP)/$(CHIP)-$(BOARD)/busybox-init-base-files/etc/init.d/rc.final
+
+如果是procd init启动方式，一般在etc/rc.local中进行设置。
+对应SDK路径：TinaSDK/openwrt/target/$(CHIP)/$(CHIP)-$(BOARD)/base-files/etc/rc.local
+```
+
+一般会配置的信息有：
+```
+播放通路,例如headphone:
+amixer -Dhw:audiocodec cset name="Headphone Switch" 1
+
+录音通路，例如同时使能MIC1,MIC2,MIC3:
+amixer -Dhw:audiocodec cset name='ADC1 Input MIC1 Boost Switch' 1
+amixer -Dhw:audiocodec cset name='ADC2 Input MIC2 Boost Switch' 1
+amixer -Dhw:audiocodec cset name='ADC3 Input MIC3 Boost Switch' 1
+
+MIC增益配置：
+amixer -Dhw:audiocodec cset name='MIC1 gain volume' 19
+```
+
+
+
+(7 各平台音频模块注意事项)=
+## 7 各平台音频模块注意事项
+
+
+(7.1 R328)=
+### 7.1 R328
+
+1. 只有一个DAC，所以在播放两通道数据的时候，硬件上会将第二个通道的数据丢掉。如果想要将两通道数据都完成播放出来，需要在软件上将两通道合成，可利用alsa插件实现,例如下面配置：
+
+    ```
+    pcm.playback {
+            type plug
+            slave {
+                    pcm "hw:audiocodec,0"
+                    rate 48000
+                    channels 1
+            }
+    }
+    ```
+
+    alsa插件会将两通道数据的幅度衰减为由原来的一半(如果直接相加，幅度为原来的两倍，有可能造成削顶)，再组合为一通道写入声卡中。
+
+2. 使用模拟mic作AEC时，需要将该MIC gain设置为0dB. 如果有增益，则会导致录音开始及结束时产生pop音(开关PA产生的pop音，经过差分MIC消除后仍然存在极小的杂音，如果再经过MIC增益放大，则会变为明显的pop音)。
+
+
+
+(8 FAQ)=
+## 8 FAQ
+
+
+(8.1 声卡注册失败)=
+### 8.1 声卡注册失败
+
+1、参考《Linux_Audio_开发指南.pdf》确认音频驱动配置编译。
+
+2、查看内核启动log，确定音频驱动加载的时间，查看前后是否有报错。
+
+```
+root@TinaLinux:/# dmesg | grep audio
+[    6.890236] sunxi-snd-mach soc@03000000:daudio0_mach: snd-soc-dummy-dai <-> 2032000.daudio0_plat mapping ok
+
+root@TinaLinux:/# dmesg | grep snd
+[    6.877618] [sound 1158][DAUDIO snd_sunxi_regulator_init] regulator missing or invalid
+[    6.879119] sunxi-snd-mach soc@03000000:codec_mach: sunxi-snd-codec <-> soc@03000000:codec_plat mapping ok
+[    6.890236] sunxi-snd-mach soc@03000000:daudio0_mach: snd-soc-dummy-dai <-> 2032000.daudio0_plat mapping ok
+[    7.134368]   #1: snddaudio0
+
+```
+
+3、根据相关报错，解决相关的问题。
+
+```
+[    2.921149] sunxi-daudio daudio1: ASoC: pcm constructor failed: -12
+[    2.928234] snddaudio snddaudio1: ASoC: can't create pcm SUNXI-AUDIO :-12
+[    2.935896] snddaudio snddaudio1: ASoC: failed to instantiate card -12
+[    2.943531] snddaudio snddaudio1: snd_soc_register_card failed
+[    2.950160] snddaudio: probe of snddaudio1 failed with error -12
+```
+
+这里返回ENOMEM，正好ENOMEM就是12，对应上log的-12，说明i2s1声卡的dma内存不足，需要增大dma内存。
+
+```
+cat /proc/meminfo
+CmaTotal: 8192 kB
+CmaFree: 120 kB
+```
+
+4、如果是codec注册失败，使用[万用表](#header1)和[示波器](#header2)查看下codec的电压供电是否稳定。
+
+5、如果i2s挂载外置codec，并且有使用到i2c，可以[i2c_tools](#i2c_header)来查看i2c通信是否正常。
+
+
+
+(playback_header)=
+### 8.2 播放无声
+
+1、确定音源是否为非静音数据，可以在PC上使用Audacity或Audition软件查看是否是静音数据。
+
+2、通路是否配置正确
+
+使用amixer或tinymix查看codec的通路是否配置正确。
+
+```
+amixer -Dhw:audiocodec contents
+
+numid=9,iface=MIXER,name='DAC volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=255,step=0
+  : values=160
+  | dBscale-min=-119.25dB,step=0.75dB,mute=0
+
+numid=20,iface=MIXER,name='LINEOUT Switch'
+  ; type=BOOLEAN,access=rw------,values=1
+  : values=off
+
+numid=16,iface=MIXER,name='LINEOUT volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=31,step=0
+  : values=31
+  | dBrange-
+    rangemin=0,,rangemax=1
+      | dBscale-min=-99999.99dB,step=0.00dB,mute=1
+    rangemin=2,,rangemax=31
+      | dBscale-min=-43.50dB,step=1.50dB,mute=0
+
+numid=21,iface=MIXER,name='SPK Switch'
+  ; type=BOOLEAN,access=rw------,values=1
+  : values=off
+
+numid=8,iface=MIXER,name='digital volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=63,step=0
+  : values=63
+  | dBscale-min=-74.24dB,step=1.16dB,mute=0
+
+```
+
+'LINEOUT Switch'：LINEOUT输出的开关，一定要打开。
+
+'SPK Switch'：功放输出的开关，一定要打开。
+
+
+tinymix得到的跟amixer差不多，-D表示声卡0，audiocodec默认就是声卡0。
+
+```
+tinymix -D 0 contents
+```
+
+如果发现得到的不对，可能声卡0不是audiocodec，这时要使用下面命令查看下声卡。
+
+```
+root@TinaLinux:/# cat /proc/asound/cards
+ 0 [audiocodec     ]: audiocodec - audiocodec
+                      audiocodec
+ 1 [snddaudio0     ]: snddaudio0 - snddaudio0
+                      snddaudio0
+```
+
+3、查看codec的电路
+
+使用[万用表](#header1)查看下功放的引脚是否被拉高，以及codec的供电是否稳定。
+
+使用[示波器](#header2)测试codec的lineout输出的模拟信号是否正常。
+
+4、音量是否设置为0
+
+'DAC volume'：DAC的数字音量，一般都是160，这个配置就是正确的
+
+'LINEOUT volume'：LINEOUT输出的模拟音量，一般设置为31即可
+
+5、查看codec的寄存器是否正常，可以参考对应芯片手册的audiocodec的spec
+
+[参考dump寄存器章节](#dump_register)
+
+6、播放10s以上，确认是否为[I/O error问题](#IO_ERROR)
+
+
+
+(8.3 播放失真)=
+### 8.3 播放失真
+
+
+1、播放1khz-0dB信号音频文件。
+
+2、使用[示波器](#header2)测试模拟输出的正弦波是否正常，有没有出现削顶。
+
+3、调整数字或者模拟增益，观察模拟输出波形，对比测试数据是否正常
+
+
+
+(record_header)=
+### 8.4 录音无声
+
+1、通路是否配置正确
+
+使用amixer或tinymix查看codec的通路是否配置正确。
+
+```
+amixer -Dhw:audiocodec contents
+
+numid=10,iface=MIXER,name='ADC1 volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=255,step=0
+  : values=160
+  | dBscale-min=-119.25dB,step=0.75dB,mute=0
+numid=11,iface=MIXER,name='ADC2 volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=255,step=0
+  : values=160
+  | dBscale-min=-119.25dB,step=0.75dB,mute=0
+
+numid=17,iface=MIXER,name='MIC1 Switch'
+  ; type=BOOLEAN,access=rw------,values=1
+  : values=off
+
+numid=12,iface=MIXER,name='MIC1 gain volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=31,step=0
+  : values=31
+  | dBscale-min=0.00dB,step=1.00dB,mute=0
+
+numid=18,iface=MIXER,name='MIC2 Switch'
+  ; type=BOOLEAN,access=rw------,values=1
+  : values=off
+
+numid=13,iface=MIXER,name='MIC2 gain volume'
+  ; type=INTEGER,access=rw---R--,values=1,min=0,max=31,step=0
+  : values=31
+  | dBscale-min=0.00dB,step=1.00dB,mute=0
+
+```
+
+'MIC1 Switch'：MIC1的打开，使用其录音一定要打开。
+
+'MIC2 Switch'：MIC2的打开，使用其录音一定要打开。
+
+tinymix的使用同播放无声章节。
+
+
+2、查看codec的电路
+
+使用[万用表](#header1)查看下功放的引脚是否被拉高，以及codec的供电是否稳定。
+
+使用[示波器](#header2)测试codec的mic端输入的模拟信号是否正常。
+
+3、音量是否设置为0
+
+'ADC1 volume'：ADC1的数字音量，一般都是160，这个配置就是正确的
+
+'MIC1 gain volume'：MIC1的模拟音量，一般设置为31即可
+
+'ADC2 volume'：ADC2的数字音量，一般都是160，这个配置就是正确的
+
+'MIC2 gain volume'：MIC2的模拟音量，一般设置为31即可
+
+4、查看codec的寄存器是否正常，可以参考对应芯片手册的audiocodec的spec
+
+[参考dump寄存器章节](#dump_register)
+
+5、录音10s以上，确认是否为[I/O error问题](#IO_ERROR)
+
+
+
+(8.5 录音失真)=
+### 8.5 录音失真
+
+1、使用[示波器](#header2)测试loopback的输出，通过PC的工具分析。
+
+先配置录音通路，然后使用下面命令进行loopback测试输出，录音的数据通过i2s1输出。
+
+```
+arecord -Dhw:audiocodec -f S16_LE -r 16000 -c 2  | aplay -Dhw:snddaudio1
+```
+
+2、调整数字或者模拟增益，观察输出波形，对比测试数据是否正常
+
+3、如果多个应用并行使用flash，达到了其瓶颈，可能会出现写数据丢失的情况，导致录音失真，这种情况可以换个存储介质或者单独录音试试。
+
+
+(rate_header)=
+### 8.6 速率过快或过慢
+
+1、[参考dump寄存器章节](#dump_register)，确认录音和播放采样率和父时钟PLL_AUDIO是否属于同一频段。
+
+一般audiocodec的dac和adc的是同一个父时钟，并且两个时钟要是在一个频段。
+
+例如：adc要输出44.1Khz，dac要输出48K。
+
+如果是同一个父时钟，就会按照最后一个配置来选择父时钟，那么录音或者播放就会过快或过慢。
+
+如果有需求必须配置adc和dac为上述不同的时钟，可以询问芯片是否支持不同频段，是否可以设置不同的父时钟。
+
+如果硬件不支持的话，只能通过重采样来实现上述操作。
+
+2、使用[示波器](#header2)确认时钟信号是否准确。
+
+3、录制输出的信号，通过PC工具分析波形或频谱，确认数据是否有丢失
+
+4、使用[示波器](#header2)或[逻辑分析仪](#header3)查看芯片输出端数据，是否有丢失
+
+
+
+(break_header)=
+### 8.7 规律性断音或音视频不同步
+
+1、上述问题，一般会发生在蓝牙音频，UAC，或者网络音频等场景，因为时钟是异步的，随着时间的累积误差出现断音或者音视频不同步。
+
+如果是使用44.1Khz的采样率，需要设置period_size为882，这样计算出来的时间是整数，其他值如1024，计算出来是小数，时间累积的话，可能就会出现音视频不同步的问题。
+
+同样48khz的采样率，也要设置period_size为960，也就是48K的整数倍。
+
+如果period_size果已经是整数倍，还可以使用时钟补偿的方式来解决，原理就是每隔一定的时间，插入固定的帧数，达到去掉累积误差的目的。
+
+上述一般使用在不同的时钟设备，例如外挂codec时钟为主，内部i2s的时钟为辅。
+
+2、出现xrun的情况，导致出现规律性的断音，可以[xrun分析](#XRUN_ERROR)。
+
+
+
+(XRUN_ERROR)=
+### 8.8 xrun
+
+1、内核xrun可以参考[xrun分析](#xrun_header)
+
+2、一般情况下是应用多线程编程，导致xrun，这时就需要拆解读写线程和音频处理线程。
+
+3、合理配置音频参数，可以有效的减少xrun。
+
+调试技巧：出现xrun时，修改period_size和period_count大小，使其period_size * period_count的乘积为固定值不变。例如2560或者4096。
+
+这种方法通过增加或减少音频数据的period_count或period_size来进行补偿。这样也会使音频播放/录音的数据准备时间变长，增加音频操作的延迟。
+
+period_size和period_count的一般在[asound.conf文件](#alsaconf_header)中进行配置。
+
+找到播放使用的pcm名称，然后配置period_size和periods，录音类似。
+
+```
+pcm.PlaybackDmix {
+    type plug
+    slave.pcm {
+        type dmix
+        ipc_key 1111
+        ipc_perm 0666
+        slave {
+            pcm "hw:audiocodec"
+            format S16_LE
+            rate 48000
+            channels 1
+            period_size 960
+            periods 8
+        }
+    }
+}
+
+pcm.CaptureDmic {
+    type plug
+    slave.pcm {
+        type dsnoop
+        ipc_key 3333
+        ipc_perm 0666
+        slave {
+            pcm "hw:snddmic"
+            rate 16000
+            channels 4
+            period_size 640
+            periods 4
+        }
+    }
+}
+```
+
+
+如果调用alsalib接口的话，可以参考[pcm接口](#pcm_header)
+```
+配置period_size
+
+snd_pcm_hw_params_set_period_size_near
+
+配置period_size*period_count
+
+snd_pcm_hw_params_set_buffer_size_near
+```
+
+4、系统调度问题
+
+避免将CFS用于高性能音频线程，可以改成SCHED_FIFO等实时线程。
+
+优先级较高的任务因等待优先级较低的任务释放资源，排查音频线程是否存在这种情况。
+
+线程之间切换可能会导致音频延迟。
+
+长时间运行的中断处理程序可能会造成其他中断出现延迟。
+
+5、存储IO阻塞
+
+如果多个应用并行使用flash，达到了其瓶颈，可能会出现读取数据慢，导致xrun发生
+
+6、时钟是否准确，导致数据消耗过快，参考[速率过快或过慢](#rate_header)，[规律性断音或音视频不同步](#break_header)。
+
+
+(IO_ERROR)=
+### 8.9 I/O error
+
+播放录音10秒以上无响应时内核log打印
+
+```
+arecord: pcm_read:2152: read error: Input/output error
+aplay: pcm_write:2152: write error: Input/output error
+```
+
+1、先排查录音或者播放通路是否配置正确。
+
+参考[播放无声](#playback_header)和[录音无声](#record_header)
+
+2、[参考sound procfs章节](#sound_procfs)，查看hw_ptr, appl_ptr知道当前录音/播音的帧数，查看驱动是否有正常工作。
+
+3、[参考dump寄存器章节](#dump_register)，确认audiocodec或者i2s的FIFO寄存器是否在工作。
+
+4、如果是录音出现上述异常，还需要排查rxsync是否有多个声卡打开。
+
+如果打开了rxsync控件，那么需要多个声卡一起录音才会录音，单独一个声卡录音是会出现Input/output error。
+
+示例：例如audiocodec声卡打开了rxsync控件，i2s0声卡也打开了。
+
+```
+root@TinaLinux:/# amixer -Dhw:audiocodec cset name='rx sync mode' 1
+numid=2,iface=MIXER,name='rx sync mode'
+  ; type=ENUMERATED,access=rw------,values=1,items=2
+  ; Item #0 'Off'
+  ; Item #1 'On'
+  : values=1
+
+root@TinaLinux:/# amixer -Dhw:snddaudio0 cset name='rx sync mode' 1
+numid=2,iface=MIXER,name='rx sync mode'
+  ; type=ENUMERATED,access=rw------,values=1,items=2
+  ; Item #0 'Off'
+  ; Item #1 'On'
+  : values=1
+```
+
+如果只使用audiocodec录音，就会出现Input/output error。
+
+这时就要确认，不同的场景录音是否需要两个声卡同时录音。如果不需要，应用就要关闭其中一个声卡的rxsync控件才能录音。
+
+
+(8.10 AEC调试)=
+### 8.10 AEC调试
+
+1、使用rxsync+txhub来实现AEC回采，如下图所示。
+
+![AEC回采](figures/AEChuicai.png)
+
+一定要注意txhub的音频参数要和rxsync的音频参数一致，才能保证录音是正常的。
+
+参考asound.conf的录音配置。
+
+例如使用Capture1MicPlusAec多声卡回采，要保证两个声卡的参数一致。
+
+下面的配置，已经决定了录音只能是16000hz，1ch，其他参数录出来的声音都会异常。
+
+因为I2SRX和I2STX已经配置了采样率是16000，通道数是1ch，所以audiocodec声卡录音只能是16000hz，1ch。
+
+```
+pcm.I2STX {
+    @args [ I2S_SAMPLERATE I2S_CHNNUM ]
+    @args.I2S_SAMPLERATE {
+        type integer
+        default 16000
+    }
+    @args.I2S_CHNNUM {
+        type integer
+        default 1
+    }
+    type hooks
+    slave.pcm {
+        type plug
+        slave {
+            pcm "hw:snddaudio0,0"
+            channels $I2S_CHNNUM
+            rate $I2S_SAMPLERATE
+        }
+    }
+    hooks.0 {
+        type ctl_elems
+        hook_args [
+            {
+                name "tx hub mode"
+                preserve false
+                optional true
+                value 2
+            }
+            {
+                name "rx sync mode"
+                preserve false
+                optional true
+                value 1
+            }
+        ]
+    }
+}
+
+##I2SRX is used to receive ref pcm data.
+pcm.I2SRX {
+    @args [ I2S_SAMPLERATE I2S_CHNNUM ]
+    @args.I2S_SAMPLERATE {
+        type integer
+        default 16000
+    }
+    @args.I2S_CHNNUM {
+        type integer
+        default 1
+    }
+    type hooks
+    slave.pcm {
+        type plug
+        slave {
+            pcm "hw:snddaudio0,0"
+            channels $I2S_CHNNUM
+            rate $I2S_SAMPLERATE
+        }
+    }
+    hooks.0 {
+        type ctl_elems
+        hook_args [
+            {
+                name "tx hub mode"
+                preserve false
+                optional true
+                value 2
+            }
+            {
+                name "rx sync mode"
+                preserve false
+                optional true
+                value 1
+            }
+        ]
+    }
+}
+
+pcm.Capture1MicHard {
+    type hooks
+    slave.pcm "hw:0,0"
+    hooks.0 {
+        type ctl_elems
+        hook_args HookArgsCapture
+    }
+}
+
+pcm.Capture1MicPlusAec {
+    type route
+    slave.pcm {
+        type multi
+        slaves {
+            a {pcm Capture1MicHard channels 1}
+            b {pcm I2SRX channels 1}
+        }
+        bindings {
+            0 {slave a channel 0}
+            1 {slave b channel 0}
+        }
+    }
+    ttable.0.0 1
+    ttable.1.1 1
+}
+```
+
+这时播放硬件的参数也只能是16000hz，1ch，但是播放可以使用dmix来实现混音。
+
+```
+pcm.PlaybackRateDmix {
+    @args [ SAMPLERATE CHNNUM PERIODSIZE ]
+    @args.SAMPLERATE {
+        type integer
+        default 16000
+    }
+    @args.CHNNUM {
+        type integer
+        default 1
+    }
+    @args.PERIODSIZE {
+        type integer
+        default 960 #1024
+    }
+    type plug
+    slave.pcm {
+        type softvol
+        slave.pcm {
+            type hooks
+            slave.pcm {
+                type dmix
+                ipc_key 1111
+                ipc_perm 0666
+                slave {
+                    pcm "hw:0,0"
+                    format S16_LE
+                    rate        $SAMPLERATE
+                    channels    $CHNNUM
+                    period_size $PERIODSIZE
+                    periods 8
+                }
+            }
+            hooks.0 {
+                type ctl_elems
+                hook_args HookArgsPlayback
+            }
+        }
+        control {
+            name "Soft Volume Master"
+            card audiocodec
+            count 1
+        }
+        min_dB -26.0
+        max_dB 25.0
+        resolution 256
+    }
+    rate_converter "linear" #"speexrate"
+}
+```
+
+aec录音成功后，算法的调优可以参考：
+
+请参考《Tina_Linux_MPP_AEC回声消除_调试指南.pdf》，里面有对AEC算法调优详细的讲解。
+
+:::note
+上述文档只有V线产品包才有，如果使用rxsync+txhub来实现AEC回采，可以提供上述文档做为调试参考。
+:::

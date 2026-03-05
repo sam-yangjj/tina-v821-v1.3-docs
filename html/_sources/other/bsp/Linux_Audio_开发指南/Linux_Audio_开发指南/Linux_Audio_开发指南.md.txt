@@ -1,0 +1,6109 @@
+---
+title: Linux Audio
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.05.22
+  author: AWA1692
+  desc: |
+    初始版本
+- ver: 1.1
+  date: 2023.11.27
+  author: AWA1458
+  desc: |
+    调整优化文档结构
+- ver: 1.2
+  date: 2024.03.08
+  author: AWA1692
+  desc: |
+    减少platform层接口重复介绍
+- ver: 1.3
+  date: 2024.05.4
+  author: AWA2136
+  desc: |
+    修改menuconfig配置说明
+- ver: 1.4
+  date: 2024.07.23
+  author: AWA2077
+  desc: |
+    新增sun300iw1相关配置
+- ver: 1.5
+  date: 2024.10.29
+  author: AWA2136
+  desc: |
+    新增sun251iw1相关配置,补充HDMI EDP AV驱动说明
+- ver: 1.6
+  date: 2025.02.07
+  author: AWA1458
+  desc: |
+    新增 sun60iw2相关配置
+---
+
+# Linux_Audio_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档基于sunxi平台基础音频框架介绍，能够让使用者在sunxi平台开发使用音频驱动，内容分四大部分。
+
+1、**模块介绍** 章节主要从 **"配置->KO加载->声卡控件->使用方法"** 等部分，介绍sunxi平台各音频接口的使用；
+
+2、**驱动架构介绍** 章节主要从 **"软件框图->源码结构->关键数据结构->接口说明"** 等部分，介绍音频驱动源码的关键内容，方便二次开发；
+
+3、 **测试工具介绍** 章节主要从 **"工具->asound.conf文件"** 等部分，介绍模块常用测试工具的使用和配置；
+
+4、**FAQ** 章节主要提供了模块的调试方法和常见问题。
+
+5、**附录** 章节主要介绍了各平台的AudioCodec声卡使用等。
+
+
+(目标读者)=
+### 目标读者
+
+音频系统相关人员。
+
+
+(适用平台)=
+### 适用平台
+
+Table: 适用平台列表
+
+| 产品列表  | 内核版本          | 驱动文件                     |
+| --------- | ----------------- | ---------------------------- |
+| sun8iw20  | linux-5.4         | sound/soc/sunxi_v2/*         |
+| sun8iw21  | linux-4.9         | sound/soc/sunxi_v2/*         |
+| sun8iw11  | linux-5.10        | bsp/drivers/sound/platform/* |
+| sun50iw9  | linux-5.4         | bsp/drivers/sound/platform/* |
+|           | linux-5.10        | bsp/drivers/sound/platform/* |
+| sun50iw10 | linux-5.10        | bsp/drivers/sound/platform/* |
+|           | linux-5.15        | bsp/drivers/sound/platform/* |
+| sun55iw3  | linux-5.15        | bsp/drivers/sound/platform/* |
+| sun55iw6  | linux-5.15-origin | bsp/drivers/sound/platform/* |
+| sun300iw1 | linux-5.4-andes   | bsp/drivers/sound/platform/* |
+| sun251iw1 | linux-6.6-xuantie | bsp/drivers/sound/platform/* |
+| sun60iw2  | linux-6.6         | bsp/drivers/sound/platform/* |
+
+
+(相关术语)=
+### 相关术语
+
+Table: 硬件术语
+
+| 相关术语   | 解释说明                                         |
+| ---------- | ------------------------------------------------ |
+| AudioCodec | 芯片内置音频接口。                               |
+| I2S/PCM    | 外置数字音频接口，常用于外接codec模块。          |
+| DAM        | 数字音频混音器。                                 |
+| OWA        | 外置数组音频接口，常用于同轴电缆或光纤输出。     |
+| DMIC       | 外置数字MIC接口。                                |
+| 同源播放   | 不同音频模块同时播放同一份音频数据。             |
+| 同步采样   | 不同音频模块同时录音（可消除线程调度时差影响）。 |
+
+Table: 软件术语
+
+| 相关术语     | 解释说明                                                    |
+| ------------ | ----------------------------------------------------------- |
+| ALSA         | Advanced Linux Sound Architecture。                         |
+| ASoC         | ALSA System on Chip。                                       |
+| DAPM         | 动态音频电源管理。                                          |
+| samplebit    | 样本精度，记录音频数据最基本的单位，常见的有16位。          |
+| channel      | 通道数，该参数为1表示单声道，2表示立体声，大于2表示多声道。 |
+| rate         | 采样率，每秒钟采样次数，该次数是针对帧而言。                |
+| frame        | 帧，记录了一个声音单元，其长度为样本精度与通道数的乘积。    |
+| period size  | 每次硬件中断处理音频数据的帧数。                            |
+| period count | 处理完一个 buffer 数据所需的硬件中断次数。                  |
+| buffer size  | 数据缓冲区大小 (period size * period count)                 |
+| DRC          | 音频输出动态范围控制。                                      |
+| HPF          | 高通滤波。                                                  |
+| XRUN         | 音频流异常状态，分为 underrun 和 overrun 两种状态。         |
+| 交错模式     | 一种音频数据记录模式，数据以连续帧形式存放。                |
+| 非交错模式   | 一种音频数据记录模式，数据是以连续通道形式存放。            |
+| tinyalsa     | 在 Linux 内核中与 ALSA 接口对接的库，可用于基本播录。       |
+| alsalib      | 在 Linux 内核中与 ALSA 接口对接的库，可用于播录。           |
+
+
+(模块介绍)=
+## 模块介绍
+
+在 sunxi 中，从 Linux 软件上通常存在 5 类音频接口，如下。
+
+* AudioCodec
+* I2S/PCM
+* I2S/PCM with DAM
+* DMIC
+* OWA
+
+音频接口驱动针对上述音频接口，会分别创建播放设备pcmXp和录音设备pcmXc（X：声卡序号）。
+
+Table: AW SOC音频接口分布
+
+| 平台      | AudioCodec        | I2S/PCM    | DMIC     | OWA |
+| --------- | ----------------- | ---------- | -------- | --- |
+| sun8iw20  | DAC x2, 8k-192kHz | x4         | 1-8ch    | x1  |
+|           | ADC x3, 8k-48kHz  |            | 8k-48kHz |     |
+|           | HPOUTL/R          |            |          |     |
+|           | LINEOUTP/N x2     |            |          |     |
+|           | MICP/N x3         |            |          |     |
+|           | LINEINL/R         |            |          |     |
+|           | FMINL/R           |            |          |     |
+| sun8iw21  | DAC x1, 8k-192kHz | x2         | 1-8ch    | \\  |
+|           | ADC x2, 8k-48kHz  |            | 8k-48kHz |     |
+|           | LINEOUTP/N        |            |          |     |
+|           | MICP/N x2         |            |          |     |
+|           | LINEINL/R         |            |          |     |
+| sun8iw11  | DAC x2, 8k-192kHz | x3         | \\       | x1  |
+|           | ADC x2, 8k-48kHz  |            |          |     |
+|           | HPOUTL/R          |            |          |     |
+|           | LINEOUTL/R        |            |          |     |
+|           | MIC x2            |            |          |     |
+|           | LINEINL/R         |            |          |     |
+|           | FMINL/R           |            |          |     |
+| sun50iw9  | DAC x2, 8k-192kHz | I2S/PCM x4 | 1-8ch    | x1  |
+|           | LINEOUTL/R        | DAM x2     | 8k-48kHz |     |
+|           | LINEINL/R         | APB x3     |          |     |
+|           | FMINL/R           |            |          |     |
+| sun50iw10 | DAC x2, 8k-192kHz | x4         | 1-8ch    | x1  |
+|           | ADC x2, 8k-48kHz  |            | 8k-48kHz |     |
+|           | HPOUTL/R          |            |          |     |
+|           | LINEOUTLP/N       |            |          |     |
+|           | MICP/N x2         |            |          |     |
+| sun55iw3  | DAC x2, 8k-192kHz | x4         | 1-8ch    | x1  |
+|           | ADC x3, 8k-48kHz  |            | 8k-48kHz |     |
+|           | HPOUTL/R x1       |            |          |     |
+|           | LINEOUTP/N x2     |            |          |     |
+|           | MICP/N x3         |            |          |     |
+| sun55iw6  | DAC x1, 8k-192kHz | x4         | 1-8ch    | x1  |
+|           | LINEOUTP/N x1     |            | 8k-48kHz |     |
+| sun300iw1 | DAC x1, 8k-192kHz |            |          |     |
+|           | ADC x1, 8k-48kHz  |            |          |     |
+|           | LINEOUTP/N x1     |            |          |     |
+|           | MICP/N x1         |            |          |     |
+| sun251iw1 | DAC x2, 8k-192kHz | x3         | 1-8ch    | x1  |
+|           | ADC x2, 8k-48kHz  |            | 8k-48kHz |     |
+|           | LINEOUTL/R        |            |          |     |
+|           | HPOUTL/R          |            |          |     |
+|           | MICP/N x2         |            |          |     |
+|           | LINEINL/R         |            |          |     |
+|           | FMINL/R           |            |          |     |
+| sun60iw2  | \\                | x5         | 1-8ch    | x1  |
+|           |                   |            | 8k-48kHz |     |
+
+:::note
+
+AW SOC通常会内置上述多种接口，接口具体特性请参考发布文档中 **《XXX_User_Manual_Vx.x.pdf》** 对应模块的描述。
+
+:::
+
+(AudioCodec)=
+### AudioCodec
+
+
+(Device Tree配置)=
+#### Device Tree配置
+
+
+(配置路径)=
+##### 配置路径
+
+设备树中定义的是该类芯片对应于IC规格的所有配置，设备树文件路径如下：
+
+* linux-4.9 ~ linux-5.4：
+
+> 32位平台：kernel/{KERNEl_VER}/arch/arm/boot/dts/{CHIP}.dtsi
+>
+> 64位平台：kernel/{KERNEl_VER}/arch/arm64/boot/dts/sunxi/{CHIP}.dtsi
+
+* linux-5.10（含linux-5.10）之后：
+
+> 32/64位平台：bsp/configs/{KERNEl_VER}/{CHIP}.dtsi
+
+:::note
+
+1. {KERNEl_VER}为内核版本，如linux-5.15;
+2. {CHIP}.dtsi为具体芯片型号，如sun50iw10p1.dtsi。
+
+:::
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+codec:codec@{module_base_reg} {
+    #sound-dai-cells = <0>;
+    compatible      = "allwinner,sunxi-snd-codec";
+    reg             = <0x0 {module_base_reg} 0x0 0x32C>;
+    resets          = <&ccu RST_BUS_AUDIO_CODEC>;
+    clocks          = <&ccu CLK_BUS_AUDIO_{module}>,
+                      <&ccu CLK_PLL_xxx1>,    /* 24.576M * n*/
+                      <&ccu CLK_PLL_xxx2>,    /* 22.5792M * n */
+                      <&ccu CLK_AUDIO_{module}>,
+    clock-names     = "clk_bus_audio_{module}",
+                      "clk_pll_xxx1",
+                      "clk_pll_xxx2",
+                      "clk_audio_{module}"；
+    interrupts      = <GIC_SPI {irq_num} IRQ_TYPE_LEVEL_HIGH>;    /* jack irq */
+    status          = "disabled";
+};
+
+codec_plat:codec_plat {
+    #sound-dai-cells = <0>;
+    compatible      = "allwinner,sunxi-snd-plat-aaudio";
+    dac-txdata      = <{dac_txdata_reg}>;
+    adc-rxdata      = <{adc_rxdata_reg}>;
+    dmas            = <&dma {DRQ_PORT}>, <&dma {DRQ_PORT}>;
+    dma-names       = "tx", "rx";
+    playback-cma    = <128>;
+    capture-cma     = <128>;
+    tx-fifo-size    = <128>;
+    rx-fifo-size    = <128>;
+    status          = "disabled";
+};
+
+codec_mach:codec_mach {
+    compatible                      = "allwinner,sunxi-snd-mach";
+    soundcard-mach,name             = "audiocodec";
+    soundcard-mach,pin-switches     = "MIC1", "MIC2",
+                                      "LINEOUT", "HPOUT", "SPK";
+    soundcard-mach,routing          = "MIC1_PIN", "MIC1",
+                                      "MIC2_PIN", "MIC2",
+                                      "LINEOUT", "LINEOUTL_PIN",
+                                      "HPOUT", "HPOUTL_PIN",
+                                      "HPOUT", "HPOUTR_PIN",
+                                      "SPK", "HPOUTL_PIN",
+                                      "SPK", "HPOUTR_PIN",
+                                      "SPK", "LINEOUTL_PIN";
+    soundcard-mach,jack-support     = <1>;
+    status                          = "disabled";
+    soundcard-mach,cpu {
+        sound-dai     = <&codec_plat>;
+    };
+    soundcard-mach,codec {
+        sound-dai     = <&codec>;
+        soundcard-mach,pll-fs   = <{n}>;
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+
+**配置项说明**
+
+AudioCodec 模块由3个设备树节点构建。
+
+1、ASoC层codec: codec
+
+Table: AudioCodec codec 节点配置项
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+| reg              | 设置audiocodec寄存器起始地址和地址长度。               |
+| resets           | 设置audiocodec所需的复位时钟。                         |
+| clocks           | 设置audiocodec所需的时钟源和模块时钟。                 |
+| clock-names      | 对clocks属性内容进行名称定义，用于辅助clocks属性获取。 |
+| interrupts       | AudioCodec中断号                                       |
+
+2、ASoC层platform: codec_plat
+
+Table: AudioCodec codec_plat 节点配置项
+
+| 配置项名称       | 配置项说明                                               |
+| ---------------- | -------------------------------------------------------- |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。                 |
+| playback-cma     | 设置播放流DMA申请size大小，为(2^n)Kbyte，单位Kb。        |
+| capture-cma      | 设置录音流DMA申请size大小，为(2^n)Kbyte，单位Kb。        |
+| tx-fifo-size     | 设置播放流的fifo_size大小，用于声卡参数限定，单位Kb。    |
+| rx-fifo-size     | 设置录音流的fifo_size大小，用于声卡参数限定，单位Kb。    |
+| dac-txdata       | 设置播放流DMA搬运地址(audiocodec模块tx_fifo寄存器地址)。 |
+| adc-rxdata       | 设置录音流DMA搬运地址(audiocodec模块rx_fifo寄存器地址)。 |
+| dmas             | 设置模块所绑定的dma通道号。                              |
+| dma-names        | 对dmas属性内容进行名称定义，用于辅助dmas属性获取。       |
+
+3、ASoC层machine: codec_mach
+
+Table: AudioCodec codec_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                           |
+| --------------- | ---------------------------------------------------- |
+| soundcard-mach, | machine层配置前缀。                                  |
+| name            | 声卡名字。                                           |
+| pin-switches    | 用于定义模块接口开关，                               |
+|                 | 需参考驱动代码dapm进行设定。                         |
+| routing         | 用于定义模块接口开关所链接的dapm通路，               |
+|                 | 需参考驱动代码dapm进行设定。                         |
+| jack-support    | 指定支持的耳机检测类型。                             |
+|                 | 0：不支持耳机，1：内置codec耳机检测，                |
+|                 | 2：extcon耳机检测，3：gpio耳机检测。                 |
+| cpu             | machine层所绑定的cpu节点（即platform层），           |
+|                 | 用sound-dai属性指定节点。                            |
+| codec           | machine层所绑定的codec节点（即codec层），            |
+|                 | 用sound-dai属性指定节点。                            |
+| pll-fs          | 指定模块时钟源频率（24.576M or 22.5792M * pll-fs）。 |
+
+
+(board.dts配置)=
+#### board.dts配置
+
+
+(配置路径)=
+##### 配置路径
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+
+> device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+&codec {
+    /* note: power settings */
+    rglt-max                = <n>;          /* n: rglt cnt */
+    rglt(n)-mode            = "xxx";        /* PMU; AUDIO; */
+    rglt(n)-voltage         = <n>;          /* n: vcc voltage */
+    rglt(n)-supply          = <&pmu_node>;  /* AUDIO mode unnecessary */
+    /* note: volume settings */
+    dac-vol                 = <63>;
+    dac(n)-vol              = <160>;
+    adc(n)-vol              = <160>;
+    adc(n)-gain             = <31>;
+    lineout-gain            = <31>;
+    hpout-gain              = <7>;
+    /* note: pa settings */
+    pa-pin-max              = <2>;
+    /* 0: level contrl; 1: pulse contrl; 0xFF: user contrl. */
+    pa-cfg-mode-0           = <0>;
+    pa-pin-0                = <&pio xxx>;
+    pa-pin-level-0          = <1>;
+    pa-pin-msleep-0         = <0>;
+    pa-pin-1	            = <&pio xxx>;
+    pa-cfg-mode-1           = <1>;
+    pa-pin-level-1          = <1>;
+    pa-pin-msleep-1         = <n>;
+    pa-pin-duty-1           = <n>;
+    pa-pin-period-1         = <n>;
+    pa-pin-polarity-1       = <1>;
+    pa-pin-periodcnt-1      = <n>;
+    /* note: jack param -> gpio */
+    hp-det-gpio             = <&pio xxx>;
+    /* note: jack param -> codec */
+    jack-det-level          = <0>;
+    jack-det-threshold      = <8>;
+    jack-det-debouce-time   = <250>;
+    /* note: jack param -> extcon */
+    extcon                  = <&usb_power_supply>;
+    jack-swpin-max          = <3>
+    jack-swpin-0            = <&pio xxx>;
+    jack-swpin-1            = <&pio xxx>;
+    jack-swpin-2            = <&pio xxx>;
+    jack-mode-off           = <0xf 0 0>;
+    jack-mode-usb           = <0xf 1 1>;
+    jack-mode-audio         = <0xf 1 0>;
+    jack-mode-micn          = <1 0xf 0xf>;
+    jack-mode-mici          = <0 0xf 0xf>;
+    jack-det-level          = <1>;
+    jack-det-threshold      = <8>;
+    jack-det-debouce-time   = <250>;
+    /* jack-key-det-voltage = <min max> */
+    jack-key-det-voltage-hook   = <0 0>;
+    jack-key-det-voltage-up     = <2 2>;
+    jack-key-det-voltage-down   = <4 5>;
+    jack-key-det-voltage-voice  = <1 1>;
+    /* note: other settings */
+    adc-delay-time          = <0>;
+    tx-hub-en;
+    rx-sync-en;
+    status                  = "okay";
+};
+
+&codec_plat {
+    status = "okay";
+};
+
+&codec_mach {
+    status = "okay";
+};
+```
+
+**配置项说明**
+
+Table: AudioCodec 模块板级配置项
+
+| 配置项名称                 | 配置值范围              | 配置项说明                        |
+| -------------------------- | ----------------------- | --------------------------------- |
+| status                     | "okay", "disabled"      | 使能或关闭该节点驱动。            |
+| rglt-max                   | u32                     | 模块需要电源的总数。              |
+| rglt(n)-mode               | "PMU", "AUDIO"          | 模块所需第n路电的供电模式。       |
+| rglt(n)-voltage            | 1800000， 3300000       | 模块所需第n路电的电压值，单位uV。 |
+| rglt(n)-supply             | 缺省， pmu节点          | 模块所需第n路电的供电来源。       |
+| dac-vol                    | 0~63                    | dac 总数字音量，                  |
+|                            |                         | 音量范围：-73.08->0dB。           |
+| dac(n)-vol                 | 0~255                   | dac(n) 数字音量，                 |
+|                            |                         | 音量范围-119.25->71.25dB。        |
+| adc(n)-vol                 | 0~255                   | adc(n) 数字音量，                 |
+|                            |                         | 音量范围：-119.25->71.25dB。      |
+| adc(n)-gain                | 0~31                    | adc(n) 模拟增益，                 |
+|                            |                         | 音量范围：0->36dB。               |
+| lineout-gain               | 0~31                    | lineout 输出增益，                |
+|                            |                         | 音量范围：-43.5->0,0dB。          |
+| hpout-gain                 | 0~7                     | hpout 输出增益，                  |
+|                            |                         | 音量范围：-42->0dB。              |
+| hp-det-gpio                | pio引脚                 | 耳机插入gpio检测引脚。            |
+| jack-det-level             | 0~1                     | 耳机插入检测电平。                |
+| jack-det-threshold         | u32                     | 耳机mic检测阈值，默认8。          |
+| jack-det-debouce-time      | u32                     | 耳机检测防抖时间ms，默认值250。   |
+| jack-key-det-voltage-hook  | u32                     | 耳机 hook 按键检测电压范围，      |
+|                            |                         | 默认值：mic: 0, max: 0。          |
+| jack-key-det-voltage-up    | u32                     | 耳机 up 按键检测电压范围，        |
+|                            |                         | 默认值：mic: 2, max: 2。          |
+| jack-key-det-voltage-down  | u32                     | 耳机 down 按键检测电压范围，      |
+|                            |                         | 默认值：mic: 4, max: 5。          |
+| jack-key-det-voltage-voice | u32                     | 耳机 voice 按键检测电压范围，     |
+|                            |                         | 默认值：mic: 1, max: 1。          |
+| extcon                     | 事件链提供的节点        | 通过耳机插拔事件链通知节点。      |
+| jack-swpin-max             | u32                     | 标定type-c耳机检测输出引脚数量。  |
+| jack-swpin-(n)             | pio引脚                 | usb audio 转换控制使能引脚。      |
+| jack-mode-off              | 0,1,0xf                 | usb audio 转换关闭真值。          |
+| jack-mode-usb              | 0,1,0xf                 | usb 模式真值。                    |
+| jack-mode-hp               | 0,1,0xf                 | audio 模式真值。                  |
+| jack-mode-micn             | 0,1,0xf                 | 正插模式真值。                    |
+| jack-mode-mici             | 0,1,0xf                 | 反插模式真值。                    |
+| pa-pin-max                 | u32                     | 标定外部功放芯片使能引脚数量。    |
+| pa-pin-(n)                 | pio引脚                 | 指定第(n)个功放使能引脚。         |
+| pa-cfg-mode-(n)            | 0, 1, 0xff              | 指定第(n)个功放的控制方式。       |
+|                            |                         | 0：电平控制。                     |
+|                            |                         | 1：脉冲控制。                     |
+|                            |                         | 0xff：脉冲控制。                  |
+| pa-pin-level-(n)           | 0~1                     | 指定功放芯片使能电平。            |
+| pa-pin-msleep-(n)          | u32                     | 设置功放芯片使能延迟时长，        |
+|                            |                         | 单位ms,正常小于200，              |
+|                            |                         | 常用于规避pop声。                 |
+| pa-pin-msleep1-(n)         | u32                     | 设置功放芯片关闭后,               |
+|                            |                         | soc音频输出延迟时长，             |
+|                            |                         | 单位ms,正常小于200，              |
+|                            |                         | 常用于规避功放关闭时的pop声。     |
+| pa-pin-duty-(n)            | u32                     | 脉冲的宽度, 单位us。              |
+| pa-pin-period-(n)          | u32                     | 脉冲的周期，单位us。              |
+| pa-pin-polarity-(n)        | 1                       | 脉冲的极性。                      |
+| pa-pin-periodcnt-(n)       | u32                     | 脉冲的个数。                      |
+| adc-delay-time             | 0,5,10,20,30            | 设置adc录音延迟时长，单位ms。     |
+| tx-hub-en                  | 注释为false, 反之为ture | 选择是否注册txhub控件。           |
+| rx-sync-en                 | 注释为false, 反之为ture | 选择是否注册rxsync控件。          |
+
+::: note
+
+以上配置项并非必须包含项，以板型具体规格为准，进行裁剪。
+
+:::
+
+
+(AudioCodec kernel menuconfig 配置说明)=
+#### AudioCodec kernel menuconfig 配置说明
+
+linux-4.9 ~ linux-5.4，menuconfig必选配置如下。
+
+```bash
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner AAUDIO support
+```
+
+linux-5.10及其以上内核版本， menuconfig必选配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner AAUDIO support
+```
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: AudioCodec kernel menuconfig可选配置项
+
+| 配置项名称                    | 配置项说明                                   |
+| ----------------------------- | -------------------------------------------- |
+| Allwinner AAUDIO support      | AudioCodec模块。                             |
+| Allwinner function components | 功能组件模块。                               |
+| Components SFX                | 供cedarSE使用功能组件（硬件算法更改寄存器）。|
+| Components Debug              | 调试节点功能组件（查看音频寄存器）。         |
+| Enable audio dynamic debug    | 使能AUDIO模块DYNAMIC DEBUG模式。             |
+
+::: note
+
+1. Components SFX与Components Debug依赖于Allwinner function components，可按照实际需求选择。
+
+:::
+
+
+(加载与卸载方法（ko方式）)=
+#### 加载与卸载方法（ko方式）
+
+sunxi音频驱动模块分五大类驱动如下。
+
+* 特定功能组件（sfx）
+* PCM 驱动
+* ASoC platfrom 驱动
+* ASoC codec 驱动
+* ASoC machine 驱动
+
+ko加载顺序遵循 **“公共组件 -> 特殊功能组件 -> PCM 驱动 -> ASoC platfrom 驱动 或 ASoC codec 驱动 -> ASoC machine 驱动”** 顺序，卸载顺序则相反。
+
+AudioCodec 声卡加载顺序如下。
+
+```bash
+
+(公共组件，提供公共接口)=
+## 公共组件，提供公共接口
+insmod snd_soc_sunxi_common.ko
+
+
+(特殊功能组件(具体根据实际打开的component加载))=
+## 特殊功能组件(具体根据实际打开的component加载)
+insmod snd_soc_sunxi_component_sfx.ko
+
+
+(PCM 驱动)=
+## PCM 驱动
+insmod snd_soc_sunxi_pcm.ko
+
+
+(ASoC platfrom 驱动 和 ASoC codec 驱动)=
+## ASoC platfrom 驱动 和 ASoC codec 驱动
+insmod snd_soc_sunxi_aaudio.ko
+insmod snd_soc_sunxi_internal_codec.ko
+
+
+(ASoC machine 驱动)=
+## ASoC machine 驱动
+insmod snd_soc_sunxi_machine.ko
+```
+
+
+(声卡控件介绍)=
+#### 声卡控件介绍
+
+不同平台的AudioCodec的声卡控件不完全相同，声卡控件及常用使用方法见[AudioCodec声卡使用](#AudioCodec声卡使用)。AudioCodec的声卡控件分为三类，分别是特殊功能类控件，音量调节类控件，通路开关类控件。
+
+Table: 特殊功能类控件说明
+
+| 控件名称           | 功能                    | 数值   |
+| ------------------ | ----------------------- | ------ |
+| tx hub mode        | 同源播放开关            | Off;On |
+| rx sync mode       | 同步录音开关            | Off;On |
+| ADC DRC{n} Mode    | ADC DRC{n} 开关         | Off;On |
+| ADC HPF{n} Mode    | ADC HPF{n} 开关         | Off;On |
+| DAC DRC Mode       | DAC DRC 开关            | Off;On |
+| DAC HPF Mode       | DAC HPF 开关            | Off;On |
+| ADDA Loop Mode     | ADC DAC 回路开关        | Off;On |
+| DAC{n} DAC{m} Swap | DAC{n}&{m} 通道交换开关 | Off;On |
+| ADC{n} ADC{m} swap | ADC{n}&{m} 通道交换开关 | Off;On |
+
+Table: 音量调节类控件说明
+
+| 控件名称        | 功能                    | 数值                      |
+| --------------- | ----------------------- | ------------------------- |
+| DAC Volume      | dac 数字音量调节        | 0->63 (-73.08->0dB)       |
+| DAC{n} Volume   | dac{n} 数字音量调节     | 0->255 (-119.25->71.25dB) |
+| ADC{n} Volume   | adc1 数字音量调节       | 0->255 (-119.25->71.25dB) |
+| ADC{n} Gain     | adc{n} 模拟增益调节     | 0~31(0->36dB)             |
+| LINEOUT{n} Gain | lineout{n} 输出增益调节 | 0~31(-43.5->0,0dB)        |
+| HPOUT Gain      | hpout 输出增益调节      | 0~7(-42->0dB)             |
+
+Table: 通路开关类控件说明
+
+| 控件名称                      | 功能                        | 数值                 |
+| ----------------------------- | --------------------------- | -------------------- |
+| MIC{n} Switch                 | MIC{n} 通路开关             | Off;On               |
+| LINEOUT{n} Switch             | LINEOUT{n} 通路开关         | Off;On               |
+| HPOUT Switch                  | HPOUT 通路开关              | Off;On               |
+| SPK Switch                    | SPK 通路开关                | Off;On               |
+| FMIN{n} Switch                | FMIN{n} 通路开关            | Off;On               |
+| LINEIN{n} Switch              | LINEIN{n} 通路开关          | Off;On               |
+| SPK Switch                    | SPK 通路开关                | Off;On               |
+| Output{n} Mixer DAC{n} Switch | DAC{n}─>LINEOUT{n} 通路开关 | Off;On               |
+| LINEOUT{n} Output Select      | LINEOUT{n} 输出模式         | Single;Differ        |
+| MIC{n} Input Select           | MIC{n} 输入模式             | Single;Differ        |
+| Input{n} Mux                  | Input{n} 输入源             | MIC{n};FMINL;LINEINL |
+| X Output/Input Mixer Y Switch | Y->X 通路开关               | Off;On               |
+
+
+(I2S/PCM)=
+### I2S/PCM
+
+
+(Device Tree 配置)=
+#### Device Tree 配置
+
+
+(配置路径)=
+##### 配置路径
+
+设备树中定义的是该类芯片对应于IC规格的所有配置，设备树文件路径如下：
+
+* linux-4.9、linux-5.4：
+
+> 32位平台：kernel/{KERNEl_VER}/arch/arm/boot/dts/{CHIP}.dtsi
+>
+> 64位平台：kernel/{KERNEl_VER}/arch/arm64/boot/dts/sunxi/{CHIP}.dtsi
+
+* linux-5.10（含linux-5.10）之后：
+
+> 32/64位平台：bsp/configs/{KERNEl_VER}/{CHIP}.dtsi
+
+:::note
+
+1. {KERNEl_VER}为内核版本，如linux-5.15；
+2. {CHIP}.dtsi为具体芯片型号，如sun55iw3p1.dtsi。
+
+:::
+
+
+(配置示例)=
+##### 配置示例
+
+* 第n组I2S配置如下。
+
+```bash
+i2s{n}_plat:i2s{n}_plat@{module_base_reg} {
+    #sound-dai-cells = <0>;
+    compatible      = "allwinner,sunxi-snd-plat-i2s";
+    reg             = <0x0 {module_base_reg} 0x0 0xA0>;
+    resets          = <&ccu RST_BUS_{module}>;
+    clocks          = <&ccu CLK_PLL_xxx1>,
+                      <&ccu CLK_PLL_xxx2>,
+                      <&ccu CLK_xx1>;
+    clock-names     = "clk_pll_xxx1",
+                      "clk_pll_xxx2",
+                      "clk_{module}";
+    dmas            = <&dma1 {DRQ_PORT}>, <&dma1 {DRQ_PORT}>;
+    dma-names       = "tx", "rx";
+    playback-cma    = <128>;
+    capture-cma     = <128>;
+    tx-fifo-size    = <128>;
+    rx-fifo-size    = <128>;
+    status          = "disabled";
+};
+
+i2s{n}_mach:i2s{n}_mach{
+    compatible                  = "allwinner,sunxi-snd-mach";
+    soundcard-mach,name         = "sndi2s{n}";
+    soundcard-mach,format       = "i2s";
+    soundcard-mach,slot-num     = <2>;
+    soundcard-mach,slot-width   = <32>;
+    status                      = "disabled";
+    soundcard-mach,cpu {
+        sound-dai = <&i2s{n}_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+I2S/PCM 模块由2个或3个设备树节点构建。
+
+1、ASoC层codec: 非必须节点，若无，则绑定虚拟codec节点。
+
+2、ASoC层platform: i2s(n)_plat
+
+Table: I2S/PCM i2s(n)_plat 节点配置项
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+| reg              | 设置I2S/PCM寄存器起始地址和地址长度。                  |
+| clocks           | 设置I2S/PCM所需的时钟源和模块时钟。                    |
+| clock-names      | 对clocks属性内容进行名称定义，用于辅助clocks属性获取。 |
+| dmas             | 设置模块所绑定的dma通道号。                            |
+| dma-names        | 对dmas属性内容进行名称定义，用于辅助dmas属性获取。     |
+| playback-cma     | 设置播放流DMA申请size大小，为(2^n)Kbyte，单位Kb。      |
+| capture-cma      | 设置录音流DMA申请size大小，为(2^n)Kbyte，单位Kb。      |
+| tx-fifo-size     | 设置播放流的fifo_size大小，用于声卡参数限定，单位Kb。  |
+| rx-fifo-size     | 设置录音流的fifo_size大小，用于声卡参数限定，单位Kb。  |
+
+3、ASoC层machine: i2s(n)_mach
+
+Table: I2S/PCM i2s(n)_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                                           |
+| --------------- | -------------------------------------------------------------------- |
+| soundcard-mach, | machine层配置前缀。                                                  |
+| name            | 声卡名字。                                                           |
+| cpu             | machine层所绑定的cpu节点（即platform层）。                           |
+|                 | 用sound-dai属性指定节点。                                            |
+| codec           | machine层所绑定的codec节点（即codec层），                            |
+|                 | 用sound-dai属性指定节点，                                            |
+|                 | 若该子节点下无sound-dai属性，即代表使用虚拟codec，用于辅助生成声卡。 |
+
+
+(board.dts 配置)=
+#### board.dts 配置
+
+
+(配置路径)=
+##### 配置路径
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+
+> device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+&i2s{n}_plat {
+    tdm-num            = <{n}>;
+    tx-pin             = <{m}>;   /* 第n组I2S使用的第m组data*/
+    rx-pin             = <{m}>;
+    /* pinctrl-used; */
+    /* pinctrl-names   = "default","sleep"; */
+    /* pinctrl-0       = <&i2s{n}_pins_a>; */
+    /* pinctrl-1       = <&i2s{n}_pins_b>; */
+    tx-hub-en;
+    rx-sync-en;
+    status             = "okay";
+};
+
+&i2s{n}_mach {
+    soundcard-mach,format           = "i2s";
+    soundcard-mach,frame-master     = <&i2s{n}_cpu>;
+    soundcard-mach,bitclock-master  = <&i2s{n}_cpu>;
+    /* soundcard-mach,frame-inversion; */
+    /* soundcard-mach,bitclock-inversion; */
+    soundcard-mach,slot-num         = <2>;
+    soundcard-mach,slot-width       = <32>;
+    soundcard-mach,pin-switches     = "SPK";
+    soundcard-mach,routing          = "SPK", "I2S_PIN";
+    soundcard-mach,capture-only;
+    status        = "okay";
+    i2s{n}_cpu: soundcard-mach,cpu {
+        sound-dai = <&i2s{n}_plat>;
+        /* note: pll freq = 24.576M or 22.5792M * pll-fs */
+        soundcard-mach,pll-fs	= <1>;
+        /* note:
+         * "mclk-fs"
+         * if not defined it or equal to 0, disable mclk.
+         *
+         * "mclk-fp" (if defined "mclk-fs")
+         * 1. if not defined "mclk-fp", mclk_freq = mclk-fs * sample_rate;
+         * 2. if defined "mclk-fp" but no value, mclk_freq = mclk-fs * 11.2896M or 12.288M;
+         * 3. if defined "mclk-fp" with 2 value, like: mclk-fp = <val1 val2>;
+         *    it means: mclk_freq(44.1k fp) = mclk-fs * val1;
+         *              mclk_freq(48k fp)   = mclk-fs * val2.
+         */
+        soundcard-mach,mclk-fs	= <1>;
+        soundcard-mach,mclk-fp	= <11289600 12288000>;
+    };
+    i2s{n}_codec: soundcard-mach,codec {
+        sound-dai               = <&ac107>;
+        soundcard-mach,pll-fs   = <1>;
+    };
+};
+```
+
+::: note
+
+gpio部分请参考附件[GPIO功能复用配置](#GPIO功能复用配置)
+
+:::
+
+**配置项说明**
+
+Table: I2S/PCM 模块板级配置项
+
+| 配置项名称         | 配置值范围                | 配置项说明                       |
+| ------------------ | ------------------------- | -------------------------------- |
+| status             | "okay", "disabled"        | 使能或关闭该节点驱动。           |
+| tdm-num            | 0~1                       | 指定I2S序号，                    |
+|                    |                           | 需和i2s(n)_plat的(n)对应。       |
+| tx-pin             | 0~3                       | 指定I2S所使用的DOUT引脚序号。    |
+| rx-pin             | 0~3                       | 指定I2S所使用的DIN引脚序号。     |
+| tx-hub-en          | 注释为false, 反之为ture   | 选择是否注册txhub控件。          |
+| rx-sync-en         | 注释为false, 反之为ture   | 选择是否注册rxsync控件。         |
+| capture-only       | 注释为false, 反之为ture   | 选择是否注册录音的设备节点。     |
+| pin-switches       | "SPK"                     | 用于控制外挂codec/PA             |
+| routing            | "SPK", "I2S_PIN"          | SPK开关所链接的dapm通路          |
+| format             | "i2s","right_j","left_j", | 选择tdm协议格式。                |
+|                    | "dsp_a","dsp_b"           |                                  |
+| frame-master       | cpu子节点，codec子节点    | 选择LRCK信号主模式。             |
+| bitclock-master    | cpu子节点，codec子节点    | 选择BCLK信号主模式。             |
+| frame-inversion    | 注释为false, 反之为ture   | LRCK信号是否翻转。               |
+| bitclock-inversion | 注释为false, 反之为ture   | BCLK信号是否翻转。               |
+| slot-num           | 1~16                      | slot数量，                       |
+|                    |                           | 可简单理解为支持最大通道数。     |
+| slot-width         | 8, 16, 24, 32             | 单个slot宽度，                   |
+|                    |                           | 可简单理解为支持最大数据精度。   |
+| mclk-fp            | 注释为false, 反之为ture   | ture: 指定mclk-fp[0]与mclk-fp[1] |
+|                    |                           | 默认值：11289600 12288000        |
+|                    |                           | false: mclk以采样率倍数输出。    |
+|                    |                           | 默认值：0 0                      |
+| mclk-fs            | u32                       | 固定频段：mclk =                 |
+|                    |                           | mclk-fs * mclk-fp[0] or          |
+|                    |                           | mclk-fs * mclk-fp[1]。           |
+|                    |                           | 采样率倍数：mclk =               |
+|                    |                           | mclk-fs * pcm rate。             |
+
+
+
+(I2S kernel menuconfig 配置说明)=
+#### I2S kernel menuconfig 配置说明
+linux-5.10以下内核版本，menuconfig必选配置如下。
+
+```bash
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner I2S Support
+```
+
+linux-5.10及其以上内核版本， menuconfig必选配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner I2S Support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: I2S/PCM menuconfig可选配置项
+
+| 配置项名称                    | 配置项说明                                                |
+| ----------------------------- | --------------------------------------------------------  |
+| Allwinner I2S support         | I2S/PCM模块。                                             |
+| Allwinner HDMIAUDIO Support   | HDMI AUDIO 模块。                                         |
+| Allwinner EDPAUDIO Support    | EDP AUDIO 模块。                                          |
+| Allwinner AVAUDIO Support     | AV AUDIO 模块(new edp driver,应用于sun60iw2以后的新平台)。|
+| Allwinner function components | 功能组件模块。                                            |
+| Components Debug              | 调试节点功能组件（查看音频寄存器与i2s格式调试）。         |
+| Enable audio dynamic debug    | 使能AUDIO模块DYNAMIC DEBUG模式。                          |
+
+
+(加载与卸载方法（ko方式）)=
+#### 加载与卸载方法（ko方式）
+
+sunxi音频驱动模块分五大类驱动如下。
+
+* PCM 驱动
+* ASoC platfrom 驱动
+* ASoC codec 驱动
+* ASoC machine 驱动
+
+ko加载顺序遵循 **“公共组件  -> PCM 驱动 -> ASoC platfrom 驱动 或 ASoC codec 驱动 -> ASoC machine 驱动”** 顺序，卸载顺序则相反。
+
+I2S/PCM 声卡加载顺序如下。
+
+```bash
+
+(公共组件，提供公共接口)=
+## 公共组件，提供公共接口
+insmod snd_soc_sunxi_common.ko
+
+
+(PCM 驱动)=
+## PCM 驱动
+insmod snd_soc_sunxi_pcm.ko
+
+
+(ASoC platfrom 驱动)=
+## ASoC platfrom 驱动
+insmod snd_soc_sunxi_i2s.ko
+
+
+(HDMI Audio驱动（若使用HDMI Audio）)=
+## HDMI Audio驱动（若使用HDMI Audio）
+insmod snd_soc_codec_hdmi.ko
+
+(EDP Audio驱动（若使用EDP Audio）)=
+## EDP Audio驱动（若使用EDP Audio）
+insmod snd_soc_codec_edp.ko
+
+(AV Audio驱动（若使用AV Audio）)=
+## AV Audio驱动（若使用AV Audio）
+insmod snd_soc_codec_av.ko
+
+
+(ASoC machine 驱动)=
+## ASoC machine 驱动
+insmod snd_soc_sunxi_machine.ko
+```
+
+
+(声卡控件介绍)=
+#### 声卡控件介绍
+
+
+(I2S 控件)=
+##### I2S 控件
+
+```bash
+Mixer name: 'sndi2s0'
+Number of controls: 3
+ctl     type    num     name                                     value
+0       ENUM    1       tx hub mode                              Off
+1       ENUM    1       rx sync mode                             Off
+2       BOOL    1       loopback debug                           Off
+3       BOOL    1       SPK Switch                               Off
+
+```
+
+::: note
+
+SPK Switch通过设备树使能，默认无此控件。
+
+Table: 控件说明
+
+| 控件名称       | 功能         | 数值   |
+| -------------- | ------------ | ------ |
+| tx hub mode    | 同源播放开关 | Off;On |
+| rx sync mode   | 同步录音开关 | Off;On |
+| loopback debug | 内部回录开关 | Off;On |
+| SPK Swich      | SPK通路开关  | Off;On |
+
+
+(HDMI Audio 控件)=
+##### HDMI Audio 控件
+
+```bash
+Mixer name: 'sndhdmi'
+Number of controls: 3
+ctl     type    num     name                        value
+0       ENUM    1       audio data format           NULL >PCM AC3 MPEG1 MP3 MPEG2 AAC DTS ATRAC ONE_BIT_AUDIO
+                                                    DOLBY_DIGITAL_PLUS DTS_HD MAT DST WMAPRO
+1       ENUM    1       tx hub mode                 >Off On
+2       BOOL    1       loopback debug              Off
+
+```
+
+Table: 控件说明
+
+| 控件名称          | 功能             | 数值                                   |
+| ----------------- | ---------------- | -------------------------------------- |
+| audio data format | 设置音频数据格式 | NULL PCM AC3 MPEG1 MP3 MPEG2 AAC DTS   |
+|                   |                  | ATRAC ONE_BIT_AUDIO DOLBY_DIGITAL_PLUS |
+|                   |                  | DTS_HD MAT DST WMAPRO                  |
+| tx hub mode       | 同源播放开关     | Off;On                                 |
+| loopback debug    | 内部回录开关     | Off;On                                 |
+
+
+(使用方法)=
+#### 使用方法
+
+> 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节；
+
+
+(I2S常见使用方法)=
+##### I2S常见使用方法
+
+```bash
+
+(确认声卡序号)=
+## 确认声卡序号
+cat /proc/asound/cards
+3 [sndi2s0     ]: sndi2s0 - sndi2s0
+                  sndi2s0
+
+
+(sndi2s0 声卡录音，2channel 16bit 48000hz)=
+## sndi2s0 声卡录音，2channel 16bit 48000hz
+tinycap test.wav -D 3 -c 2 -b 16 -r 48000 -T 10
+
+
+(sndi2s0 声卡播放)=
+## sndi2s0 声卡播放
+tinyplay test.wav -D 3
+
+
+(sndi2s0 声卡内部回环，播录音频格式需保持一致)=
+## sndi2s0 声卡内部回环，播录音频格式需保持一致
+tinymix -D 3 "loopback debug" 1
+tinyplay test_play.wav -D 3 &
+tinycap test_cap.wav -D 3 -c 2 -b 16 -r 48000 -T 10
+```
+
+
+(hdmi audio 常见使用方法)=
+##### hdmi audio 常见使用方法
+
+```bash
+
+(确认声卡序号)=
+## 确认声卡序号
+cat /proc/asound/cards
+4 [sndhdmi     ]: sndhdmi - sndhdmi
+                  sndhdmi
+
+
+(sndhdmi 声卡播放)=
+## sndhdmi 声卡播放
+tinyplay test.wav -D 4
+
+
+(sndhdmi 数据透传)=
+## sndhdmi 数据透传
+tinymix -D 4 "audio data format" DTS
+tinyplay test.dts -D 4
+```
+
+
+(I2S/PCM with DAM)=
+### I2S/PCM with DAM
+
+I2S/PCM with DAM 音频集线器接口简称为AHUB接口，该接口内部集成I2S接口及DAM混音器等，可实现多路输入输出及硬件混音功能。
+
+
+(Device Tree 配置)=
+#### Device Tree 配置
+
+
+(配置路径)=
+##### 配置路径
+
+设备树中定义的是该类芯片对应于IC规格的所有配置，设备树文件路径如下：
+
+* linux-4.9、linux-5.4：
+
+> 32位平台：kernel/{KERNEl_VER}/arch/arm/boot/dts/{CHIP}.dtsi
+>
+> 64位平台：kernel/{KERNEl_VER}/arch/arm64/boot/dts/sunxi/{CHIP}.dtsi
+
+* linux-5.10（含linux-5.10）之后：
+
+> 32/64位平台：bsp/configs/{KERNEl_VER}/{CHIP}.dtsi
+
+:::note
+
+1. {KERNEl_VER}为内核版本，如linux-5.15；
+2. {CHIP}.dtsi为具体芯片型号，如sun55iw3p1.dtsi。
+
+:::
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+ahub_dam_plat:ahub_dam_plat@{module_base_reg} {
+    #sound-dai-cells = <0>;
+    /* sound card without pcm for hardware mix setting */
+    compatible      = "allwinner,sunxi-snd-plat-ahub_dam";
+    reg             = <0x0 {module_base_reg} 0x0 0xAEC>;
+    resets          = <&ccu RST_BUS_AUDIO_{module}>;
+    clocks          = <&ccu CLK_BUS_AUDIO_{module}>,
+                      <&ccu CLK_PLL_AUDIO(n)>,
+                      <&ccu CLK_AUDIO_{module}>;
+    clock-names     = "clk_bus_audio_{module}",
+                      "clk_pll_audio(n)",
+                      "clk_audio_{module}";
+    status = "disabled";
+};
+
+ahub_dam_mach:ahub_dam_mach {
+    compatible             = "allwinner,sunxi-snd-mach";
+    soundcard-mach,name    = "ahubdam";
+    status                 = "disabled";
+    soundcard-mach,cpu {
+        sound-dai = <&ahub_dam_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+
+ahub{n}_plat:ahub{0}_plat {
+    #sound-dai-cells = <0>;
+    compatible             = "allwinner,sunxi-snd-plat-ahub";
+    apb-num                = <{n}>;
+    dmas                   = <&dma {DRQ_PORT}>, <&dma {DRQ_PORT}>;
+    dma-names              = "tx", "rx";
+    playback-cma           = <128>;
+    capture-cma            = <128>;
+    tx-fifo-size           = <128>;
+    rx-fifo-size           = <128>;
+    status                 = "disabled";
+};
+
+ahub{n}_mach:ahub{n}_mach {
+    compatible          = "allwinner,sunxi-snd-mach";
+    soundcard-mach,name = "ahubi2s{n}";
+    status              = "disabled";
+    soundcard-mach,cpu {
+        sound-dai = <&ahub{n}_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明：**
+
+AHUB DAM 由2个设备树节点构建，AHUB 模块由2个或3个设备树节点构建。
+
+1、ASoC层codec: 非必须节点，若无，则绑定虚拟codec节点。
+
+2、ASoC层platform: ahub_dam_plat 和 ahub(n)_plat
+
+Table: AHUB DAM ahub_dam_plat 节点配置项
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+| reg              | 设置AHUB寄存器起始地址和地址长度。                     |
+| resets           | 设置AHUB所需的复位时钟。                               |
+| clocks           | 设置AHUB所需的时钟源和模块时钟。                       |
+| clock-names      | 对clocks属性内容进行名称定义，用于辅助clocks属性获取。 |
+
+Table: AHUB ahub(n)_plat 节点配置项
+
+| 配置项名称       | 配置项说明                                            |
+| ---------------- | ----------------------------------------------------- |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。              |
+| apb-num          | 设置模块所绑定的apb通道号（对应一组DMA）。            |
+| dmas             | 设置模块所绑定的dma通道号。                           |
+| dma-names        | 对dmas属性内容进行名称定义，用于辅助dmas属性获取。    |
+| playback-cma     | 设置播放流DMA申请size大小，为(2^n)Kbyte，单位Kb。     |
+| capture-cma      | 设置录音流DMA申请size大小，为(2^n)Kbyte，单位Kb。     |
+| tx-fifo-size     | 设置播放流的fifo_size大小，用于声卡参数限定，单位Kb。 |
+| rx-fifo-size     | 设置录音流的fifo_size大小，用于声卡参数限定，单位Kb。 |
+
+3、ASoC层machine: daudio(n)_mach
+
+Table: 混音部分 ahub_dam_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                           |
+| --------------- | ---------------------------------------------------- |
+| soundcard-mach, | machine层配置前缀。                                  |
+| name            | 声卡名字。                                           |
+| cpu             | machine层所绑定的cpu节点（即platform层），           |
+|                 | 用sound-dai属性指定节点。                            |
+| codec           | machine层所绑定的codec节点（即codec层），            |
+|                 | 用sound-dai属性指定节点若该子节点下无sound-dai属性， |
+|                 | 即代表使用虚拟codec，用于辅助生成声卡。              |
+
+Table: I2S/PCM ahub(n)_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                           |
+| --------------- | ---------------------------------------------------- |
+| soundcard-mach, | machine层配置前缀。                                  |
+| name            | 声卡名字。                                           |
+| cpu             | machine层所绑定的cpu节点（即platform层），           |
+|                 | 用sound-dai属性指定节点。                            |
+| codec           | machine层所绑定的codec节点（即codec层），            |
+|                 | 用sound-dai属性指定节点若该子节点下无sound-dai属性， |
+|                 | 即代表使用虚拟codec，用于辅助生成声卡。              |
+| pll-fs          | 指定模块时钟源频率（24.576M or 22.5792M * pll-fs）。 |
+
+
+(board.dts 配置)=
+#### board.dts 配置
+
+
+(配置路径)=
+##### 配置路径
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+
+> device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+&ahub_dam_plat {
+    status = "okay";
+};
+
+&ahub_dam_mach {
+    status = "okay";
+};
+
+&ahub{n}_plat {
+    tdm-num         = <{n}>;
+    tx-pin          = <{m}>;
+    rx-pin          = <{m}>;
+    pinctrl-used;
+    pinctrl-names   = "default","sleep";
+    pinctrl-0       = <&ahub_i2s{n}_pins_a>;
+    pinctrl-1       = <&ahub_i2s{n}_pins_b>;
+    status          = "okay";
+};
+
+&ahub{n}_mach {
+    soundcard-mach,format        = "i2s";
+    soundcard-mach,frame-master    = <&ahub{n}_cpu>;
+    soundcard-mach,bitclock-master    = <&ahub{n}_cpu>;
+    /* soundcard-mach,frame-inversion; */
+    /* soundcard-mach,bitclock-inversion; */
+    soundcard-mach,slot-num        = <2>;
+    soundcard-mach,slot-width    = <32>;
+    soundcard-mach,capture-only;
+    status = "okay";
+    ahub{n}_cpu: soundcard-mach,cpu {
+        sound-dai               = <&ahub{n}_plat>;
+        soundcard-mach,pll-fs    = <4>;
+        soundcard-mach,mclk-fs    = <1>;
+        soundcard-mach,mclk-fp;
+    };
+    ahub0_codec: soundcard-mach,codec {
+        sound-dai               = <&ac107>;
+        soundcard-mach,pll-fs    = <1>;
+    };
+};
+```
+
+::: note
+
+gpio部分请参考附件[GPIO功能复用配置](#GPIO功能复用配置)
+
+:::
+
+**配置项说明：**
+
+Table: 带混音I2S/PCM 模块板级配置项
+
+| 配置项名称         | 配置值范围                | 配置项说明                     |
+| ------------------ | ------------------------- | ------------------------------ |
+| status             | "okay", "disabled"        | 使能或关闭该节点驱动。         |
+| tdm-num            | 0~3                       | 指定I2S序号，                  |
+|                    |                           | 需和ahub(n)_plat的(n)对应。    |
+| tx-pin             | 0~3                       | 指定I2S所使用的DOUT引脚序号。  |
+| rx-pin             | 0~3                       | 指定I2S所使用的DIN引脚序号。   |
+| dai-type           | "I2S","HDMI"              | 指定接口用作I2S或HDMI。        |
+| format             | "i2s","right_j","left_j", | 选择tdm协议格式。              |
+|                    | "dsp_a","dsp_b"           |                                |
+| frame-master       | cpu子节点，codec子节点    | 选择LRCK信号主模式。           |
+| bitclock-master    | cpu子节点，codec子节点    | 选择BCLK信号主模式。           |
+| frame-inversion    | 注释为false, 反之为ture   | LRCK信号是否翻转。             |
+| bitclock-inversion | 注释为false, 反之为ture   | BCLK信号是否翻转。             |
+| slot-num           | 1~16                      | slot数量（可简单理解为         |
+|                    |                           | 支持最大通道数。）             |
+| slot-width         | 8, 16, 24, 32             | 单个slot宽度（可简单理解为     |
+|                    |                           | 支持最大数据精度。）           |
+| mclk-fp            | 注释为false, 反之为ture   | ture: mclk以固定频段输出。     |
+|                    |                           | false: mclk以采样率倍数输出。  |
+| mclk-fs            | u32                       | 固定频段：mclk =               |
+|                    |                           | mclk-fs * 12.288M or 11.2896M. |
+|                    |                           | 采样率倍数：mclk =             |
+|                    |                           | mclk-fs * pcm rate.            |
+
+
+(AHUB kernel menuconfig配置说明)=
+#### AHUB kernel menuconfig配置说明
+
+linux-4.9 ~ linux-5.4，menuconfig必选配置如下。
+
+```
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner AHUB support
+                    <M>   Allwinner HDMIAUDIO Support
+```
+
+linux-5.10及其以上内核版本， menuconfig必选配置如下。
+
+```
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner AHUB support
+                <M>   Allwinner HDMIAUDIO Support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: I2S/PCM混音AHUB menuconfig可选配置项
+
+| 配置项名称                    | 配置项说明                           |
+| ----------------------------- | ------------------------------------ |
+| Allwinner AHUB support        | AHUB 模块。                          |
+| Allwinner HDMIAUDIO Support   | HDMI AUDIO 模块。                    |
+| Allwinner function components | 功能组件模块。                       |
+| Components Debug              | 调试节点功能组件（查看音频寄存器）。 |
+| Enable audio dynamic debug    | 使能AUDIO模块DYNAMIC DEBUG模式。     |
+
+
+(加载与卸载方法（ko方式）)=
+#### 加载与卸载方法（ko方式）
+
+sunxi音频驱动模块分四大类驱动如下。
+
+* PCM 驱动
+* ASoC platfrom 驱动
+* ASoC codec 驱动
+* ASoC machine 驱动
+
+ko加载顺序遵循 **“公共组件 -> PCM 驱动 -> ASoC platfrom 驱动 或 ASoC codec 驱动 -> ASoC machine 驱动”** 顺序，卸载顺序则相反。
+
+AHUB DAM 和 AHUB 声卡加载顺序如下。
+
+```bash
+
+(公共组件，提供公共接口)=
+## 公共组件，提供公共接口
+insmod snd_soc_sunxi_common.ko
+
+
+(PCM 驱动)=
+## PCM 驱动
+insmod snd_soc_sunxi_pcm.ko
+
+
+(ASoC platfrom 驱动 和 ASoC codec 驱动)=
+## ASoC platfrom 驱动 和 ASoC codec 驱动
+insmod snd_soc_sunxi_ahub_dam.ko
+insmod snd_soc_sunxi_ahub.ko
+
+(HDMI Audio驱动（若使用HDMI Audio）)=
+## HDMI Audio驱动（若使用HDMI Audio）
+insmod snd_soc_codec_hdmi.ko
+
+
+(ASoC machine 驱动)=
+## ASoC machine 驱动
+insmod snd_soc_sunxi_machine.ko
+```
+
+
+(声卡控件介绍)=
+#### 声卡控件介绍
+
+**控件列表**
+
+ahub_dam 声卡
+
+```bash
+Mixer name: 'ahubdam'
+Number of controls: 13
+ctl     type    num     name                            value
+0       ENUM    1       APBIF0 Src Select               NONE
+1       ENUM    1       APBIF1 Src Select               NONE
+2       ENUM    1       APBIF2 Src Select               NONE
+3       ENUM    1       I2S0 Src Select                 NONE
+4       ENUM    1       I2S1 Src Select                 NONE
+5       ENUM    1       I2S2 Src Select                 NONE
+6       ENUM    1       I2S3 Src Select                 NONE
+7       ENUM    1       DAM0C0 Src Select               NONE
+8       ENUM    1       DAM0C1 Src Select               NONE
+9       ENUM    1       DAM0C2 Src Select               NONE
+10      ENUM    1       DAM1C0 Src Select               NONE
+11      ENUM    1       DAM1C1 Src Select               NONE
+12      ENUM    1       DAM1C2 Src Select               NONE
+
+
+(value 可选项均为以下10个)=
+## value 可选项均为以下10个
+
+(NONE)=
+## NONE
+
+(APBIF_TXDIF0 APBIF_TXDIF1 APBIF_TXDIF2)=
+## APBIF_TXDIF0 APBIF_TXDIF1 APBIF_TXDIF2
+
+(I2S0_TXDIF I2S1_TXDIF I2S2_TXDIF I2S3_TXDIF)=
+## I2S0_TXDIF I2S1_TXDIF I2S2_TXDIF I2S3_TXDIF
+
+(DAM0_TXDIF DAM1_TXDIF)=
+## DAM0_TXDIF DAM1_TXDIF
+```
+
+Table: 控件说明
+
+| 控件名称          | 功能              | 数值                     |
+| ----------------- | ----------------- | ------------------------ |
+| APBIF0 Src Select | APBIF0 数据源选择 | 0~9(对应控件value枚举值) |
+| APBIF1 Src Select | APBIF1数据源选择  | 0~9(对应控件value枚举值) |
+| APBIF2 Src Select | APBIF2数据源选择  | 0~9(对应控件value枚举值) |
+| I2S0 Src Select   | I2S0数据源选择    | 0~9(对应控件value枚举值) |
+| I2S1 Src Select   | I2S1数据源选择    | 0~9(对应控件value枚举值) |
+| I2S2 Src Select   | I2S2数据源选择    | 0~9(对应控件value枚举值) |
+| I2S3 Src Select   | I2S3数据源选择    | 0~9(对应控件value枚举值) |
+| DAM0C0 Src Select | DAM0C0数据源选择  | 0~9(对应控件value枚举值) |
+| DAM0C1 Src Select | DAM0C1数据源选择  | 0~9(对应控件value枚举值) |
+| DAM0C2 Src Select | DAM0C2数据源选择  | 0~9(对应控件value枚举值) |
+| DAM1C0 Src Select | DAM1C0数据源选择  | 0~9(对应控件value枚举值) |
+| DAM1C1 Src Select | DAM1C1数据源选择  | 0~9(对应控件value枚举值) |
+| DAM1C2 Src Select | DAM1C2数据源选择  | 0~9(对应控件value枚举值) |
+
+**ahubi2s(n) 声卡(以ahubi2s0为例)**
+
+```bash
+Mixer name: 'ahubi2s0'
+Number of controls: 1
+ctl     type    num     name                             value
+0       BOOL    1       loopback debug                   Off
+```
+
+Table: 控件说明
+
+| 控件名称       | 功能         | 数值   |
+| -------------- | ------------ | ------ |
+| loopback debug | 内部回录开关 | Off;On |
+
+**ahubhdmi 声卡**
+
+```bash
+Mixer name: 'ahubhdmi'
+Number of controls: 2
+ctl     type    num     name                                value
+0       ENUM    1       audio data format                   PCM
+1       BOOL    1       loopback debug                      Off
+
+
+(控件 0 value 可选项如下。)=
+## 控件 0 value 可选项如下。
+
+(NULL PCM AC3 MPEG1 MP3 MPEG2 AAC DTS ATRAC ONE_BIT_AUDIO DOLBY_DIGITAL_PLUS DTS_HD MAT DST WMAPRO)=
+## NULL PCM AC3 MPEG1 MP3 MPEG2 AAC DTS ATRAC ONE_BIT_AUDIO DOLBY_DIGITAL_PLUS DTS_HD MAT DST WMAPRO
+```
+
+Table: 控件说明
+
+| 控件名称          | 功能             | 数值                      |
+| ----------------- | ---------------- | ------------------------- |
+| audio data format | 设置音频数据格式 | 0~14(对应控件value枚举值) |
+| loopback debug    | 内部回录开关     | Off;On                    |
+
+
+(常见使用方法)=
+#### 常见使用方法
+
+> 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+
+**确认声卡序号**
+
+```bash
+cat /proc/asound/cards
+0 [ahubdam   ]: ahubdam - ahubdam
+                ahubdam
+1 [ahubi2s0  ]: ahubi2s0 - ahubi2s0
+                ahubi2s0
+2 [ahubhdmi  ]: ahubhdmi - ahubhdmi
+                ahubhdmi
+3 [ahubi2s2  ]: ahubi2s2 - ahubi2s2
+                ahubi2s2
+
+```
+
+**无混音播录**
+
+无混音播录情况下，ahubdam 声卡控件保持默认，不做更改。
+
+```bash
+
+(ahubdam 声卡控件默认值)=
+## ahubdam 声卡控件默认值
+Mixer name: 'ahubdam'
+Number of controls: 13
+ctl     type    num     name                                     value
+
+0       ENUM    1       APBIF0 Src Select                        I2S0_TXDIF
+1       ENUM    1       APBIF1 Src Select                        I2S1_TXDIF
+2       ENUM    1       APBIF2 Src Select                        I2S2_TXDIF
+3       ENUM    1       I2S0 Src Select                          APBIF_TXDIF0
+4       ENUM    1       I2S1 Src Select                          APBIF_TXDIF1
+5       ENUM    1       I2S2 Src Select                          APBIF_TXDIF2
+6       ENUM    1       I2S3 Src Select                          NONE
+7       ENUM    1       DAM0C0 Src Select                        NONE
+8       ENUM    1       DAM0C1 Src Select                        NONE
+9       ENUM    1       DAM0C2 Src Select                        NONE
+10      ENUM    1       DAM1C0 Src Select                        NONE
+11      ENUM    1       DAM1C1 Src Select                        NONE
+12      ENUM    1       DAM1C2 Src Select                        NONE
+
+
+(ahubi2s0 声卡录音，2channel 16bit 48000hz)=
+## ahubi2s0 声卡录音，2channel 16bit 48000hz
+tinycap test.wav -D 1 -c 2 -b 16 -r 48000 -T 10
+
+
+(ahubi2s0 声卡播放)=
+## ahubi2s0 声卡播放
+tinyplay test.wav -D 1
+
+
+(ahubi2s0 声卡内部回环，播录音频格式需保持一致)=
+## ahubi2s0 声卡内部回环，播录音频格式需保持一致
+tinymix -D 1 "loopback debug" 1
+tinyplay test_play.wav -D 1 &
+tinycap test_cap.wav -D 1 -c 2 -b 16 -r 48000 -T 10
+
+
+(ahubhdmi 声卡播放（PCM 数据格式）)=
+## ahubhdmi 声卡播放（PCM 数据格式）
+tinymix -D 2 "audio data format" PCM
+tinyplay test.wav -D 2
+
+
+(ahubhdmi 声卡播放（透传数据格式，根据所需格式设置，以DTS格式为例）)=
+## ahubhdmi 声卡播放（透传数据格式，根据所需格式设置，以DTS格式为例）
+tinymix -D 2 "audio data format" DTS
+tinyplay test.wav -D 2
+```
+
+::: note
+
+ahubhdmi 声卡透传数据格式播放时，需所接的外部HDMI设备支持所选透传格式播放。
+
+:::
+
+**混音播录**
+
+> 前提条件1：假设按照默认配置I2S和APB绑定关系如下。
+>
+> * APB0 <-> I2S0
+> * APB1 <-> I2S1(HDMI AUDIO)
+> * APB2 <-> I2S2
+>
+> 前提条件2：所有混音的音频格式(channel,bit,rate)均需保持一致
+
+混音播录情况下，ahubdam 声卡控件需根据实际需求更改，此处只做部分示例说明。
+
+* 使用DAM0混音器实现 ahubi2s0播放 + ahubhdmi播放 + ahubi2s2播放 从 ahubhdmi 混音播放
+
+```bash
+
+(通路需求设置)=
+## 通路需求设置
+
+(Playback ──> APBIF0_TX ──> DAM0C0 ──> DAM0_TX ──> I2S1(HDMI AUDIO))=
+## Playback ──> APBIF0_TX ──> DAM0C0 ──> DAM0_TX ──> I2S1(HDMI AUDIO)
+
+(Playback ──> APBIF1_TX ──> DAM0C1 ──^)=
+## Playback ──> APBIF1_TX ──> DAM0C1 ──^
+
+(Playback ──> APBIF2_TX ──> DAM0C2 ──^)=
+## Playback ──> APBIF2_TX ──> DAM0C2 ──^
+
+
+(设置 DAM0 混音器数据源)=
+## 设置 DAM0 混音器数据源
+tinymix -D 0 "DAM0C0 Src Select" APBIF_TXDIF0
+tinymix -D 0 "DAM0C1 Src Select" APBIF_TXDIF1
+tinymix -D 0 "DAM0C2 Src Select" APBIF_TXDIF2
+
+
+(设置 I2S1(HDMI AUDIO) 播放所需数据源)=
+## 设置 I2S1(HDMI AUDIO) 播放所需数据源
+tinymix -D 0 "I2S1 Src Select" DAM0_TXDIF
+
+
+(test1.wav test2.wav test3.wav 从 ahubhdmi 声卡混音播放)=
+## test1.wav test2.wav test3.wav 从 ahubhdmi 声卡混音播放
+tinyplay test1.wav -D 1
+tinyplay test2.wav -D 2
+tinyplay test3.wav -D 3
+```
+
+* 使用DAM0混音器实现 ahubi2s0录音 + ahubhdmi播放 + ahubi2s2播放 从 ahubhdmi 混音播放
+
+```bash
+
+(通路需求设置)=
+## 通路需求设置
+
+(Capture  ──> I2S0_RX   ──> DAM0C0 ──> DAM0_TX ──> I2S1(HDMI AUDIO))=
+## Capture  ──> I2S0_RX   ──> DAM0C0 ──> DAM0_TX ──> I2S1(HDMI AUDIO)
+
+(Playback ──> APBIF1_TX ──> DAM0C1 ──^)=
+## Playback ──> APBIF1_TX ──> DAM0C1 ──^
+
+(Playback ──> APBIF2_TX ──> DAM0C2 ──^)=
+## Playback ──> APBIF2_TX ──> DAM0C2 ──^
+
+
+(设置 DAM0 混音器数据源)=
+## 设置 DAM0 混音器数据源
+tinymix -D 0 "DAM0C0 Src Select" I2S0_TXDIF
+tinymix -D 0 "DAM0C1 Src Select" APBIF_TXDIF1
+tinymix -D 0 "DAM0C2 Src Select" APBIF_TXDIF2
+
+
+(设置 I2S1(HDMI AUDIO) 播放所需数据源)=
+## 设置 I2S1(HDMI AUDIO) 播放所需数据源
+tinymix -D 0 "I2S1 Src Select" DAM0_TXDIF
+
+
+(test1.wav test2.wav test3.wav 从 ahubhdmi 声卡混音播放)=
+## test1.wav test2.wav test3.wav 从 ahubhdmi 声卡混音播放
+tinycap test1.wav -D 1 -c 2 -b 16 -r 48000 -T 10
+tinyplay test2.wav -D 2
+tinyplay test3.wav -D 3
+```
+
+
+(DMIC)=
+### DMIC
+
+
+(Device Tree 配置)=
+#### Device Tree 配置
+
+
+(配置路径)=
+##### 配置路径
+
+设备树中定义的是该类芯片对应于IC规格的所有配置，设备树文件路径如下：
+
+* linux-4.9、linux-5.4：
+
+> 32位平台：kernel/{KERNEl_VER}/arch/arm/boot/dts/{CHIP}.dtsi
+>
+> 64位平台：kernel/{KERNEl_VER}/arch/arm64/boot/dts/sunxi/{CHIP}.dtsi
+
+* linux-5.10（含linux-5.10）之后：
+
+> 32/64位平台：bsp/configs/{KERNEl_VER}/{CHIP}.dtsi
+
+:::note
+
+1. {KERNEl_VER}为内核版本，如linux-5.15；
+2. {CHIP}.dtsi为具体芯片型号，如sun55iw3p1.dtsi。
+
+:::
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+dmic_plat:dmic_plat@{module_base_reg} {
+    #sound-dai-cells = <0>;
+    compatible      = "allwinner,sunxi-snd-plat-dmic";
+    reg             = <0x0 {module_base_reg} 0x0 0x50>;
+    resets          = <&ccu RST_BUS_DMIC>;
+    clocks          = <&ccu CLK_BUS_{module}>,
+                      <&ccu CLK_PLL_AUDIO{n}>,
+                      <&ccu CLK_{module}>;
+    clock-names     = "clk_bus_{module}",
+                      "clk_pll_audio{n}",
+                      "clk_{module}";
+    dmas            = <&dma1 {DRQ_PORT}>;
+    dma-names       = "rx";
+    capture-cma     = <128>;
+    rx-fifo-size    = <128>;
+    status          = "disabled";
+};
+
+dmic_mach:dmic_mach{
+    compatible              = "allwinner,sunxi-snd-mach";
+    soundcard-mach,name     = "snddmic";
+    soundcard-mach,capture-only;
+    status = "disabled";
+    soundcard-mach,cpu {
+        sound-dai = <&dmic_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+DMIC 模块由2个设备树节点构建。
+
+1、ASoC层codec: 无，绑定虚拟codec节点。
+
+2、ASoC层platform: dmic_plat
+
+Table: DMIC dmic_plat 节点配置项
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+| reg              | 设置DMIC寄存器起始地址和地址长度。                     |
+| resets           | 设置DMIC所需的复位时钟。                               |
+| clocks           | 设置DMIC所需的时钟源和模块时钟。                       |
+| clock-names      | 对clocks属性内容进行名称定义，用于辅助clocks属性获取。 |
+| capture-cma      | 设置录音流DMA申请size大小，为(2^n)Kbyte，单位Kb。      |
+| rx-fifo-size     | 设置录音流的fifo_size大小，用于声卡参数限定，单位Kb。  |
+| dmas             | 设置模块所绑定的dma通道号。                            |
+| dma-names        | 对dmas属性内容进行名称定义，用于辅助dmas属性获取。     |
+
+3、ASoC层machine: dmic_mach
+
+Table: DMIC dmic_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                           |
+| --------------- | ---------------------------------------------------- |
+| soundcard-mach, | machine层配置前缀。                                  |
+| name            | 声卡名字。                                           |
+| cpu             | machine层所绑定的cpu节点（即platform层），           |
+|                 | 用sound-dai属性指定节点。                            |
+| codec           | machine层所绑定的codec节点（即codec层），            |
+|                 | 用sound-dai属性指定节点（使用虚拟codec）。           |
+| capture-only    | 设置仅录音，不进行播放流设备创建。                   |
+| pll-fs          | 指定模块时钟源频率（24.576M or 22.5792M * pll-fs）。 |
+
+
+(board.dts 配置)=
+#### board.dts 配置
+
+
+(配置路径)=
+##### 配置路径
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+
+> device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts
+
+
+(配置示例)=
+##### 配置示例
+```bash
+&dmic_plat {
+    rx-chmap          = <0x76543210>;
+    data-vol          = <0xB0>;
+    rxdelaytime       = <0>;
+    /* pinctrl-used; */
+    /* pinctrl-names  = "default","sleep"; */
+    /* pinctrl-0      = <&dmic_pins_a>; */
+    /* pinctrl-1      = <&dmic_pins_b>; */
+    rx-sync-en;
+    status            = "disabled";
+};
+
+&dmic_mach {
+    status        = "disabled";
+    soundcard-mach,cpu {
+        sound-dai = <&dmic_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+gpio部分请参考附件[GPIO功能复用配置](#GPIO功能复用配置)
+
+:::
+
+**配置项说明**
+
+Table: DMIC 模块板级配置项
+
+| 配置项名称  | 配置值范围               | 配置项说明                 |
+| ----------- | ------------------------ | -------------------------- |
+| status      | "okay", "disabled"       | 使能或关闭该节点驱动。     |
+| data-vol    | 0->255(-119.25->71.25dB) | 录音数字端音量调节。       |
+| rxdelaytime | 0,5,10,20,30             | 设置录音延迟时长，单位ms。 |
+| rx-chmap    | u32(默认值为0x76543210)  | 四条 DATA 线的通道映射。   |
+
+
+(DMIC kernel menuconfig 配置说明)=
+#### DMIC kernel menuconfig 配置说明
+
+linux-5.10以下内核版本，menuconfig必选配置如下。
+
+```bash
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner DMIC support
+```
+
+linux-5.10及其以上内核版本， menuconfig必选配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner DMIC support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: DMIC menuconfig可选配置项
+
+| 配置项名称                    | 配置项说明                          |
+| ----------------------------- | ----------------------------------- |
+| Allwinner DMIC support        | DMIC 模块。                         |
+| Allwinner function components | 功能组件模块。                      |
+| Components Debug              | 调试节点功能组件（查看音频寄存器）。|
+| Enable audio dynamic debug    | 使能AUDIO模块DYNAMIC DEBUG模式。    |
+
+
+(加载与卸载方法（ko方式）)=
+#### 加载与卸载方法（ko方式）
+
+sunxi音频驱动模块分四大类驱动如下。
+
+* PCM 驱动
+* ASoC platfrom 驱动
+* ASoC codec 驱动
+* ASoC machine 驱动
+
+ko加载顺序遵循 **“公共组件 -> PCM 驱动 -> ASoC platfrom 驱动 或 ASoC codec 驱动 -> ASoC machine 驱动”** 顺序，卸载顺序则相反。
+
+DMIC 声卡加载顺序如下。
+
+```bash
+
+(公共组件，提供公共接口)=
+## 公共组件，提供公共接口
+insmod snd_soc_sunxi_common.ko
+
+
+(PCM 驱动)=
+## PCM 驱动
+insmod snd_soc_sunxi_pcm.ko
+
+
+(ASoC platfrom 驱动 和 ASoC codec 驱动(NULL))=
+## ASoC platfrom 驱动 和 ASoC codec 驱动(NULL)
+insmod snd_soc_sunxi_dmic.ko
+
+
+(ASoC machine 驱动)=
+## ASoC machine 驱动
+insmod snd_soc_sunxi_machine.ko
+```
+
+
+(声卡控件介绍)=
+#### 声卡控件介绍
+
+```bash
+Mixer name: 'snddmic'
+Number of controls: 9
+ctl     type    num     name                                     value
+0       ENUM    1       rx sync mode                             >Off On
+1       INT     1       L0 volume                                176 (dsrange 0->255)
+2       INT     1       R0 volume                                176 (dsrange 0->255)
+3       INT     1       L1 volume                                176 (dsrange 0->255)
+4       INT     1       R1 volume                                176 (dsrange 0->255)
+5       INT     1       L2 volume                                176 (dsrange 0->255)
+6       INT     1       R2 volume                                176 (dsrange 0->255)
+7       INT     1       L3 volume                                176 (dsrange 0->255)
+8       INT     1       R3 volume                                176 (dsrange 0->255)
+```
+
+Table: 控件说明
+
+| 控件名称     | 功能                | 数值                      |
+| ------------ | ------------------- | ------------------------- |
+| rx sync mode | 同源播放开关        | Off;On                    |
+| L0 volume    | DIN0 左声道音量调节 | 0->255 (-119.25->71.25dB) |
+| R0 volume    | DIN0 右声道音量调节 | 0->255 (-119.25->71.25dB) |
+| L1 volume    | DIN1 左声道音量调节 | 0->255 (-119.25->71.25dB) |
+| R1 volume    | DIN1 右声道音量调节 | 0->255 (-119.25->71.25dB) |
+| L2 volume    | DIN2 左声道音量调节 | 0->255 (-119.25->71.25dB) |
+| R2 volume    | DIN2 右声道音量调节 | 0->255 (-119.25->71.25dB) |
+| L3 volume    | DIN3 左声道音量调节 | 0->255 (-119.25->71.25dB) |
+| R3 volume    | DIN3 右声道音量调节 | 0->255 (-119.25->71.25dB) |
+
+
+(常用使用方法)=
+#### 常用使用方法
+
+> 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+
+**录音**
+
+```bash
+
+(确认声卡序号)=
+## 确认声卡序号
+cat /proc/asound/cards
+5 [sndi2s0     ]: sndhdmi - sndhdmi
+                  sndhdmi
+
+
+(2channel 16bit 48000rate)=
+## 2channel 16bit 48000rate
+tinycap test.wav -D 5 -c 2 -b 16 -r 48000 -T 10
+
+
+(8channel 16bit 48000rate)=
+## 8channel 16bit 48000rate
+tinycap test.wav -D 5 -c 8 -b 16 -r 48000 -T 10
+```
+
+
+(OWA)=
+### OWA
+
+
+(Device Tree 配置)=
+#### Device Tree 配置
+
+
+(配置路径)=
+##### 配置路径
+
+设备树中定义的是该类芯片对应于IC规格的所有配置，设备树文件路径如下：
+
+* linux-4.9、linux-5.4：
+
+> 32位平台：kernel/{KERNEl_VER}/arch/arm/boot/dts/{CHIP}.dtsi
+>
+> 64位平台：kernel/{KERNEl_VER}/arch/arm64/boot/dts/sunxi/{CHIP}.dtsi
+
+* linux-5.10（含linux-5.10）之后：
+
+> 32/64位平台：bsp/configs/{KERNEl_VER}/{CHIP}.dtsi
+
+:::note
+
+1. {KERNEl_VER}为内核版本，如linux-5.15;
+2. {CHIP}.dtsi为具体芯片型号，如sun50iw10p1.dtsi。
+
+:::
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+owa_plat:owa_plat@{module_base_reg} {
+    #sound-dai-cells = <0>;
+    compatible      = "allwinner,sunxi-snd-plat-owa";
+    reg             = <0x0 {module_base_reg} 0x0 0x58>;
+    resets          = <&ccu RST_BUS_OWA>;
+    clocks          = <&ccu CLK_BUS_{module}>,
+                      <&ccu CLK_PLL_DSP_AUDIO{n}>,
+                      <&ccu CLK_{modele}>;
+    clock-names     = "clk_bus_owa",
+                      "clk_pll_audio{n}",
+                      "clk_{module}";
+    dmas            = <&dma1 {DRQ_PORT}>, <&dma1 {DRQ_PORT}>;
+    dma-names       = "tx", "rx";
+    playback-cma    = <128>;
+    capture-cma     = <128>;
+    tx-fifo-size    = <128>;
+    rx-fifo-size    = <128>;
+    status          = "disabled";
+};
+
+owa_mach:owa_mach {
+    compatible              = "allwinner,sunxi-snd-mach";
+    soundcard-mach,name     = "sndowa";
+    status                  = "disabled";
+    soundcard-mach,cpu {
+        sound-dai = <&owa_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+OWA 模块由2个设备树节点构建。
+
+1、ASoC层codec: 无，绑定虚拟codec节点。
+
+2、ASoC层platform: owa_plat
+
+Table: OWA owa_plat 节点配置项(linux-5.10)
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+| reg              | 设置OWA寄存器起始地址和地址长度。                      |
+| resets           | 设置OWA所需的复位时钟。                                |
+| clocks           | 设置OWA所需的时钟源和模块时钟。                        |
+| clock-names      | 对clocks属性内容进行名称定义，用于辅助clocks属性获取。 |
+| playback-cma     | 设置播放流DMA申请size大小，为(2^n)Kbyte，单位Kb。      |
+| capture-cma      | 设置录音流DMA申请size大小，为(2^n)Kbyte，单位Kb。      |
+| tx-fifo-size     | 设置播放流的fifo_size大小，用于声卡参数限定，单位Kb。  |
+| rx-fifo-size     | 设置录音流的fifo_size大小，用于声卡参数限定，单位Kb。  |
+| dmas             | 设置模块所绑定的dma通道号。                            |
+| dma-names        | 对dmas属性内容进行名称定义，用于辅助dmas属性获取。     |
+
+3、ASoC层machine: owa_mach
+
+Table: OWA owa_mach 节点配置项(linux-5.10)
+
+| 配置项名称      | 配置项说明                                           |
+| --------------- | ---------------------------------------------------- |
+| soundcard-mach, | machine层配置前缀。                                  |
+| name            | 声卡名字。                                           |
+| cpu             | machine层所绑定的cpu节点（即platform层），           |
+|                 | 用sound-dai属性指定节点。                            |
+| codec           | machine层所绑定的codec节点（即codec层），            |
+|                 | 用sound-dai属性指定节点（使用虚拟codec）。           |
+| pll-fs          | 指定模块时钟源频率（24.576M or 22.5792M * pll-fs）。 |
+
+
+(board.dts 配置)=
+#### board.dts 配置
+
+
+(配置路径)=
+##### 配置路径
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+
+> device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts
+
+
+(配置示例)=
+##### 配置示例
+
+```bash
+&owa_plat {
+    /* pinctrl-used; */
+    /* pinctrl-names    = "default","sleep"; */
+    /* pinctrl-0        = <&owa_pins_a>; */
+    /* pinctrl-1        = <&owa_pins_b>; */
+    tx-hub-en;
+    status              = "disabled";
+};
+
+&owa_mach {
+    status              = "disabled";
+    soundcard-mach,cpu {
+        sound-dai   = <&owa_plat>;
+    };
+    soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+gpio部分请参考附件[GPIO功能复用配置](#GPIO功能复用配置)
+
+:::
+
+**配置项说明**
+
+Table: OWA 模块板级配置项
+
+| 配置项名称 | 配置值范围              | 配置项说明            |
+| ---------- | ----------------------- | --------------------- |
+| status     | "okay", "disabled"      | 使能或关闭该节点驱动  |
+| tx-hub-en  | 注释为false, 反之为ture | 选择是否注册txhub控件 |
+
+
+(OWA kernel menuconfig 配置说明)=
+#### OWA kernel menuconfig 配置说明
+
+linux-5.10以下内核版本，menuconfig必选配置如下。
+
+```bash
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner OWA Support
+```
+
+linux-5.10及其以上内核版本， menuconfig必须配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner OWA Support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: OWA menuconfig可选配置项
+
+| 配置项名称                    | 配置项说明                          |
+| ----------------------------- | ----------------------------------- |
+| Allwinner OWA support         | OWA 模块。                          |
+| Components Rx Sync            | 同步采样功能组件。                  |
+| Allwinner function components | 功能组件模块。                      |
+| Components Debug              | 调试节点功能组件（查看音频寄存器）。|
+| Enable audio dynamic debug    | 使能AUDIO模块DYNAMIC DEBUG模式。    |
+
+
+(加载与卸载方法（ko方式）)=
+#### 加载与卸载方法（ko方式）
+
+sunxi音频驱动模块分四大类驱动如下。
+
+* PCM 驱动
+* ASoC platfrom 驱动
+* ASoC codec 驱动
+* ASoC machine 驱动
+
+ko加载顺序遵循 **“公共组件 -> 特殊功能组件 -> PCM 驱动 -> ASoC platfrom 驱动 或 ASoC codec 驱动 -> ASoC machine 驱动”** 顺序，卸载顺序则相反。
+
+OWA 声卡加载顺序如下。
+
+```bash
+
+(公共组件，提供公共接口)=
+## 公共组件，提供公共接口
+insmod snd_soc_sunxi_common.ko
+
+
+(PCM 驱动)=
+## PCM 驱动
+insmod snd_soc_sunxi_pcm.ko
+
+
+(ASoC platfrom 驱动 和 ASoC codec 驱动(NULL))=
+## ASoC platfrom 驱动 和 ASoC codec 驱动(NULL)
+insmod snd_soc_sunxi_owa.ko
+
+
+(ASoC machine 驱动)=
+## ASoC machine 驱动
+insmod snd_soc_sunxi_machine.ko
+```
+
+
+(声卡控件)=
+#### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'sndowa'
+Number of controls: 9
+ctl     type    num     name                                     value
+        range/values
+0       ENUM    1       tx hub mode                              >Off On
+1       BOOL    1       loopback debug                           Off
+2       ENUM    1       audio tx data format                     >PCM RAW
+3       ENUM    1       audio rx data format                     >PCM RAW
+4       ENUM    1       rx channel cnt                           >0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+5       ENUM    1       rx word length                           >Null 16bits 17bits 18bits 19bits 20bits 21bits 22bits 23bits 24bits
+6       ENUM    1       rx rate                                  >Null 22.05kHz 24kHz 32kHz 44.1kHz 48kHz 96kHz 176.4kHz 192kHz 768kHz
+7       ENUM    1       rx origin rate                           >Null 8kHz 11.025kHz 12kHz 16kHz 22.05kHz 24kHz 32kHz 44.1kHz 48kHz 88.2kHz 96kHz 176.4kHz 192kHz
+8       ENUM    1       rx data type                             >Linear_PCM Nonlinear_PCM
+```
+
+Table: 控件说明
+
+| 控件名称             | 功能                               | 数值                                 |
+| -------------------- | ---------------------------------- | ------------------------------------ |
+| tx hub mode          | 同源播放开关                       | Off;On                               |
+| loopback debug       | 内部回录开关                       | Off;On                               |
+| audio tx data format | 设置播放音频数据格式               | 0~1(对应控件value枚举值)             |
+| audio rx data format | 设置录音音频数据格式               | 0~1(对应控件value枚举值)             |
+| rx channel cnt       | 获取当前录音通道数（IEC格式信息）  | 0~15（只读）                   |
+| rx word length       | 获取当前录音数据位深（IEC格式信息) | 16~24bits（只读）              |
+| rx rate              | 获取当前录音采样率（IEC格式信息）  | 8~768kHz（只读）               |
+| rx origin rate       | 获取当前录音采样率（IEC格式信息)   | 8~192kHz（只读）               |
+| rx data type         | 获取当前录音数据格式（IEC格式信息）| Linear_PCM;Nonlinear_PCM（只读)|
+
+
+(常用使用方法)=
+#### 常用使用方法
+
+> 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+
+**播放**
+
+```bash
+
+(确认声卡序号)=
+## 确认声卡序号
+cat /proc/asound/cards
+1 [sndi2s0     ]: sndowa - sndowa
+                  sndowa
+
+tinyplay test.wav -D 1
+
+##透传播放
+tinymix -D 0 "audio tx data format" RAW
+tinyplay test.dts -D 1
+
+```
+
+
+(HDMI EDP AV)=
+### HDMI EDP AV
+
+
+(board.dts 配置)=
+#### board.dts 配置
+
+
+(配置路径)=
+##### 配置路径
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+
+> device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts
+
+
+(HDMI TX配置示例)=
+##### HDMI TX配置示例
+
+```bash
+hdmi_codec:hdmi_codec {
+	#sound-dai-cells = <0>;
+	compatible	= "allwinner,sunxi-snd-codec-hdmi";
+	status = "disabled";
+};
+&i2s{n}_plat {
+	tx-pin          = <0 1 2 3>;
+    dai-type        = "hdmi";
+    status		    = "disabled";
+};
+&i2s{n}_mach {
+    ...
+    soundcard-mach,playback-only;
+    i2s{n}_cpu: soundcard-mach,cpu {
+        sound-dai = <&i2s{n}_plat>;
+		soundcard-mach,pll-fs	= <1>;
+		soundcard-mach,mclk-fs	= <0>;
+    };
+    i2s{n}_codec: soundcard-mach,codec {
+        sound-dai               = <&hdmi_codec>;
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+HDMI TX 音频组成模块由3个设备树节点构建。
+
+1、ASoC层codec: hdmi_codec
+
+Table: hdmi_codec 节点配置项
+
+| 配置项名称       | 配置项说明                                     |
+| ---------------- | ---------------------------------------------- |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。       |
+| tx-pin           | I2S的各路DOUT引脚均与HDMI模块连接，为固定配置。|
+| dai-type         | 指定接口类型为HDMI，为固定配置。               |
+
+2、ASoC层platform: i2s(n)_plat
+
+Table: i2s(n)_plat 节点配置项
+
+| 配置项名称       | 配置项说明                                     |
+| ---------------- | ---------------------------------------------- |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。       |
+
+3、ASoC层machine: i2s(n)_mach
+
+Table: I2S/PCM i2s(n)_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                      |
+| --------------- | ----------------------------------------------- |
+| playback-only   | HDMI TX仅用于播放                               |
+| cpu             | machine层所绑定的platform节点（即platform层）， |
+|                 | 用sound-dai属性指定节点。                       |
+| codec           | machine层所绑定的codec节点（即codec层），       |
+|                 | 用sound-dai属性指定节点。                       |
+
+
+(HDMI RX配置示例)=
+##### HDMI RX配置示例
+
+```bash
+&i2s{n}_plat {
+    ...
+};
+&i2s{n}_mach {
+    ...
+    soundcard-mach,capture-only;
+    i2s{n}_cpu: soundcard-mach,cpu {
+        sound-dai = <&i2s{n}_plat>;
+        ...
+    };
+    i2s{n}_codec: soundcard-mach,codec {
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+HDMI RX 音频组成模块由2个设备树节点构建，无需打开hdmi_codec节点，根据手册配置正确的I2S格式。
+
+1、ASoC层platform: i2s(n)_plat
+
+2、ASoC层machine: i2s(n)_mach
+
+Table: I2S/PCM i2s(n)_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                                           |
+| --------------- | -------------------------------------------------------------------- |
+| capture-only    | HDMI RX仅用于录音                                                    |
+| cpu             | machine层所绑定的platform节点（即platform层），                      |
+|                 | 用sound-dai属性指定节点。                                            |
+| codec           | machine层所绑定的codec节点（即codec层），                            |
+|                 | 用sound-dai属性指定节点，                                            |
+|                 | 若该子节点下无sound-dai属性，即代表使用虚拟codec，用于辅助生成声卡。 |
+
+
+(EDP TX配置示例)=
+##### EDP TX配置示例
+
+```bash
+edp_codec:edp_codec {
+	#sound-dai-cells = <0>;
+	compatible	= "allwinner,sunxi-snd-codec-edp";
+	status = "disabled";
+};
+&i2s{n}_plat {
+    ...
+};
+&i2s{n}_mach {
+    ...
+    soundcard-mach,playback-only;
+    i2s{n}_cpu: soundcard-mach,cpu {
+        sound-dai = <&i2s{n}_plat>;
+        soundcard-mach,pll-fs	= <4>;
+		soundcard-mach,mclk-fs	= <512>;
+    };
+    i2s{n}_codec: soundcard-mach,codec {
+        sound-dai               = <&edp_codec>;
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+EDP TX 音频组成模块由3个设备树节点构建。
+
+1、ASoC层codec: edp_codec
+
+Table: edp_codec 节点配置项
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+
+2、ASoC层platform: i2s(n)_plat
+
+3、ASoC层machine: i2s(n)_mach
+
+Table: I2S/PCM i2s(n)_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                                               |
+| --------------- | ------------------------------------------------------------------------ |
+| playback-only   | EDP TX仅用于播放                                                         |
+| cpu             | machine层所绑定的platform节点（即platform层），                          |
+|                 | 用sound-dai属性指定节点。                                                |
+| pll-fs          | 指定模块时钟源频率（24.576M or 22.5792M * pll-fs）,需设置此值为4。       |
+| mclk-fs         | 本节点无mclk-fp属性,故mclk以采样率倍数输出（mclk = mclk-fs * pcm rate），|
+|                 | 需设置此值为512。                                                        |
+| codec           | machine层所绑定的codec节点（即codec层），                                |
+|                 | 用sound-dai属性指定节点。                                                |
+
+
+(AV TX配置示例)=
+##### AV TX配置示例
+
+```bash
+&drm_edp {
+    #sound-dai-cells = <0>;
+    compatible = "allwinner,drm-edp";
+    status = "disabled";
+    ...
+};
+&i2s{n}_plat {
+    ...
+};
+&i2s{n}_mach {
+    ...
+    soundcard-mach,playback-only;
+    i2s{n}_cpu: soundcard-mach,cpu {
+        sound-dai = <&i2s{n}_plat>;
+        soundcard-mach,pll-fs	= <4>;
+		soundcard-mach,mclk-fs	= <512>;
+    };
+    i2s{n}_codec: soundcard-mach,codec {
+        sound-dai               = <&drm_edp>;
+    };
+};
+```
+
+::: note
+
+本部分仅为示例，具体内容根据实际情况填写。
+
+:::
+
+**配置项说明**
+
+AV TX 音频组成模块由2个设备树节点构建，另外需要使用edp模块的设备树节点辅助构建，AV TX由EDP TX升级而来，供1903平台及往后新平台应用。
+
+1、ASoC层codec: drm_edp
+
+Table: drm_edp 节点配置项
+
+| 配置项名称       | 配置项说明                                             |
+| ---------------- | ------------------------------------------------------ |
+| #sound-dai-cells | machine层检测codec和platform节点的标志。               |
+
+2、ASoC层platform: i2s(n)_plat
+
+3、ASoC层machine: i2s(n)_mach
+
+Table: I2S/PCM i2s(n)_mach 节点配置项
+
+| 配置项名称      | 配置项说明                                                               |
+| --------------- | ------------------------------------------------------------------------ |
+| playback-only   | AV TX仅用于播放                                                          |
+| cpu             | machine层所绑定的platform节点（即platform层），                          |
+|                 | 用sound-dai属性指定节点。                                                |
+| pll-fs          | 指定模块时钟源频率（24.576M or 22.5792M * pll-fs）,需设置此值为4。       |
+| mclk-fs         | 本节点无mclk-fp属性,故mclk以采样率倍数输出（mclk = mclk-fs * pcm rate），|
+|                 | 需设置此值为512。                                                        |
+| codec           | machine层所绑定的codec节点（即codec层），                                |
+|                 | 用sound-dai属性指定节点。                                                |
+
+
+(HDMI TX kernel menuconfig 配置说明)=
+#### HDMI TX kernel menuconfig 配置说明
+
+linux-5.10以下内核版本，menuconfig配置如下。
+
+```bash
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner I2S support
+                    <M>   Allwinner HDMIAUDIO Support
+```
+
+linux-5.10及其以上内核版本， menuconfig配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner I2S support
+                <M>   Allwinner HDMIAUDIO Support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: menuconfig配置项
+
+| 配置项名称                    | 配置项说明     |
+| ----------------------------- | -------------- |
+| Allwinner I2S support         | I2S 模块。     |
+| Allwinner HDMIAUDIO Support   | HDMI TX 模块。 |
+
+
+(HDMI RX kernel menuconfig 配置说明)=
+#### HDMI RX kernel menuconfig 配置说明
+
+linux-5.10以下内核版本，menuconfig配置如下。
+
+```bash
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner I2S support
+```
+
+linux-5.10及其以上内核版本， menuconfig配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner I2S support
+```
+
+::: note
+
+1. 选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+2. HDMI RX无需打开Allwinner HDMIAUDIO Support。
+
+:::
+
+**配置项说明**
+
+Table: menuconfig配置项
+
+| 配置项名称                    | 配置项说明  |
+| ----------------------------- | ----------- |
+| Allwinner I2S support         | I2S 模块。  |
+
+
+(EDP TX kernel menuconfig 配置说明)=
+#### EDP TX kernel menuconfig 配置说明
+
+该驱动仅支持linux-5.10及其以上内核版本， menuconfig配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner I2S support
+                <M>   Allwinner EDPAUDIO support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: menuconfig配置项
+
+| 配置项名称                    | 配置项说明   |
+| ----------------------------- | ------------ |
+| Allwinner I2S support         | I2S 模块。   |
+| Allwinner EDPAUDIO Support    | EDP TX 模块。|
+
+
+(AV TX kernel menuconfig 配置说明)=
+#### AV TX kernel menuconfig 配置说明
+
+该驱动仅支持linux-5.10及其以上内核版本， menuconfig配置如下。
+
+```bash
+Allwinner BSP  --->
+    Device Drivers  --->
+        SOUND Drivers  --->
+            Platform drivers  --->
+                <M> Allwinner I2S support
+                <M>   Allwinner AVAUDIO support
+```
+
+::: note
+
+选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。
+
+:::
+
+**配置项说明**
+
+Table: menuconfig配置项
+
+| 配置项名称                    | 配置项说明  |
+| ----------------------------- | ----------- |
+| Allwinner I2S support         | I2S 模块。  |
+| Allwinner AVAUDIO Support     | AV TX 模块。|
+
+
+(加载与卸载方法（ko方式）)=
+#### 加载与卸载方法（ko方式）
+
+sunxi音频驱动模块分四大类驱动如下。
+
+* PCM 驱动
+* ASoC platfrom 驱动
+* ASoC codec 驱动
+* ASoC machine 驱动
+
+ko加载顺序遵循 **“公共组件  -> PCM 驱动 -> ASoC platfrom 驱动 或 ASoC codec 驱动 -> ASoC machine 驱动”** 顺序，卸载顺序则相反。
+
+I2S/PCM 声卡加载顺序如下。
+
+```bash
+
+(公共组件，提供公共接口)=
+## 公共组件，提供公共接口
+insmod snd_soc_sunxi_common.ko
+
+
+(PCM 驱动)=
+## PCM 驱动
+insmod snd_soc_sunxi_pcm.ko
+
+
+(ASoC platfrom 驱动)=
+## ASoC platfrom 驱动
+insmod snd_soc_sunxi_i2s.ko
+
+
+(HDMI TX Audio驱动（若使用HDMI TX Audio，HDMI RX Audio无需加载）)=
+## HDMI TX Audio驱动（若使用HDMI TX Audio，HDMI RX Audio无需加载）
+insmod snd_soc_codec_hdmi.ko
+
+(EDP TX Audio驱动（若使用EDP TX Audio）)=
+## EDP TX Audio驱动（若使用EDP TX Audio）
+insmod snd_soc_codec_edp.ko
+
+(AV TX Audio驱动（若使用AV TX Audio）)=
+## AV TX Audio驱动（若使用AV TX Audio）
+insmod snd_soc_codec_av.ko
+
+
+(ASoC machine 驱动)=
+## ASoC machine 驱动
+insmod snd_soc_sunxi_machine.ko
+```
+
+
+(声卡控件)=
+#### 声卡控件
+
+**控件列表**
+
+
+(HDMI TX 控件)=
+##### HDMI TX 控件
+
+```bash
+Mixer name: 'sndhdmi'
+Number of controls: 3
+ctl     type    num     name                        value
+0       ENUM    1       audio data format           NULL >PCM AC3 MPEG1 MP3 MPEG2 AAC DTS ATRAC ONE_BIT_AUDIO
+                                                    DOLBY_DIGITAL_PLUS DTS_HD MAT DST WMAPRO
+1       ENUM    1       tx hub mode                 >Off On
+2       BOOL    1       loopback debug              Off
+
+```
+
+Table: 控件说明
+
+| 控件名称          | 功能             | 数值                                   |
+| ----------------- | ---------------- | -------------------------------------- |
+| audio data format | 设置音频数据格式 | NULL PCM AC3 MPEG1 MP3 MPEG2 AAC DTS   |
+|                   |                  | ATRAC ONE_BIT_AUDIO DOLBY_DIGITAL_PLUS |
+|                   |                  | DTS_HD MAT DST WMAPRO                  |
+| tx hub mode       | 同源播放开关     | Off;On                                 |
+| loopback debug    | 内部回录开关     | Off;On                                 |
+
+::: note
+
+HDMI RX or EDP TX or AV TX均无特殊控件。
+
+:::
+
+
+(常用使用方法)=
+#### 常用使用方法
+
+> 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节；
+
+
+(hdmi TX 常见使用方法)=
+##### hdmi TX 常见使用方法
+
+```bash
+
+(确认声卡序号)=
+## 确认声卡序号
+cat /proc/asound/cards
+4 [sndhdmi     ]: sndhdmi - sndhdmi
+                  sndhdmi
+
+
+(sndhdmi 声卡播放)=
+## sndhdmi 声卡播放
+tinyplay test.wav -D 4
+
+
+(sndhdmi 数据透传)=
+## sndhdmi 数据透传
+tinymix -D 4 "audio data format" DTS
+tinyplay test.dts -D 4
+```
+
+::: note
+
+HDMI RX or EDP TX or AV TX按照普通I2S声卡使用即可。
+
+:::
+
+
+(驱动架构介绍)=
+## 驱动架构介绍
+
+
+(软件框图)=
+### 软件框图
+
+
+(ALSA 音频架构)=
+#### ALSA 音频架构
+
+![ALSA 音频架构](figures/ALSAyinpinjiagou.png)
+
+
+(ASoC 驱动框架)=
+#### ASoC 驱动框架
+
+![ASoC 驱动框架](figures/ASoCqudongkuangjia.png)
+
+
+(基于 ASoC 的 sunxi 驱动框架)=
+#### 基于 ASoC 的 sunxi 驱动框架
+
+![ASoC SUNXI 驱动框架](figures/ASoC-SUNXI-qudongkuangjia.png)
+
+
+(基于 ASoC 的 sunxi 代码结构)=
+#### 基于 ASoC 的 sunxi 代码结构
+
+![ASoC SUNXI 代码结构](figures/ASoC-SUNXI-daimajiegou.png)
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+
+(驱动源码)=
+#### 驱动源码
+
+```bash
+.
+├── Kconfig
+├── Makefile
+├── platforms
+│   ├── snd_{CHIP}_i2s.c
+│   ├── snd_{CHIP}_dmic.c
+│   └── snd_{CHIP}_owa.c
+├── snd_{CHIP}_codec.c
+├── snd_{CHIP}_codec.h
+├── snd_sunxi_aaudio.c
+├── snd_sunxi_ahub.c
+├── snd_sunxi_ahub_dam.c
+├── snd_sunxi_ahub_dam.h
+├── snd_sunxi_ahub.h
+├── snd_sunxi_codec_edp.c
+├── snd_sunxi_codec_hdmi.c
+├── snd_sunxi_codec_av.c
+├── snd_sunxi_common.c
+├── snd_sunxi_common.h
+├── snd_sunxi_dap.c
+├── snd_sunxi_dap.h
+├── snd_sunxi_dmic.c
+├── snd_sunxi_dmic.h
+├── snd_sunxi_dummy_codec.c
+├── snd_sunxi_i2s.c
+├── snd_sunxi_i2s.h
+├── snd_sunxi_jack.c
+├── snd_sunxi_jack_codec.c
+├── snd_sunxi_jack_extcon.c
+├── snd_sunxi_jack_gpio.c
+├── snd_sunxi_jack.h
+├── snd_sunxi_log.h
+├── snd_sunxi_mach.c
+├── snd_sunxi_mach_utils.c
+├── snd_sunxi_mach_utils.h
+├── snd_sunxi_owa.c
+├── snd_sunxi_owa.h
+├── snd_sunxi_owa_rx61937.c
+├── snd_sunxi_owa_rx61937.h
+├── snd_sunxi_pcm.c
+├── snd_sunxi_pcm.h
+├── snd_sunxi_rxsync.c
+├── snd_sunxi_rxsync.h
+├── snd_sunxi_sfx.c
+└── snd_sunxi_sfx.h
+```
+
+
+(源码说明)=
+#### 源码说明
+
+
+(platform 层 --> 公共部分)=
+##### platform 层 --> 公共部分
+
+```
+snd_sunxi_pcm.c
+snd_sunxi_pcm.h
+```
+
+负责音频流传输，使用 DMA 方式，提供注册 platform 设备的公共函数。
+
+```
+snd_sunxi_hdmi.c
+snd_sunxi_hdmi.h
+snd_sunxi_pcm.h
+```
+
+负责音频流传输，使用 DMA 结合 HDMI audio 方式，提供注册 platform 设备的公共函数。
+
+
+(platform 层 --> AudioCodec)=
+##### platform 层 --> AudioCodec
+
+```
+snd_sunxi_aaudio.c
+```
+
+负责 AudioCodec 模块 DMA 相关配置。
+
+
+(platform 层 --> I2S/PCM)=
+##### platform 层 --> I2S/PCM
+
+```
+snd_sunxi_i2s.c
+snd_sunxi_i2s.h
+```
+
+负责 I2S/PCM 模块硬件参数、DMA 相关配置。
+
+
+(platform 层 --> AHUB)=
+##### platform 层 --> AHUB
+
+```
+snd_sunxi_ahub.c
+snd_sunxi_ahub.h
+snd_sunxi_ahub_dam.c
+snd_sunxi_ahub_dam.h
+```
+
+负责 AHUB 模块硬件参数、DMA 相关配置。
+
+
+(platform 层 --> OWA)=
+##### platform 层 --> OWA
+
+```
+snd_sunxi_owa.c
+snd_sunxi_owa.h
+```
+
+负责 OWA 模块硬件参数、DMA 相关配置。
+
+
+(platform 层 --> DMIC)=
+##### platform 层 --> DMIC
+
+```
+snd_sunxi_dmic.c
+snd_sunxi_dmic.h
+```
+
+负责 DMIC 模块硬件参数、DMA 相关配置。
+
+
+(codec 层 --> 公共部分)=
+##### codec 层 --> 公共部分
+
+```
+snd_sunxi_common.c
+snd_sunxi_common.h
+```
+
+负责 AudioCodec 模块公共功能配置。
+
+* 外部功放控制
+
+
+(codec 层 --> AudioCodec)=
+##### codec 层 --> AudioCodec
+
+```
+snd_{CHIP}_codec.c
+snd_{CHIP}_codec.h
+```
+
+负责 {CHIP} 平台AudioCodec 模块硬件参数配置。
+
+
+(machine 层)=
+##### machine 层
+
+```
+snd_sunxi_mach.c
+snd_sunxi_mach.h
+snd_sunxi_mach_utils.c
+snd_sunxi_mach_utils.h
+```
+
+负责 platform 层和 codec 层绑定。
+
+
+(特殊功能组件)=
+##### 特殊功能组件
+
+```
+snd_sunxi_rxsync.c
+snd_sunxi_rxsync.h
+```
+
+负责多声卡同步录音。
+
+```
+snd_sunxi_jack_codec.c
+snd_sunxi_jack.h
+```
+
+复杂内置 AudioCodec 耳机插拔和耳机按键检测。
+
+```
+snd_sunxi_jack_extcon.c
+snd_sunxi_jack.h
+```
+
+复杂 extcon 事件耳机插拔和耳机按键检测。
+
+::: note
+
+暂仅支持 typec 接口模拟耳机。
+
+:::
+
+
+(平台基础资源)=
+##### 平台基础资源
+
+```
+platforms/snd_{CHIP}_i2s.h     --> {CHIP}平台I2S资源配置。
+platforms/snd_{CHIP}_dmic.h    --> {CHIP}平台DMIC资源配置。
+platforms/snd_{CHIP}_owa.h     --> {CHIP}平台OWA资源配置。
+```
+
+
+(关键数据结构)=
+### 关键数据结构
+
+> 仅说明自定义相关结构体和全局变量，alsa 框架内部结构体不做说明。
+
+
+(pcm 数据类结构体)=
+#### pcm 数据类结构体
+
+**sunxi_dma_params**
+
+```c
+struct sunxi_dma_params {
+    ···
+};
+```
+
+定义 audio dai dma 相关参数。
+
+
+(platform 类结构体)=
+#### platform 类结构体
+
+**sunxi_i2s**
+
+```c
+struct sunxi_i2s {
+    ···
+};
+```
+
+I2S/PCM 模块总结构体，包含基础平台资源、特定功能私有参数。
+
+**sunxi_owa**
+
+```c
+struct sunxi_owa {
+    ···
+};
+```
+
+OWA 模块总结构体，包含基础平台资源、特定功能私有参数。
+
+**sunxi_dmic**
+
+```c
+struct sunxi_dmic {
+    ···
+};
+```
+
+DMIC 模块总结构体，包含基础平台资源、特定功能私有参数。
+
+
+(codec 类结构体)=
+#### codec 类结构体
+
+**sunxi_codec**
+
+```c
+struct sunxi_codec {
+    ···
+};
+```
+
+AudioCodec 模块总结构体，包含基础平台资源、特定功能私有参数。
+
+
+(machine 类结构体)=
+#### machine 类结构体
+
+**asoc_simple_priv**
+
+```c
+struct asoc_simple_priv {
+    ···
+};
+```
+
+Machine 总结构体，包含 codec dai、cpu dai、特定功能私有参数。
+
+
+(接口说明)=
+### 接口说明
+
+> 仅说明自定义软件接口，alsa 框架内部接口不做说明。
+
+
+(pcm 相关接口)=
+#### pcm 相关接口
+
+**sunxi_pcm_new {linux-4.9~linux-5.4}**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_new(struct snd_soc_pcm_runtime *rtd)
+```
+
+* 功能描述：创建 pcm 设备
+* 参数说明：
+	* rtd: pcm 流信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_construct {linux-5.10~linux-5.15}**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_construct(struct snd_soc_component *component, struct snd_soc_pcm_runtime *rtd)
+```
+
+* 功能描述：创建 pcm 设备
+* 参数说明：
+	* component: platform 层组件
+	* rtd: pcm 流信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_free {linux-4.9~linux-5.4}**
+
+* 函数原型：
+
+```c
+void sunxi_pcm_free(struct snd_pcm *pcm)
+```
+
+* 功能描述：释放 pcm 设备
+* 参数说明：
+	* pcm: pcm 设备
+* 返回值：void
+
+**sunxi_pcm_destruct {linux-5.10 or later}**
+
+* 函数原型：
+
+```c
+void sunxi_pcm_destruct(struct snd_soc_component *component, struct snd_pcm *pcm)
+```
+
+* 功能描述：释放 pcm 设备
+* 参数说明：
+	* component: platform 层组件
+	* pcm: pcm 设备
+* 返回值：void
+
+**sunxi_pcm_open**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_open(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：开启 pcm 设备
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_close**
+
+* 函数原型：
+
+```c
+void sunxi_pcm_close(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：关闭 pcm 设备
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：void
+
+**sunxi_pcm_ioctl**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_ioctl(struct snd_pcm_substream *substream, unsigned int cmd, void *arg)
+```
+
+* 功能描述：pcm 设备操作
+* 参数说明：
+	* substream: pcm 子流信息
+	* cmd: 操作命令
+	* arg: 命令参数
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_hw_params**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_hw_params(struct snd_pcm_substream *substream, struct snd_pcm_hw_params *params)
+```
+
+* 功能描述：设置 pcm 设备参数
+* 参数说明：
+	* substream: pcm 子流信息
+	* params: pcm 硬件参数
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_hw_free**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_hw_free(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：释放 pcm 设备参数
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_trigger**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_trigger(struct snd_pcm_substream *substream, int cmd)
+```
+
+* 功能描述：触发 pcm 设备运行
+* 参数说明：
+	* substream: pcm 子流信息
+	* cmd: 触发命令
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_pointer**
+
+* 函数原型：
+
+```c
+snd_pcm_uframes_t sunxi_pcm_pointer(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：获取 pcm 设备帧点
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：当前 DMA 缓冲指针
+
+**sunxi_pcm_hw_params_raw**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_hw_params_raw(struct snd_pcm_substream *substream, struct snd_pcm_hw_params *params)
+```
+
+* 功能描述：设置 pcm 设备参数(for HDMI audio)
+* 参数说明：
+	* substream: pcm 子流信息
+	* params: pcm 硬件参数
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_hw_free_raw**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_hw_free_raw(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：释放 pcm 设备参数(for HDMI audio)
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_prepare_raw**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_prepare_raw(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：触发 pcm 设备运行准备工作(for HDMI audio)
+* 参数说明：
+	* substream: pcm 子流信息
+	* cmd: 触发命令
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_trigger_raw**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_trigger_raw(struct snd_pcm_substream *substream, int cmd)
+```
+
+* 功能描述：触发 pcm 设备运行(for HDMI audio)
+* 参数说明：
+	* substream: pcm 子流信息
+	* cmd: 触发命令
+* 返回值：0-成功，其它-失败
+
+**sunxi_pcm_pointer_raw**
+
+* 函数原型：
+
+```c
+snd_pcm_uframes_t sunxi_pcm_pointer_raw(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：获取 pcm 设备帧点(for HDMI audio)
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：当前 DMA 缓冲指针
+
+**sunxi_pcm_copy_raw**
+
+* 函数原型：
+
+```c
+snd_pcm_uframes_t sunxi_pcm_copy_raw(struct snd_pcm_substream *substream)
+```
+
+* 功能描述：音频数据传输和透传数据处理(for HDMI audio)
+* 参数说明：
+	* substream: pcm 子流信息
+* 返回值：当前 DMA 缓冲指针
+
+**sunxi_pcm_mmap**
+
+* 函数原型：
+
+```c
+int sunxi_pcm_mmap(struct snd_pcm_substream *substream, struct vm_area_struct *vma)
+```
+
+* 功能描述：创建 pcm 设备内存映射
+* 参数说明：
+	* substream: pcm 子流信息
+	* vma: VMM 内存区域
+* 返回值：0-成功，其它-失败
+
+
+(platform 层接口)=
+#### platform 层接口
+
+> {module} 表示模块名称，有aaudio、i2s、ahub、owa、dmic。
+
+**sunxi_{module}_component_probe**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_component_probe(struct snd_soc_component *component)
+```
+
+* 功能描述：初始化 I2S/PCM 声卡相关信息（如控件初始化）
+* 参数说明：
+	* component: platform 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_suspend {linux-4.9}**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_suspend(struct snd_soc_dai *dai)
+```
+
+* 功能描述：I2S/PCM 模块休眠（保存寄存器、关闭电源、关闭时钟）
+* 参数说明：
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_component_suspend {linux-5.4 or later}**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_component_suspend(struct snd_soc_component *component)
+```
+
+* 功能描述：I2S/PCM 模块休眠（保存寄存器、关闭电源、关闭时钟）
+* 参数说明：
+	* component: platform 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_resume {linux-4.9}**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_resume(struct snd_soc_dai *dai)
+```
+
+* 功能描述：I2S/PCM 模块唤醒（开启电源、开启时钟、恢复寄存器）
+* 参数说明：
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_component_resume {linux-5.4 or later}**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_component_resume(struct snd_soc_component *component)
+```
+
+* 功能描述：I2S/PCM 模块唤醒（开启电源、开启时钟、恢复寄存器）
+* 参数说明：
+	* component: platform 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_probe**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_probe(struct snd_soc_dai *dai)
+```
+
+* 功能描述：I2S/PCM 模块接口初始化
+* 参数说明：
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_remove**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_remove(struct snd_soc_dai *dai)
+```
+
+* 功能描述：I2S/PCM 模块接口移除
+* 参数说明：
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_set_pll**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_set_pll(struct snd_soc_dai *dai, int pll_id, int source,
+			  unsigned int freq_in, unsigned int freq_out)
+```
+
+* 功能描述：设置模块 pllclk
+* 参数说明：
+	* dai: cpu dai信息
+	* pll_id: pll 辅助信息
+	* source: pll 源
+	* freq_in: 输入频率
+	* freq_out: 输出频率
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_set_sysclk**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_set_sysclk(struct snd_soc_dai *dai, int clk_id, unsigned int freq, int dir)
+```
+
+* 功能描述：设置模块工作时钟
+* 参数说明：
+	* dai: cpu dai 信息
+	* clk_id: clk 辅助信息
+	* freq: 时钟频率
+	* dir: 时钟输出方向
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_set_bclk_ratio**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_set_bclk_ratio(struct snd_soc_dai *dai, unsigned int ratio)
+```
+
+* 功能描述：设置模块 BCLK 时钟
+* 参数说明：
+	* dai: cpu dai信息
+	* ratio: BCLK 分频数
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_set_fmt**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
+```
+
+* 功能描述：设置模块I2S格式
+* 参数说明：
+	* dai: cpu dai 信息
+	* fmt: I2S 格式信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_set_tdm_slot**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_set_tdm_slot(struct snd_soc_dai *dai, unsigned int tx_mask,
+			       unsigned int rx_mask, int slots, int slot_width)
+```
+
+* 功能描述：设置模块 I2S slot 数和 slot 宽度
+* 参数说明：
+	* dai: cpu dai 信息
+	* tx_mask: tx 掩码
+	* rx_mask: rx 掩码
+	* slots: I2S slot 数
+	* slot_width: I2S slot 宽度
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_startup**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_startup(struct snd_pcm_substream *substream, struct snd_soc_dai *dai)
+```
+
+* 功能描述：设置模块开启工作资源(DMA 参数、组件功能等)
+* 参数说明：
+	* substream: pcm 子流信息
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_hw_params**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_hw_params(struct snd_pcm_substream *substream,
+			    struct snd_pcm_hw_params *params,
+			    struct snd_soc_dai *dai)
+```
+
+* 功能描述：设置模块硬件参数
+* 参数说明：
+	* substream: pcm 子流信息
+	* params: 硬件参数
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_prepare**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_prepare(struct snd_pcm_substream *substream, struct snd_soc_dai *dai)
+```
+
+* 功能描述：清除模块 fifo
+* 参数说明：
+	* substream: pcm 子流信息
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_trigger**
+
+* 函数原型：
+
+```c
+int sunxi_{module}_dai_trigger(struct snd_pcm_substream *substream, int cmd, struct snd_soc_dai *dai)
+```
+
+* 功能描述：触发模块工作
+* 参数说明：
+	* substream: pcm 子流信息
+	* cmd: 触发命令
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_{module}_dai_shutdown**
+
+* 函数原型：
+
+```c
+void sunxi_{module}_dai_shutdown(struct snd_pcm_substream *substream, struct snd_soc_dai *dai)
+```
+
+* 功能描述：设置模块关闭工作资源(组件功能等)
+* 参数说明：
+	* substream: pcm 子流信息
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+
+(codec 层接口 --> AudioCodec)=
+#### codec 层接口 --> AudioCodec
+
+**sunxi_internal_codec_probe**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_probe(struct snd_soc_component *component)
+```
+
+* 功能描述：初始化 AudioCodec 声卡相关信息（如控件初始化）
+* 参数说明：
+	* component: codec 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_remove**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_remove(struct snd_soc_component *component)
+```
+
+* 功能描述：模块资源释放
+* 参数说明：
+	* component: codec 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_suspend {linux-4.9}**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_suspend(struct snd_soc_codec *snd_codec)
+```
+
+* 功能描述：模块休眠（保存寄存器、关闭电源、关闭时钟）
+* 参数说明：
+	* snd_codec: codec 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_suspend {linux-5.4~linux-5.15}**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_suspend(struct snd_soc_component *component)
+```
+
+* 功能描述：模块休眠（保存寄存器、关闭电源、关闭时钟）
+* 参数说明：
+	* component: codec 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_resume {linux-4.9}**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_resume(struct snd_soc_codec *snd_codec)
+```
+
+* 功能描述：模块唤醒（开启电源、开启时钟、恢复寄存器）
+* 参数说明：
+	* snd_codec: codec 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_resume {linux-5.4~linux-5.15}**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_resume(struct snd_soc_component *component)
+```
+
+* 功能描述：模块唤醒（开启电源、开启时钟、恢复寄存器）
+* 参数说明：
+	* component: codec 层组件
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_dai_set_pll**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_dai_set_pll(struct snd_soc_dai *dai, int pll_id, int source,
+				     unsigned int freq_in, unsigned int freq_out)
+```
+
+* 功能描述：设置模块 pllclk
+* 参数说明：
+	* dai: cpu dai 信息
+	* pll_id: pll 辅助信息
+	* source: pll 源
+	* freq_in: 输入频率
+	* freq_out: 输出频率
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_dai_startup**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_dai_startup(struct snd_pcm_substream *substream,
+				     struct snd_soc_dai *dai)
+```
+
+* 功能描述：设置模块开启工作资源(DMA 参数、组件功能等)
+* 参数说明：
+	* substream: pcm 子流信息
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_dai_hw_params**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_dai_hw_params(struct snd_pcm_substream *substream,
+				       struct snd_pcm_hw_params *params,
+				       struct snd_soc_dai *dai)
+```
+
+* 功能描述：设置模块硬件参数
+* 参数说明：
+	* substream: pcm 子流信息
+	* params: 硬件参数
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_dai_prepare**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_dai_prepare(struct snd_pcm_substream *substream,
+				     struct snd_soc_dai *dai)
+```
+
+* 功能描述：清除模块 fifo
+* 参数说明：
+	* substream: pcm 子流信息
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_dai_trigger**
+
+* 函数原型：
+
+```c
+int sunxi_internal_codec_dai_trigger(struct snd_pcm_substream *substream,
+				     int cmd, struct snd_soc_dai *dai)
+```
+
+* 功能描述：触发模块工作
+* 参数说明：
+	* substream: pcm 子流信息
+	* cmd: 触发命令
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+**sunxi_internal_codec_dai_shutdown**
+
+* 函数原型：
+
+```c
+void sunxi_internal_codec_dai_shutdown(struct snd_pcm_substream *substream,
+				       struct snd_soc_dai *dai)
+```
+
+* 功能描述：设置模块关闭工作资源(组件功能等)
+* 参数说明：
+	* substream: pcm 子流信息
+	* dai: cpu dai 信息
+* 返回值：0-成功，其它-失败
+
+
+(machine 层接口)=
+#### machine 层接口
+
+**simple_soc_probe**
+
+* 函数原型：
+
+```c
+int simple_soc_probe(struct snd_soc_card *card)
+```
+
+* 功能描述：初始化声卡相关信息（如 jack）
+* 参数说明：
+	* card: 声卡
+* 返回值：0-成功，其它-失败
+
+**simple_soc_remove**
+
+* 函数原型：
+
+```c
+int simple_soc_remove(struct snd_soc_card *card)
+```
+
+* 功能描述：释放声卡相关信息（如 jack）
+* 参数说明：
+	* card: 声卡
+* 返回值：0-成功，其它-失败
+
+**simple_dai_link_of**
+
+* 函数原型：
+
+```c
+int simple_dai_link_of(struct device_node *node, struct asoc_simple_priv *priv)
+```
+
+* 功能描述：解析 codec 和 platform 节点，并绑定
+* 参数说明：
+	* node: machine 节点
+	* priv: simple card 信息
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_widgets**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_widgets(struct snd_soc_card *card, char *prefix)
+```
+
+* 功能描述：解析 widget 部件
+* 参数说明：
+	* card: 声卡
+	* prefix: 设备树属性名称前缀
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_routing**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_routing(struct snd_soc_card *card, char *prefix)
+```
+
+* 功能描述：解析 route 路径
+* 参数说明：
+	* card: 声卡
+	* prefix: 设备树属性名称前缀
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_pin_switches**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_pin_switches(struct snd_soc_card *card, char *prefix)
+```
+
+* 功能描述：解析dai开关
+* 参数说明：
+	* card: 声卡
+	* prefix: 设备树属性名称前缀
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_daifmt**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_daifmt(struct device_node *node, struct device_node *codec,
+			     char *prefix, unsigned int *retfmt)
+```
+
+* 功能描述：解析 I2S 格式
+* 参数说明：
+	* node: machine 节点
+	* codec: codec 节点
+	* prefix: 设备树属性名称前缀
+	* retfmt: I2S 格式
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_daistream**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_daistream(struct device_node *node, char *prefix,
+				struct snd_soc_dai_link *dai_link)
+```
+
+* 功能描述：解析音频流
+* 参数说明：
+	* node: machine 节点
+	* prefix: 设备树属性名称前缀
+	* dai_link: dai 链接信息
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_tdm_slot**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_tdm_slot(struct device_node *node, char *prefix,
+			       struct asoc_simple_dai *dais)
+```
+
+* 功能描述：解析 I2S slot 个数和 slot 宽度
+* 参数说明：
+	* node: machine 节点
+	* prefix: 设备树属性名称前缀
+	* dais: I2S 信息
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_parse_tdm_clk**
+
+* 函数原型：
+
+```c
+int asoc_simple_parse_tdm_clk(struct device_node *cpu, struct device_node *codec,
+			      char *prefix, struct simple_dai_props *dai_props)
+```
+
+* 功能描述：解析I2S clk
+* 参数说明：
+	* node: cpu 节点
+	* node: codec  节点
+	* prefix: 设备树属性名称前缀
+	* dai_props: dai 参数
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_set_dailink_name**
+
+* 函数原型：
+
+```c
+int asoc_simple_set_dailink_name(struct device *dev,
+				 struct snd_soc_dai_link *dai_link,
+				 const char *fmt, ...)
+```
+
+* 功能描述：设置声卡名字
+* 参数说明：
+	* dai_link: dai 链接信息
+	* fmt: cpu dai 和 codec dai 名
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_dai_init**
+
+* 函数原型：
+
+```c
+int asoc_simple_dai_init(struct snd_soc_pcm_runtime *rtd)
+```
+
+* 功能描述：初始化 dai
+* 参数说明：
+	* rtd: dai 运行信息
+* 返回值：0-成功，其它-失败
+
+**asoc_simple_hw_params**
+
+* 函数原型：
+
+```c
+int asoc_simple_hw_params(struct snd_pcm_substream *substream,
+			  struct snd_pcm_hw_params *params)
+```
+
+* 功能描述：dai 硬件参数设置
+* 参数说明：
+	* substream: pcm 子流信息
+	* params: 硬件参数
+* 返回值：0-成功，其它-失败
+
+
+(common 层接口 --> 公共部分)=
+#### common 层接口 --> 公共部分
+
+**snd_sunxi_pa_pin_init**
+
+* 函数原型：
+
+```c
+struct pa_config *snd_sunxi_pa_pin_init(struct platform_device *pdev, u32 *pa_pin_max)
+```
+
+* 功能描述：获取并初始化功放引脚
+* 参数说明：
+	* pa_pin_max: 功放使能引脚个数
+* 返回值：非空-成功，空-失败
+
+**snd_sunxi_pa_pin_exit**
+
+* 函数原型：
+
+```c
+void snd_sunxi_pa_pin_exit(struct platform_device *pdev,
+			   struct pa_config *pa_cfg,
+			   u32 pa_pin_max)
+```
+
+* 功能描述：释放功放引脚资源
+* 参数说明：
+	* pa_cfg: 功放引脚配置
+	* pa_pin_max: 功放使能引脚个数
+* 返回值：void
+
+**snd_sunxi_pa_pin_enable**
+
+* 函数原型：
+
+```c
+int snd_sunxi_pa_pin_enable(struct pa_config *pa_cfg, u32 pa_pin_max)
+```
+
+* 功能描述：使能功放
+* 参数说明：
+	* pa_cfg: 功放引脚配置
+	* pa_pin_max: 功放使能引脚个数
+* 返回值：0-成功，其它-失败
+
+**snd_sunxi_pa_pin_disable**
+
+* 函数原型：
+
+```c
+int snd_sunxi_pa_pin_disable(struct pa_config *pa_cfg, u32 pa_pin_max)
+```
+
+* 功能描述：失能功放
+* 参数说明：
+	* pa_cfg: 功放引脚配置
+	* pa_pin_max: 功放使能引脚个数
+* 返回值：0-成功，其它-失败
+
+**snd_sunxi_regulator_init**
+
+* 函数原型：
+
+```c
+struct snd_sunxi_rglt *snd_sunxi_regulator_init(struct platform_device *pdev)
+```
+
+* 功能描述：电源控制初始化
+* 参数说明：
+	* pdev: 字符设备
+* 返回值：非空-成功，空-失败
+
+**snd_sunxi_regulator_exit**
+
+* 函数原型：
+
+```c
+void snd_sunxi_regulator_exit(struct snd_sunxi_rglt *rglt)
+```
+
+* 功能描述：电源控制销毁
+* 参数说明：
+	* rglt: 电源控制句柄
+* 返回值：void
+
+**snd_sunxi_regulator_enable**
+
+* 函数原型：
+
+```c
+int snd_sunxi_regulator_enable(struct snd_sunxi_rglt *rglt)
+```
+
+* 功能描述：电源控制使能
+* 参数说明：
+	* rglt: 电源控制句柄
+* 返回值：0-成功，其它-失败
+
+**snd_sunxi_regulator_disable**
+
+* 函数原型：
+
+```c
+void snd_sunxi_regulator_disable(struct snd_sunxi_rglt *rglt)
+```
+
+* 功能描述：电源控制失能
+* 参数说明：
+	* rglt: 电源控制句柄
+* 返回值：void
+
+
+(软件调试接口)=
+#### 软件调试接口
+
+**snd_sunxi_dump_register**
+
+* 函数原型：
+
+```c
+int snd_sunxi_dump_register(struct snd_sunxi_dump *dump)
+```
+
+* 功能描述：注册调试
+* 参数说明：
+	* dump->dump_version: 版本查看函数
+	* dump->dump_help: 调试帮助信息显示函数
+	* dump->dump_show: 调试显示函数
+	* dump->dump_store: 调试输入函数
+* 返回值：0-成功，其它-失败
+
+**snd_sunxi_dump_unregister**
+
+* 函数原型：
+
+```c
+void snd_sunxi_dump_unregister(struct snd_sunxi_dump *dump)
+```
+
+* 功能描述：注销调试
+* 参数说明：
+	* dump: 调试接口函数集
+* 返回值：void
+
+
+(测试工具介绍)=
+## 测试工具介绍
+
+
+(tinyalsa工具)=
+### tinyalsa工具
+
+tinyalsa主要提供五个工具。
+
+1. tinymix:可以得到音频通路相关的各项配置参数，也可通过传参设置参数；
+2. tinyplay:是一个简易的音乐播放器，一般用于播放测试；
+3. tinycap:是一个简易的录音软件，一般用于录音测试；
+4. tinypcminfo:用于查看 pcm 通道的相关信息；
+5. tinyloop:通过软件的方式，将录制的声音实时播放。
+
+
+(tinymix)=
+#### tinymix
+
+```
+tinymix -D cardx       /* 查看声卡x的控件列表 */
+tinymix -D cardx y     /* 查看声卡x序号为y的控件的可选值 */
+tinymix -D cardx y z   /* 设置声卡x序号为y的控件的值为z */
+```
+
+* 查看声卡0的控件
+
+```bash
+/ # tinymix -D 0
+Mixer name: 'audiocodec'
+Number of controls: 8
+ctl     type    num     name                                     value
+0       ENUM    1       tx hub mode                              Off
+1       INT     1       digital volume                           63
+2       INT     1       lineout volume                           31
+...
+```
+
+* 查看声卡0的控件 “lineout volume” 可设置范围
+
+```bash
+/ # tinymix -D 0 2
+LINEOUT volume: 31 (range 0->31)
+```
+
+* 设置声卡0的控件 “lineout volume” 为26
+
+```bash
+/ # tinymix -D 0 2 26
+或
+/ # tinymix -D 0 “lineout volume” 26
+```
+
+
+(tinyplay)=
+#### tinyplay
+
+```
+/* 播放 wav 文件，[]选项为可选项，不带则为默认值 */
+tinyplay file.wav [-D card] [-d device] [-p period_size] [-n n_periods]
+```
+
+* 用声卡0播放 test.wav
+
+```bash
+/ # tinyplay test.wav -D 0
+Playing sample: 2 ch, 48000 hz, 16 bit 36678428 bytes
+```
+
+
+(tinycap)=
+#### tinycap
+
+```
+/* 录音并保存数据到 wav 文件，[]选项为可选项，不带则为默认值 */
+tinycap file.wav [-D card] [-d device] [-c channels] [-r rate] [-d bits] [-p period_size] [-n n_periods] [-T capture time]
+```
+
+* 用声卡3录音并将数据保存到 test.wav
+
+```bash
+/ # tinycap test.wav -D 3
+Capturing sample: 2 ch, 44100 hz, 16 bit
+^CCaptured 131072 frames
+```
+
+
+(tinypcminfo)=
+#### tinypcminfo
+
+```
+/* 查看指定声卡、设备的 pcm 通道信息 */
+tinypcminfo -D card -d device
+```
+
+* 查看声卡2设备0的 pcm 通道信息
+
+```bash
+/ # tinypcminfo -D 2 -d 0
+Info for card 2, device 0:
+
+PCM out:
+    Access:   0x000009
+    Format[0]:   0x000444
+    Format[1]:   00000000
+    ...
+
+PCM in:
+    Access:   0x000009
+    Format[0]:   0x000444
+    Format[1]:   00000000
+    ...
+```
+
+
+(tinyloop)=
+#### tinyloop
+
+```bash
+
+(用指定的声卡、设备进行录音播放回路测试，[]选项为可选项，不带为默认值)=
+## 用指定的声卡、设备进行录音播放回路测试，[]选项为可选项，不带为默认值
+tinyloop -PD playback card -Pd playback device -CD capture card -Cd capture device
+[-p period_size] [-n n_periods] [-c num_channels] [-r sample_rate]
+[-b format_bit] [-T playback/capture time]
+```
+
+* 用声卡0设备0和声卡3设备0进行回路测试
+
+```bash
+/ # tinyloop -PD 0 -Pd 0 -CD 3 -Cd 0
+Loopback: Playing device 0, Capture Device 0
+Sample: 2 ch, 48000 hz, 16 bit
+Duration in sec: forever
+```
+
+::: note
+
+不同版本 tinyalsa 工具，使用方法可能存在细微差别，可使用以下命令查看其对应版本的具体使用方法。
+
+tinymix -h
+
+tinyplay
+
+tinycap
+
+:::
+
+
+(alsa-utils 工具)=
+### alsa-utils 工具
+
+alsa-utils 主要提供三个工具：
+
+1. aplay:用于完成与播放相关的操作；
+2. arecord:用于完成与录音相关的操作；
+3. amixer:用于设置相关参数。
+
+
+(aplay)=
+#### aplay
+
+```bash
+
+(输入 aplay 或 aplay -h 可打印出使用方法)=
+## 输入 aplay 或 aplay -h 可打印出使用方法
+/# aplay
+Usage: aplay [OPTION]... [FILE]...
+
+-h, --help              help
+    --version           print current version
+-l, --list-devices      list all soundcards and digital audio devices
+-L, --list-pcms         list device names
+-D, --device=NAME       select PCM by name
+-q, --quiet             quiet mode
+-t, --file-type TYPE    file type (voc, wav, raw or au)
+-c, --channels=#        channels
+-f, --format=FORMAT     sample format (case insensitive)
+-r, --rate=#            sample rate
+-d, --duration=#        interrupt after # seconds
+...
+```
+
+* 查看可以用于播放的声卡
+
+```bash
+/# aplay -l
+**** List of PLAYBACK Hardware Devices ****
+card 0: audiocodec [audiocodec], device 0: soc@03000000:codec_plat-sunxi-snd-codec sunxi-snd-codec-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 2: sndi2s0 [sndi2s0], device 0: 2032000.i2s0_plat-snd-soc-dummy-dai snd-soc-dummy-dai-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+```
+
+* 用声卡0设备0播放 test.wav (用 ctrl c 退出)
+
+```bash
+/# aplay -D hw:0,0 test.wav
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 8000 Hz, Mono
+^CAborted by signal Interrupt...
+```
+
+
+(arecord)=
+#### arecord
+
+```bash
+
+(输入 arecord 或 arecord -h 可打印出使用方法)=
+## 输入 arecord 或 arecord -h 可打印出使用方法
+/# arecord
+Usage: arecord [OPTION]... [FILE]...
+
+-h, --help              help
+    --version           print current version
+-l, --list-devices      list all soundcards and digital audio devices
+-L, --list-pcms         list device names
+-D, --device=NAME       select PCM by name
+-q, --quiet             quiet mode
+-t, --file-type TYPE    file type (voc, wav, raw or au)
+-c, --channels=#        channels
+-f, --format=FORMAT     sample format (case insensitive)
+-r, --rate=#            sample rate
+-d, --duration=#        interrupt after # seconds
+-M, --mmap              mmap stream
+-N, --nonblock          nonblocking mode
+-F, --period-time=#     distance between interrupts is # microseconds
+-B, --buffer-time=#     buffer duration is # microseconds
+...
+```
+
+* 查看可以用于录音的声卡
+
+```bash
+/# arecord -l
+**** List of CAPTURE Hardware Devices ****
+card 0: audiocodec [audiocodec], device 0: soc@03000000:codec_plat-sunxi-snd-codec sunxi-snd-codec-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 1: snddmic [snddmic], device 0: 2031000.dmic_plat-snd-soc-dummy-dai snd-soc-dummy-dai-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 2: sndi2s0 [sndi2s0], device 0: 2032000.i2s0_plat-snd-soc-dummy-dai snd-soc-dummy-dai-0 []
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+...
+```
+
+* 用声卡1的设备0进行采样位数为16的录音，并把数据保存在 test.wav (用 ctrl c 退出)
+
+```bash
+/# arecord -D hw:1,0 -f S16_LE test.wav
+Recording WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 8000 Hz, Mono
+^CAborted by signal Interrupt...
+```
+
+
+(amixer)=
+#### amixer
+
+```bash
+
+(输入 amixer 或 amixer -h 可打印出使用方法)=
+## 输入 amixer 或 amixer -h 可打印出使用方法
+/# amixer -h
+Usage: amixer <options> [command]
+
+Available options:
+  -h,--help       this help
+  -c,--card N     select the card
+  -D,--device N   select the device, default 'default'
+  -d,--debug      debug mode
+  -n,--nocheck    do not perform range checking
+  -v,--version    print version of this program
+  -q,--quiet      be quiet
+  -i,--inactive   show also inactive controls
+  -a,--abstract L select abstraction level (none or basic)
+  -s,--stdin      Read and execute commands from stdin sequentially
+  -R,--raw-volume Use the raw value (default)
+  -M,--mapped-volume Use the mapped volume
+
+Available commands:
+  scontrols       show all mixer simple controls
+  scontents       show contents of all mixer simple controls (default command)
+  sset sID P      set contents for one mixer simple control
+  sget sID        get contents for one mixer simple control
+  controls        show all controls for given card
+  contents        show contents of all controls for given card
+  cset cID P      set control contents for one control
+  cget cID        get control contents for one control
+```
+
+* 查看声卡1的控件
+
+```bash
+/# amixer -c 1 scontrols
+Simple mixer control 'L0 volume',0
+Simple mixer control 'L1 volume',0
+Simple mixer control 'L2 volume',0
+Simple mixer control 'L3 volume',0
+Simple mixer control 'R0 volume',0
+Simple mixer control 'R1 volume',0
+Simple mixer control 'R2 volume',0
+Simple mixer control 'R3 volume',0
+Simple mixer control 'rx sync mode',0
+```
+
+* 查看声卡1的控件的具体配置
+
+```bash
+/# amixer -c 1 scontents
+Simple mixer control 'L0 volume',0
+  Capabilities: volume volume-joined
+  Playback channels: Mono
+  Capture channels: Mono
+  Limits: 0 - 255
+  Mono: 176 [69%]
+Simple mixer control 'L1 volume',0
+  Capabilities: volume volume-joined
+  Playback channels: Mono
+  Capture channels: Mono
+  Limits: 0 - 255
+  Mono: 176 [69%]
+Simple mixer control 'L2 volume',0
+  Capabilities: volume volume-joined
+  Playback channels: Mono
+  Capture channels: Mono
+  Limits: 0 - 255
+  Mono: 176 [69%]
+...
+```
+
+* 设置声卡1第一个控件的值
+
+```bash
+
+(拿到声卡1所有控件)=
+## 拿到声卡1所有控件
+/# amixer -c 1 controls
+numid=2,iface=MIXER,name='L0 volume'
+numid=4,iface=MIXER,name='L1 volume'
+numid=6,iface=MIXER,name='L2 volume'
+numid=8,iface=MIXER,name='L3 volume'
+numid=3,iface=MIXER,name='R0 volume'
+numid=5,iface=MIXER,name='R1 volume'
+numid=7,iface=MIXER,name='R2 volume'
+numid=9,iface=MIXER,name='R3 volume'
+numid=1,iface=MIXER,name='rx sync mode'
+
+
+(拿到控件内容)=
+## 拿到控件内容
+/# amixer cget numid=2,iface=MIXER,name='L0 volume'
+numid=2,iface=MIXER,name='rx sync mode'
+  ; type=ENUMERATED,access=rw------,values=1,items=2
+  ; Item #0 'Off'
+  ; Item #1 'On'
+  : values=0
+
+
+(设置控件值)=
+## 设置控件值
+/# amixer cset numid=2,iface=MIXER,name='L0 volume' 1
+numid=2,iface=MIXER,name='rx sync mode'
+  ; type=ENUMERATED,access=rw------,values=1,items=2
+  ; Item #0 'Off'
+  ; Item #1 'On'
+  : values=1
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(调试方法)=
+### 调试方法
+
+
+(查看所有声卡)=
+#### 查看所有声卡
+
+可输入命令**cat /proc/asound/cards**查看系统挂载上的声卡.
+
+```bash
+cat /proc/asound/cards
+
+0 [audiocodec ]: audiocodec - audiocodec
+                   audiocodec
+1 [sndowa     ]: sndowa - sndowa
+                   sndowa
+2 [snddmic    ]: snddmic - snddmic
+                   snddmic
+3 [sndi2s0    ]: sndi2s0 - sndi2s0
+                   sndi2s0
+4 [sndhdmi    ]: sndhdmi - sndhdmi
+                   sndhdmi
+5 [sndi2s2    ]: sndi2s2 - sndi2s2
+                   sndi2s2
+6 [ahubdam    ]: ahubdam - ahubdam
+                   ahubdam
+7 [ahubi2s0   ]: ahubi2s0 - ahubi2s0
+                   ahubi2s0
+8 [ahubhdmi   ]: ahubhdmi - ahubhdmi
+                   ahubhdmi
+9 [ahubi2s2   ]: ahubi2s2 - ahubi2s2
+                   ahubi2s2
+```
+
+::: tip
+
+可通过修改 **“soundcard-mach,name”** 属性，设定声卡名称。
+
+:::
+
+::: note
+
+1. 该声卡列表仅为示范作用，部分声卡并非平台共有，取决于芯片规格；
+2. sndi2s0 和 ahubi2s0 均为 i2s 接口，ahub 前缀代表该声卡具备混音功能。
+
+:::
+
+
+(查看声卡的具体信息)=
+#### 查看声卡的具体信息
+
+```bash
+
+(查看声卡号)=
+## 查看声卡号
+cat /proc/asound/audiocodec/id
+audiocodec
+
+
+(查看播放设备信息)=
+## 查看播放设备信息
+cat /proc/asound/audiocodec/pcm0p/info
+card: 0                    # 声卡0
+device: 0                # 设备0
+stream: PLAYBACK        # 播放流
+...
+
+
+(查看录音设备信息)=
+## 查看录音设备信息
+cat /proc/asound/audiocodec/pcm0c/info
+card: 0
+device: 0
+stream: CAPTURE            # 录音流
+...
+```
+
+
+(查看播放设备参数)=
+#### 查看播放设备参数
+
+
+(播放设备的硬件参数)=
+##### 播放设备的硬件参数
+
+```bash
+cat /proc/asound/card0/pcm0p/sub0/hw_params
+access: RW_INTERLEAVED
+format: S16_LE            # 位深
+subformat: STD
+channels: 1                # 通道数
+rate: 48000 (48000/1)    # 采样率
+period_size: 1024
+buffer_size: 4096
+```
+
+
+(播放设备的软件参数)=
+##### 播放设备的软件参数
+
+```bash
+cat /proc/asound/card0/pcm0p/sub0/sw_params
+tstamp_mode: ENABLE
+period_step: 1
+avail_min: 1
+start_threshold: 2048
+stop_threshold: 4096
+silence_threshold: 0
+silence_size: 0
+boundary: 4611686018427387904
+```
+
+
+(播放设备的状态)=
+##### 播放设备的状态
+
+```bash
+cat /proc/asound/card0/pcm0p/sub0/status
+state: RUNNING
+owner_pid   : 29385
+trigger_time: 1477225.134078038
+tstamp      : 1477265.465387349
+delay       : 3520
+avail       : 576
+avail_max   : 1024
+-----
+hw_ptr      : 1935936
+appl_ptr    : 1939456
+```
+
+::: note
+
+录音设备的信息查看方法类似。
+
+:::
+
+
+(调试节点)=
+#### 调试节点
+
+**开启调试配置**
+
+```
+Device Drivers  --->
+    <*> Sound card support  --->
+        <*> Advanced Linux Sound Architecture  --->
+            <*> ALSA for SoC audio support  --->
+                Allwinner SoC Audio support V2  --->
+                    <M> Allwinner Function Components
+                    <M>   Components Debug
+```
+
+将 "Components Debug" 选为 Y 或 M，使能调试节点加载。
+
+**进入调试节点目录**
+
+```bash
+cd /sys/class/snd_sunxi
+/sys/class/snd_sunxi # ls
+dump     help     module   version
+```
+
+* version: 查看所使用的各个音频模块版本；
+* module: 模块查看和模块选择节点；
+* help: 当前模块使用帮助信息；
+* dump: 模块操作节点。
+
+**使用说明**
+
+1. 通过 cat module 确认可用模块，通过 echo {module name} > module 选择模块；
+2. 通过 cat help 查看当前模块使用方式；
+3. 根据使用帮助信息操作dump节点。
+
+**示例1：读写AudioCodec模块寄存器**
+
+```bash
+
+(查看可使用模块)=
+## 查看可使用模块
+/sys/class/snd_sunxi # cat module
+optional modules:
+1. AudioCodec
+2. I2S0
+3. machine-sndi2s0
+current module(NULL)
+
+
+(选择AudioCodec模块)=
+## 选择AudioCodec模块
+/sys/class/snd_sunxi # echo AudioCodec > module
+
+
+(查看当前模块帮助信息)=
+## 查看当前模块帮助信息
+/sys/class/snd_sunxi # cat help
+== module help ==
+1. get optional modules: cat module
+2. set current module  : echo {module name} > module
+== current module(AudioCodec) help ==
+1. reg read : echo {num} > dump && cat dump
+num: 0(all)
+2. reg write: echo {reg} {value} > dump
+eg. echo 0x00 0xaa > dump
+
+
+(根据节点提示说明查看相应寄存器值，如下)=
+## 根据节点提示说明查看相应寄存器值，如下
+/sys/class/snd_sunxi # echo 0 > dump && cat dump
+module(AudioCodec)
+[0x000]: 0x     100
+[0x004]: 0x   1a0a0
+[0x010]: 0x    4000
+...
+
+
+(根据节点提示说明设置相应寄存器值，如下)=
+## 根据节点提示说明设置相应寄存器值，如下
+/sys/class/snd_sunxi # echo 0x4 0x1a0a1 > dump
+reg[0x004]: 0x1a0a0 (old)
+reg[0x004]: 0x1a0a1 (new)
+```
+
+**示例2：修改I2S格式**
+
+> machine-sndi2s{n} 调试节点可修改I2S格式。
+>
+> 注：修改I2S格式，需要重新播放或录音，播放或录音过程中，I2S格式修改不会立即生效。
+
+```bash
+
+(查看可使用模块)=
+## 查看可使用模块
+/sys/class/snd_sunxi # cat module
+optional modules:
+1. AudioCodec
+2. I2S0
+3. machine-sndi2s0
+current module(AudioCodec)
+
+
+(选择machine-sndi2s0模块)=
+## 选择machine-sndi2s0模块
+/sys/class/snd_sunxi # echo machine-sndi2s0 > module
+
+
+(查看当前模块帮助信息)=
+## 查看当前模块帮助信息
+/sys/class/snd_sunxi # cat help
+== module help ==
+1. get optional modules: cat module
+2. set current module  : echo {module name} > module
+== current module(machine-sndi2s0) help ==
+1. get daifmt: echo {num} > dump && cat dump
+num: 0(all)
+2. set daifmt: echo {Opt num} {Val} > dump
+Opt num             Val                                 note
+1 CPUPLL FS      -> 1~n                              -> 22.5792 or 24.576 * fs MHz
+2 CODECPLL FS    -> 1~n                              -> 22.5792 or 24.576 * fs MHz
+3 MCLK FP        -> Off On                           -> mclk fs flag
+4 MCLK FS        -> 0~n                              -> pcm rate * fs(fp Off), (11.2896 or 12.288)MHz * fs(fp On)
+5 FMT            -> i2s right_j left_j dsp_a dsp_b   -> i2s/pcm format config
+6 MASTER         -> CBM_CFM CBS_CFM CBM_CFS CBS_CFS  -> bclk&lrck master
+7 INVERT         -> NB_NF NB_IF IB_NF IB_IF          -> bclk&lrck invert
+8 SLOTS          -> 2~32 (must be 2*n)               -> slot number
+9 SLOT WIDTH     -> 16 24 32                         -> slot width
+10 ML SEL        -> RM_TM RM_TL RL_TM RL_TL          -> RX&TX MSB/LSB first select
+11 DATA LATE     -> 0~3                              -> data is offset by n BCLKS to LRCK
+
+
+(根据节点提示说明查看当前I2S格式，如下)=
+## 根据节点提示说明查看当前I2S格式，如下
+/sys/class/snd_sunxi # echo 0 > dump && cat dump
+module(machine-sndi2s0)
+CPUPLL FS   -> 1
+CODECPLL FS -> 1
+MCLK FP     -> On
+MCLK FS     -> 1
+FMT         -> i2s
+MASTER      -> CBS_CFS
+INVERT      -> NB_NF
+SLOTS       -> 2
+SLOT WIDTH  -> 32
+ML SEL      -> RM_TM
+DATA LATE   -> 1
+
+
+(根据节点提示说明设置I2S格式，如下)=
+## 根据节点提示说明设置I2S格式，如下
+/sys/class/snd_sunxi # echo 8 4 > dump
+/sys/class/snd_sunxi # echo 0 > dump && cat dump
+module(machine-sndi2s0)
+CPUPLL FS   -> 1
+CODECPLL FS -> 1
+MCLK FP     -> On
+MCLK FS     -> 1
+FMT         -> i2s
+MASTER      -> CBS_CFS
+INVERT      -> NB_NF
+SLOTS       -> 4        # 该值已修改为4
+SLOT WIDTH  -> 32
+ML SEL      -> RM_TM
+DATA LATE   -> 1
+```
+
+
+(常见问题)=
+### 常见问题
+
+
+(录音或播放变速)=
+#### 录音或播放变速
+
+【分析步骤一】：确认录音和播放采样率和父时钟 PLL_AUDIO 是否属于同一频段。
+
+【分析步骤二】：以上无法定位，请联系FAE协助分析定位。
+
+
+(AudioCodec 输入输出无声音)=
+#### AudioCodec 输入输出无声音
+
+【分析步骤一】：确认通路设置。
+
+通过 tinymix 查看 route 状态，通过 debugfs 查看 DAPM 状态，是否设置了需要的上下电通路。
+
+【分析步骤二】：对于喇叭，确认功放芯片使能设置。
+
+查看设备树 codec 节点中 pa-pin-n 的 gpio 配置和硬件原理图比对，是否适配了对应的 gpio。
+
+【分析步骤三】：以上无法定位，请联系 FAE 协助分析定位。
+
+
+(DMIC 录音异常（静音/通道移位）)=
+#### DMIC 录音异常（静音/通道移位）
+
+【分析步骤一】：确认GPIO是否正常。
+
+1. 通过 datasheet 核对 board.dts 部分的 DMIC pin 设置；
+2. 通过 sunxi_dump 来打印出 DMIC 的 gpio 设置是否正常（dump 寄存器的时候请在 DMIC 正在录音的时候）。
+
+【分析步骤二】：确认 clk 的频率。
+
+以上正常情况下，示波器查看 DMIC clk 的频率是否满足如下关系。
+
+```
+clk = sample * over_sample_rate
+```
+
+【分析步骤三】：排查硬件连接和 DMIC 物料问题。
+
+【分析步骤四】：以上无法定位，请联系 FAE 协助分析定位。
+
+
+(I2S 外挂 codec)=
+#### I2S 外挂 codec
+
+【分析步骤一】硬件连接
+
+确保外部 codec 芯片与 SOC I2S 接口正确连接，具体确认连接如下。
+
+* LRCK, BCLK: 确认该两线是否连接；
+* MCLK: 确认外部 codec 是否需要 MCLK，若需要，则确认 MCLK 信号线连接；
+* DIN: 确认外部 codec 是否需要录音功能，若需要，则确认 DIN 信号线连接；
+* DOUT: 确认外部 codec 是否需要播放功能，若需要，则确认 DOUT 信号线连接。
+
+【分析步骤二】 获取外部 codec I2S 协议格式
+
+确认外部 codec I2S 协议格式如下。
+
+1. 功能需求：只录音、只播放、录音播放；
+2. 引脚确认：I2S 序号、data 引脚序号；
+3. 主从模式：SOC 做主(由SOC提供BCLK,LRCK)、外挂 codec 做主(由外挂 codec 提供 BCLK, LRCK)；
+4. I2S模式：标准I2S、I2S_L、I2S_R、DSP_A、DSP_B；
+5. LRCK 信号是否翻转；
+6. BCLK 信号是否翻转；
+7. MCLK 信号：MCLK 频率；
+8. slot 个数：最高要支持多少 slot（音频通道数）；
+9. slot 宽度：最高要支持多少 slot 宽度（音频采样位深）；
+10. 位编号：选择MSB first或LSB first。
+11. data late模式：数据采样时相对LRCK脉冲距离多少个BCLK脉冲。
+
+查看各模块的 **board.dts 板级配置** 配置项说明，根据 I2S 协议格式进行配置。
+
+
+(附录)=
+## 附录
+
+
+(GPIO功能复用配置)=
+### GPIO 功能复用配置
+
+* AudioCodec 模块：
+	* 所用引脚功能均固化，无需进行pin功能复用配置。
+* 通用 I2S/PCM、带混音 I2S/PCM、OWA、DMIC 模块：
+	* 可选择不进行pin功能复用配置，该情况仍可生成声卡，但引脚无实际功能输入输出。
+
+```
+&xxx_plat {
+    ···
+    pinctrl-used;
+    pinctrl-names    = "default","sleep";
+    pinctrl-0        = <&xxx_pins_a>;
+    pinctrl-1        = <&xxx_pins_b>;
+};
+```
+
+**配置项说明：**
+
+Table: GPIO 功能复用配置项
+
+| 配置项名称    | 配置值范围                | 配置项说明                        |
+| ------------- | ------------------------- | --------------------------------- |
+| pinctrl-used  | 注释为 false, 反之为 ture | 是否使用引脚复用功能。            |
+| pinctrl-names | "default","sleep"         | 对 pinctrl 属性内容进行名称定义， |
+|               |                           | 用于辅助 pinctrl 属性获取。       |
+| pinctrl-0     | 模块pin功能复用节点       | 对应 pinctrl-names 第0个属性。    |
+| pinctrl-1     | 模块pin功能复用节点       | 对应 pinctrl-names 第1个属性。    |
+
+Table: 模块引脚组定义说明(linux-4.9)
+
+| 节点配置           | 解释说明                                              |
+| ------------------ | ----------------------------------------------------- |
+| allwinner,pins     | 模块需要使用到的引脚组定义。                          |
+| allwinner,function | 模块引脚组复用名称。                                  |
+| allwinner,muxsel   | 模块引脚组复用类型，需和function对应。                |
+| allwinner,driver   | 模块引脚驱动力，可选值为 0,1,2,3，默认配置为1即可。   |
+| allwinner,pull     | 0:关闭上下拉，1:支持上拉，2:支持下拉（默认配置为0）。 |
+
+Table: 模块引脚组定义说明(linux-5.4, linux-5.10, linux-5.15)
+
+| 节点配置       | 解释说明                                                 |
+| -------------- | -------------------------------------------------------- |
+| pins           | 模块需要使用到的引脚组定义。                             |
+| function       | 模块引脚组复用名称。                                     |
+| drive-strength | 模块引脚驱动力，可选值为 10,20,30,40，默认配置为20即可。 |
+| bias-disable   | 关闭上下拉（默认选择该项）。                             |
+| bias-pull-up   | 支持上拉（默认关闭）。                                   |
+| bias-pull-down | 支持下拉（默认关闭）。                                   |
+
+
+(时钟树)=
+### 时钟树
+
+
+(sun8iw20)=
+#### sun8iw20
+
+sun8iw20 音频模块时钟源来自 PLL_AUDIO0 和 PLL_AUDIO1_DIV5。
+
+PLL_AUDIO0 可输出 22.5792M，PLL_AUDIO1_DIV5 可输出 24.576M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音。
+
+![时钟树 sun8iw20](figures/shizhongshu-sun8iw20.png)
+
+
+(sun8iw21)=
+#### sun8iw21
+
+sun8iw21 音频模块时钟源来自 PLL_AUDIO_4X。
+
+PLL_AUDIO 可输出 22.5792M 和 24.576M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音，但无法同时输出。
+
+![时钟树 sun8iw21](figures/shizhongshu-sun8iw21.png)
+
+
+(sun8iw11)=
+#### sun8iw11
+
+sun8iw11 音频模块时钟源来自 PLL_AUDIO。
+
+PLL_AUDIO 可输出 22.5792M 和 24.576M 频率的时钟，分别支持 44.1K 系列、48K 系列的播放录音，但无法同时输出。
+
+![时钟树 sun8iw11](figures/shizhongshu-sun8iw11.png)
+
+
+(sun50iw9)=
+#### sun50iw9
+
+sun50iw9 音频模块时钟源来自 PLL_AUDIO_4X。
+
+PLL_AUDIO_4X 可输出 90.3168M 和 98.304M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音，但无法同时输出。
+
+![时钟树 sun50iw9](figures/shizhongshu-sun50iw9.png)
+
+
+(sun50iw10)=
+#### sun50iw10
+
+sun50iw10 音频模块时钟源来自 PLL_COM_AUDIO 和 PLL_AUDIO。
+
+PLL_COM_AUDIO 可输出 90.3168M，PLL_AUDIO 可输出 98.304M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音。
+
+![时钟树 sun50iw10](figures/shizhongshu-sun50iw10.png)
+
+::: note
+
+PLL_xxx 到模块时钟，模块时钟将其4分频，最终输出 22.5792M 和 24.576M 的时钟。
+
+:::
+
+
+(sun55iw3)=
+#### sun55iw3
+
+sun55iw3 音频模块时钟源来自 PLL_AUDIO0_4X, PLL_AUDIO1_DIV2, PLL_AUDIO1_DIV5, PLL_PERI0_300M。
+
+PLL_AUDIO0、PLL_AUDIO1_DIV2 和 PLL_AUDIO1_DIV5 均可输出 22.5792M 和 24.576M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音。PLL_AUDIO1_DIV2 和 PLL_AUDIO1_DIV5 同时使用时只能输出相同的频率。PLL_PERI0_300M 输出 300M。
+
+![时钟树 sun55iw3](figures/shizhongshu-sun55iw3.png)
+
+
+(sun55iw6)=
+#### sun55iw6
+
+sun55iw6 音频模块时钟源来自 PLL_AUDIO0_4X, PLL_AUDIO1_4X。
+
+PLL_AUDIO0 可输出 22.5792M，PLL_AUDIO1_DIV5 可输出 24.576M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音。PLL_PERI0_300M 输出 300M。
+
+![时钟树 sun55iw6](figures/shizhongshu-sun55iw6.png)
+
+
+(sun300iw1)=
+#### sun300iw1
+
+sun300iw1 音频模块时钟源来自 PLL_AUDIO0_1X。
+
+PLL_AUDIO0_1X 可输出 24.576M，支持48K系列的播放录音。
+
+![时钟树 sun300iw1](figures/shizhongshu-sun300iw1.png)
+
+
+(sun251iw1)=
+#### sun251iw1
+
+sun251iw1 音频模块时钟源来自 PLL_AUDIO0_1X, PLL_AUDIO1_DIV5, PLL_AUDIO0_4X, PLL_PERI_1X。
+
+PLL_AUDIO0_1X和PLL_AUDIO0_4X 可输出 22.5792M 频率的时钟，PLL_AUDIO1_DIV5 可输出 24.576M 频率的时钟，分别支持 44.1K 系列、48K系列的播放录音。PLL_PERI_1X 输出 600M。
+
+![时钟树 sun251iw1](figures/shizhongshu-sun251iw1.png)
+
+
+(AudioCodec声卡使用)=
+### AudioCodec声卡使用
+
+
+(sun8iw20)=
+#### sun8iw20
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 42
+ctl     type    num     name                                    value
+0       ENUM    1       DAC DRC Mode                            , OffOn
+1       ENUM    1       DAC HPF Mode                            , OffOn
+2       ENUM    1       ADC DRC0 Mode                           , OffOn
+3       ENUM    1       ADC HPF0 Mode                           , OffOn
+4       ENUM    1       ADC DRC1 Mode                           , OffOn
+5       ENUM    1       ADC HPF1 Mode                           , OffOn
+6       ENUM    1       ADC1 ADC2 Swap                          , OffOn
+7       ENUM    1       ADC3 ADC4 Swap                          , OffOn
+8       ENUM    1       LINEOUTL Output Select                  , singlediffer
+9       ENUM    1       LINEOUTR Output Select                  , singlediffer
+10      ENUM    1       MIC1 Input Select                       , singlediffer
+11      ENUM    1       MIC2 Input Select                       , singlediffer
+12      ENUM    1       MIC3 Input Select                       single, differ
+13      INT     1       DAC Digital Volume                      63 (range 0->63)
+14      INT     1       DACL Volume                             160 (range 0->255)
+15      INT     1       DACR Volume                             160 (range 0->255)
+16      INT     1       ADC1 Volume                             160 (range 0->255)
+17      INT     1       ADC2 Volume                             160 (range 0->255)
+18      INT     1       ADC3 Volume                             160 (range 0->255)
+19      INT     1       ADC1 Gain                               31 (range 0->31)
+20      INT     1       ADC2 Gain                               31 (range 0->31)
+21      INT     1       ADC3 Gain                               31 (range 0->31)
+22      INT     1       LINEOUT Volume                          20 (range 0->31)
+23      INT     1       HPOUT Gain                              7 (range 0->7)
+24      BOOL    1       FMINL Gain                              Off
+25      BOOL    1       FMINR Gain                              Off
+26      BOOL    1       LINEINL Gain                            Off
+27      BOOL    1       LINEINR Gain                            Off
+28      BOOL    1       MIC1 Switch                             Off
+29      BOOL    1       MIC2 Switch                             Off
+30      BOOL    1       MIC3 Switch                             On
+31      BOOL    1       FMINL Switch                            Off
+32      BOOL    1       FMINR Switch                            Off
+33      BOOL    1       LINEINL Switch                          Off
+34      BOOL    1       LINEINR Switch                          Off
+35      BOOL    1       LINEOUTL Switch                         On
+36      BOOL    1       LINEOUTR Switch                         On
+37      BOOL    1       HPOUT Switch                            On
+38      BOOL    1       SPK Switch                              On
+39      ENUM    1       Input1 Mux                              , MIC1FMINLLINEINL
+40      ENUM    1       Input2 Mux                              , MIC2FMINRLINEINR
+41      ENUM    1       Input3 Mux                              , MIC3
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见**“模块使用->声卡测试工具使用->tinyalsa 工具”**章节；
+> 2. 假设 audiocodec 声卡序号为 0。声卡序号通过 **cat /proc/asound/cards **查看。
+
+**录音**
+
+MIC1 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "Input1 Mux" 0
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC2 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC2 Switch" 1
+tinymix -D 0 "Input2 Mux" 0
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+ MIC双通道输入（从mic1、mic2、mic3中任选2个即可）
+
+```bash
+
+(录音通路控件（mic1 & mic2）)=
+## 录音通路控件（mic1 & mic2）
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "MIC2 Switch" 1
+tinymix -D 0 "Input1 Mux" 0
+tinymix -D 0 "Input2 Mux" 0
+tinycap mic.wav -D 0 -c 3 -T 10
+```
+
+FMIN 双通道输入
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "FMINL Switch" 1
+tinymix -D 0 "FMINR Switch" 1
+tinymix -D 0 "Input1 Mux" 1
+tinymix -D 0 "Input2 Mux" 1
+```
+
+LINEIN 双通道输入
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "LINEINL Switch" 1
+tinymix -D 0 "LINEINR Switch" 1
+tinymix -D 0 "Input1 Mux" 2
+tinymix -D 0 "Input2 Mux" 2
+```
+
+**播放**
+
+LINEOUT 双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUTL Switch" 1
+tinymix -D 0 "LINEOUTR Switch" 1
+tinyplay test_2ch.wav -D 0
+```
+
+HPOUT 双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "HPOUT Switch" 1
+tinyplay test_2ch.wav -D 0
+```
+
+SPK 单/双通道播放
+
+```bash
+
+(上述播放示例基础上将 "SPK Switch" 控件打开即可)=
+## 上述播放示例基础上将 "SPK Switch" 控件打开即可
+tinymix -D 0 "SPK Switch" 1
+```
+
+::: note
+
+MIC和LINEOUT 的单端和差分方式，按需操作相应控件即可。
+
+:::
+
+
+(sun8iw21)=
+#### sun8iw21
+
+
+(声卡控件)=
+##### 声卡控件
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 24
+ctl     type    num     name                                     value
+0       ENUM    1       tx hub mode                              >Off On
+1       ENUM    1       rx sync mode                             >Off On
+2       ENUM    1       DACDRC                                   >Off On
+3       ENUM    1       ADCDRC                                   >Off On
+4       ENUM    1       DACHPF                                   >Off On
+5       ENUM    1       ADCHPF                                   >Off On
+6       ENUM    1       ADC1 ADC2 swap                           >Off On
+7       INT     1       digital volume                           63 (dsrange 0->63)
+8       INT     1       DAC volume                               160 (dsrange 0->255)
+9       INT     1       ADC1 volume                              160 (dsrange 0->255)
+10      INT     1       ADC2 volume                              160 (dsrange 0->255)
+11      INT     1       MIC1 gain volume                         31 (dsrange 0->31)
+12      INT     1       MIC2 gain volume                         31 (dsrange 0->31)
+13      BOOL    1       LINEINL gain volume                      Off
+14      BOOL    1       LINEINR gain volume                      Off
+15      INT     1       LINEOUT volume                           31 (dsrange 0->31)
+16      BOOL    1       MIC1 Switch                              Off
+17      BOOL    1       MIC2 Switch                              Off
+18      BOOL    1       LINEIN Switch                            Off
+19      BOOL    1       LINEOUT Switch                           Off
+20      BOOL    1       SPK Switch                               Off
+21      ENUM    1       LINEOUT Output Select                    single >differ
+22      ENUM    1       MIC1 Input Select                        >differ single
+23      ENUM    1       MIC2 Input Select                        >differ single
+```
+
+
+(常见使用说明)=
+##### 常见使用说明
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**录音**
+
+MIC1 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC2 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC1&2 双通道输入
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 2 -T 10
+```
+
+LINEIN 双通道输入
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "LINEIN Switch" 1
+tinymix -D 0 "MIC1 Input Select" 1
+tinymix -D 0 "MIC2 Input Select" 1
+tinycap linein.wav -D 0 -c 2 -T 10
+```
+
+::: note
+
+LINEIN和MIC输入属于mux的关系，即只能二选一，不能同时开启LINEIN和MIC的通路开关。
+
+:::
+
+**播放**
+
+LINEOUT 单/双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUT Switch" 1
+tinyplay test_1ch.wav -D 0
+
+(或)=
+## 或
+tinyplay test_2ch.wav -D 0
+```
+
+Speaker 单/双通道播放
+
+```bash
+
+(上述播放示例基础上将 "SPK Switch" 控件打开即可)=
+## 上述播放示例基础上将 "SPK Switch" 控件打开即可
+tinymix -D 0 "SPK Switch" 1
+```
+
+
+(sun8iw11)=
+#### sun8iw11
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```
+Mixer name: 'audiocodec'
+Number of controls: 58
+ctl     type    num     name                                     value
+0       ENUM    1       DAC DRC Switch                           >Off On
+1       ENUM    1       DAC HPF Switch                           >Off On
+2       ENUM    1       ADC DRC Switch                           >Off On
+3       ENUM    1       ADC HPF Switch                           >Off On
+4       ENUM    1       tx hub mode                              >Off On
+5       INT     1       DAC Volume                               63 (range 0->63)
+6       INT     1       ADC Gain                                 3 (range 0->7)
+7       INT     1       MIC1 Gain                                4 (range 0->7)
+8       INT     1       MIC2 Gain                                4 (range 0->7)
+9       INT     1       MIC1 to OMIX Gain                        3 (range 0->7)
+10      INT     1       MIC2 to OMIX Gain                        3 (range 0->7)
+11      INT     1       FMIN to OMIX Gain                        3 (range 0->7)
+12      INT     1       LINEIN to OMIX Gain                      3 (range 0->7)
+13      INT     1       LINEINL to ROMIX Gain                    3 (range 0->7)
+14      INT     1       LINEINR to LOMIX Gain                    3 (range 0->7)
+15      INT     1       PHONEOUT Gain                            3 (range 0->7)
+16      INT     1       HPOUT Gain                               63 (range 0->63)
+17      BOOL    1       MIC1 Switch                              Off
+18      BOOL    1       MIC2 Switch                              Off
+19      BOOL    1       FMIN Switch                              Off
+20      BOOL    1       LINEIN Switch                            Off
+21      BOOL    1       HPOUT Switch                             Off
+22      BOOL    1       PHONEOUT Switch                          Off
+23      BOOL    1       SPK Switch                               Off
+24      BOOL    1       Left Output Mixer DACL Switch            Off
+25      BOOL    1       Left Output Mixer DACR Switch            Off
+26      BOOL    1       Left Output Mixer MIC1 Switch            Off
+27      BOOL    1       Left Output Mixer MIC2 Switch            Off
+28      BOOL    1       Left Output Mixer FMINL Switch           Off
+29      BOOL    1       Left Output Mixer LINEINL Switch         Off
+30      BOOL    1       Left Output Mixer LINEINLR Switch        Off
+31      BOOL    1       Right Output Mixer DACL Switch           Off
+32      BOOL    1       Right Output Mixer DACR Switch           Off
+33      BOOL    1       Right Output Mixer MIC1 Switch           Off
+34      BOOL    1       Right Output Mixer MIC2 Switch           Off
+35      BOOL    1       Right Output Mixer FMINR Switch          Off
+36      BOOL    1       Right Output Mixer LINEINR Switch        Off
+37      BOOL    1       Right Output Mixer LINEINLR Switch       Off
+38      BOOL    1       Left Input Mixer MIC1 Switch             Off
+39      BOOL    1       Left Input Mixer MIC2 Switch             Off
+40      BOOL    1       Left Input Mixer FMINL Switch            Off
+41      BOOL    1       Left Input Mixer LINEINL Switch          Off
+42      BOOL    1       Left Input Mixer LINEINLR Switch         Off
+43      BOOL    1       Left Input Mixer LOMIX Switch            Off
+44      BOOL    1       Left Input Mixer ROMIX Switch            Off
+45      BOOL    1       Right Input Mixer MIC1 Switch            Off
+46      BOOL    1       Right Input Mixer MIC2 Switch            Off
+47      BOOL    1       Right Input Mixer FMINR Switch           Off
+48      BOOL    1       Right Input Mixer LINEINR Switch         Off
+49      BOOL    1       Right Input Mixer LINEINLR Switch        Off
+50      BOOL    1       Right Input Mixer LOMIX Switch           Off
+51      BOOL    1       Right Input Mixer ROMIX Switch           Off
+52      BOOL    1       PHONEOUT Mixer MIC1 Switch               Off
+53      BOOL    1       PHONEOUT Mixer MIC2 Switch               Off
+54      BOOL    1       PHONEOUT Mixer LOMIX Switch              Off
+55      BOOL    1       PHONEOUT Mixer ROMIX Switch              Off
+56      ENUM    1       HPL Source                               >DACL LOMIX HPR
+57      ENUM    1       HPR Source                               >DACR ROMIX HPL
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**录音**
+
+```bash
+
+(MIC1 单通道录音)=
+## MIC1 单通道录音
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "Left Input Mixer MIC1 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+```bash
+
+(MIC2 单通道录音)=
+## MIC2 单通道录音
+tinymix -D 0 "MIC2 Switch" 1
+tinymix -D 0 "Right Input Mixer MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+```bash
+
+(MIC1&2 双通道输入)=
+## MIC1&2 双通道输入
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "MIC2 Switch" 1
+tinymix -D 0 "Left Input Mixer MIC1 Switch" 1
+tinymix -D 0 "Right Input Mixer MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 2 -T 10
+```
+
+**播放**
+
+```bash
+
+(HPOUT 单/双通道播放)=
+## HPOUT 单/双通道播放
+tinymix -D 0 "HPOUT Switch" 1
+tinyplay test_1ch.wav -D 0
+
+(或)=
+## 或
+tinyplay test_2ch.wav -D 0
+```
+
+```bash
+
+(PHONEOUT 单/双通道播放（外接喇叭）)=
+## PHONEOUT 单/双通道播放（外接喇叭）
+tinymix -D 0 "PHONEOUT Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinymix -D 0 "Left Output Mixer DACL Switch" 1
+tinymix -D 0 "Right Output Mixer DACR Switch" 1
+tinymix -D 0 "PHONEOUT Mixer LOMIX Switch" 1
+tinymix -D 0 "PHONEOUT Mixer ROMIX Switch" 1
+tinyplay test_1ch.wav -D 0
+
+(或)=
+## 或
+tinyplay test_2ch.wav -D 0
+```
+
+
+(sun50iw9)=
+#### sun50iw9
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 9
+ctl     type    num     name                                     value
+0       ENUM    1       tx hub mode                              >Off On
+1       INT     1       digital volume                           63 (dsrange 0->63)
+2       INT     1       lineout volume                           31 (dsrange 0->31)
+3       BOOL    1       LINEOUT Switch                           Off
+4       BOOL    1       SPK Switch                               Off
+5       BOOL    1       OutputL Mixer DACL Switch                Off
+6       BOOL    1       OutputL Mixer DACR Switch                Off
+7       BOOL    1       OutputR Mixer DACL Switch                Off
+8       BOOL    1       OutputR Mixer DACR Switch                Off
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**播放**
+
+LINEOUT 左单通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "OutputL Mixer DACL Switch" 1
+tinymix -D 0 "LINEOUT Switch" 1
+tinyplay test_1ch.wav -D 0
+```
+
+LINEOUT 右单通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "OutputR Mixer DACR Switch" 1
+tinymix -D 0 "LINEOUT Switch" 1
+tinyplay test_1ch.wav -D 0
+```
+
+LINEOUT 左右双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "OutputL Mixer DACR Switch" 1
+tinymix -D 0 "OutputR Mixer DACL Switch" 1
+tinymix -D 0 "LINEOUT Switch" 1
+tinyplay test_2ch.wav -D 0
+```
+
+LINEOUT 左右双通道交换播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "OutputL Mixer DACL Switch" 1
+tinymix -D 0 "OutputR Mixer DACR Switch" 1
+tinymix -D 0 "LINEOUT Switch" 1
+tinyplay test_2ch.wav -D 0
+```
+
+Speaker 播放
+
+```bash
+
+(上述播放示例基础上将 "SPK Switch" 控件打开即可)=
+## 上述播放示例基础上将 "SPK Switch" 控件打开即可
+tinymix -D 0 "SPK Switch" 1
+```
+
+
+(sun50iw10)=
+#### sun50iw10
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 24
+ctl     type    num     name                                     value
+0       ENUM    1       tx hub mode                              >Off On
+1       ENUM    1       rx sync mode                             >Off On
+2       ENUM    1       ADCDRC                                   >Off On
+3       ENUM    1       ADCHPF                                   >Off On
+4       ENUM    1       DACDRC                                   >Off On
+5       ENUM    1       DACHPF                                   >Off On
+6       ENUM    1       ADC Swap                                 >Off On
+7       ENUM    1       DAC Swap                                 >Off On
+8       ENUM    1       LINEOUT Output Select                    single >differ
+9       BOOL    1       Loop ADDA                                Off
+10      INT     1       ADC1 volume                              160 (dsrange 0->255)
+11      INT     1       ADC2 volume                              160 (dsrange 0->255)
+12      INT     1       DAC digital volume                       63 (dsrange 0->63)
+13      INT     1       DACL volume                              160 (dsrange 0->255)
+14      INT     1       DACR volume                              160 (dsrange 0->255)
+15      INT     1       MIC1 volume                              31 (dsrange 0->31)
+16      INT     1       MIC2 volume                              31 (dsrange 0->31)
+17      INT     1       LINEOUT volume                           31 (dsrange 0->31)
+18      INT     1       HPOUT volume                             7 (dsrange 0->7)
+19      BOOL    1       MIC1 Switch                              Off
+20      BOOL    1       MIC2 Switch                              Off
+21      BOOL    1       LINEOUT Switch                           Off
+22      BOOL    1       HPOUT Switch                             Off
+23      BOOL    1       SPK Switch                               Off
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**录音**
+
+MIC1 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC2 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC1&2 双通道输入
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 2 -T 10
+```
+
+LINEIN 双通道输入
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "LINEIN Switch" 1
+tinymix -D 0 "MIC1 Input Select" 1
+tinymix -D 0 "MIC2 Input Select" 1
+tinycap linein.wav -D 0 -c 2 -T 10
+```
+
+::: note
+
+LINEIN和MIC输入属于mux的关系，即只能二选一，不能同时开启LINEIN和MIC的通路开关。
+
+:::
+
+**播放**
+
+LINEOUT 单/双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUT Switch" 1
+tinyplay test_1ch.wav -D 0
+
+(或)=
+## 或
+tinyplay test_2ch.wav -D 0
+```
+
+Speaker 单/双通道播放
+
+```bash
+
+(上述播放示例基础上将 "SPK Switch" 控件打开即可)=
+## 上述播放示例基础上将 "SPK Switch" 控件打开即可
+tinymix -D 0 "SPK Switch" 1
+```
+
+
+(sun55iw3)=
+#### sun55iw3
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 30
+ctl     type    num     name                                     value
+0       ENUM    1       tx hub mode                              Off
+1       ENUM    1       rx sync mode                             Off
+2       ENUM    1       DAC DRC Mode                             Off
+3       ENUM    1       DAC HPF Mode                             Off
+4       ENUM    1       ADC DRC0 Mode                            Off
+5       ENUM    1       ADC HPF0 Mode                            Off
+6       ENUM    1       ADC DRC1 Mode                            Off
+7       ENUM    1       ADC HPF1 Mode                            Off
+8       ENUM    1       ADDA Loop Mode                           Off
+9       ENUM    1       DACL DACR Swap                           Off
+10      ENUM    1       ADC1 ADC2 Swap                           Off
+11      ENUM    1       ADC3 ADC4 Swap                           Off
+12      INT     1       DAC Volume                               63
+13      INT     1       DACL Volume                              160
+14      INT     1       DACR Volume                              160
+15      INT     1       ADC1 Volume                              160
+16      INT     1       ADC2 Volume                              160
+17      INT     1       ADC3 Volume                              160
+18      INT     1       LINEOUT Gain                             31
+19      INT     1       HPOUT Gain                               7
+20      INT     1       ADC1 Gain                                31
+21      INT     1       ADC2 Gain                                31
+22      INT     1       ADC3 Gain                                31
+23      BOOL    1       MIC1 Switch                              Off
+24      BOOL    1       MIC2 Switch                              Off
+25      BOOL    1       MIC3 Switch                              Off
+26      BOOL    1       LINEOUTL Switch                          Off
+27      BOOL    1       LINEOUTR Switch                          Off
+28      BOOL    1       HPOUT Switch                             Off
+29      BOOL    1       SPK Switch                               Off
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**录音**
+
+MIC1 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC2 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC1&2 双通道输入
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "MIC2 Switch" 1
+tinycap mic.wav -D 0 -c 2 -T 10
+```
+
+**播放**
+
+LINEOUT 单通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUTL Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinyplay test_1ch.wav -D 0
+```
+
+LINEOUT 双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUTL Switch" 1
+tinymix -D 0 "LINEOUTR Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinyplay test_2ch.wav -D 0
+```
+
+HPOUT 双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "HPOUT Switch" 1
+tinyplay test_2ch.wav -D 0
+```
+
+
+(sun55iw6)=
+#### sun55iw6
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 7
+ctl     type    num     name                                     value
+
+0       ENUM    1       DAC DRC Mode                             Off
+1       ENUM    1       DAC HPF Mode                             Off
+2       INT     1       DAC Volume                               63
+3       INT     1       DACL Volume                              160
+4       INT     1       LINEOUT Gain                             31
+5       BOOL    1       LINEOUTL Switch                          Off
+6       BOOL    1       SPK Switch                               Off
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**播放**
+
+LINEOUT 单/双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUTL Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinyplay test_1ch.wav -D 0
+
+(或)=
+## 或
+tinyplay test_2ch.wav -D 0
+```
+
+
+(sun300iw1)=
+#### sun300iw1
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 18
+0       ENUM    1       tx hub mode                              >Off On
+1       ENUM    1       rx sync mode                             >Off On
+2       ENUM    1       DAC DRC Mode                             >Off On
+3       ENUM    1       DAC HPF Mode                             >Off On
+4       ENUM    1       ADC DRC0 Mode                            >Off On
+5       ENUM    1       ADC HPF0 Mode                            >Off On
+6       ENUM    1       ADC DRC1 Mode                            >Off On
+7       ENUM    1       ADC HPF1 Mode                            >Off On
+8       ENUM    1       LINEOUT Output Select                    DIFFER >SINGLE
+9       ENUM    1       ADDA Loop Mode                           >Off DAC-to-ADC
+10      INT     1       DAC Volume                               63 (dsrange 0->63)
+11      INT     1       DACL Volume                              160 (dsrange 0->255)
+12      INT     1       ADC Volume                               160 (dsrange 0->255)
+13      INT     1       LINEOUT Gain                             31 (dsrange 0->31)
+14      INT     1       MIC Gain                                 31 (dsrange 0->31)
+15      BOOL    1       MIC Switch                               Off
+16      BOOL    1       LINEOUT Switch                           Off
+17      BOOL    1       SPK Switch                               Off
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**录音**
+
+MIC1 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC Switch" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+**播放**
+
+LINEOUT 单通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUT Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinyplay test_1ch.wav -D 0
+```
+
+
+(sun251iw1)=
+#### sun251iw1
+
+
+(声卡控件)=
+##### 声卡控件
+
+**控件列表**
+
+```bash
+Mixer name: 'audiocodec'
+Number of controls: 35
+ctl     type    num     name                                     value
+
+0       ENUM    1       DAC DRC Mode                             Off
+1       ENUM    1       DAC HPF Mode                             Off
+2       ENUM    1       ADC DRC0 Mode                            Off
+3       ENUM    1       ADC HPF0 Mode                            Off
+4       ENUM    1       ADDA Loop Mode                           Off
+5       ENUM    1       DACL DACR Swap                           Off
+6       ENUM    1       ADC1 ADC2 Swap                           Off
+7       ENUM    1       MIC1 Input Select                        differ
+8       ENUM    1       MIC2 Input Select                        differ
+9       INT     1       DAC Volume                               63
+10      INT     1       DACL Volume                              160
+11      INT     1       DACR Volume                              160
+12      INT     1       ADC1 Volume                              160
+13      INT     1       ADC2 Volume                              160
+14      ENUM    1       FMINL Gain                               0dB
+15      ENUM    1       FMINR Gain                               0dB
+16      ENUM    1       LINEINL Gain                             0dB
+17      ENUM    1       LINEINR Gain                             0dB
+18      INT     1       LINEOUT Volume                           7
+19      INT     1       HPOUT Gain                               7
+20      INT     1       ADC1 Gain                                0
+21      INT     1       ADC2 Gain                                0
+22      BOOL    1       MIC1 Switch                              Off
+23      BOOL    1       MIC2 Switch                              Off
+24      BOOL    1       FMINL Switch                             Off
+25      BOOL    1       FMINR Switch                             Off
+26      BOOL    1       LINEINL Switch                           Off
+27      BOOL    1       LINEINR Switch                           Off
+28      BOOL    1       LINEOUTL Switch                          Off
+29      BOOL    1       LINEOUTR Switch                          Off
+30      BOOL    1       HPOUT Switch                             Off
+31      BOOL    1       SPK Switch                               Off
+32      ENUM    1       Input1 Mux                               NONE
+33      ENUM    1       Input2 Mux                               NONE
+34      INT     2       Soft Volume Master                       75 75
+```
+
+
+(常用使用方法)=
+##### 常用使用方法
+
+> 1. 以 tinyalsa 工具举例说明，具体使用方法见 [tinyalsa工具](#tinyalsa工具) 章节。
+> 2. 假设 audiocodec 声卡序号为 0。
+
+**录音**
+
+MIC1 单通道录音
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "Input1 Mux" 1
+tinycap mic.wav -D 0 -c 1 -T 10
+```
+
+MIC1&2 双通道输入
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "MIC1 Switch" 1
+tinymix -D 0 "MIC2 Switch" 1
+tinymix -D 0 "Input1 Mux" 1
+tinymix -D 0 "Input2 Mux" 1
+tinycap mic.wav -D 0 -c 2 -T 10
+```
+
+LINEIN 双通道输入
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "LINEINL Switch" 1
+tinymix -D 0 "LINEINR Switch" 1
+tinymix -D 0 "Input1 Mux" 3
+tinymix -D 0 "Input2 Mux" 3
+tinycap linein.wav -D 0 -c 2 -T 10
+```
+
+FMIN 双通道输入
+
+```bash
+
+(录音通路控件)=
+## 录音通路控件
+tinymix -D 0 "FMINL Switch" 1
+tinymix -D 0 "FMINR Switch" 1
+tinymix -D 0 "Input1 Mux" 2
+tinymix -D 0 "Input2 Mux" 2
+tinycap linein.wav -D 0 -c 2 -T 10
+```
+
+**播放**
+
+LINEOUT 单通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUTL Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinyplay test_1ch.wav -D 0
+```
+
+LINEOUT 双通道播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "LINEOUTL Switch" 1
+tinymix -D 0 "LINEOUTR Switch" 1
+tinymix -D 0 "SPK Switch" 1
+tinyplay test_1ch.wav -D 0
+```
+
+HPOUT 播放
+
+```bash
+
+(播放通路控件)=
+## 播放通路控件
+tinymix -D 0 "HPOUT Switch" 1
+tinyplay test_1ch.wav -D 0
+```

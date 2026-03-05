@@ -1,0 +1,1027 @@
+---
+title: RTOS DMAC
+subtitle: 开发指南
+author: XAA0190
+changelog:
+- ver: 1.0
+  date: 2020.7.9
+  author: AWA1636
+  desc: |
+		初始版本
+- ver: 1.1
+  date: 2022.07.30
+  author: XAA0190
+  desc: |
+                增加R128描述
+- ver: 1.2
+  date: 2023.04.23
+  author: XAA0190
+  desc: |
+                1.3节增加MR527描述
+- ver: 1.3
+  date: 2023.08.21
+  author: XAA0190
+  desc: |
+                1.3节增加XR875描述
+- ver: 1.4
+  date: 2024.03.11
+  author: XAA0228
+  desc: |
+                1.3节增加AI985描述
+- ver: 1.5
+  date: 2024.10.11
+  author: AWA2138
+  desc: |
+                1.1.3节增加V821描述
+
+		        2.增加对ndma驱动的描述
+
+		        3.修改驱动框架，增加ndma的部分
+---
+
+# RTOS_DMAC_开发指南
+
+
+(1. 前言)=
+## 1. 前言
+
+
+(文档简介)=
+### 文档简介
+介绍RTOS中DMA驱动的接口及使用方法，为DMA的使用者提供参考。
+
+
+(目标读者)=
+### 目标读者
+
+* DMA驱动开发人员
+* DMA驱动使用人员
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
++----------------+---------------------+------------------------+
+| 产品名称       | 内核版本            | 驱动文件               |
++================+=====================+========================+
+| F133           | Melis               | hal_dma.c              |
++----------------+---------------------+------------------------+
+| V833           | Melis               | hal_dma.c              |
++----------------+---------------------+------------------------+
+| R328           | FreeRTOS            | hal_dma.c              |
++----------------+---------------------+------------------------+
+| R329-DSP       | FreeRTOS            | hal_dma.c              |
++----------------+---------------------+------------------------+
+| R128           | FreeRTOS            | hal_dma.c              |
++----------------+---------------------+------------------------+
+| MR527          | FreeRTOS            | hal_dma.c              |
++----------------+---------------------+------------------------+
+| XR875          | FreeRTOS            | hal_dma.c              |
++----------------+---------------------+------------------------+
+| AI985          | FreeRTOS            | hal_dma.c              |
++----------------+---------------------+------------------------+
+| V821           | FreeRTOS            | hal_ndma.c             |
++----------------+---------------------+------------------------+
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
++----------------+-------------------------------------------------------------+
+| 术语           |    解释说明                                                 |
++================+=============================================================+
+| DMA            |   Direct Memory Access，直接存储器存取        |
++----------------+-------------------------------------------------------------+
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
++----------------+-------------------------------------------------------------+
+| 术语           |    解释说明                                                 |
++================+=============================================================+
+| HAL            | Hardware Abstraction Layer，硬件抽象层                      |
++----------------+-------------------------------------------------------------+
+| RTOS           | Real Time Operatiing System，实时操作系统                   |
++----------------+-------------------------------------------------------------+
+| GPIO           | General Purpose Input/Output，通用输入输出                  |
++----------------+-------------------------------------------------------------+
+| DRQSRC_XXX     |   源DRQ号                                                  |
++----------------+-------------------------------------------------------------+
+| DRQDST_XXX     |   目的DRQ号                                                |
++----------------+-------------------------------------------------------------+
+
+
+(2. 模块介绍)=
+## 2. 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+DMA主要实现设备与设备、设备与memory、memory与memory之间的数据搬运与传输。BSP DMA驱动主要实现设备驱动的底层细节，并为上层提供一套标准的API接口以供使用。DMA驱动中有sgdma（下称dma）和ndma两种，区别如下。
+
+1、sgdma：支持链式传输，驱动源码对应hal_dma.c。链式传输格式说明如下
+
+* 传输一大串数据的时候，需要把数据分成n块，每一块配置好描述符，组成一个链表。将第一个块的描述符地址传到描述符寄存器中，就可以开始链式传输了
+
+* 每个描述符长度为6word，包含configuration、source address、destination address、 byte counter、 parameter、 link。
+
+* configuration：包含DRQ type、传输端地址计数模式、传输block长度等；
+
+* source address： 配置传输的源地址；
+
+* destination address： 配置传输的目的地址；
+
+* byte counter： 配置一个数据包的数据量大小，最大不超过2^25-1byte;
+
+* parameter：配置一些参数，比如timeout等。
+
+* link：指向下一个描述符地址，当link等于0xFFFFF800时，DMAC会传输完这个包就停止传输。
+
+![DMA 链式传输](figures/2_dma_link_tranfer.png)
+
+2、ndma：不支持链式传输，驱动源码对应hal_ndma.c。传输一大段数据的时候，配置好源地址和目的地址，一次传输完，最大能传输256Kbyte。
+
+v821(sun300iw1)的rtos驱动使用的是ndma，其他用的是sgdma。不管是ndma还是sgdma，对外接口都是一致的。
+
+
+(模块配置)=
+### 模块配置
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+Melis版本：make menuconfig配置路径:
+
+Kernel Setup  ---> Drivers Setup  ---> SoC HAL Drivers  --->  DMA Devices
+
+FreeRTOS版本：mrtos_menuconfig配置路径：
+
+Drivers Options  ---> soc related device drivers  --->  DMA Devices
+
+![DMA menuconfig](figures/3_menuconfig.jpg)
+
+处于v821（sun300iw1）方案的时候，会默认选上“enable ndma driver”，此时打开ndma。
+
+![NDMA menuconfig](figures/4_ndma_menuconfig.png)
+
+
+(使用配置说明)=
+#### 使用配置说明
+
+在不同的Sunxi硬件平台中，DMA设计不同，但平台配置文件的信息基本类似，一般位置为`rtos-hal/hal/source/dma/platform/dma-xx.h`。
+
+内容如下：
+```
+##define SUNXI_DMAC_PBASE        0x03002000
+##define DMA_IRQ_NUM             42
+
+/*
+ * The source DRQ type and port corresponding relation
+ */
+##define DRQSRC_SRAM             0
+##define DRQSRC_SDRAM            0
+##define DRQSRC_DAUDIO_0_RX      3
+##define DRQSRC_DAUDIO_1_RX      4
+##define DRQSRC_AUDIO_CODEC      6
+...
+/*
+ * The destination DRQ type and port corresponding relation
+ */
+##define DRQDST_SRAM             0
+##define DRQDST_SDRAM            0
+##define DRQDST_DAUDIO_0_TX      3
+##define DRQDST_DAUDIO_1_TX      4
+##define DRQDST_AUDIO_CODEC      6
+...
+```
+其中：
+
+1．SUNXI_DMAC_PBASE，表示DMAC基地址。
+
+2．DMA_IRQ_NUM，表示DMAC中断号。
+
+3．DRQSRC_XXX，表示源DRQ号。
+
+4．DRQDST_XXX，表示目的DRQ号。
+
+
+(源码结构)=
+### 源码结构
+
+```
+hal/source/dma/           # 驱动源码
+├── hal_dma.c             # dma驱动源码
+├── hal_ndma.c            # ndma驱动源码
+├── Kconfig               # dma驱动的menuconfig配置文件
+├── Makefile              # dma驱动的makefile文件
+├── platfrom-nd           # ndma的芯片差异配置头文件
+│   ├── ndma-sun300iw1.h
+├── platform              # dma的芯片差异配置头文件
+│   ├── dma-sun8iw18.h
+│   └── dma-sun8iw19.h
+│   └── dma-sun8iw20.h
+├── platform-dma.h        # ndma的芯片差异配置总头文件
+├── platform-ndma.h       # dma的芯片差异配置总头文件
+
+include/hal/              # 驱动APIs声明头文件
+└── hal_dma.h
+
+hal/test/dma/             # 驱动APIs测试代码
+├── Makefile
+└── test_dma.c
+
+```
+
+
+(软件框架)=
+### 软件框架
+
+![DMA驱动框架](figures/1_rtos-hal.jpg)
+
+如上图是dma驱动的软件框架。主要包括source，test，hal，osal四部分。
+
+* source
+
+这是dma的驱动源码。其中platform和platform-nd文件里包含dma和ndma的不同芯片的寄存器信息，中断源等差异化配置。hal_dma.c和hal_ndma.c分别是dma和ndma的驱动源码。
+
+* hal
+
+这是dma驱动apis的声明头文件。应用开发中可以包含这个头文件，即可使用dma的接口。dma和ndma底层实现有差异，但是对外支持的接口一致的，通过这个头文件透出接口。
+
+* osal
+
+rtos平台的公共api，提供了memry，delay，os等相关的接口。
+
+* test
+
+test_dma.c这是dma的测试示例。
+
+
+(模块接口说明)=
+## 模块接口说明
+
+使用下述模块接口，需包含头文件：
+```
+##include <hal_dma.h>
+```
+
++------------------------------------+-----------------------------------------+
+| API                                |    解释说明                       |
++====================================+=========================================+
+| hal_dma_chan_request               | 申请DMA通道               |
++------------------------------------+-----------------------------------------+
+| hal_dma_chan_free                  | 释放DMA通道              |
++------------------------------------+-----------------------------------------+
+| hal_dma_chan_desc_free             | 释放DMA通道描述符              |
++------------------------------------+-----------------------------------------+
+| hal_dma_prep_cyclic                | 初始化环形DMA传输    |
++------------------------------------+-----------------------------------------+
+| hal_dma_prep_memcpy                | 初始化memory to memory DMA传输         |
++------------------------------------+-----------------------------------------+
+| hal_dma_prep_device                | 初始化通用DMA传输              |
++------------------------------------+-----------------------------------------+
+| hal_dma_callback_install           | 注册DMA回调函数              |
++------------------------------------+-----------------------------------------+
+| hal_dma_slave_config               | 配置DMA描述符传输信息     |
++------------------------------------+-----------------------------------------+
+| hal_dma_tx_status                  | 获取DMA发送状态       |
++------------------------------------+-----------------------------------------+
+| hal_dma_start                      | 启动DMA传输          |
++------------------------------------+-----------------------------------------+
+| hal_dma_stop                       | 停止DMA传输             |
++------------------------------------+-----------------------------------------+
+| hal_dma_init                       | 初始化DMA控制器驱动              |
++------------------------------------+-----------------------------------------+
+| dma_alloc_coherent                 | 申请一致性内存              |
++------------------------------------+-----------------------------------------+
+| dma_free_coherent                  | 释放一致性内存              |
++------------------------------------+-----------------------------------------+
+
+
+(数据结构)=
+### 数据结构
+
+在dma传输的时候，方向，数据类型等参数都需要配置。下面介绍配置这些数据的结构体。
+
+
+(dma传输配置结构体)=
+#### dma传输配置结构体
+``` c
+struct dma_slave_config {
+    enum dma_transfer_direction direction;  //数据传输方向
+    enum dma_continue_mode conti_mode;      //连续模式
+    unsigned long src_addr;                 //数据源地址
+    unsigned long dst_addr;                 //数据目的地址
+    enum dma_slave_buswidth src_addr_width; //源数据传输位宽
+    enum dma_slave_buswidth dst_addr_width; //目的数据传输位宽
+    uint32_t src_maxburst;                  //源数据传输dma触发最小单元
+    uint32_t dst_maxburst;                  //目的数据传输dma触发最小单元
+    uint32_t slave_id;                      //dma id号
+};
+```
+
+* direction
+
+dma支持内存（mem）和设备（dev）之间相互搬运，一共支持4中模式：DMA_MEM_TO_MEM，DMA_MEM_TO_DEV，DMA_DEV_TO_MEM，DMA_DEV_TO_DEV；
+
+* conti_mode
+
+v821平台驱动新支持上的功能，一旦启动，dma搬运一直运行。直到配置停止dma loading。
+
+* src_addr_width、dst_addr_width、src_maxburst、dst_maxburst
+
+其中burst表示dma传输中最小触发单元。addr_width表示每个单元的数据位宽。比如，burst=1，addr_wid=32bit，那么一次传输最小单元就是1\*32bit。要注意的是src和dst的burst\*addr_wid要一致！
+
+* slave_id
+
+这是配置每个dma通道对应的DRQ号，可以查找一号通上xx_User_Manual文档的dma章节介绍的《DMA DRQ类型》篇章。
+
+
+(hal_dma_chan_status_t hal_dma_chan_request)=
+### hal_dma_chan_status_t hal_dma_chan_request
+* 原型： hal_dma_chan_status_t hal_dma_chan_request(struct sunxi_dma_chan \*\*dma_chan)
+
+* 作用：申请DMA通道
+
+* 参数：
+	- dma_chan:存放DMA通道的指针变量
+
+* 返回：
+	- HAL_DMA_CHAN_STATUS_BUSY:申请失败
+	- HAL_DMA_CHAN_STATUS_FREE:申请成功
+
+
+(hal_dma_status_t hal_dma_chan_free)=
+### hal_dma_status_t hal_dma_chan_free
+* 原型： hal_dma_status_t hal_dma_chan_free(struct sunxi_dma_chan \*chan)
+
+* 作用：释放DMA通道
+
+* 参数：
+	- chan:要释放的DMA通道结构体指针变量
+
+* 返回：
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+
+(hal_dma_status_t hal_dma_chan_desc_free)=
+### hal_dma_status_t hal_dma_chan_desc_free
+* 原型： hal_dma_status_t hal_dma_chan_desc_free(struct sunxi_dma_chan \*chan)
+
+* 作用：释放DMA通道描述符
+
+* 参数：
+	- chan:要释放的DMA通道结构体指针变量
+
+* 返回：
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+
+(hal_dma_status_t hal_dma_prep_cyclic)=
+### hal_dma_status_t hal_dma_prep_cyclic
+* 原型： hal_dma_status_t hal_dma_prep_cyclic(struct sunxi_dma_chan \*chan, uint32_t buf_addr, uint32_t buf_len, uint32_t period_len, enum dma_transfer_direction dir)
+
+* 作用：初始化环形DMA传输
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+	- buf_addr:数据缓冲区
+	- buf_len:数据缓冲区长度
+	- period_len:单次DMA搬运长度
+	- dir:DMA传输方向
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+::: note
+在ndma和sgdma驱动中都支持这个函数。不同的是，接口传输要传输的数据地址和长度的时候。在sgdma驱动中改函数会将数据分割成几块，并配置好描述符，进行链式传输。在ndma驱动中则是直接将数据全部传输，注意一次最大传输256Kbyte。不过接口形式都是一致的。
+:::
+
+
+(hal_dma_status_t hal_dma_prep_memcpy)=
+### hal_dma_status_t hal_dma_prep_memcpy
+* 原型： hal_dma_status_t hal_dma_prep_memcpy(struct sunxi_dma_chan \*chan, uint32_t dest, uint32_t src, uint32_t len)
+
+* 作用：初始化memory to memory DMA传输
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+	- dest:目的地址
+	- src:源地址
+	- len:传输长度
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+
+(hal_dma_status_t hal_dma_prep_device)=
+### hal_dma_status_t hal_dma_prep_device
+* 原型： hal_dma_status_t hal_dma_prep_device(struct sunxi_dma_chan \*chan, uint32_t dest, uint32_t src, uint32_t len, enum dma_transfer_direction dir)
+
+* 作用：初始化通用DMA传输
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+	- dest:目的地址
+	- src:源地址
+	- len:传输长度
+	- dir:DMA传输方向
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+
+(hal_dma_status_t hal_dma_callback_install)=
+### hal_dma_status_t hal_dma_callback_install
+* 原型： hal_dma_status_t hal_dma_callback_install(struct sunxi_dma_chan \*chan, dma_callback callback, void \*callback_param)
+
+* 作用：注册DMA回调函数
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+	- callback:回调函数handler
+	- callback_param:回调函数传参
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_OK:成功
+
+
+(hal_dma_status_t hal_dma_slave_config)=
+### hal_dma_status_t hal_dma_slave_config
+* 原型： hal_dma_status_t hal_dma_slave_config(struct sunxi_dma_chan \*chan, struct dma_slave_config \*config)
+
+* 作用：配置DMA描述符传输信息
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+	- config:DMA描述符结构体指针变量
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_OK:成功
+
+
+(enum dma_status hal_dma_tx_status)=
+### enum dma_status hal_dma_tx_status
+* 原型： enum dma_status hal_dma_tx_status(struct sunxi_dma_chan \*chan, uint32_t \*left_size)
+
+* 作用：获取DMA发送状态
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+	- left_size:存放剩余长度的指针变量
+
+* 返回：
+	- DMA_INVALID_PARAMETER:参数非法
+	- DMA_IN_PROGRESS:正在进行
+	- DMA_COMPLETE:传输完成
+
+
+(hal_dma_status_t hal_dma_start)=
+### hal_dma_status_t hal_dma_start
+* 原型： hal_dma_status_t hal_dma_start(struct sunxi_dma_chan \*chan)
+
+* 作用：启动DMA传输
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+
+(hal_dma_status_t hal_dma_stop)=
+### hal_dma_status_t hal_dma_stop
+* 原型： hal_dma_status_t hal_dma_stop(struct sunxi_dma_chan \*chan)
+
+* 作用：停止DMA传输
+
+* 参数：
+	- chan:DMA通道结构体指针变量
+
+* 返回：
+	- HAL_DMA_STATUS_INVALID_PARAMETER:参数非法
+	- HAL_DMA_STATUS_ERROR:失败
+	- HAL_DMA_STATUS_OK:成功
+
+
+(void hal_dma_init(void))=
+### void hal_dma_init(void)
+* 原型： void hal_dma_init(void)
+
+* 作用：初始化DMA控制器驱动
+
+* 参数：
+	- void
+
+* 返回：
+	- void
+
+
+(void \*dma_alloc_coherent)=
+### void \*dma_alloc_coherent
+* 原型： void \*dma_alloc_coherent(size_t size)
+
+* 作用：申请一致性内存
+
+* 参数：
+	- 参数1:申请内存的大小
+
+* 返回：
+	- ptr:内存缓冲区指针
+* Note: 需包含头文件`sunxi_hal_common.h`
+
+(void dma_free_coherent)=
+### void dma_free_coherent
+* 原型： void dma_free_coherent(void \*addr)
+
+* 作用：释放一致性内存
+
+* 参数：
+	- addr:内存缓冲区指针
+
+* 返回：
+	- void
+
+* Note: 需包含头文件`sunxi_hal_common.h`
+
+
+(功能开发)=
+## 功能开发
+
+
+(功能概述)=
+### 功能概述
+DMA 驱动提供了以下常用功能：
+
+- dma四种传输方式（mem2mem、mem2dev、dev2mem、dev2dev）
+- 链式和非链式传输（v821 rtos平台使用ndma驱动，不支持链式传输，但是使用接口是一致的）
+
+
+(开发流程)=
+### 开发流程
+
+**步骤1** 刷cache
+
+如果打开cache的情况下，需要使用clean cache接口。将对应的数据清出cache，即把数据写回到RAM中。触发写回。解决DMA发送时RAM中的buffer数组没更新的问题。
+
+刷cache的函数只是针对mem中的数据。当mem2dev和dev2mem的时候，只需要处理mem的数据就好。
+
+``` c
+  hal_dcache_clean_invalidate((unsigned long)buf1, DMA_TEST_LEN);
+  hal_dcache_clean_invalidate((unsigned long)buf2, DMA_TEST_LEN);
+```
+
+**步骤2** 申请dma通道
+
+不同芯片平台dma通道数不一样。比如r128有16个通道，v821有8个。具体可参考一号通上xx_User_Manual文档的dma章节。下面接口是在dma传输之前申请一个通道。通道是从0开始申请。申请了之后需要释放了，别的设备才可以用。
+
+``` c
+struct sunxi_dma_chan *hdma = NULL; //申明通道结构体变量
+
+/* request dma chan */
+    ret = hal_dma_chan_request(&hdma);
+    if (ret == HAL_DMA_CHAN_STATUS_BUSY) {
+        hal_log_err("dma channel busy!");
+        goto end;
+    }
+```
+
+**步骤3** 注册dma回调函数
+
+dma中断触发方式主要有两种：全传输结束起中断，传输完一半起中断。注意的是当数据量比较小的时候，dma搬运很快的，如果配置了半包起中断，传输到一半的时候可能没有中断起来，传输结束会来中断。
+
+``` c
+static void dma_test_cb(void *param)
+{
+}
+/* register dma callback */
+    ret = hal_dma_callback_install(hdma, dma_test_cb, hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("register dma callback failed!");
+        goto end;
+    }
+```
+
+**步骤4** 配置dma传输结构体
+
+配置dma传输的结构体，其中direction根据场景需求配置（mem2dev，dev2mem，mem2dev，dev2dev）；
+
+``` c
+    struct dma_slave_config config = {0};
+    config.direction = DMA_MEM_TO_MEM;
+    config.dst_addr_width = DMA_SLAVE_BUSWIDTH_8_BYTES;
+    config.src_addr_width = DMA_SLAVE_BUSWIDTH_8_BYTES;
+    config.dst_maxburst = DMA_SLAVE_BURST_16;
+    config.src_maxburst = DMA_SLAVE_BURST_16;
+    if (test_dma_para_t.conti_mode)
+        config.conti_mode = DMA_CONTI_ENABLE;
+    config.slave_id = sunxi_slave_id(DRQDST_SDRAM, DRQSRC_SDRAM);
+
+    ret = hal_dma_slave_config(hdma, &config);
+
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma config error, ret:%d", ret);
+        goto end;
+    }
+
+```
+
+如果是涉及到dev传输（dev2mem，mem2dev，dev2dev），那么对应的目的地或源地址配置成设备的寄存器地址。举个例子：twi的接收，方向是dev2mem，就是twi获取数据的寄存器里的数据搬运到内存（mem）。那么src地址就是twi设备的rx寄存器，dst就是mem地址。
+
+``` c
+    slave_config.src_addr = twi->base_addr + TWI_DRIVER_RECVF;
+    slave_config.dst_addr = (unsigned long)buf;
+```
+
+**步骤5** 配置dma传输地址
+
+这一步有三种接口可以选择
+
+1.hal_dma_prep_memcpy
+
+这是memtomem接口，使用如下：
+
+``` c
+ret = hal_dma_prep_memcpy(hdma, (unsigned long)buf2, (unsigned long)buf1, DMA_TEST_LEN);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma prep error, ret:%d", ret);
+        goto end;
+    }
+```
+
+2，hal_dma_prep_device
+
+这个接口是针对dev的搬运的。相比hal_dma_prep_memcpy多了个配置方向的传参，支持dev2dev，mem2dev，dev2mem。
+
+``` c
+hal_dma_prep_device(dma_chan, slave_config.dst_addr, slave_config.src_addr, len, DMA_MEM_TO_DEV);
+```
+
+3，hal_dma_prep_cyclic
+
+这是支持链式传输的接口,支持mem2mem，dev2dev，mem2dev，dev2mem。这个接口有个传参（实例中的uart_priv->uart_config->uart_rx_trigger_size），配置一次触发的长度。比如总传输4096B，uart_rx_trigger_size配置成1024.那么这些数据被分成4份，链式传输，每一份1024B.
+
+``` c
+ ret = hal_dma_prep_cyclic(uart_priv->rx_dma, uart_priv->rx_slave_config.dst_addr,
+                uart_priv->uart_config->rx_buf_len,
+                uart_priv->uart_config->uart_rx_trigger_size,
+                uart_priv->rx_slave_config.direction);
+
+```
+
+::: note
+v821不支持链式传输，但是这个接口也可以用。只是配置trigger_size没用，对于v821会一次性把总的数据全部传输完，一次传输的最大数是256kB。
+:::
+
+**步骤6** 开始dma传输
+
+``` c
+  hdma->irq_type = (test_dma_para_t.irq_type ? IRQ_PKG : IRQ_HALF);//配置中断起来方式：半包或全包
+    ret = hal_dma_start(hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma start error, ret:%d", ret);
+        goto end;
+    }
+```
+
+**步骤7** 等待dma传输结束
+
+``` c
+while (hal_dma_tx_status(hdma, &size)!= 0)
+    {
+        printf("wait dma transfer finash ... \n");
+    }
+
+```
+
+**步骤8** 停止dma传输和释放dma通道
+
+dma传输结束，停止dma，释放通道。
+
+``` c
+ret = hal_dma_stop(hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma stop error, ret:%d", ret);
+        goto end;
+    }
+
+    ret = hal_dma_chan_free(hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma free error, ret:%d", ret);
+        goto end;
+    }
+```
+
+**步骤9** 无效cache
+
+使缓存中的数据为无效，cpu下次使用该数据时，就会从RAM中重新载入。
+
+``` c
+hal_dcache_invalidate((unsigned long)buf2, DMA_TEST_LEN);
+```
+
+
+(编程示例)=
+### 编程示例
+
+1. 驱动测试示例
+
+路径：lichee/rtos-hal/hal/test/dma/test_dma.c
+
+``` c
+int cmd_test_dma(int argc, char **argv)
+{
+    int ret, i;
+    struct dma_slave_config config = {0};//声明dma配置结构体
+    struct sunxi_dma_chan *hdma = NULL; //声明通道
+    //申请两个cache line对齐的buf
+    buf2 = hal_malloc_coherent(DMA_TEST_LEN);
+    buf1 = hal_malloc_coherent(DMA_TEST_LEN);
+
+    if (buf1 == NULL) {
+        hal_log_err("malloc buf1 error!");
+        goto end;
+    }
+
+    if (buf2 == NULL) {
+        hal_log_err("malloc buf2 error!");
+        goto end;
+    }
+
+    memset(buf1, 0, DMA_TEST_LEN);
+    memset(buf2, 0, DMA_TEST_LEN);
+
+    for (i = 0;i < DMA_TEST_LEN; i++)
+        buf1[i] = i & 0xff;
+
+    // clean cache
+    hal_dcache_clean_invalidate((unsigned long)buf1, DMA_TEST_LEN);
+    hal_dcache_clean_invalidate((unsigned long)buf2, DMA_TEST_LEN);
+
+    /* request dma chan */
+    ret = hal_dma_chan_request(&hdma);
+    if (ret == HAL_DMA_CHAN_STATUS_BUSY) {
+        hal_log_err("dma channel busy!");
+        goto end;
+    }
+
+    /* register dma callback */
+    ret = hal_dma_callback_install(hdma, dma_test_cb, hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("register dma callback failed!");
+        goto end;
+
+    config.direction = DMA_MEM_TO_MEM;
+    config.dst_addr_width = DMA_SLAVE_BUSWIDTH_8_BYTES;
+    config.src_addr_width = DMA_SLAVE_BUSWIDTH_8_BYTES;
+    config.dst_maxburst = DMA_SLAVE_BURST_16;
+    config.src_maxburst = DMA_SLAVE_BURST_16;
+    config.slave_id = sunxi_slave_id(DRQDST_SDRAM, DRQSRC_SDRAM);
+
+    ret = hal_dma_slave_config(hdma, &config);
+
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma config error, ret:%d", ret);
+        goto end;
+    }
+
+    ret = hal_dma_prep_memcpy(hdma, (unsigned long)buf2, (unsigned long)buf1, DMA_TEST_LEN);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma prep error, ret:%d", ret);
+        goto end;
+    }
+
+    ret = hal_dma_start(hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma start error, ret:%d", ret);
+        goto end;
+    }
+
+    hal_sleep(1);
+
+    while (hal_dma_tx_status(hdma, &size)!= 0)
+    {
+        printf("wait dma transfer finash ... \n");
+    }
+
+    ret = hal_dma_stop(hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma stop error, ret:%d", ret);
+        goto end;
+    }
+
+    ret = hal_dma_chan_free(hdma);
+    if (ret != HAL_DMA_STATUS_OK) {
+        hal_log_err("dma free error, ret:%d", ret);
+        goto end;
+    }
+
+    hal_dcache_invalidate((unsigned long)buf2, DMA_TEST_LEN);
+end:
+    hal_free_coherent(buf1);
+    hal_free_coherent(buf2);
+
+    return 0;
+```
+
+
+(日志分析)=
+## 日志分析
+
+
+(调试信息)=
+### 调试信息
+
+RTC 驱动默认输出DEBUG信息：
+
+1.打印dma驱动错误信息
+
+dma驱动路径：lichee/rtos/drivers/rtos-hal/hal/source/dma/hal_dma.c
+
+ndma驱动路径：lichee/rtos/drivers/rtos-hal/hal/source/ndma/hal_ndma.c
+
+``` c
+##define DMA_ERR(fmt, arg...) printf("%s()%d " fmt, __func__, __LINE__, ##arg)
+```
+
+2.打印寄存器，dma链配置等信息
+
+路径：lichee/rtos/drivers/rtos-hal/include/hal/hal_dma.h
+
+``` c
+##define DMA_DEBUG
+```
+
+配置上述宏之后，会使用下面函数打印dma寄存器
+
+``` c
+static inline void sunxi_dump_chan_regs(u32 chan_num)
+{
+##ifdef DMA_DEBUG
+    printf("Chan %d reg:\n"
+           "\tDMA_IRQ_EN(0x%08lx):   0x%08x\n"
+           "\tDMA_IRQ_STAT(0x%08lx): 0x%08x\n"
+           "\tDMA_GATE(0x%08lx):     0x%08x\n"
+           "\tDMA_GATE_LEN(0x%08lx): 0x%08x\n"
+           "\tDMA_CFG(0x%08lx):      0x%08x\n"
+           "\tDMA_CUR_SRC(0x%08lx):  0x%08x\n"
+           "\tDMA_CUR_DST(0x%08lx):  0x%08x\n"
+           "\tDMA_CNT(0x%08lx):      0x%08x\n\n",
+           chan_num,
+           DMA_IRQ_EN(chan_num), (uint32_t)hal_readl(DMA_IRQ_EN(chan_num)),
+           DMA_IRQ_STAT(chan_num), (uint32_t)hal_readl(DMA_IRQ_STAT(chan_num)),
+           DMA_GATE, (uint32_t)hal_readl(DMA_GATE),
+           DMA_GATE_LEN, (uint32_t)hal_readl(DMA_GATE_LEN),
+           DMA_CFG(chan_num), (uint32_t)hal_readl(DMA_CFG(chan_num)),
+           DMA_CUR_SRC(chan_num), (uint32_t)hal_readl(DMA_CUR_SRC(chan_num)),
+           DMA_CUR_DST(chan_num), (uint32_t)hal_readl(DMA_CUR_DST(chan_num)),
+           DMA_CNT(chan_num), (uint32_t)hal_readl(DMA_CNT(chan_num)));
+##endif
+}
+```
+
+
+(调试工具)=
+### 调试工具
+
+配置CONFIG_HAL_TEST_DMA后，可以使用hal_dma 命令验证DMA模块是否能正常工作。
+
+```shell
+uart>hal_dma
+DMA finished, callback to do something...
+src buf:
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+
+dst buf:
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+
+dma test pass
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+- FAQ2771

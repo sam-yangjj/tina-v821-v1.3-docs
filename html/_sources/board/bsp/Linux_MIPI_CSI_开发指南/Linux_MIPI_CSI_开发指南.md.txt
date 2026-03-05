@@ -1,0 +1,671 @@
+---
+title: Linux MIPI CSI
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.8.2
+  author: AWA1689
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2022.8.3
+  author: AWA1689
+  desc: |
+        更新调试方法/常见问题
+- ver: 1.2
+  date: 2023.02.24
+  author: AWA2073
+  desc: |
+        更新sensor不出图解决方法
+- ver: 1.3
+  date: 2023.07.29
+  author: AWA2073
+  desc: |
+        修改csi_top计算公式
+- ver: 1.4
+  date: 2023.11.20
+  author: AWA2073
+  desc: |
+        修改文档格式
+- ver: 2.0
+  date: 2024.3.14
+  author: AWA2153
+  desc: |
+        1.增加了常见芯片系列的CSI模块主要规格参数的描述；      
+        2.修改了kernel menuconfig配置说明，分别对基本配置及其他常见配置进行详细说明；      
+        3.修改了vind节点配置说明，将节点属性说明放到设备树代码的对应行中；      
+        4.增加了在线和离线Pipeline典型场景的配图及相关说明；      
+        5.删除了源码模块结构相关内容;      
+        6.删除了V4L2标准IOCTL接口说明，增加了VIN框架中的非标准IOCTL接口说明；      
+        7.修改了csi_test测试用例的使用方法、参数说明及注意事项。
+- ver: 2.1
+  date: 2024.8.30
+  author: AWA2073
+  desc: |
+        增加linux5.10配置方式
+---
+
+# Linux_MIPI_CSI_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍VIN（video input）驱动配置，API接口和上层使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+camera驱动开发、维护人员和应用开发人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table: 适用产品列表
+
+| 模块版本             | 驱动文件                             |
+| -------------------- | ------------------------------------ |
+| Linux-5.10以前版本   | drivers/media/platform/sunxi_vin/*.c |
+| Linux-5.10及以后版本 | longan/bsp/drivers/vin               |
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+1. Video input主要由接口协议部分（MIPI，parser）、图像处理单元（ISP/VIPP）以及数据存储部分（bk）组成;  
+2. MIPI与parser（csi）模块主要实现视频图像数据的接收和解析;  
+3. ISP模块实现sensor raw data数据的处理，包括lens补偿、去坏点、gain、gamma、de-mosaic、de-noise、color matrix等以及一些3A的统计;  
+4. VIPP（scaler）模块能对图像进行缩小或添加水印的处理。VIPP支持bayer raw data经过ISP处理后再缩小，也支持对一般的YUV格式的sensor图像直接缩小。
+5. bk模块通过直接内存访问技术（DMA）将采集到的图像数据搬运到内存中。
+
+
+(规格说明)=
+### 规格说明
+
+下列表示列举了三种常见芯片系列的CSI模块主要规格参数：
+
+| 芯片系列                | sun50iw10p1                                   | sun8iw21p1                                      | sun55iw3p1                                                   |
+| ----------------------- | --------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| 芯片型号                | A100/A133/A133P等                             | V853/R853/V853s/R853S/V851s/V851SE等            | A523/A527/T527/AI985等                                       |
+| 内核版本            | linux5.4、linux5.15                           | linux4.9                                        | linux5.15                                                    |
+| mipi PHY个数            | 2个（PHYA/B），其中PHYA支持4Lane              | 2个（PHYA/B）                                   | 4个（PHYA/B/C/D）                                            |
+| 支持的mipi lane数及组合 | 最大支持4Lane+2Lane                           | 最大支持2Lane+2Lane、4Lane                      | 最大支持4Lane+4Lane、4Lane+2Lane+2Lane、2Lane+2Lane+2Lane+2Lane |
+| parser(csi) 个数        | 2个（parser0/1），其中parser0可配置为并口输入 | 3个（parser0/1/2），其中parser2可配置为并口输入 | 4个（parser0/1/2/3），其中parser3可配置为并口输入            |
+| 支持并口协议           | BT656                                         | BT656/BT1120                                    | BT656/BT1120                                                 |
+| ISP个数                 | 1个（可由TDM时分复用为4个ISP虚体）            | 1个（可由TDM时分复用为4个ISP虚体）              | 1个（可由TDM时分复用为4个ISP虚体）                           |
+| VIPP(scaler) 个数       | 4个（vipp0/1/2/3）                            | 4个（vipp0/1/2/3）                              | 4个（vipp0/1/2/3）                                           |
+| bk(DMA) 个数            | 4个（bk0/1/2/3）                              | 4个（bk0/1/2/3）                                | 6个（bk0/1/2/3/4/5），其中bk4/5无对应的vipp相连              |
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table: 软件术语
+
+| 相关术语 | 解释说明                                                           |
+| ---- | -------------------------------------------------------------- |
+| ISP  | Image Signal Processor图像信号处理                                   |
+| VIPP | Video Input Post Processor图像输入后处理                              |
+| MIPI | Mobile Industry Processor Interface移动工业处理接口                    |
+| CCI  | Camera Control Interface摄像头控制接口                                |
+| TDM  | Time division multiplexing ISP时分复用                             |
+| MCLK | Master clock（From AP to camera）摄像头主时钟                          |
+| PCLK | Pixel clock（From camera to AP，Sampling clock for data-bus）像素时钟 |
+| YUV  | Color Presentation（Y for luminance，U&V for Chrominance）图像数据格式  |
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+![驱动框图](figures/framework.png)
+
+VIN驱动可以分为Kernel层、Video Input Framework、Device Driver层。
+
+
+(Kernel层)=
+#### Kernel层
+
+1) Linux内核视频驱动第二版(Video for Linux Two);
+2) 适用于收音机、视频编解码、视频捕获以及视频输出设备驱动；
+3) 提供/dev/videoX节点，应用通过该节点进行相应视频流和控制操作；
+4) Media Device Framework；
+5) Linux多媒体设备框架；
+6) 适用于管理设备拓扑结构；
+7) 提供/dev/mediaX节点，通过该节点应用可以获取媒体设备拓扑结构，并能够通过 API 控制子设备间数据流向。
+
+
+(Video Input Framework层)=
+#### Video Input Framework层
+
+1) Video Control :视频命令处理（分辨率协商，数据格式处理，Buffer管理等）；
+2) Runtime Handle :运行时管理（Pipeline管理，系统资源管理，中断调度等）；
+3) Event Process :事件管理（如上层调用，中断等事件的接收与分发）；
+4) Config Handle :配置管理（如硬件拓扑结构，模组自适应列表等）。
+
+
+(Device Driver层)=
+#### Device Driver层
+
+1) Camera Modules :模组驱动（图像传感器，对焦电机，闪光灯等驱动）；
+2) Camera Interface :接口驱动（MIPI、Sub-Lvds 、HiSpi、Bt656、Bt601、Bt1120、DC等）；
+3) Image Signal Processor :图像处理器驱动（基本处理模块驱动，3A统计驱动）；
+4) Video Input Post Processor :视频输入后处理（Scaler，OSD等）。
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(kernel menuconfig配置说明)=
+#### kernel menuconfig配置说明
+
+
+(基本配置)=
+##### 基本配置
+
+以下为VIN模块的基本配置，必须打开才能正常使用Video Input功能。
+
+1. 确保**V4L2 sub-device userspace API (CONFIG_VIDEO_V4L2_SUBDEV_API)**配置已打开（一般已默认打开）
+
+   + linux4.9路径
+     + Device Drivers > Multimedia support[\*] > V4L2 sub-device userspace API[\*]
+
+   + linux5.10 以及linux5.15路径
+     + Device Drivers > Multimedia support[\*] > Video4Linux options > V4L2 sub-device userspace API[\*]
+
+2. 确保**sunxi video input(AW_VIDEO_SUNXI_VIN)**和**v4l2 new driver for SUNXI (CSI_VIN)**配置已打开（一般已默认打开）
+
+   + linux4.9路径
+
+     + Device Drivers > Multimedia support[\*] > V4L platform devices[\*] > sunxi video input (camera csi/mipi isp vipp)driver[\*]
+
+     + Device Drivers > Multimedia support[\*] > V4L platform devices[\*] > v4l2 new driver for SUNXI[\*]
+
+   + linux5.10及以后路径
+
+     + Allwinner BSP > Device Drivers > VIN (camera) Drivers > sunxi video input (camera csi/mipi isp vipp)driver[M]
+
+     + Allwinner BSP > Device Drivers > VIN (camera) Drivers > v4l2 new driver for SUNXI[M]
+
+
+(可选配置)=
+##### 可选配置
+
+以下配置则需要根据实际产品需求进行打开或关闭，如：使用闪光灯、对焦马达、使用sensor_list、打开vin log、选择sensor驱动等。
+
+配置路径：Allwinner BSP > Device Drivers > VIN (camera) Drivers，如下图所示：
+
+![VIN_menuconfig配置](figures/menuconfig_VIN.png)
+
+下面对几个配置做相关解释：
+
++ special function for vin：特殊场景功能选项（如快速倒车场景）；
++ use cci function：使用CCI（Camera Control Interface）通信接口；
++ sensor list for adaptive：使用sensor_list功能，用于同一硬件接口位置适配多种sensor模组的情况；
++ use isp for time sharing multiplex：使用ISP时分复用功能，开启离线模式时，需打开此配置开关；
++ sensor same i2c addr：用于多个i2c设备地址相同的设备挂载在同一I2C总线的场景；
++ use ISP server from melis：开启melis端的ISP服务；
++ vin and isp init in melis：在melis端的进行VIN和ISP的初始化；
++ sensor driver select：选择需要编译的sensor驱动。
+
+
+(Device Tree配置说明)=
+#### Device Tree配置说明
+
+- sun\*.dtsi为SoC所有方案的通用配置，其路径为：  /bsp/config/{KERNEL_VERSION}/sun*.dtsi。     
+  
+- 板级设备树(board.dts)路径：/device/config/chips/{IC}/configs/{BOARD}/{KERNEL_VERSION}/board.dts。  
+
+在dtsi文件中，配置了该SoC的CSI控制器的通用配置信息，一般不建议修改，由CSI驱动维护者维护，如果需要修改配置请修改板级设备树board.dts，板级设备树里面的内容会覆盖dtsi对应的信息。  
+
+* vind节点配置
+
+```c
+&vind0 {
+	/* CSI模块时钟频率， 计算公式：帧率 x (vts) x (hts) x 位宽 x 1(wdr则为2) / 8 / 1(双pixel则为2) / 1000000，向上取整，单位为MH;*/
+    csi_top = <336000000>;
+    /* ISP时钟频率，计算公式： 帧率 x (vts) x (hts) / 1000000，向上取整，单位为MH;*/
+    csi_isp = <300000000>;
+
+    vind_mclkpin-supply = <&reg_aldo2>;		/* 对应原理图中vcc-pe所采用的LDO */
+	vind_mclkpin_vol = <1800000>;
+	vind_mcsipin-supply = <&reg_cldo1>;		/* 对应原理图中vcc-mcsi所采用的LDO */
+	vind_mcsipin_vol = <1800000>;
+	vind_mipipin-supply = <&reg_cldo3>;		/* 对应原理图中vcc-pk所采用的LDO */
+	vind_mipipin_vol = <3300000>;
+    status = "okay";
+
+    /* csi3常用于并口sensor，并口sensor不经过SOC MIPI模块，直接与csi3模块连接 */
+    /* sun8iw21p1(V853系列)则csi2可用于并口 */
+    csi3:csi@5823000 {
+        pinctrl-names = "default","sleep";
+        /* 可根据实际情况选择BT656/BT1120协议，若不使用并口sensor，下面两个pinctrl属性应置为空 */
+        pinctrl-0 = <&ncsi_bt1120_pins_a>;
+        pinctrl-1 = <&ncsi_bt1120_pins_b>;
+        status = "okay";
+	};
+
+	/* ISP时分复用功能（TDM），若需使用ISP时分复用功能，则需开启TDM离线模式 */
+    tdm0:tdm@0 {
+        work_mode = <0>;		/* 0:在线模式，1:离线模式, 根据使用需求进行配置 */
+    };
+
+	/* 由于只有一个ISP实体，isp00(isp0)为普通在线模式下的唯一实体ISP,
+	 * isp01/02/03为ISP时分复用（离线模式下）的ISP虚体,
+	 * 而isp10(isp4)和isp(isp5)则为纯虚拟出来的ISP虚体，不具备ISP功能，通常用于不使用ISP功能时做路由，如YUV sensor。
+	 */
+    isp00:isp@0 {
+        work_mode = <0>;		/* 0:在线模式，1:离线模式, 根据使用需求进行配置 */
+    };
+    ......
+
+	/* scaler00/10/20/30为真实scaler(vipp) ，其他均为虚拟出来的vipp，与所用isp相对应*/
+    scaler00:scaler@0 {
+        work_mode = <0>;		/* 0:在线模式，1:离线模式, 根据使用需求进行配置 */
+    };
+    ......
+
+	/* 对焦马达 */
+    actuator0:actuator@0 {
+        device_type = "actuator0";
+        actuator0_name = "ad5820_act";
+        actuator0_slave = <0x18>;
+        actuator0_af_pwdn = <>;
+        actuator0_afvdd = "afvcc-csi";
+        actuator0_afvdd_vol = <2800000>;
+        status = "disabled";
+    };
+
+	/* 闪光灯 */
+    flash0:flash@0 {
+        device_type = "flash0";
+        flash0_type = <2>;			/* 0:FLASH_RELATING, 1:FLASH_EN_INDEPEND, 2:FLASH_POWER */
+        flash0_en = <&r_pio PL 11 GPIO_ACTIVE_LOW>;
+        flash0_mode = <>;
+        flash0_flvdd = "";
+        flash0_flvdd_vol = <>;
+        status = "disabled";
+    };
+
+    sensor0:sensor@0 {
+        device_type = "sensor0";
+        sensor0_mname = "gc2053_mipi";		/* 需和sensor驱动中的SENSOR_NAME宏保持一致，否则将无法成功加载驱动 */
+        sensor0_twi_cci_id = <1>;			/* sensor所使用的TWI总线号或者CCI的id。 */
+        sensor0_twi_addr = <0x6e>;			/* sensor的twi地址 */
+        sensor0_mclk_id = <0>;				/* sensor所使用的mclk的id */
+        sensor0_pos = "rear";				/* sensor的位置，前置还是后置，主要用在平板上，其他场景一般无需配置该项*/
+        sensor0_isp_used = <1>;				/* 该sensor是否需要使用ISP */
+        sensor0_fmt = <1>;					/* sensor输出图像格式类型： 0-yuv, 1-bayer raw rgb */
+        sensor0_stby_mode = <0>;			/* 0-系统standby时sensor模组不掉电，1-系统standby时sensor模组掉电 */
+        sensor0_vflip = <0>;					/*sensor画面垂直翻转使能开关*/
+        sensor0_hflip = <0>;					/*sensor画面水平翻转使能开关*/
+        sensor0_iovdd-supply = <&reg_aldo2>;	/* sensor IOVDD所用LDO编号，具体参考原理图 */
+        sensor0_iovdd_vol = <1800000>;			/* sensor IOVDD所用LDO电压，单位：微伏 */
+        sensor0_avdd-supply = <&reg_bldo2>;		/* sensor AVDD所用LDO编号，具体参考原理图 */
+        sensor0_avdd_vol = <2800000>;			/* sensor AVDD所用LDO电压，单位：微伏 */
+        sensor0_dvdd-supply = <&reg_dldo2>;		/* sensor DVDD所用LDO编号，具体参考原理图 */
+        sensor0_dvdd_vol = <1200000>;			/* sensor DVDD所用LDO电压，单位：微伏 */
+        sensor0_power_en = <>;					/* 模组POWER_EN电源使能GPIO配置，根据实际情况进行配置 */
+        sensor0_reset = <&pio PA 18 1 0 1 0>;	/* 模组RESET复位GPIO配置，根据实际情况进行配置 */
+        sensor0_pwdn = <&pio PA 19 1 0 1 0>;	/* 模组PWDN GPIO配置，根据实际情况进行配置 */
+        flash_handle = <&flash0>;				/* 配置当前sensor所绑定的闪光灯 */
+        act_handle = <&actuator0>;				/* 配置当前sensor所绑定的对焦马达 */
+        status    = "okay";
+    };
+
+    sensor1:sensor@1 {
+    	......
+    };
+
+	/* vinc节点说明：
+	 * 1. vinc@X对应/dev/videoX节点
+	 * 2. vinc00/10/20/30/40/50（video0/4/8/12/16/17）对应真实的bk0/1/2/3/4/5，故在线模式下最多可支持6路视频输出
+	 * 3. vinc01/02/03/11/12/13/21/22/23/31/32/33只在ISP时分复用（离线模式）的场景下才会使用。
+	 */
+    vinc00:vinc@0 {
+        vinc0_csi_sel = <0>;			/* 该pipeline上parser的id，必须配置，且为有效id。 */
+        vinc0_mipi_sel = <0>;			/* 该pipeline上mipi的id，使用并口sensor时不经过mipi，此项配置为0xff。*/
+        vinc0_isp_sel = <0>;			/* 该pipeline上isp的id，必须配置；
+        						 		* 若isp只是表示路由而不做效果处理，则须配置为虚拟ISP(isp4/5)
+        						 		*/
+        vinc0_isp_tx_ch = <0>;			/* 该pipeline上isp tx的通道id，必须配置，默认为0。
+        						 		* 当sensor配置为多通道输出时，该ch可以配置0～3的值。
+        						 		*/
+        vinc0_tdm_rx_sel = <0>; 		/* 该pipeline上tdm rx的通道id， 必须配置，默认为0;
+        								 * 当不使用tdm功能时，配置为0xff
+        								 */
+        vinc0_rear_sensor_sel = <0>;	/* 该pipeline上使用的后置sensor的id;
+        								 * 通过该vincX节点（videoX）来抓取指定sensor的数据
+        								 */
+        vinc0_front_sensor_sel = <0>;	/* 该pipeline上使用的前置sensor的id;
+        								 * 而一般情况下，会配置成和上面rear_sensor_sel相同的id
+        								 * 即仅通过不同的vinc（video）节点来区分不同摄像头
+        								 */
+        vinc0_sensor_list = <0>;		/* 是否使用sensor_list功能来自适应不同的模组，1-使用，0-不使用 */
+        work_mode = <0x0>;				/* 0-在线模式，1-离线模式, 根据实际情况进行配置
+        								 * 注：只有vinc0/4/8/12可配置。
+        								 */
+        status = "okay";				/* vinc(video)节点使能开关，根据实际情况配置为okay/disable */
+    };
+
+    vinc01:vinc@1 {
+        vinc1_csi_sel = <2>;
+        vinc1_mipi_sel = <0xff>;
+        vinc1_isp_sel = <1>;
+        vinc1_isp_tx_ch = <1>;
+        vinc1_tdm_rx_sel = <1>;
+        vinc1_rear_sensor_sel = <0>;
+        vinc1_front_sensor_sel = <0>;
+        vinc1_sensor_list = <0>;
+        status = "disabled";
+    };
+    ......
+};
+```
+
+
+(Pipeline典型场景)=
+#### Pipeline典型场景
+
+下面例举两种典型的Pipeline场景，一种为常见的在线模式pipeline，另一种为开启ISP时分复用功能（离线模式）下的pipeline。
+
+
+(在线模式)=
+##### 在线模式
+
+![在线模式_单路输入4路输出](figures/online_1x_in_4x_out.png)
+
+上图为一种在线模式下单路输入4路输出的典型pipeline场景，下面简单描述一下数据从sensor到各video节点的过程：
+
++ mipi sensor数据首先经过MIPI CSI协议传输到SOC端的mipi0中，主要完成数据接收和MIPI协议解包等工作；
++ mipiX一般与parserX相连，数据经parser后进一步传输给ISP；
++ 然后经过isp00（即isp0，为真实存在的ISP实体）的处理后，分4路输入到vipp00/10/20/30中，必要时进行图像缩小；
++ vipp、dma、video为强关联（绑定）,数据经相应的vipp处理后，由dma将图像数据搬运到内存中；
++ 应用层通过/dev/video节点来读取图像数据，每个video节点的图像数据完全相同，应用层可用于显示、编码等。
+
+
+(离线模式)=
+##### 离线模式
+
+![离线模式_2路linear输入8路输出](figures/offline_2x_linear_in_8x_out.png)
+
+
+
+上图为一种离线模式下2路线性sensor输入8路输出的典型pipeline场景，两路sensor同时输入，但ISP只有一个，此时需要开启ISP时分复用功能（离线模式），下面简单描述一下数据从sensor到video节点的过程：
+
++ sensor0/1的两路数据分别经过mipi0/1后到达parser0/1；
++ tdm为isp数据输入端，数据经过tdm_rx控制同一个isp实现时分复用处理数据，isp00和isp01为时分复用出来的2个ISP（实际仍为同一个ISP实体）；
++ 和在线模式一样，某一路sensor数据经过ISP处理后，分为4路输入到相应的vipp、dma和video中，2路sensor数据所以共有8路，video0/4/8/12为sensor0数据，video1/5/9/13为sensor1数据；
++ vipp和dma在离线模式下也可时分复用成多个虚体，如在本例中，vipp(dma)00时分复用成vipp(dma)00和vipp(dma)01，vipp(dma)10时分复用成vipp(dma)10和vipp(dma)11，......，故在本例的dts中，tdm0、isp00、scaler00/10/20/30、vinc00/10/20/30的work_mode均需配置成<1>，即离线模式。
+
+
+(非标准IOCTL接口)=
+## 非标准IOCTL接口
+
+下列表格中列举一些VIN框架中支持的非标准IOCTL接口，底层接口实现位于：longan/bsp/drivers/vin/vin‑video/vin_video.c的 vin_param_handler()函数中，各IOCTL的函数参数参考具体代码中的定义。
+
+![非标准IOCTL接口](figures/Non-standard_IOCTL.png)
+
+
+(模块使用范例)=
+## 模块使用范例
+
+
+(csi_test测试用例)=
+### csi_test测试用例
+
++ 模块使用的demo的代码位于longan/bsp/drivers/vin/vin_test/mplane_image，此目录下可以直接make生成demo；
++ 把demo推到机器里面执行便可以获取指定video节点的图像。
++ 推荐在pc上创建bat批处理文件，使用adb命令完成一系列抓图的动作，bat内容参考如下，不同机器请注意修改push进去的路径：
+
+```
+adb root
+adb remount
+adb shell "mkdir -p /vendor/tmp/csi_test/"
+adb shell rm /vendor/tmp/csi_test/*.bin
+adb push csi_test_mplane /vendor/tmp/csi_test/
+adb shell chmod 777 /vendor/tmp/csi_test/csi_test_mplane
+adb shell "cd /vendor/tmp/csi_test/ && ./csi_test_mplane 0 0 1920 1080 ./ 1 20"
+adb shell ls /vendor/tmp/csi_test/
+adb pull /vendor/tmp/csi_test/
+pause
+```
+
++ ./csi_test_mplane 0 0 1920 1080 ./ 1 20参数依次为：
+  + 【参数0】./csi_test_mplane：测试用例可执行文件
+  + 【参数1】0：/dev/video0
+  + 【参数2】0：set_input时传入的index参数（默认设置为0即可）
+  + 【参数3、4】1920 1080：抓图目标图像分辨率
+  + 【参数5】./：抓取到的图像bin文件所保存路径，可自行修改
+  + 【参数6】1：图像格式，1表示抓取YUV420M，其他分辨率可根据测试用例csi_test_mplane.c代码中camera_fmt_set函数来修改相应的图像格式。
+  + 【参数7】20：采集帧数（若想要持续不间断抓图，将此帧数参数设置为10000及以上即可，常用于调试阶段使用）
+  + 【参数8，可选】目标帧率（需根据实际所接模组或驱动配置进行合理选择）
+  + 【参数9，可选】是否开启WDR功能
++ 最后会在bat指令的文件夹生成result文件夹里面保存二进制的图像数据*.bin文件
++ 可用RawViewer等软件查看图像数据，注意看图时，看图软件中所设置的分辨率需注意按16字节进行对齐（向上取整），如使用RawViewer查看1920x1080图像时，需将看图尺寸设置为1920x1088，否则可能会看到花屏或抖动的图像。
+
+
+(调用流程)=
+### 调用流程
+
+![CSI调用流程](figures/csi_call_process.png)
+
+
+(FAQ)=
+## FAQ
+
+
+(调试方法)=
+### 调试方法
+
+
+(调试节点)=
+#### 调试节点
+
+![vi 节点](figures/vi_node.png)
+
+当系统打开DEBUG_FS编译宏时，可以cat /sys/kernel/debug/mpp/vi 查看，否则可以cat /sys/devices/platform/soc@2900000/2000800.vind/vi。  
+
+vi节点保存的是当前或上一次工作（当前没有工作）的状态，下面对vi节点的关键信息进行说明。  
+
++ CSI_TOP、CSI_ISP分别是对应CSI、和ISP的工作频率；
++ input 一行表示CSI接收到的图片尺寸，fmt表示输入数据的格式；  
++ output一行表示CSI输出尺寸，如果使用了缩放或者裁剪，那么输入输出尺寸会不一致，fmt表示数据的输出格式；  
++ 最后一行分别表示平均帧间隔、最大帧间隔、最小帧间隔，一般可根据平均帧间隔计算得出帧率（如上图中32ms约为31fps），调试帧率时可以参考。  
+
+
+(settle time)=
+#### settle time
+
+方式一：修改对应sensor驱动中的sensor_probe函数，可以添加或修改info->time_hs的值即可。  
+
+![info->time_hs](figures/info_time_hs.png)
+
+方式二：通过mipi子设备的settle_time节点在线进行修改，settle_time节点路径：/sys/devices/platform/soc/5800800.vind/5810100.mipi。  
+进入节点路径后，可以看到当前目录下存在settle_time节点：
+
+![settle time 节点](figures/settle_time_node.png)
+
+可以通过cat、echo命令，对settle_time节点进行读写操作：
+
+![settle time 节点读写](figures/settle_time_node_1.png)
+
+调整策略：settle time的值慢慢增大调整，调大直到不能出图，再取一个略低于最大值的数值即可。调整范围：0x00-0xff。  
+
+
+(deskew)=
+#### deskew
+
+方法一：修改vin-mipi/combo_csi/combo_csi_reg.c中对应通道的deskew的默认值。
+
+![deskew](figures/set_deskew.png)
+
+方法二：通过直接设置寄存器进行修改,通过echo命令将修改后的值写入寄存器中。
+
+```
+echo [寄存器地址] [寄存器的值] > /sys/class/sunxi_dump/write
+```
+
+调整策略：建议修改值为0、2、5、7。
+调整范围：0x0-0xf。
+
+
+(信号状态)=
+#### 信号状态
+
+介绍如何观测SOC主控的接收数据的信号状态，分别对MIPI和并口做出说明。  
+
+
+(MIPI)=
+##### MIPI
+
+MIPI传输模式有两种：  
+LP（Low-Power） 模式：用于传输控制信号，最高速率 10 MHz。  
+HS（High-Speed）模式：用于高速传输数据，以MIPI DPHY V1.1版本为例，速率范围 [80 Mbps - 1.5 Gbps] per Lane。
+
+可以通过查看user manual MIPI PHY部分寄存器，观测SOC识别到的clock lane和data lane的LP、HS状态。  
+
+
+(并口)=
+##### 并口
+
+对于并口接口的sensor，可以查看user manual CSI PARSER部分的parser signal寄存器，观测sensor端PCLK、DATA的信号状态。以此判断parser是否有识别到sensor端发送的数据。  
+
+
+(常见问题)=
+### 常见问题
+
+
+(twi不通)=
+#### twi不通
+
+如下图打印：
+
+![twi 不通](figures/twi.png)
+
+* 检查dts配置：
+1. 检查引脚配置是否正确以及引脚是否有复用：
+   MCLK引脚以及引脚功能配置；
+   TWI引脚以及引脚功能配置；
+   MIPI引脚以及引脚功能配置；
+   RESET/PWDN引脚以及引脚功能配置；
+2. sensor AVDD、DVDD、IOVDD电压配置是否与sensor datasheet要求范围内
+3. twi地址配置是否与sensor datasheet一致，存在多个twi地址时可以尝试更换twi地址确认
+4. 确认sensor节点中twi_cci_id属性配置与硬件实际使用一致
+* sensor驱动配置：
+1. 检查sensor上电时序与sensor datasheet要求是否一致，主要检查三路电上电顺序，以及pwdn、reset上电时序
+2. 确认chip id 与sensor datasheet上一致以及读取的寄存器地址正确
+3. cci_driver结构体中地址位宽与数据位宽配置
+* 硬件检查
+1. 检查sensor子板原理图，并与实物进行对照，查看是否焊接正确
+2. 确认sensor与开发板接触良好
+3. 测量sensor AVDD、DVDD、IOVDD供电电压是否与配置一样
+4. 测量PWDN/RESET引脚上电时序符合datasheet要求，电压变化符合要求以及引脚是否有上拉电阻
+5. 确认twi引脚是否有上拉电阻
+6. 测量twi波形是否正确，是否有回应，没有回应则按照排查流程重新仔细的进行排查一次。
+* 其他
+1. 考虑sensor是否损坏
+
+2. 考虑开发板接口是否正常以及该csi通道是否正常
+
+3. sensor存在多个twi地址时确认twi地址方法：
+
+   方法一：在sensor datasheet中会给出不同twi地址时的硬件连接方式，并结合sensor子板原理图，即可确定sensor的twi地址
+
+   方法二：询问模组厂，确定twi地址
+
+
+(sensor不出图)=
+#### sensor不出图
+
+* dts配置
+  检查video节点配置与实际硬件连接的通道相同。video节点属性含义参考Device Tree配置说明章节
+  注：csi_sel与mipi_sel应配置为相同id，硬件已一一连接。
+
+* sensor驱动检查
+1. 确认寄存器配置正确并且已经配置到sensor里：检查驱动中寄存器配置与原厂给的寄存器配置是否一致；将写进去的寄存器读出来和写入值对比是否一致
+2. 检查mclk频率配置正确，并且power on时使能mclk
+3. 使用示波器测量mclk输出波形和频率是否正确
+4. 确定mbus_code位宽与寄存器配置支持的位宽相同
+* mipi检查
+1. mipi 的 clock lane 存在两种工作模式，一种是连续时钟模式，传输过程不会切换 LP 状态；另一种是非连续时钟信号模式，每传输完一帧图像数据，帧 blanking 时将会切换为 LP 状态。目前大部分MIPI sensor一般都是非连续时钟模式。
+2. 如果sensor是连续时钟模式，要保证MIPI在sensor之前初始化，需要在sensor驱动sensor_probe()中配置info->stream_seq = MIPI_BEFORE_SENSOR;
+3. 如果sensor是非连续时钟模式，可以通过判断SOC识别到的LP、HS模式状态是否在不断切换，来间接判断SOC的MIPI的接收状态。
+4. 查看user manual MIPI PHY部分寄存器(0xf0寄存器)，观测clock lane和data lane的LP、HS状态是否有在不断切换，有则说明MIPI已经接收到了sensor 发送的数据。如果没有切换则说明MIPI没有正确接收sensor数据，此时首先检查sensor与开发板接触是否良好，其次用示波器测量sensor端 mipi 数据lane和时钟lane波形，分析是否正在发送数据，如果没有可以尝试更换sensor。
+5. 检查mipi payload寄存器，查看port mipi channel0 interrupt Pending(0x118)寄存器，观测该寄存器第 7 bit~第 12 bit是否有报错，如果有检查mipi寄存器配置是否正确，之后尝试修改deskew解决报错。
+6. mipi寄存器配置检查：
+   检查user manual MIPI PHY部分寄存器(0xf0寄存器)，观测clock lane和data lane的LP、HS状态是否有在不断切换
+   检查port control(0x000)寄存器配置是否正确
+   检查port lane mapp(0x004)寄存器，mipi lane使用是否正确
+   检查port mipi data identity(0x108)寄存器，数据位宽设置是否正确
+   检查port mipi channel0 interrupt Pending(0x118)寄存器，是否有报错，最低四位正常时都处于置起状态
+* parser检查
+1. mipi检查正确后，查看parser寄存器，查看csic parser channel_0 input paramteter1(0x34)寄存器，查看该寄存器值是否与设置的图像宽、高一致，数据是否稳定。如果数据有缺失且不稳定，可以尝试修改settle time解决（参考调试方法章节）。
+2. parser寄存器检查:
+   检查使能位是否打开以及parser mode(0x00)设置是否正确
+   检查csic parser channel_0 output horizontal size(0x28)寄存器和csic parser channel_0 output vertical size(0x2c)设置的图像分辨率与sensor驱动中win_size中设置的是否一致
+   检查csic parser channel_0 input paramteter1(0x34)寄存器，接收数据是否一致
+   检查csic parser channel_0 interrupt status(0x44)寄存器，若该寄存器有值，表示接收数据不稳定
+* 其他
+1. 向原厂确认寄存器配置并检查sensor驱动中寄存器配置
+2. 更换sensor进行尝试
+3. 更换开发板进行尝试
+
+注：port control(0x000)寄存器：括号内为寄存器地址，其他同理。
+
+
+(案例：imx317 wdr mode无法出图)=
+##### 案例：imx317 wdr mode无法出图
+
+1. 按照上述对于“sensor不出图”的排查步骤，检查到第四步时，发现mipi寄存器中port mipi channel0 interrupt Pending寄存器的1bit未置起，表示mipi接收数据不对或者mipi没有接收到数据；
+2. 解决经过：再次向原厂确认寄存器配置，核对mipi寄存器配置；
+3. 原因：imx317 只支持10bit wdr mode，不支持12bit wdr mode；
+4. 解决方式：修改sensor驱动中mbus_code位宽即可。
+
+
+(已出图但画面是绿色或者粉红色)=
+#### 已出图但画面是绿色或者粉红色
+
+一般是YUYV顺序反了，可以修改sensor驱动中sensor_formats结构体的mbus_code参数，修改YUV顺序即可。
+
+
+(twi已通，但是读所有sensor寄存器值都为0)=
+#### twi已通，但是读所有sensor寄存器值都为0
+
+【分析步骤一】检查twi通讯addr和data的位宽。                      
+检查sensor驱动中cci_drv结构体中定义的值是否符合datasheet要求。
+
+【分析步骤二】检查twi通讯数据大小端是否不一致。                
+可以在读sensor id时把地址高低位相反来快速验证一下。
+
+
+(画面旋转180度)=
+#### 画面旋转180度
+
+可以修改board.dts里面的hflip和vflip来解决，如果画面和人眼成90度的话，只能通过修改sensor配置来解决（只有部分sensor支持）。
+
+
+(没有video节点)=
+#### 没有video节点
+
+【问题解析】
+没有加载ko或者ko加载失败。
+
+【分析步骤一】检查模块加载顺序是否正确。             
+lsmod看一下模块是否加载正确，如果报的错误是[VIN\_ERR]registering gc2355\_mipi, No such device! 则表明sensor模块gc2355\_mipi 没有加载。
+
+【分析步骤二】检查board.dts文件配置是否配置了vind0，且status为okay。
+
+【分析步骤三】如果是加载失败检查加载失败的原因是twi不通还是没有ko。
+twi不通参考前面的分析，没有ko请检查是否有对应的驱动并且在Makefile中使能了编译。

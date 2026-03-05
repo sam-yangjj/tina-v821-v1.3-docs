@@ -1,0 +1,3503 @@
+---
+title: Tina Linux Display
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2019.07.05
+  author: AWA1422
+  desc: |
+    1.初始版本
+- ver: 1.1
+  date: 2021.04.02
+  author: AWA1422
+  desc: |
+    1.更新框架图
+- ver: 1.2
+  date: 2022.12.25
+  author: AWA1810
+  desc: |
+    1.更新接口介绍
+---
+
+# Tina_Linux_Display_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+让显示应用开发人员了解显示驱动的接口及使用流程，快速上手，进行开发；让新人接手工作时能快速地了解驱动接口，进行调试排查问题。
+
+
+(适用范围)=
+### 适用范围
+
+sunxi平台DE1.0/DE2.0。
+
+
+(相关人员)=
+### 相关人员
+
+与显示相关的应用开发人员，及与显示相关的其他模块的开发人员，以及新人。
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+![模块框图](figures/framework.png)
+
+本模块框图如上，由显示引擎（DE）和各类型控制器（tcon）组成。
+输入图层（layers）在DE中进行显示相关处理后，通过一种或多种接口输出到显示设备上显示，以达到将众多应用渲染的图层合成后在显示器呈现给用户观看的作用。
+DE有2个独立单元（可以简称de0、de1），可以分别接受用户输入的图层进行合成，输出到不同的显示器，以实现双显。
+DE的每个独立的单元有1-4个通道（典型地，de0有4个，de1有2个），每个通道可以同时处理接受4个格式相同的图层。
+sunxi平台有视频通道和UI通道之分。视频通道功能强大，可以支持YUV格式和RGB图层。UI通道只支持RGB图层。
+
+简单来说，显示模块的主要功能如下：
+
+- 支持lcd(hv/lvds/cpu/dsi)输出。
+- 支持双显输出。
+- 支持多图层叠加混合处理。
+- 支持多种显示效果处理（alpha, colorkey, 图像增强，亮度/对比度/饱和度/色度调整）。
+
+```
+VI通道支持的处理效果有：
+1) 叠加;
+2) 缩放;
+3) 鲜艳度和对比度增强/黑白电平拉伸/瞬态亮度改善/亮度峰化/饱和度增强/丽色曲率改善;
+4) alpha blending/color key;
+5) 颜色空间转换。
+```
+
+```
+UI通道支持的处理效果有：
+1) 叠加;
+2) 缩放;
+3) alpha blending/color key;
+4) 颜色空间转换。
+```
+
+- 支持智能背光调节。
+- 支持多种图像数据格式输入(arg,yuv)。
+- 支持图像缩放处理。
+- 支持截屏。
+- 支持图像转换。
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+(硬件术语介绍)=
+#### 硬件术语介绍
+
+Table:硬件术语介绍表
+
+---------------------------------------------------------------------------------------------
+术语         解释
+---------    --------------------------------------------------------------------------------
+de           display engine，显示引擎，负责将输入的多图层进行叠加、混合、缩放等处理的硬件模块
+
+channel      一个硬件通道，包含若干图层处理单元，可以同时处理若干（典型4个）格式相同的图层
+
+layer        一个图层处理单元，可以处理一张输入图像，按支持的图像格式分video和ui类型
+
+capture      截屏，将de的输出保存到本地文件
+
+alpha        透明度，在混合时决定对应图像的透明度
+
+transform    图像变换，如平移、旋转等
+
+overlay      图像叠加，按顺序将图像叠加一起的效果。z序大的靠近观察者，会把z序小的挡住
+
+blending     图像混合，按alpha比例将图像合成一起的效果
+
+enhance      图像增强，有目的地处理图像数据以达到改善图像效果的过程或方法
+---------------------------------------------------------------------------------------------
+
+
+(软件术语介绍)=
+#### 软件术语介绍
+
+Table:软件术语介绍表
+
+---------------------------------------------------------------------------------------------
+术语         解释
+---------    --------------------------------------------------------------------------------
+fb           帧缓冲（framebuffer）,Linux为显示设备提供的一个接口，把显存抽象成的一种设备。有时也指一块显存
+
+al           抽象层，驱动中将底层硬件抽象成固定业务逻辑的软件层
+
+lowlevel     底层，直接操作硬件寄存器的软件层
+---------------------------------------------------------------------------------------------
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(kenel_menuconfig配置说明)=
+#### kenel_menuconfig配置说明
+
+```
+make kenel_menuconfig
+```
+
+具体配置目录为：
+
+```
+Device Drivers --->
+	Graphics support --->
+		<*> Support for frame buffer devices --->
+			Video support for sunxi --->
+				<*> DISP Driver Support(sunxi-disp2)
+```
+
+![disp配置](figures/disp_menuconfig.png)
+
+其中：
+
+- DISP Driver Support(sunxi-disp2)
+
+DE驱动请选上。
+
+- debugfs support for disp driver(sunxi-disp2)
+
+调试节点，建议选上，方便调试。
+
+- composer support for disp driver(sunxi-disp2)
+
+disp2的fence处理。linux系统可以不选择。
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+源码结构如下：
+
+```
+├─drivers
+│  ├─video
+│  │  ├─fbdev
+│  │  │ ├─sunxi                         --display driver for sunxi
+│  │  │ │ ├─disp2/                      --disp2 的目录
+│  │  │ │ │ ├─disp
+│  │  │ │ │ │ ├─dev_disp.c              --display driver 层
+│  │  │ │ │ │ ├─dev_fb.c                --framebuffer driver 层
+│  │  │ │ │ │ ├─de                      --bsp层
+│  │  │ │ │ │ │ ├─disp_lcd.c            --disp_manager.c ..
+│  │  │ │ │ │ │ ├─disp_al.c             --al层
+│  │  │ │ │ │ │ │ └─lowlevel_sun*i/     --lowlevel 层
+│  │  │ │ │ │ │ │ ├─de_lcd.c ...
+│  │  │ │ │ │ │ └─disp_sys_int.c        --OSAL 层,与操作系统相关层
+│  │  │ │ │ │ ├─lcd/ lcd driver
+│  │  │ │ │ │ │ │─lcd_src_interface.c  --与display 驱动的接口
+│  │  │ │ │ │ │ │─default_panel.c...   --平台已经支持的屏驱动
+include
+├─video video header dir
+│ ├─sunxi_display2.h display header file
+```
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+![驱动框图](figures/driverframework.png)
+
+显示驱动可划分为三个层面，驱动层，框架层及底层。底层与图形硬件相接，主要负责将上层配置的功能参数转换成硬件所需要的参数，并配置到相应寄存器中。
+
+显示框架层对底层进行抽象封装成一个个的功能模块。驱动层对外封装功能接口，通过内核向用户空间提供相应的设备结点及统一的接口。
+
+在驱动层，分为四个驱动，分别是framebuffer驱动，disp驱动，lcd驱动，hdmi驱动。Framebuffer驱动与framebuffer core对接，实现linux标准的framebuffre接口。
+
+Disp驱动是是整个显示驱动中的核心驱动模块，所有的接口都由disp驱动来提供，包括lcd的接口。
+
+
+(模块接口概述)=
+## 模块接口概述
+
+模块使用主要通过ioctl实现，对应的驱动节点是/dev/disp。
+
+具体定义请仔细阅读头文件上面的注释，kernel/linux-4.9/include/video/sunxi_display2.h。
+
+对于显示模块来说，把图层参数设置到驱动，让显示器显示为最重要。sunxi平台的DE接受用户设置图层参数，通过disp,channel,layer_id三个索引确定需要设置的显示位置（disp:0/1, channel: 0/1/2/3，layer_id:0/1/2/3)，其中disp表示显示器索引，channel表示通道索引，layer_id表示通道内的图层索引。
+
+下面着重地把图层的参数从头文件中拿出来介绍。
+
+```
+truct disp_fb_info2 {
+        int                      fd;
+        struct disp_rectsz       size[3];
+        unsigned int             align[3];
+        enum disp_pixel_format   format;
+        enum disp_color_space    color_space;
+        int                      trd_right_fd;
+        bool                     pre_multiply;
+        struct disp_rect64       crop;
+        enum disp_buffer_flags   flags;
+        enum disp_scan_flags     scan;
+        enum disp_eotf           eotf;
+        int                      depth;
+        unsigned int             fbd_en;
+        int                      metadata_fd;
+        unsigned int             metadata_size;
+        unsigned int             metadata_flag;
+};
+```
+- fd
+
+显存的文件句柄。
+
+- size与crop
+
+Size表示buffer的完整尺寸，crop则表示buffer中需要显示裁减区。如下图所示，完整的图像以size标识，而矩形框住的部分为裁减区，以crop标识，在屏幕上只能看到crop标识的部分，其余部分是隐藏的，不能在屏幕上显示出来的。
+
+![size和crop示意图](figures/crop.png)
+
+- crop和screen_win
+
+crop上面已经介绍过，Screen_win为crop部分buffer在屏幕上显示的位置。如果不需要进行缩放的话，crop和screen_win的width,height是相等的，如果需要缩放，crop和screen_win的width,height可以不相等。
+
+![crop和screen win示意图](figures/screenwin.png)
+
+- alpha
+
+Alpha模式有三种:
+
+1. gloabal alpha: 全局alpha，也叫面alpha，即整个图层共用一个alpha，统一的透明度。
+2. pixel alpha: 点alpha，即每个像素都有自己单独的alpha，可以实现部分区域全透，部分区域半透，部分区域不透的效果。
+3. global_pixel alpha: 可以是说以上两种效果的叠加，在实现pxiel alpha的效果的同时，还可以做淡入浅出的效果。
+
+![alpha叠加模式](figures/alpha.png)
+
+- align
+
+显存的对齐字节数。
+
+- format
+
+输入图层的格式。
+Ui通道支持的格式：
+```
+DISP_FORMAT_ARGB_8888
+DISP_FORMAT_ABGR_8888
+DISP_FORMAT_RGBA_8888
+DISP_FORMAT_BGRA_8888
+DISP_FORMAT_XRGB_8888
+DISP_FORMAT_XBGR_8888
+DISP_FORMAT_RGBX_8888
+DISP_FORMAT_BGRX_8888
+DISP_FORMAT_RGB_888
+DISP_FORMAT_BGR_888
+DISP_FORMAT_RGB_565
+DISP_FORMAT_BGR_565
+DISP_FORMAT_ARGB_4444
+DISP_FORMAT_ABGR_4444
+DISP_FORMAT_RGBA_4444
+DISP_FORMAT_BGRA_4444
+DISP_FORMAT_ARGB_1555
+DISP_FORMAT_ABGR_1555
+DISP_FORMAT_RGBA_5551
+DISP_FORMAT_BGRA_5551
+DISP_FORMAT_A2R10G10B10
+DISP_FORMAT_A2B10G10R10
+DISP_FORMAT_R10G10B10A2
+DISP_FORMAT_B10G10R10A2
+```
+
+Video通道支持的格式：
+```
+DISP_FORMAT_ARGB_8888
+DISP_FORMAT_ABGR_8888
+DISP_FORMAT_RGBA_8888
+DISP_FORMAT_BGRA_8888
+DISP_FORMAT_XRGB_8888
+DISP_FORMAT_XBGR_8888
+DISP_FORMAT_RGBX_8888
+DISP_FORMAT_BGRX_8888
+DISP_FORMAT_RGB_888
+DISP_FORMAT_BGR_888
+DISP_FORMAT_RGB_565
+DISP_FORMAT_BGR_565
+DISP_FORMAT_ARGB_4444
+DISP_FORMAT_ABGR_4444
+DISP_FORMAT_RGBA_4444
+DISP_FORMAT_BGRA_4444
+DISP_FORMAT_ARGB_1555
+DISP_FORMAT_ABGR_1555
+DISP_FORMAT_RGBA_5551
+DISP_FORMAT_BGRA_5551
+DISP_FORMAT_YUV444_I_AYUV
+DISP_FORMAT_YUV444_I_VUYA
+DISP_FORMAT_YUV422_I_YVYU
+DISP_FORMAT_YUV422_I_YUYV
+DISP_FORMAT_YUV422_I_UYVY
+DISP_FORMAT_YUV422_I_VYUY
+DISP_FORMAT_YUV444_P
+DISP_FORMAT_YUV422_P
+DISP_FORMAT_YUV420_P
+DISP_FORMAT_YUV411_P
+DISP_FORMAT_YUV422_SP_UVUV
+DISP_FORMAT_YUV422_SP_VUVU
+DISP_FORMAT_YUV420_SP_UVUV
+DISP_FORMAT_YUV420_SP_VUVU
+DISP_FORMAT_YUV411_SP_UVUV
+DISP_FORMAT_YUV411_SP_VUVU
+DISP_FORMAT_YUV444_I_AYUV_10BIT
+DISP_FORMAT_YUV444_I_VUYA_10BIT
+```
+
+所有图层都支持缩放。对图层的操作如下所示：
+
+1. 设置图层参数并使能，接口为DISP_LAYER_SET_CONFIG，图像格式，buffer size，buffer地址，alpha模式，enable，图像帧id号等参数。
+2. 关闭图层，依然通过DISP_LAYER_SET_CONFIG，将enable参数设置为0关闭。
+
+
+(约束条件)=
+### 约束条件
+
+
+(叠加)=
+#### 叠加
+
+1. RGB格式没有透明度A分量的layer可以放在一个channel，优先从channel0开始分配。
+2. 不交叠的layer可以放在一个channel。
+3. 每个layer分配到同一channel必须是同一缩放比例的。
+4. 分配layer优先从channel0开始，video优先分配video channel。
+5. 缩放都需要满足scaler缩放性能要求。
+
+```
+缩放比例从1/16x 到32x；
+UI channel的缩放要求输入/输出大小为 4x2 到 8192x8192；
+VI channel的缩放要求输入/输出的大小为 8x4 到 8192x8192。
+```
+
+6. 3D layer 需占2个layer。
+7. 格式说明：
+
+```
+1. UI channel格式请对照Ui通道支持格式，同一channel可以有不同的RGB格式；
+2. VI channel格式请对照Video通道支持格式，同一channel，图层输入格式要么是RGB，要么是YUV，当输入为RGB时，4个layer可以是不同的RGB分量格式；当输入为YUV时，4个layer只能是同一YUV分量格式。
+```
+
+
+(视频通道叠加)=
+#### 视频通道叠加
+
+1. 若为video format，则4个layer必须同一format。
+2. 若为ui format，则4个layer都必须为ui format。
+3. 后处理smart color，只在video channel0，有且是display0存在。
+
+
+(SNR)=
+#### SNR
+
+1. 只支持 yuv420/yuv422 格式。
+2. 不支持 interleave 格式。
+
+
+(回写)=
+#### 回写
+
+1. 可选择从display0 或 display1 输出。
+2. 输出支持缩小，不支持放大。
+
+
+(对齐方式)=
+#### 对齐方式
+
+1. yuv数据要符合2/4 pixel 对齐。
+2. atw 宽高需要能被块NxN的N值整除，如40x40，需要被40整除。
+
+
+(显示输出设备操作说明)=
+## 显示输出设备操作说明
+
+Disp2支持多种的显示输出设备，LCD、TV、HDMI。开启显示输出设备有几种方式，第一种是在sys_config或dts中配置[disp]的初始化参数，显示模块在加载时将会根据配置初始化选择的显示输出设备；第二种是在kernel启动后，调用驱动模块的ioctl接口去开启或关闭指定的输出设备，以下是操作的说明：
+
+ - 开启或切换到某个具体的显示输出设备，ioctl(DISP_DEVICE_SWITCH...），参数设置为特定的输出设备类型，DISP_OUTPUT_TYPE_LCD/TV/HDMI。
+ - 关闭某个设备，ioctrl(DISP_DEVICE_SWITCH...)，参数设置为DISP_OUTPUT_TYPE_NONE。
+
+
+(接口参数更改说明)=
+## 接口参数更改说明
+
+sunxi平台支持disp1和disp2。
+
+Table:disp1与disp2区别
+
+---------------------------------------------------------------------------------------------------
+项目\\平台               disp2                                             disp1
+---------                ---------------------------------------------     ------------------------
+图层标识                 以disp, chennel, layer_id唯一标识                  以disp, layer_id唯一标识
+
+图层开关                 将开关当成图层参数设置DISP_LAYER_SET_CONFIG中       独立图层开关接口
+
+图层size                 每个分量都需要设置1个size                           一个buffer只有1个size
+
+图层align                针对每个分量需要设置其align，单位为byte。           无
+
+图层Crop                 为64位定点小数，高32位为整数，低32位为小数          为32位参数，不支持小数
+
+YUV MB格式支持           不再支持                                           支持
+
+PALETTE格式支持          不再支持                                           支持
+
+单色模式(无buffer)       支持                                               不支持
+
+Pipe选择                 Pipe对用户透明，用户无需选择，只需要配置channel      用户设置
+
+zorder                   用户设置，保证zorder不重复，从0到N-1                用户不能设置
+
+设置图层信息接口          一次可设置多个图层的信息，增加一个图层信息数目参数   一次设置1个图层信息
+---------------------------------------------------------------------------------------------------
+
+
+(输出设备介绍)=
+## 输出设备介绍
+
+平台支持屏以及HDMI输出，及二者同时显示。
+
+
+(屏)=
+### 屏
+
+屏的接口很多，平台支持RGB/CPU/LVDS/DSI接口。
+
+
+(HDMI)=
+### HDMI
+
+HDMI全名是：High-Definition Multimedia Interface。可以提供DVD,audio device, set-top boxes， television sets, and other video displays之间的高清互联。可以承载音，视频数据，以及其他的控制，数据信息。支持热插拔，内容保护，模式是否支持的查询。
+
+
+(同显)=
+### 同显
+
+驱动支持双路显示。屏（主） + HDMI（辅）。
+
+同显或异显，差别只在于显示内容，如果显示内容一样，则为同显；反之，则为异显。
+
+1. 如果是android系统，4.2版本以上版本，原生框架已经支持多显（同显，异显，虚拟显示设备），实现同显则比较简单，在android hal与上层对接好即可。
+2. 如果是android 4.1以下版本，同显需要自行实现，参考做法为主屏内容由android原生提供，辅屏需要android hal在合适的时机（比如HDMI插入时）打开辅屏，并且将主屏的内容（存放于FB0中），拷贝至辅屏的显示后端buffer中，然后将辅屏的后端buffer切换到前端buffer。注意问题为，两路显示的显示buffer的同步，如果同步不好，会产生图像撕裂，错位的现象。
+3. 如果是Linux系统，做法与上一个做法类似。
+
+
+(IOCTL接口描述)=
+## IOCTL接口描述
+
+sunxi平台下显示驱动给用户提供了众多功能接口，可对图层、LCD、hdmi等显示资源进行操作。
+
+
+(Global Interface)=
+### Global Interface
+
+
+(DISP_SHADOW_PROTECT)=
+#### DISP_SHADOW_PROTECT
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_SHADOW_PROTECT                                          |
+| arg  | arg[0]为显示通道0/1；arg[1]为protect参数，1表示protect, 0:表示not protect |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS，否则，返回失败号。
+
+- 描述
+
+DISP_SHADOW_PROTECT（1）与DISP_SHADOW_PROTECT（0）配对使用，在protect期间，所有的请求当成一个命令序列缓冲起来,等到调用DISP_SHADOW_PROTECT（0）后将一起执行。
+
+- 示例
+
+```c
+//启动cache，disphd为显示驱动句柄
+unsigned int arg[3];
+arg[0] = 0;//disp0
+arg[1] = 1;//protect
+ioctl(disphd, DISP_SHADOW_PROTECT, (void*)arg);
+//do somthing other
+arg[1] = 0;//unprotect
+ioctl(disphd, DISP_SHADOW_PROTECT, (void*)arg);
+```
+
+
+(DISP_SET_BKCOLOR)=
+#### DISP_SET_BKCOLOR
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_SET_BKCOLOR                                             |
+| arg  | arg[0]为显示通道0/1；arg[1]为backcolor信息，指向disp_color数据结构指针 |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS，否则，返回失败号。
+
+- 描述
+
+该函数用于设置显示背景色。
+
+- 示例
+
+```c
+//设置显示背景色，disphd为显示驱动句柄，sel为屏0/1
+disp_color  bk;
+unsigned int arg[3];
+
+bk.red 		= 0xff;
+bk.green 	= 0x00;
+bk.blue 	= 0x00;
+arg[0]    	= 0;
+arg[1] 		= (unsigned int)&bk;
+ioctl(disphd, DISP_SET_BKCOLOR, (void*)arg);
+```
+
+
+(DISP_GET_BKCOLOR)=
+#### DISP_GET_BKCOLOR
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+ - 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_GET_BKCOLOR                                             |
+| arg  | arg[0]为显示通道0/1；arg[1]为backcolor信息，指向disp_color数据结构指针 |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS，否则，返回失败号。
+
+- 描述
+
+该函数用于获取显示背景色。
+
+- 示例
+
+```c
+//获取显示背景色，disphd为显示驱动句柄，sel为屏0/1
+disp_color  bk;
+unsigned int arg[3];
+
+arg[0]    	= 0;
+arg[1] 		= (unsigned int)&bk;
+ioctl(disphd, DISP_GET_BKCOLOR, (void*)arg);
+```
+
+
+(DISP_GET_SCN_WIDTH)=
+#### DISP_GET_SCN_WIDTH
+
+ - 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明               |
+| ---- | ------------------ |
+| hdle | 显示驱动句柄       |
+| cmd  | DISP_GET_SCN_WIDTH |
+| arg  | arg[0]显示通道0/1  |
+
+- 返回值
+
+如果成功，返回当前屏幕水平分辨率，否则，返回失败号。
+
+- 描述
+
+该函数用于获取当前屏幕水平分辨率。
+
+- 示例
+
+```c
+//获取屏幕水平分辨率
+unsigned int screen_width;
+unsigned int arg[3];
+
+arg[0] = 0;
+screen_width = ioctl(disphd, DISP_GET_SCN_WIDTH,  (void*)arg);
+```
+
+
+(DISP_GET_SCN_HEIGHT)=
+#### DISP_GET_SCN_HEIGHT
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄        |
+| cmd  | DISP_GET_SCN_HEIGHT |
+| arg  | arg[0]显示通道0/1   |
+
+- 返回值
+
+如果成功，返回当前屏幕垂直分辨率，否则，返回失败号。
+
+- 描述
+
+该函数用于获取当前屏幕垂直分辨率。
+
+- 示例
+
+```c
+//获取屏幕垂直分辨率
+unsigned int screen_height;
+unsigned int arg[3];
+
+arg[0] = 0;
+screen_height = ioctl(disphd, DISP_GET_SCN_HEIGHT,  (void*)arg);
+```
+
+
+(DISP_GET_OUTPUT_TYPE)=
+#### DISP_GET_OUTPUT_TYPE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                 |
+| ---- | -------------------- |
+| hdle | 显示驱动句柄         |
+| cmd  | DISP_GET_OUTPUT_TYPE |
+| arg  | arg[0]为显示通道0/1  |
+
+- 返回值
+
+如果成功，返回当前显示输出类型，否则，返回失败号。
+
+- 描述
+
+该函数用于获取当前显示输出类型(LCD,TV,HDMI,VGA,NONE)。
+
+- 示例
+
+```c
+//获取当前显示输出类型
+disp_output_type output_type;
+unsigned int arg[3];
+
+arg[0] = 0;
+output_type = (disp_output_type)ioctl(disphd, DISP_GET_OUTPUT_TYPE, (void*)arg);
+```
+
+
+(DISP_GET_OUTPUT)=
+#### DISP_GET_OUTPUT
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_GET_OUTPUT                                              |
+| arg  | arg[0]为显示通道0/1；arg[1]为指向disp_output结构体的指针，用于保存返回值 |
+
+- 返回值
+
+如果成功，返回0，否则，返回失败号。
+
+- 描述
+
+该函数用于获取当前显示输出类型及模式(LCD,TV,HDMI,VGA,NONE)。
+
+- 示例
+
+```c
+//获取当前显示输出类型
+unsigned int arg[3];
+disp_output output;
+disp_output_type type;
+disp_tv_mode mode;
+
+arg[0] = 0;
+arg[1] = (unsigned long)&output;
+ioctl(disphd, DISP_GET_OUTPUT, (void*)arg);
+type = (disp_output_type)output.type;
+mode = (disp_tv_mode)output.mode;
+```
+
+
+(DISP_VSYNC_EVENT_EN)=
+#### DISP_VSYNC_EVENT_EN
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_VSYNC_EVENT_EN                                          |
+| arg  | arg[0]为显示通道0/1；arg[1]为enable参数，0：disable, 1:enable |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS。
+
+否则，返回失败号。
+
+- 描述
+
+该函数开启/关闭vsync消息发送功能。
+
+- 示例
+
+```c
+//开启/关闭vsync消息发送功能，disphd为显示驱动句柄，sel为屏0/1
+unsigned int arg[3];
+
+arg[0] = 0;
+arg[1] = 1;
+ioctl(disphd, DISP_VSYNC_EVENT_EN, (void*)arg);
+```
+
+
+(DISP_DEVICE_SWITCH)=
+#### DISP_DEVICE_SWITCH
+
+- 原型
+
+```C
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_DEVICE_SWITCH                                           |
+| arg  | arg[0]为显示通道0/1；arg[1]为输出类型；arg[2]为输出模式，在输出类型不为LCD时有效 |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS，否则，返回失败号。
+
+- 描述
+
+该函数用于切换输出类型。
+
+- 示例
+
+```c
+//切换 
+unsigned int arg[3];
+arg[0] = 0;
+arg[1] = （unsigned long)DISP_OUTPUT_TYPE_HDMI;
+arg[2] = (unsigned long)DISP_TV_MOD_1080P_60HZ;
+ioctl(disphd, DISP_DEVICE_SWITCH, (void*)arg);
+```
+
+说明：如果传递的type是DISP_OUTPUT_TYPE_NONE，将会关闭当前显示通道的输出。
+
+
+(DISP_DEVICE_SET_CONFIG)=
+#### DISP_DEVICE_SET_CONFIG
+
+- 原型
+
+```c
+	int ioctl(int handle, unsigned int cmd,unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                  |
+| cmd  | DISP_DEVICE_SET_CONFIG                                        |
+| arg  | arg[0]为显示通道0/1；arg[1]为指向disp_device_config的指针      |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS，否则，返回失败号。
+
+
+- 描述
+
+该函数用于切换输出类型并设置输出设备的属性参数。
+
+- 示例
+
+```c
+	//切换输出类型并设置输出设备的属性参数
+	unsigned long arg[3];
+	struct disp_device_config config;
+	config.type = DISP_OUTPUT_TYPE_LCD;
+	config.mode = 0;
+	config.format = DISP_CSC_TYPE_RGB;
+	config.bits = DISP_DATA_8BITS;
+	config.eotf = DISP_EOTF_GAMMA22;
+	config.cs = DISP_BT709;
+	arg[0] = 0;
+	arg[1] = （unsigned long)&config;
+	ioctl(dispfd, DISP_DEVICE_SET_CONFIG, (void*)arg);
+	//说明：如果传递的type是DISP_OUTPUT_TYPE_NONE，将会关闭当前显示通道的输出。
+```
+
+
+
+(DISP_DEVICE_GET_CONFIG)=
+#### DISP_DEVICE_GET_CONFIG
+
+- 原型
+
+```c
+	int ioctl(int handle, unsigned int cmd,unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                  |
+| cmd  | DISP_DEVICE_GET_CONFIG                                        |
+| arg  | arg[0]为显示通道0/1；arg[1]为指向disp_device_config的指针      |
+
+- 返回值
+
+如果成功，返回DIS_SUCCESS，否则，返回失败号。
+
+- 描述
+
+该函数用于获取当前输出类型及相关的属性参数。
+
+- 示例
+
+```c
+	//获取当前输出类型及相关的属性参数
+	unsigned long arg[3];
+	struct disp_device_config config;
+	arg[0] = 0;
+	arg[1] = （unsigned long)&config;
+	ioctl(dispfd, DISP_DEVICE_GET_CONFIG, (void*)arg);
+	//说明：如果返回的type是DISP_OUTPUT_TYPE_NONE，表示当前输出显示通道为关闭状态
+```
+
+
+(Layer Interface)=
+### Layer Interface
+
+
+(DISP_LAYER_SET_CONFIG)=
+#### DISP_LAYER_SET_CONFIG
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_CMD_SET_LAYER_CONFIG                                    |
+| arg  | arg[0]为显示通道0/1；arg[1]为图层配置参数指针；arg[2]为需要配置的图层数目 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于设置多个图层信息。
+
+- 示例
+
+```c
+struct
+{
+	disp_layer_info info,
+ bool enable;
+	unsigned int channel,
+	unsigned int layer_id,
+} disp_layer_config;
+
+//设置图层参数，disphd为显示驱动句柄
+unsigned int arg[3];
+disp_layer_config config;
+unsigned int width = 1280;
+unsigned int height = 800;
+unsigned int ret = 0;
+
+memset(&info, 0, sizeof(disp_layer_info));
+config.channel = 0; //channel 0
+config.layer_id = 0;//layer 0 at channel 0
+config.info.enable = 1;
+config.info.mode = LAYER_MODE_BUFFER;
+config.info.fb.addr[0]       = (__u32)mem_in; //FB地址
+config.info.fb.size.width    = width;
+config.info.fb.format        = DISP_FORMAT_ARGB_8888; //DISP_FORMAT_YUV420_P
+config.info.fb.crop.x     = 0;
+config.info.fb.crop.y     = 0;
+config.info.fb.crop.width = ((unsigned long)width) << 32;//定点小数。 高32bit为整数，低32bit为小数
+config.info.fb.crop.height= ((uunsigned long)height)<<32;//定点小数。 高32bit为整数，低32bit为小数
+config.info.fb.flags = DISP_BF_NORMAL;
+config.info.fb.scan  = DISP_SCAN_PROGRESSIVE;
+config.info.alpha_mode       = 1; //global alpha
+config.info.alpha_value      = 0xff;
+config.info.screen_win.x     = 0;
+config.info.screen_win.y     = 0;
+config.info.screen_win.width = width;
+config.info.screen_win.height= height;
+config.info.id               = 0;
+
+arg[0] = 0;//screen 0
+arg[1] = (unsigned int)&config;
+arg[2 = 1; //one layer
+ret = ioctl(disphd, DISP_CMD_LAYER_SET_CONFIG, (void*)arg);
+```
+
+
+(DISP_LAYER_GET_CONFIG)=
+#### DISP_LAYER_GET_CONFIG
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_LAYER_GET_CONFIG                                        |
+| arg  | arg[0]为显示通道0/1；arg[1]为图层配置参数指针；arg[2]为需要获取配置的图层数目 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于获取图层参数。
+
+- 示例
+
+```c
+//获取图层参数，disphd为显示驱动句柄
+unsigned int arg[3];
+disp_layer_info info;
+
+memset(&info, 0, sizeof(disp_layer_info));
+config.channel = 0; //channel 0
+config.layer_id = 0;//layer 0 at channel 0
+
+arg[0] = 0;//显示通道0
+arg[1] = 0;//图层0
+arg[2 = (unsigned int)&info;
+ret = ioctl(disphd, DISP_LAYER_GET_CONFIG, (void*)arg);
+```
+
+
+(DISP_LAYER_SET_CONFIG2)=
+#### DISP_LAYER_SET_CONFIG2
+
+- 原型
+
+```c
+	int ioctl(int handle, unsigned int cmd,unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_SET_LAYER_CONFIG2                                    |
+| arg  | arg[0]为显示通道0/1；arg[1]为图层配置参数指针；arg[2]为需要配置的图层数目 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于设置多个图层信息，注意该接口只接受disp_layer_config2的信息。
+
+- 示例
+
+```c
+struct
+{
+	disp_layer_info info,
+	bool enable;
+	unsigned int channel,
+	unsigned int layer_id,
+}disp_layer_config2;
+//设置图层参数，dispfd 为显示驱动句柄
+unsigned long arg[3];
+struct disp_layer_config2 config;
+unsigned int width = 1280;
+unsigned int height = 800;
+unsigned int ret = 0;
+memset(&config, 0, sizeof(struct disp_layer_config2));
+config.channnel = 0;//blending channel
+config.layer_id = 0;//layer index in the blending channel
+config.info.enable = 1;
+config.info.mode = LAYER_MODE_BUFFER;
+config.info.fb.addr[0] = (unsigned long long)mem_in; //FB 地址
+config.info.fb.size[0].width = width;
+config.info.fb.align[0] = 4;//bytes
+config.info.fb.format = DISP_FORMAT_ARGB_8888; //DISP_FORMAT_YUV420_P
+config.info.fb.crop.x = 0;
+config.info.fb.crop.y = 0;
+config.info.fb.crop.width = ((unsigned long)width) << 32;//定点小数。高32bit 为整数，低32bit 为小数
+config.info.fb.crop.height= ((uunsigned long)height)<<32;//定点小数。高32bit 为整数，低32bit 为小数
+config.info.fb.flags = DISP_BF_NORMAL;
+config.info.fb.scan = DISP_SCAN_PROGRESSIVE;
+config.info.fb.eotf = DISP_EOTF_SMPTE2084; //HDR
+config.info.fb.metadata_buf = (unsigned long long)mem_in2;
+config.info.alpha_mode = 2; //global pixel alpha
+config.info.alpha_value = 0xff;//global alpha value
+config.info.screen_win.x = 0;
+config.info.screen_win.y = 0;
+config.info.screen_win.width = width;
+config.info.screen_win.height= height;
+config.info.id = 0;
+arg[0] = 0;//screen 0
+arg[1] = (unsigned long)&config;
+arg[2 = 1; //one layer
+ret = ioctl(dispfd, DISP_LAYER_SET_CONFIG2, (void*)arg);
+```
+
+
+(DISP_LAYER_GET_CONFIG2)=
+#### DISP_LAYER_GET_CONFIG2
+
+- 原型
+
+```c
+	int ioctl(int handle, unsigned int cmd,unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_LAYER_GET_CONFIG2                                    |
+| arg  | arg[0]为显示通道0/1；arg[1]为图层配置参数指针；arg[2]为需要配置的图层数目 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于获取图层参数。
+
+- 示例
+
+```c
+	//设置图层参数，dispfd 为显示驱动句柄
+	unsigned long arg[3];
+	struct disp_layer_config2 config;
+	memset(&config, 0, sizeof(struct disp_layer_config2));
+	arg[0] = 0; //disp
+	arg[1] = (unsigned long)&config;
+	arg[2] = 1; //layer number
+	ret = ioctl(dispfd, DISP_GET_LAYER_CONFIG2, (void*)arg);
+```
+
+
+(Capture interface)=
+### Capture interface
+
+
+(DISP_CAPTURE_START)=
+#### DISP_CAPTURE_START
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄        |
+| cmd  | DISP_CAPTURE_START  |
+| arg  | arg[0]为显示通道0/1 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于开启截屏功能。
+
+- 示例
+
+```c
+	//启动截屏功能，dispfd 为显示驱动句柄
+	arg[0] = 0;//显示通道0
+	ioctl(dispfd, DISP_CAPTURE_START, (void*)arg);
+```
+
+
+(DISP_CAPTURE_COMMIT)=
+#### DISP_CAPTURE_COMMIT
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_CAPTURE_COMMIT                                          |
+| arg  | arg[0]为显示通道0/1；arg[1]为指向截屏的信息结构体，详见disp_capture_info |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于提交截屏的任务，提交一次，则会启动一次截屏操作。
+
+- 示例
+
+```c
+	//提交截屏功能，dispfd 为显示驱动句柄
+	unsigned long arg[3];
+	struct disp_capture_info info;
+	arg[0] = 0;
+	screen_width = ioctl(dispfd, DISP_GET_SCN_WIDTH, (void*)arg);
+	screen_height = ioctl(dispfd, DISP_GET_SCN_HEIGHT, (void*)arg);
+	info.window.x = 0;
+	info.window.y = 0;
+	info.window.width = screen_width;
+	info.window.y = screen_height;
+	info.out_frame.format = DISP_FORMAT_ARGB_8888;
+	info.out_frame.size[0].width = screen_width;
+	info.out_frame.size[0].height = screen_height;
+	info.out_frame.crop.x = 0;
+	info.out_frame.crop.y = 0;
+	info.out_frame.crop.width = screen_width;
+	info.out_frame.crop.height = screen_height;
+	info.out_frame.addr[0] = fb_address; //buffer address
+	arg[0] = 0;//显示通道0
+	arg[1] = (unsigned long)&info;
+	ioctl(dispfd, DISP_CAPTURE_COMMIT, (void*)arg);
+```
+
+
+(DISP_CAPTURE_STOP)=
+#### DISP_CAPTURE_STOP
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄        |
+| cmd  | DISP_CAPTURE_STOP   |
+| arg  | arg[0]为显示通道0/1 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于关闭截屏功能。
+
+- 示例
+
+```c
+	//停止截屏功能，dispfd 为显示驱动句柄
+	unsigned long arg[3];
+	arg[0] = 0;//显示通道0
+	ioctl(dispfd, DISP_CAPTURE_STOP, (void*)arg);
+```
+
+
+(DISP_CAPTURE_QUERY)=
+#### DISP_CAPTURE_QUERY
+
+- 原型
+
+```c
+	int ioctl(int handle, unsigned int cmd,unsigned int *arg);
+```
+
+- 参数
+
+命令DISP_CAPTURE_QUERY是查询功能。
+
+| 参数 | 说明                 |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄         |
+| cmd  | DISP_CAPTURE_QUERY  |
+| arg  | arg[0]为显示通道0/1  |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数查询刚结束的图像帧是否截屏成功。
+
+- 示例
+
+```c
+	//查询截屏是否成功，dispfd 为显示驱动句柄
+	unsigned long arg[3];
+	arg[0] = 0;//显示通道0
+	ioctl(dispfd, DISP_CAPTURE_QUERY, (void*)arg);
+```
+
+
+(LCD Interface)=
+### LCD Interface
+
+
+(DISP_LCD_SET_BRIGHTNESS)=
+#### DISP_LCD_SET_BRIGHTNESS
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                   |
+| ---- | ------------------------------------------------------ |
+| hdle | 显示驱动句柄                                           |
+| cmd  | DISP_LCD_SET_BRIGHTNESS                                |
+| arg  | arg[0]为显示通道0/1；arg[1]为背光亮度值，（0~255） |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于设置LCD亮度。
+
+- 示例
+
+```c
+//设置LCD的背光亮度，disphd为显示驱动句柄
+unsigned int arg[3];
+unsigned int bl = 197;
+
+arg[0] = 0;//显示通道0
+arg[1] = bl;
+ioctl(disphd, DISP_LCD_SET_BRIGHTNESS, (void*)arg);
+```
+
+
+(DISP_LCD_GET_BRIGHTNESS)=
+#### DISP_LCD_GET_BRIGHTNESS
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                    |
+| ---- | ----------------------- |
+| hdle | 显示驱动句柄            |
+| cmd  | DISP_LCD_GET_BRIGHTNESS |
+| arg  | arg[0]为显示通道0/1     |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于获取LCD亮度。
+
+- 示例
+```c
+//获取LCD的背光亮度，disphd为显示驱动句柄
+unsigned int arg[3];
+unsigned int bl;
+
+arg[0] = 0;//显示通道0
+bl = ioctl(disphd, DISP_LCD_GET_BRIGHTNESS, (void*)arg);
+```
+
+
+(DISP_LCD_SET_GAMMA_TABLE)=
+#### DISP_LCD_SET_GAMMA_TABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                    |
+| ---- | ----------------------- |
+| hdle | 显示驱动句柄            |
+| cmd  | DISP_LCD_SET_GAMMA_TABLE |
+| arg  | arg[0]为显示通道0/1     |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于获取LCD亮度。
+
+- 示例
+```c
+    //设置lcd 的gamma table，dispfd 为显示驱动句柄
+    unsigned long arg[3];
+    unsigned int gamma_tbl[1024];
+    unsigned int size = 1024;
+    /* init gamma table */
+    /* gamma_tbl[nn] = xx; */
+    arg[0] = 0;//显示通道0
+    arg[1] = gamma_tbl;
+    arg[2] = size;
+    if (ioctl(dispfd, DISP_LCD_SET_GAMMA_TABLE, (void*)arg))
+        printf(“set gamma table fail!\n”);
+    else
+        printf(“set gamma table success\n”);
+
+```
+
+
+(DISP_LCD_GAMMA_CORRECTION_ENABLE)=
+#### DISP_LCD_GAMMA_CORRECTION_ENABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                    |
+| ---- | ----------------------- |
+| hdle | 显示驱动句柄            |
+| cmd  | DISP_LCD_GAMMA_CORRECTION_ENABLE |
+| arg  | arg[0]为显示通道0/1     |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于获取LCD亮度。
+
+- 示例
+```c
+    //使能lcd 的gamma 校正功能，dispfd 为显示驱动句柄
+    unsigned long arg[3];
+    arg[0] = 0;//显示通道0
+    if (ioctl(dispfd, DISP_LCD_GAMMA_CORRECTION_ENABLE, (void*)arg))
+        printf(“enable gamma correction fail!\n”);
+    else
+        printf(“enable gamma correction success\n”);
+```
+
+
+(DISP_LCD_GAMMA_CORRECTION_DISABLE)=
+#### DISP_LCD_GAMMA_CORRECTION_DISABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                              |
+| ---- | --------------------------------- |
+| hdle | 显示驱动句柄                      |
+| cmd  | DISP_LCD_GAMMA_CORRECTION_DISABLE |
+| arg  | arg[0]为显示通道0/1               |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于关闭lcd的gamma校正功能。
+
+- 示例
+```c
+    //关闭lcd 的gamma 校正功能，dispfd 为显示驱动句柄
+    unsigned long arg[3];
+    arg[0] = 0;//显示通道0
+    if (ioctl(dispfd, DISP_LCD_GAMMA_CORRECTION_DISABLE, (void*)arg))
+        printf(“disable gamma correction fail!\n”);
+    else
+        printf(“disable gamma correction success\n”);
+```
+
+
+
+(Enhance interface)=
+### Enhance interface
+
+
+(DISP_ENHANCE_ENABLE)=
+#### DISP_ENHANCE_ENABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄        |
+| cmd  | DISP_ENHANCE_ENABLE |
+| arg  | arg[0]为显示通道0/1 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于使能图像后处理功能。
+
+- 示例
+
+```c
+//开启图像后处理功能，disphd为显示驱动句柄
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+ioctl(disphd, DISP_ENHANCE_ENABLE, (void*)arg);
+```
+
+
+(DISP_ENHANCE_DISABLE)=
+#### DISP_ENHANCE_DISABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                 |
+| ---- | -------------------- |
+| hdle | 显示驱动句柄         |
+| cmd  | DISP_ENHANCE_DISABLE |
+| arg  | arg[0]为显示通道0/1  |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于关闭图像后处理功能。
+
+- 示例
+
+```c
+//关闭图像后处理功能，disphd为显示驱动句柄
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+ioctl(disphd, DISP_ENHANCE_DISABLE, (void*)arg);
+```
+
+
+(DISP_ENHANCE_DEMO_ENABLE)=
+#### DISP_ENHANCE_DEMO_ENABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                     |
+| ---- | ------------------------ |
+| hdle | 显示驱动句柄             |
+| cmd  | DISP_ENHANCE_DEMO_ENABLE |
+| arg  | arg[0]为显示通道0/1      |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于开启图像后处理演示模式，开启后，在屏幕会出现左边进行后处理，右边未处理的图像画面，方便对比效果。演示模式需要在后处理功能开启之后才有效。
+
+- 示例
+
+```c
+//开启图像后处理演示模式，disphd为显示驱动句柄
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+ioctl(disphd, DISP_ENHANCE_DEMO_ENABLE, (void*)arg);
+```
+
+
+(DISP_ENHANCE_DEMO_DISABLE)=
+#### DISP_ENHANCE_DEMO_DISABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                      |
+| ---- | ------------------------- |
+| hdle | 显示驱动句柄              |
+| cmd  | DISP_ENHANCE_DEMO_DISABLE |
+| arg  | arg[0]为显示通道0/1       |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于关闭图像后处理演示模式。
+
+- 示例
+
+```c
+//开启图像后处理演示模式，disphd为显示驱动句柄
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+ioctl(disphd, DISP_ENHANCE_DEMO_ENABLE, (void*)arg);
+```
+
+
+(Smart backlight)=
+### Smart backlight
+
+
+(DISP_SMBL_ENABLE)=
+#### DISP_SMBL_ENABLE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄        |
+| cmd  | DISP_SMBL_ENABLE    |
+| arg  | arg[0]为显示通道0/1 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于使能智能背光功能。
+
+- 示例
+
+```c
+//开启智能背光功能，disphd为显示驱动句柄
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+ioctl(disphd, DISP_SMBL_ENABLE, (void*)arg);
+```
+
+
+(DISP_SMBL_DISABLE)=
+#### DISP_SMBL_DISABLE
+
+- 原型
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                |
+| ---- | ------------------- |
+| hdle | 显示驱动句柄        |
+| cmd  | DISP_SMBL_DISABLE   |
+| arg  | arg[0]为显示通道0/1 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于关闭智能背光功能。
+
+- 示例
+
+```c
+//关闭智能背光功能，disphd为显示驱动句柄
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+ioctl(disphd, DISP_SMBL_DISABLE, (void*)arg);
+```
+
+
+(DISP_SMBL_SET_WINDOW)=
+#### DISP_SMBL_SET_WINDOW
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                        |
+| ---- | ----------------------------------------------------------- |
+| hdle | 显示驱动句柄                                                |
+| cmd  | DISP_SMBL_SET_WINDOW                                        |
+| arg  | arg[0]为显示通道0/1；arg[1]为指向struct disp_rect的指针 |
+
+- 返回值
+
+如果成功，则返回DIS_SUCCESS；如果失败，则返回失败号。
+
+- 描述
+
+该函数用于设置智能背光开启效果的窗口，智能背光在设置的窗口中有效。
+
+- 示例
+
+```c
+//设置智能背光窗口，disphd为显示驱动句柄
+unsigned int arg[3];
+unsigned int screen_width, screen_height;
+struct disp_rect window;
+　　
+screen_width = ioctl(disphd, DISP_GET_SCN_WIDTH,  (void*)arg);
+screen_height = ioctl(disphd, DISP_GET_SCN_HEIGHT,  (void*)arg);
+window.x = 0;
+window.y = 0;
+window.width = screen_width / 2;
+widnow.height = screen_height;
+arg[0] = 0;//显示通道0
+arg[1] = (unsigned long)&window;
+ioctl(disphd, DISP_SMBL_SET_WINDOW, (void*)arg);
+```
+
+
+(Hdmi interface)=
+### Hdmi interface
+
+
+(DISP_HDMI_SUPPORT_MODE)=
+#### DISP_HDMI_SUPPORT_MODE
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| hdle | 显示驱动句柄                                                 |
+| cmd  | DISP_HDMI_SUPPORT_MODE                                       |
+| arg  | arg[0]为显示通道0/1；arg[1]为需要查询的模式，详见disp_tv_mode |
+
+- 返回值
+
+如果支持，则返回1；如果失败，则返回0。
+
+- 描述
+
+该函数用于查询指定的HDMI 模式是否支持。
+
+- 示例
+
+```c
+//查询指定的HDMI模式是否支持
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+arg[1] = (unsigned long)DISP_TV_MOD_1080P_60HZ;
+ioctl(disphd, DISP_HDMI_SUPPORT_MODE, (void*)arg);
+```
+
+
+(DISP_HDMI_GET_HPD_STATUS)=
+#### DISP_HDMI_GET_HPD_STATUS
+
+- 原型
+
+```c
+int ioctl(int handle, unsigned int cmd, unsigned int *arg);
+```
+
+- 参数
+
+| 参数 | 说明                     |
+| ---- | ------------------------ |
+| hdle | 显示驱动句柄             |
+| cmd  | DISP_HDMI_GET_HPD_STATUS |
+| arg  | arg[0]为显示通道0/1      |
+
+- 返回值
+
+如果HDMI插入，则返回1；如果未插入，则返回0。
+
+- 描述
+
+该函数用于指定HDMI是否处于插入状态。
+
+- 示例
+
+```c
+//查询HDMI是否处于插入状态
+unsigned int arg[3];
+
+arg[0] = 0;//显示通道0
+if (ioctl(disphd, DISP_HDMI_GET_HPD_STATUS, (void*)arg) == 1)
+	printf("hdmi plug in\n");
+else
+	printf("hdmi plug out\n");
+```
+
+
+(sysfs接口描述)=
+## sysfs接口描述
+
+以下两个函数在下面接口的demo 中会使用到。
+
+```c
+	const int MAX_LENGTH = 128;
+	const int MAX_DATA = 128;
+	static ssize_t read_data(const char *sysfs_path, char *data)
+	{
+		ssize_t err = 0;
+		FILE *fp = NULL;
+		fp = fopen(sysfs_path, "r");
+		if (fp) {
+			err = fread(data, sizeof(char), MAX_DATA ,fp);
+			fclose(fp);
+		}
+		return err;
+	}
+	
+	static ssize_t write_data(const char *sysfs_path, const char *data, size_t len)
+	{
+		ssize_t err = 0;
+		int fd = -1;
+		fd = open(sysfs_path, O_WRONLY);
+		if (fp) {
+			errno = 0;
+			err = write(fd, data, len);
+			if (err < 0) {
+				err = -errno;
+			}
+			close(fd);
+		} else {
+			ALOGE("%s: Failed to open file: %s error: %s", __FUNCTION__, sysfs_path, strerror(errno));
+			err = -errno;
+		}
+		return err;
+	}
+```
+
+
+
+(enhance)=
+### enhance
+
+(enhance_mode)=
+#### enhance_mode
+
+- 系统节点
+
+```c
+	/sys/class/disp/disp/attr/disp
+	/sys/class/disp/disp/attr/enhance_mode
+```
+
+- 参数
+
+| 参数 | 说明                                                          |
+| ---- | ------------------------------------------------------------ |
+| disp display channel | 比如0: disp0, 1：disp1                       |
+| enhance_mode  | 0：standard, 1: enhance, 2: soft, 3: enahnce + demo |
+
+- 返回值
+
+no。
+
+- 描述
+
+该接口用于设置色彩增强的模式。
+
+- 示例
+
+```c
+	//设置disp0 的色彩增强的模式为增强模式
+	echo 0 > /sys/class/disp/disp/attr/disp;
+	echo 1 > /sys/class/disp/disp/attr/enhance_mode;
+	//设置disp1 的色彩增强的模式为柔和模式
+	echo 1 > /sys/class/disp/disp/attr/disp;
+	echo 2 > /sys/class/disp/disp/attr/enhance_mode;
+	//设置disp0 的色彩增强的模式为增加模式，并且开启演示模式
+	echo 0 > /sys/class/disp/disp/attr/disp;
+	echo 3 > /sys/class/disp/disp/attr/enhance_mode;
+```
+
+c/c++代码：
+
+```c
+	char sysfs_path[MAX_LENGTH];
+	char sysfs_data[MAX_DATA];
+	unisgned int disp = 0
+	unsigned int enhance_mode = 1;
+	snprintf(sysfs_path,sizeof(sysfs_full_path),"sys/class/disp/disp/attr/disp");
+	snprintf(sysfs_data, sizeof(sysfs_data),"%d",disp);
+	write_data(sysfs_path, sys_data, strlen(sysfs_data));
+	snprintf(sysfs_path,sizeof(sysfs_full_path),
+	"/sys/class/disp/disp/attr/enhance_mode");
+	snprintf(sysfs_data, sizeof(sysfs_data), "%d",enhance_mode);
+	write_data(sysfs_path, sys_data, strlen(sysfs_data));
+```
+
+
+(enhance_bright/contrast/saturation/edge/detail/denoise)=
+#### enhance_bright/contrast/saturation/edge/detail/denoise
+
+- 系统节点
+
+```c
+	/sys/class/disp/disp/attr/disp
+	/sys/class/disp/disp/attr/enhance_bright /* 亮度*/
+	/sys/class/disp/disp/attr/enhance_contrast /* 对比度*/
+	/sys/class/disp/disp/attr/enhance_saturation /* 饱和*/
+	/sys/class/disp/disp/attr/enhance_edge /* 边缘锐度*/
+	/sys/class/disp/disp/attr/enhance_detail /* 细节增强*/
+	/sys/class/disp/disp/attr/enhance_denoise /* 降噪*/
+```
+
+- 参数
+
+```c
+	disp display channel，比如0: disp0, 1：disp1。
+	enhance_xxx： 范围：0~100，数据越大，调节幅度越大。
+```
+
+- 返回值
+
+no。
+
+- 描述
+
+该接口用于设置图像的亮度/对比度/饱和度/边缘锐度/细节增强/降噪的调节幅度。
+
+- 示例
+
+```c
+	//设置disp0 的图像亮度为80
+	echo 0 > /sys/class/disp/disp/attr/disp;
+	echo 80 > /sys/class/disp/disp/attr/enhance_bright;
+	//设置disp1 的饱和度为50
+	echo 1 > /sys/class/disp/disp/attr/disp;
+	echo 50 > /sys/class/disp/disp/attr/enhance_saturation;
+```
+
+c/c++代码：
+
+```c
+	char sysfs_path[MAX_LENGTH];
+	char sysfs_data[MAX_DATA];
+	unisgned int disp = 0
+	unsigned int enhance_bright = 80;
+	snprintf(sysfs_path,sizeof(sysfs_full_path),"sys/class/disp/disp/attr/disp");
+	snprintf(sysfs_data, sizeof(sysfs_data),"%d",disp);
+	write_data(sysfs_path, sys_data, strlen(sysfs_data));
+	snprintf(sysfs_path,sizeof(sysfs_full_path),
+	"/sys/class/disp/disp/attr/enhance_bright");
+	snprintf(sysfs_data, sizeof(sysfs_data), "%d",enhance_bright);
+	write_data(sysfs_path, sys_data, strlen(sysfs_data));
+```
+
+
+(hdmi edid)=
+### hdmi edid
+
+
+(edid)=
+#### edid
+
+- 系统节点
+
+```c
+/sys/class/hdmi/hdmi/attr/edid
+```
+
+- 参数
+
+no。
+
+- 返回值
+
+Edid data(1024 bytes)。
+
+- 描述
+
+该接口用于读取EDID的裸数据。
+
+- 示例
+
+```c
+// 读取edid数据
+cat  /sys/class/hdmi/hdmi/attr/edid
+```
+
+c/c++代码：
+
+```c
+##define EDID_MAX_LENGTH 1024
+char sysfs_path[MAX_LENGTH];
+char sysfs_data[EDID_MAX_LENGTH];
+ssize_t edid_length;
+
+snprintf(sysfs_path,sizeof(sysfs_full_path),"/sys/class/hdmi/hdmi/attr/edid");
+edid_length = read_data(sysfs_path, sys_data);
+```
+
+
+(hpd)=
+#### hpd
+
+- 系统节点
+
+```c
+/sys/class/switch/hdmi/state
+```
+
+- 参数
+
+no。
+
+- 返回值
+
+Hdmi hotplut state, 0: unplug;  1: plug in。
+
+- 描述
+
+该接口用于读取HDMI的热插拔状态。
+
+- 示例
+
+```c
+// 读取HDMI热插拔状态
+cat  /sys/class/switch/hdmi/state
+```
+
+c/c++代码：
+
+```c
+char sysfs_path[MAX_LENGTH];
+char sysfs_data[MAX_DATA];
+int hpd;
+
+snprintf(sysfs_path,sizeof(sysfs_full_path),"/sys/class/hdmi/hdmi/attr/edid");
+read_data(sysfs_path, sys_data);
+hpd = atoi(sys_data);
+If (hpd)
+	printf("hdmi plug in\n");
+else
+	printf("hdmi unplug \n");
+```
+
+
+(hdcp_enable)=
+#### hdcp_enable
+
+- 系统节点
+
+```c
+/sys/class/hdmi/hdmi/attr/hdcp_enable
+```
+
+- 参数
+
+enable: 0: disable hdmi hdcp function；1：enable hdmi hdcp function。
+
+- 返回值
+
+No returns。
+
+- 描述
+
+该接口用于使能、关闭hdmi hdcp功能。
+
+- 示例
+
+```c
+// 开启hdmi hdcp功能
+echo 1 >  /sys/class/hdmi/hdmi/attr/hdcp_enable
+
+// 关闭hdmi hdcp功能
+echo 0 >  /sys/class/hdmi/hdmi/attr/hdcp_enable
+```
+
+c/c++代码：
+
+```c
+char sysfs_path[MAX_LENGTH];
+char sysfs_data[MAX_DATA];
+
+snprintf(sysfs_path,sizeof(sysfs_full_path),"/sys/class/hdmi/hdmi/attr/hdcp_enable");
+snprintf(sysfs_data, sizeof(sysfs_data),"%d",1);
+write_data(sysfs_path, sys_data, strlen(sysfs_data));
+```
+
+
+(Data Structure)=
+## Data Structure
+
+
+(disp_fb_info)=
+### disp_fb_info
+
+- 原型
+
+```c
+typedef struct
+{
+	unsigned long long   addr[3];          /* address of frame buffer,
+									       single addr for interleaved fomart,
+				                           double addr for semi-planar fomart
+			                        	   triple addr for planar format */
+	disp_rectsz           size[3];       //size for 3 component,unit: pixels
+	unsigned int          align[3];      //align for 3 comonent,unit: bytes(align=2^n,i.e.1/2/4/8/16/32.. 
+	disp_pixel_format     format;
+	disp_color_space      color_space;      //color space
+	unsigned int          trd_right_addr[3];/* right address of 3d fb,
+				                            used when in frame packing 3d mode */
+	bool                  pre_multiply;     //true: pre-multiply fb
+	disp_rect64           crop;             //crop rectangle boundaries
+	disp_buffer_flags     flags;            //indicate stereo or non-stereo buffer
+	disp_scan_flags       scan;             //scan type & scan order
+}disp_fb_info;
+```
+
+- 成员
+
+---------------------------------------------------------------------------------------------
+变量              说明
+---------         ---------------------------------------------------------------------------
+addr              framebuffer的内容地址，对于interleaved类型，只有addr[0]有效；planar类型，三个都有；UV combined的类型addr[0]，addr[1]有效
+
+size              size of framebuffer,单位为pixel
+
+align             对齐位宽，为2的指数
+
+format            pixel format,详见disp_pixel_format
+
+color_space       color space mode,详见disp_cs_mode
+
+b_trd_src         1:3D source; 0：2D source
+
+trd_mode          source 3D mode, 详见disp_3d_src_mode
+
+trd_right_addr    used when in frame packing 3d mode
+
+crop              用于显示的buffer裁减区
+
+flags             标识2D或3D的buffer
+
+scan              标识描述类型，progress, interleaved
+---------------------------------------------------------------------------------------------
+
+- 描述
+
+disp_fb_info用于描述一个display frambuffer的属性信息。
+
+
+(disp_fb_info2)=
+### disp_fb_info2
+
+- 原型
+
+```c
+struct disp_fb_info2 {
+    unsigned long long addr[3];
+    struct disp_rectsz size[3];
+    unsigned int align[3];
+    enum disp_pixel_format format;
+    enum disp_color_space color_space;
+    unsigned int trd_right_addr[3];
+    bool pre_multiply;
+    struct disp_rect64 crop;
+    enum disp_buffer_flags flags;
+    enum disp_scan_flags scan;
+    enum disp_eotf eotf;
+    unsigned long long metadata_buf;
+    unsigned int metadata_size;
+    unsigned int metadata_flag;
+};
+```
+
+- 成员
+
+---------------------------------------------------------------------------------------------
+变量              说明
+---------         ---------------------------------------------------------------------------
+addr              framebuffer的内容地址，对于interleaved类型，只有addr[0]有效；planar类型，三个都有；UV combined的类型addr[0]，addr[1]有效
+
+size              size of framebuffer,单位为pixel
+
+align             对齐位宽，为2的指数
+
+format            pixel format,详见disp_pixel_format
+
+color_space       color space mode,详见disp_cs_mode
+
+trd_right_addr    used when in frame packing 3d mode
+
+pre_multiply      像素使用预乘alpha
+
+crop              用于显示的buffer裁减区
+
+flags             标识2D或3D的buffer
+
+scan              标识描述类型，progress, interleaved
+
+eotf              图像的光电转换特性
+---------------------------------------------------------------------------------------------
+
+- 描述
+
+disp_fb_info2用于描述一个display frambuffer的属性信息。
+
+
+(disp_layer_info)=
+### disp_layer_info
+
+- 原型
+
+```c
+typedef struct
+{
+	disp_layer_mode        mode;
+	unsigned char          zorder; /*specifies the front-to-back ordering of the layers on the screen,
+                                   the top layer having the highest Z value
+                                   can't set zorder, but can get */
+	unsigned char          alpha_mode;  //0: pixel alpha;  1: global alpha;  2: global pixel alpha
+	unsigned char          alpha_value; //global alpha value
+	disp_rect              screen_win;  //display window on the screen
+	bool                   b_trd_out;   //3d display
+	disp_3d_out_mode       out_trd_mode;//3d display mode
+	union {
+		unsigned int       color;       //valid when LAYER_MODE_COLOR
+		disp_fb_info       fb;          //framebuffer, valid when LAYER_MODE_BUFFER
+	};
+
+	unsigned int              id;  /* frame id, can get the id of frame display currently by DISP_LAYER_GET_FRAME_ID */
+}disp_layer_info;
+```
+
+- 成员
+
+---------------------------------------------------------------------------------------------
+变量              说明
+---------         ---------------------------------------------------------------------------
+mode              图层的模式，详见disp_layer_mode
+
+zorder            layer zorder,优先级高的图层可能会覆盖优先级低的图层
+
+alpha_mode        0:pixel alpha, 1:global alpha, 2:global pixel alpha
+
+alpha_value       layer global alpha value，valid while alpha_mode(1/2)
+
+screenn_win       screen window，图层在屏幕上显示的矩形窗口
+
+fb                framebuffer 的属性，详见disp_fb_info,valid when BUFFER_MODE
+
+color             display color, valid when COLOR_MODE
+
+b_trd_out         if output in 3d mode,used for scaler layer
+
+out_trd_mode      output 3d mode,详见disp_3d_out_mode
+
+id                frame id, 设置给驱动的图像帧号，可以通过DISP_LAYER_GET_FRAME_ID获取当前显示的帧号，以做一下特定的处理，比如释放掉已经显示完成的图像帧buffer。
+---------------------------------------------------------------------------------------------
+
+- 描述
+
+disp_layer_info用于描述一个图层的属性信息。
+
+
+(disp_layer_info2)=
+### disp_layer_info2
+
+- 原型
+
+```c
+struct disp_layer_info2 {
+    enum disp_layer_mode mode;
+    unsigned char zorder;
+    unsigned char alpha_mode;
+    unsigned char alpha_value;
+    struct disp_rect screen_win;
+    bool b_trd_out;
+    enum disp_3d_out_mode out_trd_mode;
+    union {
+        unsigned int color;
+        struct disp_fb_info2 fb;
+    };
+    unsigned int id;
+    struct disp_atw_info atw;
+};
+```
+
+- 成员
+
+---------------------------------------------------------------------------------------------
+变量              说明
+---------         ---------------------------------------------------------------------------
+mode              图层的模式，详见disp_layer_mode
+
+zorder            layer zorder,优先级高的图层可能会覆盖优先级低的图层
+
+alpha_mode        0:pixel alpha, 1:global alpha, 2:global pixel alpha
+
+alpha_value       layer global alpha value，valid while alpha_mode(1/2)
+
+screenn_win       screen window，图层在屏幕上显示的矩形窗口
+
+fb                framebuffer 的属性，详见disp_fb_info,valid when BUFFER_MODE
+
+color             display color, valid when COLOR_MODE
+
+b_trd_out         if output in 3d mode,used for scaler layer
+
+out_trd_mode      output 3d mode,详见disp_3d_out_mode
+
+id                frame id, 设置给驱动的图像帧号，可以通过DISP_LAYER_GET_FRAME_ID获取当前显示的帧号，以做一下特定的处理，比如释放掉已经显示完成的图像帧buffer。
+
+atw               用于描述图层的asynchronous time wrap(异步时移)信息,详见disp_atw_info
+---------------------------------------------------------------------------------------------
+
+- 描述
+
+disp_layer_info2用于描述一个图层的属性信息。
+
+
+
+(disp_layer_config)=
+### disp_layer_config
+
+- 原型
+
+```c
+typedef struct
+{
+	disp_layer_info info;
+	bool enable;
+	unsigned int channel;
+	unsigned int layer_id;
+}disp_layer_config;
+```
+
+- 成员
+
+------------------------------------------------------------------------------------------
+变量          说明
+---------     ------------------------------------------------------------------------------
+info          图像的信息属性
+
+enable        使能标志
+
+channel       图层所在的通道id（0/1/2/3）
+
+layer_id      图层的id，此id是在通道内的图层id。即(channel,layer_id)=(0,0)表示通道0中的图层0之意
+------------------------------------------------------------------------------------------
+
+
+(disp_layer_config2)=
+### disp_layer_config2
+
+- 原型
+
+```c
+    struct disp_layer_config2 {
+        struct disp_layer_info2 info;
+        bool enable;
+        unsigned int channel;
+        unsigned int layer_id;
+    };
+```
+
+- 成员
+
+------------------------------------------------------------------------------------------
+变量          说明
+---------     ------------------------------------------------------------------------------
+info          图像的信息属性
+
+enable        使能标志
+
+channel       图层所在的通道id（0/1/2/3）
+
+layer_id      图层的id，此id是在通道内的图层id。即(channel,layer_id)=(0,0)表示通道0中的图层0之意
+------------------------------------------------------------------------------------------
+
+
+- 描述
+
+disp_layer_config2用于描述一个图层配置的属性信息，与disp_layer_config 的差别在于支持的功能更多，支持ATW/FBD/HDR 功能。该结构体只能使用DISP_LAYER_SET_CONFIG2命令接口。
+
+
+(disp_color_info)=
+### disp_color_info
+
+- 原型
+
+```c
+typedef struct 
+{
+	u8  alpha;
+	u8 	red;
+	u8 	green; 
+	u8	blue; 
+}disp_color_info;
+```
+
+- 成员
+
+| 变量  | 说明         |
+| ----- | ------------ |
+| alpha | 颜色的透明度 |
+| red   | 红           |
+| green | 绿           |
+| blue  | 蓝           |
+
+- 描述
+
+disp_color_info用于描述一个颜色的信息。
+
+
+(disp_rect)=
+### disp_rect
+
+- 原型
+
+```c
+typedef struct
+{
+		s32	 x; 
+		s32 	y; 
+		u32 	width; 
+		u32 	height;
+}disp_rect;
+```
+
+- 成员
+
+| 变量   | 参数    |
+| ------ | ------- |
+| ｘ     | 起点x值 |
+| y      | 起点y值 |
+| width  | 宽      |
+| height | 高      |
+
+- 描述
+
+disp_rect用于描述一个矩形窗口的信息。
+
+
+(disp_rect64)=
+### disp_rect64
+
+- 原型
+
+```c
+typedef struct
+{
+	long long x;
+	long long y;
+	long long width;
+	long long height;
+}disp_rect64;
+```
+
+- 成员
+
+| 变量   | 说明                                            |
+| ------ | ----------------------------------------------- |
+| x      | 起点x值, 定点小数，高32bit为整数，低32bit为小数 |
+| y      | 起点y值, 定点小数，高32bit为整数，低32bit为小数 |
+| width  | 宽, 定点小数，高32bit为整数，低32bit为小数      |
+| height | 高, 定点小数，高32bit为整数，低32bit为小数      |
+
+- 描述
+
+disp_rect64用于描述一个矩形窗口的信息。
+
+
+(disp_position)=
+### disp_position
+
+- 原型
+
+```c
+typedef struct 
+{
+		s32 	x; 
+		s32 	y;
+}disp_posistion;
+```
+
+- 成员
+
+| 变量 | 说明 |
+| ---- | ---- |
+| x    | x    |
+| y    | y    |
+
+- 描述
+
+disp_position用于描述一个坐标的信息。
+
+
+(disp_rectsz)=
+### disp_rectsz
+
+- 原型
+
+```c
+typedef struct 
+{
+	u32 width;
+	u32 height;
+}disp_rectsz;
+```
+
+- 成员
+
+| 变量   | 说明 |
+| ------ | ---- |
+| width  | 宽   |
+| height | 高   |
+
+- 描述
+
+disp_rectsz用于描述一个矩形尺寸的信息。
+
+
+(disp_atw_info)=
+### disp_atw_info
+
+- 原型
+
+```c
+enum disp_atw_mode {
+    NORMAL_MODE,
+    LEFT_RIGHT_MODE,
+    UP_DOWN_MODE,
+};
+
+```
+
+- 成员
+
+-----------------------------------------------------------------------------------------
+变量                                  说明
+---------------------------           ---------------------------------------------------
+used                                  是否开启。
+
+mode                                  ATW 的模式，左右或上下模式。
+
+b_row                                 宏块的行数。
+
+b_col                                 宏块的列数。
+
+cof_addr                              ATW 系数buffer 的地址。
+----------------------------------------------------------------------------
+
+
+- 描述
+
+用于描述图层的asynchronous time wrap(异步时移)信息。
+
+
+(disp_pixel_format)=
+### disp_pixel_format
+
+- 原型
+
+```c
+    typedef enum
+    {
+        DISP_FORMAT_ARGB_8888 = 0x00,//MSB A-R-G-B LSB
+        DISP_FORMAT_ABGR_8888 = 0x01,
+        DISP_FORMAT_RGBA_8888 = 0x02,
+        DISP_FORMAT_BGRA_8888 = 0x03,
+        DISP_FORMAT_XRGB_8888 = 0x04,
+        DISP_FORMAT_XBGR_8888 = 0x05,
+        DISP_FORMAT_RGBX_8888 = 0x06,
+        DISP_FORMAT_BGRX_8888 = 0x07,
+        DISP_FORMAT_RGB_888 = 0x08,
+        DISP_FORMAT_BGR_888 = 0x09,
+        DISP_FORMAT_RGB_565 = 0x0a,
+        DISP_FORMAT_BGR_565 = 0x0b,
+        DISP_FORMAT_ARGB_4444 = 0x0c,
+        DISP_FORMAT_ABGR_4444 = 0x0d,
+        DISP_FORMAT_RGBA_4444 = 0x0e,
+        DISP_FORMAT_BGRA_4444 = 0x0f,
+        DISP_FORMAT_ARGB_1555 = 0x10,
+        DISP_FORMAT_ABGR_1555 = 0x11,
+        DISP_FORMAT_RGBA_5551 = 0x12,
+        DISP_FORMAT_BGRA_5551 = 0x13,
+
+        /\* SP: semi-planar, P:planar, I:interleaved
+        \* UVUV: U in the LSBs; VUVU: V in the LSBs \*/
+        DISP_FORMAT_YUV444_I_AYUV = 0x40,//MSB A-Y-U-V LSB
+        DISP_FORMAT_YUV444_I_VUYA = 0x41,//MSB V-U-Y-A LSB
+        DISP_FORMAT_YUV422_I_YVYU = 0x42,//MSB Y-V-Y-U LSB
+        DISP_FORMAT_YUV422_I_YUYV = 0x43,//MSB Y-U-Y-V LSB
+        DISP_FORMAT_YUV422_I_UYVY = 0x44,//MSB U-Y-V-Y LSB
+        DISP_FORMAT_YUV422_I_VYUY = 0x45,//MSB V-Y-U-Y LSB
+        DISP_FORMAT_YUV444_P = 0x46,//MSB P3-2-1-0 LSB, YYYY UUUU VVVV
+        DISP_FORMAT_YUV422_P = 0x47,//MSB P3-2-1-0 LSB, YYYY UU VV
+        DISP_FORMAT_YUV420_P = 0x48,//MSB P3-2-1-0 LSB, YYYY U V
+        DISP_FORMAT_YUV411_P = 0x49,//MSB P3-2-1-0 LSB, YYYY U V
+        DISP_FORMAT_YUV422_SP_UVUV = 0x4a,//MSB V-U-V-U LSB
+        DISP_FORMAT_YUV422_SP_VUVU = 0x4b,//MSB U-V-U-V LSB
+        DISP_FORMAT_YUV420_SP_UVUV = 0x4c,
+        DISP_FORMAT_YUV420_SP_VUVU = 0x4d,
+        DISP_FORMAT_YUV411_SP_UVUV = 0x4e,
+        DISP_FORMAT_YUV411_SP_VUVU = 0x4f,
+        DISP_FORMAT_8BIT_GRAY = 0x50,
+        DISP_FORMAT_YUV444_I_AYUV_10BIT = 0x51,
+        DISP_FORMAT_YUV444_I_VUYA_10BIT = 0x52,
+        DISP_FORMAT_YUV422_I_YVYU_10BIT = 0x53,
+        DISP_FORMAT_YUV422_I_YUYV_10BIT = 0x54,
+        DISP_FORMAT_YUV422_I_UYVY_10BIT = 0x55,
+        DISP_FORMAT_YUV422_I_VYUY_10BIT = 0x56,
+        DISP_FORMAT_YUV444_P_10BIT = 0x57,
+        DISP_FORMAT_YUV422_P_10BIT = 0x58,
+        DISP_FORMAT_YUV420_P_10BIT = 0x59,
+        DISP_FORMAT_YUV411_P_10BIT = 0x5a,
+        DISP_FORMAT_YUV422_SP_UVUV_10BIT = 0x5b,
+        DISP_FORMAT_YUV422_SP_VUVU_10BIT = 0x5c,
+        DISP_FORMAT_YUV420_SP_UVUV_10BIT = 0x5d,
+        DISP_FORMAT_YUV420_SP_VUVU_10BIT = 0x5e,
+        DISP_FORMAT_YUV411_SP_UVUV_10BIT = 0x5f,
+        DISP_FORMAT_YUV411_SP_VUVU_10BIT = 0x60,
+    }disp_pixel_format;
+```
+
+- 成员
+
+---------------------------------------------------------------------------------
+变量                                  说明
+---------------------------           ---------------------------------------------------
+DISP_FORMAT_ARGB_8888                 32bpp, A在最高位，B在最低位
+
+DISP_FORMAT_YUV420_P                  planar yuv格式，分三块存放，需三个地址，P3在最高位
+
+DISP_FORMAT_YUV422_SP_UVUV            semi-planar yuv格式，分两块存放，需两个地址，U在低位
+
+DISP_FORMAT_YUV422_SP_VUVU            semi-planar yuv格式，分两块存放，需两个地址，V在低位
+---------------------------------------------------------------------------------
+
+- 描述
+
+disp_pixel_format用于描述像素格式。
+
+
+(disp_data_bits)=
+### disp_data_bits
+
+- 原型
+
+```c
+enum disp_data_bits {
+    DISP_DATA_8BITS = 0,
+    DISP_DATA_10BITS = 1,
+    DISP_DATA_12BITS = 2,
+    DISP_DATA_16BITS = 3,
+};
+```
+
+- 描述
+
+用于描述图像的数据宽度。
+
+
+(disp_eotf)=
+### disp_eotf
+
+- 原型
+
+```c
+enum disp_eotf {
+        DISP_EOTF_RESERVED = 0x000,
+        DISP_EOTF_BT709 = 0x001,
+        DISP_EOTF_UNDEF = 0x002,
+        DISP_EOTF_GAMMA22 = 0x004, /* SDR */
+        DISP_EOTF_GAMMA28 = 0x005,
+        DISP_EOTF_BT601 = 0x006,
+        DISP_EOTF_SMPTE240M = 0x007,
+        DISP_EOTF_LINEAR = 0x008,
+        DISP_EOTF_LOG100 = 0x009,
+        DISP_EOTF_LOG100S10 = 0x00a,
+        DISP_EOTF_IEC61966_2_4 = 0x00b,
+        DISP_EOTF_BT1361 = 0x00c,
+        DISP_EOTF_IEC61966_2_1 = 0X00d,
+        DISP_EOTF_BT2020_0 = 0x00e,
+        DISP_EOTF_BT2020_1 = 0x00f,
+        DISP_EOTF_SMPTE2084 = 0x010, /* HDR10 */
+        DISP_EOTF_SMPTE428_1 = 0x011,
+        DISP_EOTF_ARIB_STD_B67 = 0x012, /* HLG */
+    };
+```
+
+- 描述
+
+用于描述图像的光电转换特性。
+
+
+(disp_buffer_flags)=
+### disp_buffer_flags
+
+- 原型
+
+```c
+typedef enum
+{
+	DISP_BF_NORMAL        = 0,//non-stereo
+	DISP_BF_STEREO_TB     = 1 << 0,//stereo top-bottom
+	DISP_BF_STEREO_FP     = 1 << 1,//stereo frame packing
+	DISP_BF_STEREO_SSH    = 1 << 2,//stereo side by side half
+	DISP_BF_STEREO_SSF    = 1 << 3,//stereo side by side full
+	DISP_BF_STEREO_LI     = 1 << 4,//stereo line interlace
+}disp_buffer_flags;
+```
+
+- 成员
+
+| 变量               | 说明                        |
+| ------------------ | --------------------------- |
+| DISP_BF_NORMAL     | 2d                          |
+| DISP_BF_STEREO_TB  | top bottom模式              |
+| DISP_BF_STEREO_FP  | framepacking                |
+| DISP_BF_STEREO_SSF | side by side full,左右全景  |
+| DISP_BF_STEREO_SSH | side by side half,左右半景  |
+| DISP_BF_STEREO_LI  | line interleaved,行交错模式 |
+
+- 描述
+
+disp_buffer_flags用于描述3D源模式。
+
+
+(disp_3d_out_mode)=
+### disp_3d_out_mode
+
+- 原型
+
+```c
+typedef enum
+{
+    //for lcd
+    DISP_3D_OUT_MODE_CI_1 = 0x5,//column interlaved 1
+    DISP_3D_OUT_MODE_CI_2 = 0x6,//column interlaved 2
+    DISP_3D_OUT_MODE_CI_3 = 0x7,//column interlaved 3
+    DISP_3D_OUT_MODE_CI_4 = 0x8,//column interlaved 4
+    DISP_3D_OUT_MODE_LIRGB = 0x9,//line interleaved rgb
+
+    //for hdmi
+    DISP_3D_OUT_MODE_TB = 0x0,//top bottom
+    DISP_3D_OUT_MODE_FP = 0x1,//frame packing
+    DISP_3D_OUT_MODE_SSF = 0x2,//side by side full
+    DISP_3D_OUT_MODE_SSH = 0x3,//side by side half
+    DISP_3D_OUT_MODE_LI = 0x4,//line interleaved
+    DISP_3D_OUT_MODE_FA = 0xa,//field alternative
+}disp_3d_out_mode;
+```
+
+- 成员
+
+for lcd：
+
+| 变量                   | 说明   |
+| ---------------------- | ------ |
+| DISP_3D_OUT_MODE_CI_1  | 列交织 |
+| DISP_3D_OUT_MODE_CI_2  | 列交织 |
+| DISP_3D_OUT_MODE_CI_3  | 列交织 |
+| DISP_3D_OUT_MODE_CI_4  | 列交织 |
+| DISP_3D_OUT_MODE_LIRGB | 行交织 |
+
+
+for hdmi：
+
+| 变量                 | 说明                       |
+| -------------------- | -------------------------- |
+| DISP_3D_OUT_MODE_TB  | top bottom上下模式         |
+| DISP_3D_OUT_MODE_FP  | framepacking               |
+| DISP_3D_OUT_MODE_SSF | side by side full,左右全景 |
+| DISP_3D_OUT_MODE_SSH | side by side half,左右半景 |
+| DISP_3D_OUT_MODE_LI  | line interleaved,行交织    |
+| DISP_3D_OUT_MODE_FA  | field alternate场交错      |
+
+- 描述
+
+disp_3d_out_mode用于描述3D输出模式。
+
+
+(disp_color_space)=
+### disp_color_space
+
+- 原型
+
+```c
+typedef enum
+{
+    DISP_BT601  = 0,
+    DISP_BT709  = 1,
+    DISP_YCC    = 2,
+}disp_color_mode;
+```
+
+- 成员
+
+| 变量       | 说明         |
+| ---------- | ------------ |
+| DISP_BT601 | 用于标清视频 |
+| DISP_BT709 | 用于高清视频 |
+| DISP_YCC   | 用于图片     |
+
+- 描述
+
+disp_color_space用于描述颜色空间类型。
+
+
+(disp_csc_type)=
+### disp_csc_type
+
+- 原型
+
+```c
+enum disp_csc_type
+{
+    DISP_CSC_TYPE_RGB = 0,
+    DISP_CSC_TYPE_YUV444 = 1,
+    DISP_CSC_TYPE_YUV422 = 2,
+    DISP_CSC_TYPE_YUV420 = 3,
+ ;
+```
+
+- 描述
+
+用于描述图像颜色格式。
+
+
+(disp_output_type)=
+### disp_output_type
+
+- 原型
+
+```c
+typedef enum
+{
+    DISP_OUTPUT_TYPE_NONE   = 0,
+    DISP_OUTPUT_TYPE_LCD    = 1,
+    DISP_OUTPUT_TYPE_TV     = 2,
+    DISP_OUTPUT_TYPE_HDMI   = 4,
+    DISP_OUTPUT_TYPE_VGA    = 8,
+}disp_output_type;
+
+
+- 成员
+
+| 变量                  | 说明       |
+| --------------------- | ---------- |
+| DISP_OUTPUT_TYPE_NONE | 无显示输出 |
+| DISP_OUTPUT_TYPE_LCD  | LCD输出    |
+| DISP_OUTPUT_TYPE_TV   | TV输出     |
+| DISP_OUTPUT_TYPE_HDMI | HDMI输出   |
+| DISP_OUTPUT_TYPE_VGA  | VGA输出    |
+
+- 描述
+
+disp_output_type用于描述显示输出类型。
+
+
+(disp_tv_mode)=
+### disp_tv_mode
+
+- 原型
+
+```c
+typedef enum
+{
+	DISP_TV_MOD_480I                = 0,
+	DISP_TV_MOD_576I                = 1,
+	DISP_TV_MOD_480P                = 2,
+	DISP_TV_MOD_576P                = 3,
+	DISP_TV_MOD_720P_50HZ           = 4,
+	DISP_TV_MOD_720P_60HZ           = 5,
+	DISP_TV_MOD_1080I_50HZ          = 6,
+	DISP_TV_MOD_1080I_60HZ          = 7,
+	DISP_TV_MOD_1080P_24HZ          = 8,
+	DISP_TV_MOD_1080P_50HZ          = 9,
+	DISP_TV_MOD_1080P_60HZ          = 0xa,
+	DISP_TV_MOD_1080P_24HZ_3D_FP    = 0x17,
+	DISP_TV_MOD_720P_50HZ_3D_FP     = 0x18,
+	DISP_TV_MOD_720P_60HZ_3D_FP     = 0x19,
+	DISP_TV_MOD_1080P_25HZ          = 0x1a,
+	DISP_TV_MOD_1080P_30HZ          = 0x1b,
+	DISP_TV_MOD_PAL                 = 0xb,
+	DISP_TV_MOD_PAL_SVIDEO          = 0xc,
+	DISP_TV_MOD_NTSC                = 0xe,
+	DISP_TV_MOD_NTSC_SVIDEO         = 0xf,
+	DISP_TV_MOD_PAL_M               = 0x11,
+	DISP_TV_MOD_PAL_M_SVIDEO        = 0x12,
+	DISP_TV_MOD_PAL_NC              = 0x14,
+	DISP_TV_MOD_PAL_NC_SVIDEO       = 0x15,
+	DISP_TV_MOD_3840_2160P_30HZ     = 0x1c,
+	DISP_TV_MOD_3840_2160P_25HZ     = 0x1d,
+	DISP_TV_MOD_3840_2160P_24HZ     = 0x1e,
+	DISP_TV_MODE_NUM                = 0x1f,
+}disp_tv_mode;
+```
+
+- 成员
+
+- 描述
+
+disp_tv_mode用于描述TV输出模式。
+
+
+(disp_output)=
+### disp_output
+
+- 原型
+
+```c
+typedef struct
+{
+	unsigned int type;
+	unsigned int mode;
+}disp_output;
+```
+
+- 成员
+
+| 变量 | 说明                     |
+| ---- | ------------------------ |
+| Type | 输出类型                 |
+| Mode | 输出模式，480P/576P, etc |
+
+- 描述
+
+disp_output用于描述显示输出类型，模式。
+
+
+(disp_layer_mode)=
+### disp_layer_mode
+
+- 原型
+
+```c
+typedef enum
+{
+	LAYER_MODE_BUFFER = 0,
+	LAYER_MODE_COLOR = 1,
+}disp_layer_mode;
+```
+- 成员
+
+| 变量              | 说明                                                   |
+| ----------------- | ------------------------------------------------------ |
+| LAYER_MODE_BUFFER | buffer模式，带buffer的图层                             |
+| LAYER_MODE_COLOR  | 单色模式，无buffer的图层，只需要一个颜色值表示图像内容 |
+
+- 描述
+
+disp_layer_mode用于描述图层模式。
+
+
+(disp_device_config)=
+### disp_device_config
+
+- 原型
+
+```c
+struct disp_device_config {
+    enum disp_output_type type;
+    enum disp_tv_mode mode;
+    enum disp_csc_type format;
+    enum disp_data_bits bits;
+    enum disp_eotf eotf;
+    enum disp_color_space cs;
+    unsigned int reserve1;
+    unsigned int reserve2;
+    unsigned int reserve3;
+    unsigned int reserve4;
+    unsigned int reserve5;
+    unsigned int reserve6;
+};
+
+```
+
+- 成员
+
+| 变量    | 说明                                                   |
+| -----   | ---------------------------------------- |
+|  type   | 设备类型，如HDMI/TV/LCD等。              |
+|  mode   | 分辨率。                                 |
+|  format | 输出的数据格式，比如RGB/YUV444/422/420。 |
+|  bits   | 输出的数据位宽，8/10/12/16bits。         |
+|  eotf   | 光电特性信息。                           |
+|   cs    | 输出的颜色空间类型。                     |
+
+- 描述
+
+用于描述输出设备的属性信息。
+
+
+
+(disp_scan_flags)=
+### disp_scan_flags
+
+- 原型
+
+```c
+typedef enum
+{
+	DISP_SCAN_PROGRESSIVE                 = 0,//non interlace
+	DISP_SCAN_INTERLACED_ODD_FLD_FIRST    = 1 << 0,//interlace ,odd field first
+	DISP_SCAN_INTERLACED_EVEN_FLD_FIRST   = 1 << 1,//interlace,even field first
+}disp_scan_flags;
+```
+
+- 成员
+
+| 变量                                | 说明                 |
+| ----------------------------------- | -------------------- |
+| DISP_SCAN_PROGRESSIVE               | 逐行模式             |
+| DISP_SCAN_INTERLACED_ODD_FLD_FIRST  | 隔行模式，奇数行优先 |
+| DISP_SCAN_INTERLACED_EVEN_FLD_FIRST | 隔行模式，偶数行优先 |
+
+- 描述
+
+disp_scan_flags用于描述显示Buffer的扫描方式。
+
+
+(调试)=
+## 调试
+
+(查看显示模块的状态)=
+### 查看显示模块的状态
+
+```c
+cat /sys/class/disp/disp/attr/sys
+```
+
+示例如下：
+
+```c
+	# cat /sys/class/disp/disp/attr/sys
+	screen 0:
+	de_rate 432000000 Hz /* de 的时钟频率*/, ref_fps=50 /* 输出设备的参考刷新率*/
+	hdmi output mode(4) fps:50.5 1280x 720
+	err:0 skip:54 irq:21494 vsync:0
+	BUF enable ch[0] lyr[0] z[0] prem[N] a[globl 255] fmt[ 1] fb[1920,1080;1920,1080;1920,1080] crop[ 0, 0,1920,1080] frame[ 32, 18,1216, 684]
+	addr[716da000, 0, 0] flags[0x 0] trd[0,0]
+	screen 1:
+	de_rate 432000000 Hz /* de 的时钟频率*/, ref_fps=50 /* 输出设备的参考刷新率*/
+	tv output mode(11) fps:50.5 720x 576 /* TV 输出| 模式为（11：PAL） | 刷新率为：50.5Hz | 分辨率为：720x576 */
+	err:0 skip:54 irq:8372 vsync:0
+	BUF enable ch[0] lyr[0] z[0] prem[Y] a[globl 255] fmt[ 0] fb[ 720, 576; 720, 576; 720, 576] crop[ 0, 0, 720, 576] frame[ 18, 15, 684, 546]
+	addr[739a8000, 0, 0] flags[0x 0] trd[0,0]
+	acquire: 225, 2.6 fps
+	release: 224, 2.6 fps
+	display: 201, 2.5 fps
+```
+
+图层各信息描述如下：
+
+```c
+	BUF: 图层类型，BUF/COLOR，一般为BUF，即图层是带BUFFER 的。COLOR 意思是显示一个纯色的画面，不带BUFFER。
+	enable: 显示处于enable 状态。
+	ch[0]: 该图层处于blending 通道0。
+	lyr[0]: 该图层处于当前blending 通道中的图层0。
+	z[0]: 图层z 序，越小越在底部，可能会被z 序大的图层覆盖住。
+	prem[Y]: 是否预乘格式，Y 是，N 否。
+	a: alpha 参数， globl/pixel/; alpha 值。
+	fmt: 图层格式，值64 以下为RGB 格式；以上为YUV 格式，常见的72 为YV12,76 为NV12。
+	fb: 图层buffer 的size，width,height，三个分量。
+	crop: 图像buffer 中的裁减区域， [x,y,w,h]。
+	frame: 图层在屏幕上的显示区域，[x,y,w,h]。
+	addr: 三个分量的地址。
+	flags: 一般为0， 3D SS 时0x4, 3D TB 时为0x1, 3D FP 时为0x2。
+	trd: 是否3D 输出，3D 输出的类型（HDMI FP 输出时为1）各counter 描述如下：
+	err： de 缺数的次数，de 缺数可能会出现屏幕抖动，花屏的问题。de 缺数一般为带宽不足引起。
+	skip: 表示de 跳帧的次数，跳帧会出现卡顿问题。跳帧是指本次中断响应较慢，de 模块判断在本次中断已经接近或者超过了消隐区，将放弃本次更新图像的机会，选择继续显示原有的图像。
+	irq: 表示该通路上垂直消隐区中断执行的次数，一直增长表示该通道上的timing。
+	controller 正在运行当中。
+	vsync:表示显示模块往用户空间中发送的vsync 消息的数目，一直增长表示正在不断地发送中。
+	acquire/release/display 含义如下,只在android 方案中有效。
+	acquire： 是hw composer 传递给disp driver 的图像帧数以及帧率，帧率只要有在有图像更新时才有效，静止时的值是不准确的。
+	release: 是disp driver 显示完成之后，返还给android 的图像帧数以及帧率，帧率只要有在有图像更新时才有效，静止时的值是不准确的。
+	display： 是disp 显示到输出设备上的帧数以及帧率，帧率只要有在有图像更新时才有效，静止时的值是不准确的如果acquire 与release 不一致，说明disp 有部分图像帧仍在使用，未返还，差值在1~2 之间为正常值。二者不能相等，如果相等，说明图像帧全部返还，显示将会出。
+	现撕裂现象。如果display 与release 不一致，说明在disp 中存在丢帧情况，原因为在一个active 区内hwcomposer 传递多于一帧的图像帧下来。
+```
+
+调试说明：
+
+```c
+	1. 对于android 系统，可以dumpsys SurfaceFlinger 打印surface 的信息，如果信息与disp 中sys 中的信息不一致，很大可能是hwc 的转换存在问题。
+	2. 如果发现图像刷新比较慢，存在卡顿问题，可以看一下输出设备的刷新率，对比一下ref_fps 与fps 是否一致，如果不一致，说明tcon 的时钟频率或timing 没配置正确。如果ref_fps 与屏的spec 不一致，则需要检查sys_config 中的时钟频率和timing配置是否正确。屏一般为60Hz，而如果是TV 或HDMI，则跟模式有关，比较常见的为60/50/30/24Hz。
+	如果是android 方案，还可以看一下display 与release 的counter 是否一致，如果相差太大，说明android 送帧不均匀，造成丢帧。
+	3. 如果发现图像刷新比较慢，存在卡顿问题，也需要看一下skip counter，如果skip counter 有增长，说明现在的系统负荷较重，对vblank 中断的响应较慢，出现跳帧，导致了图像卡顿问题。
+	4. 如果屏不亮，怀疑背光时，可以看一下屏的背光值是否为0。如果为0，说明上层传递下来的背光值不合理；如果不为0，背光还是不亮，则为驱动或硬件问题了。硬件上可以通过测量bl_en 以及pwm 的电压值来排查问题。
+	5. 如果花屏或图像抖动，可以查看err counter，如果err counter 有增长，则说明de缺数，有可能是带宽不足，或者瞬时带宽不足问题。
+```
+
+
+(截屏)=
+### 截屏
+
+```c
+echo 0 > /sys/class/disp/disp/attr/disp
+echo /data/filename.bmp > /sys/class/disp/disp/attr/capture_dump
+```
+
+该调试方法用于截取DE输出到TCON前的图像，用于显示通路上分段排查。如果截屏没有问题而界面异常，可以确定TCON到显示器间出错。
+
+第一个路径接受显示器索引0或1。
+
+第二个路径接受文件路径。
+
+
+(colorbar)=
+### colorbar
+
+```c
+echo 0 > /sys/class/disp/disp/attr/disp
+echo  > /sys/class/disp/disp/attr/colorbar
+```
+
+第一个路径接受显示器索引0或1。
+
+第二个路径表示TCON选择的输入源。1，DE输出；2-7，TCON自检用的colorbar；8,DE自检用的colorbar。
+
+
+(显示模块debugfs接口)=
+### 显示模块debugfs接口
+
+(总述)=
+#### 总述
+
+调试节点
+
+```c
+mount -t debugfs none /sys/kernek/debug;
+/sys/kernel/debug/dispdbg;
+```
+
+```c
+name command param start info
+
+//name: 表示操作的对象名字
+//command: 表示执行的命令
+//param: 表示该命令接收的参数
+//start: 输入1 开始执行命令
+//info: 保存命令执行的结果
+
+//只读，大小是1024 bytes。
+```
+
+
+(切换显示输出设备)=
+#### 切换显示输出设备
+
+```c
+name: disp0/1/2 //表示显示通道0/1/2
+command: switch
+param: type mode
+
+//参数说明：type:0(none),1(lcd),2(tv),4(hdmi),8(vga)
+//mode 详见disp_tv_mode 定义
+
+/* 例子 */
+/* 显示通道0 输出LCD */
+echo disp0 > name;echo switch > command;echo 1 0 > param;echo 1 > start;
+/* 关闭显示通道0 的输出*/
+echo disp0 > name;echo switch > command;echo 0 0 > param;echo 1 > start;
+```
+
+
+
+(开关显示输出设备)=
+#### 开关显示输出设备
+
+```c
+name: disp0/1/2 //表示显示通道0/1/2
+command: blank
+param: 0/1
+
+//参数说明：1 表示blank，即关闭显示输出；0 表示unblank，即开启显示输出
+
+/* 例子 */
+/* 关闭显示通道0 的显示输出*/
+echo disp0 > name;echo blank > command;echo 1 > param;echo 1 > start;
+/* 开启显示通道1 的显示输出*/
+echo disp1 > name;echo blank > command;echo 0 > param;echo 1 > start;
+```
+
+
+
+(电源管理(suspend/resume)接口)=
+#### 电源管理(suspend/resume)接口
+
+```c
+name: disp0/1/2 //表示显示通道0/1/2
+command: suspend/resume //休眠，唤醒命令
+param: 无
+
+/* 例子 */
+/* 让显示模块进入休眠状态*/
+echo disp0 > name;echo suspend > command;echo 1 > start;
+/* 让显示模块退出休眠状态*/
+echo disp1 > name;echo resume > command;echo 1 > start;
+```
+
+
+
+(调节lcd屏幕背光)=
+#### 调节lcd屏幕背光
+
+```c
+name: lcd0/1/2 //表示lcd0/1/2
+command: setbl //设置背光亮度
+param: xx
+
+//参数说明：背光亮度值，范围是0~255。
+
+/* 例子 */
+/* 设置背光亮度为100 */
+echo lcd0 > name;echo setbl > command;echo 100 > param;echo 1 > start;
+/* 设置背光亮度为0 */
+echo lcd0 > name;echo setbl > command;echo 0 > param;echo 1 > start;
+```
+
+
+
+(vsync消息开关)=
+#### vsync消息开关
+
+```c
+name: disp0/1/2 //表示显示通道0/1/2
+command: vsync_enable //开启/关闭vsync 消息
+param: 0/1
+
+//参数说明：0：表示关闭； 1：表示开启
+
+/* 例子 */
+/* 关闭显示通道0 的vsync 消息*/
+echo disp0 > name;echo vsync_enable > command;echo 0 > param;echo 1 > start;
+/* 开启显示通道1 的vsync 消息*/
+echo disp1 > name;echo vsync_enable > command;echo 1 > param;echo 1 > start;
+```
+
+
+
+(查看enhance的状态)=
+#### 查看enhance的状态
+
+```c
+name: enhance0/1/2 //表示enhance0/1/2
+command: getinfo //获取enhance 的状态
+param: 无
+
+/* 例子 */
+/* 获取显示通道0 的enhance 状态信息*/
+
+(echo enhance0 > name;echo getinfo > command;echo 1 > start;cat info;)=
+## echo enhance0 > name;echo getinfo > command;echo 1 > start;cat info;
+
+(enhance 0: enable, normal)=
+## enhance 0: enable, normal
+```
+
+
+(查看智能背光的状态)=
+#### 查看智能背光的状态
+
+```c
+name: smbl0/1/2 //表示显示通道0/1/2
+command: getinfo //获取smart backlight 的状态
+param: 无
+
+/* 例子 */
+/* 获取显示通道0 的smbl 状态信息*/
+
+(echo smbl0 > name;echo getinfo > command;echo 1 > start;cat info;)=
+## echo smbl0 > name;echo getinfo > command;echo 1 > start;cat info;
+
+(smbl 0: disable, window<0,0,0,0>, backlight=0, save_power=0 percent)=
+## smbl 0: disable, window<0,0,0,0>, backlight=0, save_power=0 percent
+//显示的是智能背光是否开启，有效窗口大小，当前背光值，省电比例
+```
+
+
+(常见问题)=
+### 常见问题
+
+(黑屏（无背光）)=
+#### 黑屏（无背光）
+
+问题现象：机器接LCD输出，发现LCD没有任何显示，仔细查看背光也不亮。
+
+问题分析：此现象说明LCD背光供电不正常，不排除还有其他问题，但没背光的问题必须先解决。
+
+问题排查步骤：
+
+- 步骤一
+
+使用电压表量LCD屏的各路电压，如果背光管脚电压不正常，确定是PWM问题。否则，尝试换个屏再试。
+
+- 步骤二
+
+先看看随sdk有没发布PWM模块使用指南，如果有按照里面步骤进行排查。
+
+- 步骤三
+
+如果sdk没有发布PWM模块使用指南。可以cat /sys/kernel/debug/pwm看看有没输出。如果没有就是PWM驱动没有加载，请检查一下menuconfig有没打开。
+
+- 步骤四
+
+如果步骤三未解决问题，请排查dts或board.dts配置。如果还没有解决，可以寻求技术支持。
+
+
+
+(黑屏（有背光）)=
+#### 黑屏（有背光）
+
+问题现象：机器接LCD，发现有背光，界面输出黑屏。
+
+问题分析：此现象说明没有内容输出，可能是DE、TCON出错或应用没有送帧。
+
+问题排查步骤：
+
+- 步骤一
+
+根据10.1章节排查应用输入的图层信息是否正确。其中，宽高、显存的文件句柄出错问题最多。
+
+- 步骤二
+
+根据10.2章节截屏，看看DE输出是否正常。如果不正常，排查DE驱动配置是否正确；如果正常，接着下面步骤。
+
+- 步骤三
+
+根据10.3章节输出colorbar，如果TCON自身的colorbar也没有显示，排查硬件通路；如果有显示，排查TCON输入源选择的寄存器。后者概率很低，此时可寻求技术支持。
+
+
+(绿屏)=
+#### 绿屏
+
+问题现象：显示器出现绿屏，切换界面可能有其他变化。
+
+问题分析：此现象说明处理图层时DE出错。可能是应用送显的buffer内容或者格式有问题；也可能DE配置出错。
+
+问题排查步骤：
+
+- 步骤一
+
+根据10.1章节排查应用输入的图层信息是否正确。其中，图层格式填错的问题最多。
+
+- 步骤二
+
+导出DE寄存器，排查异常。此步骤比较复杂，需要寻求技术支持。
+
+
+(界面卡住)=
+#### 界面卡住
+
+问题现象：界面定在一个画面，不再改变。
+
+问题分析：此现象说明显示通路一般是正常的，只是应用没有继续送帧。
+
+问题排查步骤：
+
+- 步骤一
+
+根据10.1章节排查应用输入的图层信息有没改变，特别关注图层的地址。
+
+- 步骤二
+
+排查应用送帧逻辑，特别关注死锁，线程、进行异常退出，fence处理异常。
+
+
+(局部界面花屏)=
+#### 局部界面花屏
+
+问题现象：画面切到特定场景时候，出现局部花屏，并不断抖动。
+
+问题分析：此现象是典型的DE scaler出错现象。
+
+问题排查步骤：
+
+根据10.1章节查看问题出现时带缩放图层的参数。如果屏幕输出的宽x高除以crop的宽x高小于1/16或者大于32，那么该图层不能走DE缩放，改用GPU，或应用修改图层宽高。
+
+
+(快速切换界面花屏)=
+#### 快速切换界面花屏
+
+问题现象：快速切换界面花屏，变化不大的界面显示正常。
+
+问题分析：此现象是典型的性能问题，与显示驱动关系不大。
+
+问题排查步骤：
+
+- 步骤一
+
+排查DRAM带宽是否满足场景需求。
+
+- 步骤二
+
+若是安卓系统，排查fence处理流程；若是纯linux系统，排查送帧流程、swap buffer、pandisplay流程。
+
+(显示偏色)=
+### 显示偏色
+
+问题现象：图像显示颜色异常偏色，其他显示现象正常。
+问题分析：此现象是显示设备偏色问题，可能与颜色空间的配置不对相关。
+
+问题排查步骤：
+
+- 步骤一
+
+查看显示节点颜色空间值是否异常：
+
+```
+cat /sys/class/disp/disp/attr/sys
+```
+
+![显示调试节点](figures/xianshitiaoshijiedian.png)
+
+- 步骤二
+
+一般的颜色空间配置原则如下：
+
+```
+DISP_BT601 = 0x104 (<720P)
+DISP_BT709 = 0x101 (>=720p)
+DISP_BT2020NC_F = 0x207 (4k )
+```
+
+如果颜色空间设置不对，排查应用层对颜色空间的改动。

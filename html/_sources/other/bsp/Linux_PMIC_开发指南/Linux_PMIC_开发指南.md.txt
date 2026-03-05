@@ -1,0 +1,3417 @@
+---
+title: Linux PMIC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.07.22
+  author: AWA0863
+  desc: |
+		初始版本。
+
+- ver: 2.0
+  date: 2020.11.10
+  author: AWA1442
+  desc: |
+		1.支持linux-5.4版本。     
+		2.新增部分节点功能描述。
+
+- ver: 2.1
+  date: 2021.10.22
+  author: AWA1691
+  desc: |
+		新增部分节点功能描述。
+
+- ver: 2.2
+  date: 2022.03.10
+  author: AWA1691
+  desc: |
+		新增部分节点功能描述。
+
+- ver: 2.3
+  date: 2022.04.27
+  author: AWA1691
+  desc: |
+		新增关于A33的内容。
+
+- ver: 2.4
+  date: 2022.05.25
+  author: AWA1691
+  desc: |
+		修改部分格式。
+
+- ver: 2.5
+  date: 2022.05.25
+  author: AWA1691
+  desc: |
+		新增T507的适用内核范围。
+
+- ver: 2.6
+  date: 2022.11.02
+  author: AWA1691
+  desc: |
+		T3系列&A40i系列的适用。
+
+- ver: 2.7
+  date: 2023.03.03
+  author: AWA1691
+  desc: |
+		1.优化结构。   
+		2.整理和新增相关术语介绍。   
+		3.新增A523的相关内容。  
+
+- ver: 2.8
+  date: 2023.04.25
+  author: AWA1691
+  desc: |
+		新增mr527的相关内容。  
+
+- ver: 2.9
+  date: 2023.06.21
+  author: AWA1691
+  desc: |
+		新增AI985的相关内容。
+
+- ver: 3.0
+  date: 2023.08.01
+  author: AWA1691
+  desc: |
+		新增T527的相关内容。
+
+- ver: 3.1
+  date: 2023.11.13
+  author: AWA1691
+  desc: |
+		1.更新关于过流、电量更新唤醒等属性配置说明。    
+		2.修改部分格式。 
+
+- ver: 3.2
+  date: 2024.08.07
+  author: AWA1691
+  desc: |
+		新增pmu-charging-poweroff节点说明。
+- ver: 3.3
+  date: 2024.09.11
+  author: AWA2152
+  desc: |
+        T536/MR536系列适用
+
+- ver: 3.4
+  date: 2024.11.21
+  author: AWA1691
+  desc: |
+		1.新增A733的相关内容。         
+		2.修改部分描述。
+
+- ver: 4.0
+  date: 2025.03.18
+  author: AWA1691
+  desc: |
+		1.更新源码结构变化和版本管理。       
+		2.更新dts属性配置方式。
+---
+
+
+# Linux_PMIC_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+介绍PMIC模块配置和调试方法。
+
+
+(目标读者)=
+### 目标读者
+PMIC模块开发、维护人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
++-------------------+-------------------+-------------------------+
+|  产品名称         |  内核版本         | 驱动文件                |
++===================+===================+=========================+
+| A133              | Linux-5.10/5.15   | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| T507              | Linux-5.10        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+|A40i/A40i-C/A40i-H | Linux-5.10        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+|T3/T3-C/T3-Pro     | Linux-5.10        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| A523              | Linux-5.15        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| MR527             | Linux-5.15        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| AI985             | Linux-5.15        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| T527              | Linux-5.15        | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| MR536             | Linux-5.15-origin | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| T536              | Linux-5.10-origin | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+| A733              | Linux-6.6         | bsp/drivers/power/      |
++-------------------+-------------------+-------------------------+
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table:术语介绍
+
++-------------------+---------------------------------------------------------------------------------------------------+
+| 术语              | 说明        |
++===================+================================+
+| PMU               | 电源管理单元。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| BMU               | 电池控制器。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| PMIC              | 电源管理芯片。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| AXP               | 全志PMU的名称，如AXP2202等。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| LDO               | 文档里指低压差线性稳压器经过调节的输出。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| DC-DC             | 文档里把直流变直流由开关方式实现的器件和对应输出叫DCDC。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| Regulator         | linux内核对LDO、DC-DC的控制核心。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| powerkey          | 电源按键和其控制核心。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| TWI               | 同等于I2C，AXP的使用需要用到I2C的通讯进行读写寄存器。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| GPIO              | 通用型输入和输出，其引脚可以作为输入、输出或其他特殊功能，如中断。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| WDT               | 看门狗计时器，一种硬件计时设备，常用于在程序异常时的处理和重启。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| VBUS              | 文档内指从usb线输入pmu的供电或供电源。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| NTC               | 热敏电阻器，文档内指电池过温停充的策略。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+| JETIA             | 一种锂电池使用和充电规范，文档内指电池过温限流的策略。 |
++-------------------+--------------------------------------------------------------------------------------------------------+
+
+
+Table:相同驱动AXP对照表
+
++----------------+-------------------------+
+| 驱动命名       | 对应AXP编号             |
++================+=========================+
+| AXP803         | AXP803、AXP707          |
++----------------+-------------------------+
+| AXP2202        | AXP2202、AXP717         |
++----------------+-------------------------+
+| AXP1530        | AXP1530、AXP313、AXP323 |
++----------------+-------------------------+
+| AXP22x         | AXP221s、AXP223         |
++----------------+-------------------------+
+
+
+
+(模块介绍)=
+## 模块介绍
+
+如无特殊说明，以下介绍均适用于所有版本的AXP。
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+电源管理单元，负责系统各模块供电及电池充放电管理。
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+这部分将讲述一个正常运行的PMIC驱动需要具备的基础配置。
+
+其中，PMIC模块在dtsi中无用户可用配置，device tree相关的所有配置项几乎都在device下，根据配置生效时间分布在不同的配置文件中。
+
+Table:不同版本的配置文件一览
+
++---------------+------------------+--------------+
+| 生效时间      |  配置文件        |  配置项数量  |
++===============+==================+==============+
+| boot0         | sys_config.fex   | 少           |
++---------------+------------------+--------------+
+| uboot         | uboot-board.dts  | 中           |
++---------------+------------------+--------------+
+| kernel        | board.dts        | 多           |
++---------------+------------------+--------------+
+
+
+(sys_config.fex 配置说明)=
+#### sys_config.fex 配置说明
+
+
+(boot0)=
+##### boot0
+
+power mode属性决定了当前平台使用哪个PMU，需boot0代码支持解析。
+
+:::note
+
+power mode属性是否有效与产品平台有关。
+
+生效产品平台：A133/T509、A523。
+
+:::
+
+以在A133产品平台上使用AXP2202为例，其配置如下：
+
+```
+;----------------------------------------------------------------------------------
+;power_mode	= axp_type,   0:axp81X, 1:dummy, 2:axp806, 3:axp2202, 4:axp858
+;----------------------------------------------------------------------------------
+[target]
+power_mode      = 3
+```
+
+
+(Device Tree 配置说明)=
+#### Device Tree 配置说明
+
+这里只介绍Device Tree的基础配置，若想知道具体哪个功能怎样配置，可参考FAQ章节内的《常见功能配置》。
+
+
+(uboot)=
+##### uboot
+
+uboot中需要配置一份和内核regulator几乎相同的属性，具体属性含义可参考kernel章节内的regulator。   
+
+同时，有些模块如twi在调压后需等电压稳定才能操作，因此增加power_delay作为延时配置。
+
+以AXP2202为例：
+
+```
+&twi6 {
+	clock-frequency = <200000>;
+	pinctrl-0 = <&s_twi0_pins_a>;
+	twi-supply = <&reg_aldo3>;
+	no_suspend = <1>;
+	twi_drv_used = <1>;
+	status = "okay";
+	pmu0: pmu@34 {
+		compatible = "x-powers,axp2202";
+		status = "okay";
+		/* interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+		 * interrupt-parent = <&gic>; */
+		x-powers,drive-vbus-en;
+
+		wakeup-source;
+
+		regulator0: regulators@0 {
+			reg_dcdc1: dcdc1 {
+				regulator-name = "axp2202-dcdc1";
+			};
+			reg_dcdc2: dcdc2 {
+				regulator-name = "axp2202-dcdc2";
+			};
+			……
+		}
+
+&power_delay {
+	device_type = "power_delay";
+	aldo3_vol_delay = <20000>;
+};
+```
+
+```
+&twi6 {
+	twi-supply = <&reg_aldo3>;
+		这路i2c使用reg_aldo3供电
+}
+	&twi6代表该pmu挂载在twi6下。
+
+&power_delay {
+	xxxx_vol_delay <u32>
+		uboot阶段xxxx这路电调压后的延时时间，单位us。用于部分调压后需等电压稳定才能操作的模块，如：twi等。
+		该属性需与**power_sply**中的xxx_vol属性一块使用，当输出需要开关或调压时才需要进行延时。
+};
+```
+
+
+(kernel)=
+##### kernel
+
+PMIC在内核中的设备是多个设备同时存在，并存在层次对应关系，主要包含regulator、powerkey和power_supply（battery、usb、ac）三个子系统。
+
+因此，在内核要使用PMIC需要先配置、打开主设备，其次才能去配置和使用子系统。
+
+:::note
+
+当需要关闭特定子系统时，单纯删除dts属性配置不会生效，需要配置status为disabled。
+
+:::
+
+```
+PMU主设备(MFD)
+|
++------> regulator device
+|
++------> power key device
+|
++------> power supply device
+|
++------> gpio device
+|
++------> wdt device
+|
++------> power temp ctrl
+|
++------> notifier
+```
+
+Table:子系统的功能
+
++-----------------+-----------------------------+
+| 子系统          | 功能                        |
++=================+=============================+
+| regulator       | 管控各路dcdc/ldo的输出状态  |
++-----------------+-----------------------------+
+| power key       | 管理电源按键                |
++-----------------+-----------------------------+
+| power supply    | 充电和电池信息管理          |
++-----------------+-----------------------------+
+| power temp ctrl | pmic 温控相关管理           |
++-----------------+-----------------------------+
+| notifier        | 管控pmic内部信息传递        |
++-----------------+-----------------------------+
+| gpio            | 管理pmic芯片上的gpio        |
++-----------------+-----------------------------+
+| wdt             | 管理pmic芯片上的wdt         |
++-----------------+-----------------------------+
+       
+* mfd               
+
+主设备的节点为pmu0，放置在PMIC所使用的i2c节点下。  
+后面其余子系统的节点均放在pmu0下。  
+以AXP2202为例：
+
+```
+pmu0: pmu@0{
+	compatible = "x-powers,axp2202";
+	reg = <0x34>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+	interrupt-parent = <&nmi_intc>;
+	status = "okay";
+	x-powers,drive-vbus-en;
+	wakeup-source;
+……
+}
+```
+
+```
+compatible <char>
+		设备匹配名，对应AXP的型号
+
+reg <u32>
+		i2c寄存器地址
+
+interrupts <args>
+		中断配置，参考内核中断配置文档
+
+interrupt-parent <phandler>
+		上级中断控制器结点
+
+wakeup-source <bool>
+		是否作为唤醒源
+
+x-powers,drive-vbus-en <bool>
+		是否将 N_VBUSEN 作为输出以对外供电
+```
+
+* regulator
+
+regulator为系统regulator_dev设备，每个regulator_dev代表一路电源，设备通过对regulator_dev的引用建立regulator，用来实现对电源的电压设置等功能。    
+
+Virtual regulator 则是作为虚拟设备，通过引用对应的regulator_dev以增加一些调试节点。  
+
+regulator属性配置和具体含义可参考内核原生regulator使用文档：Documentation/devicetree/bindings/regulator/regulator.yaml   
+
+以AXP2202为例：
+
+```
+regulator0: regulators@0{
+	reg_dcdc1: dcdc1 {
+		regulator-name = "axp2202-dcdc1";
+		regulator-min-microvolt = <1500000>;
+		regulator-max-microvolt = <3400000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+	reg_dcdc2: dcdc2 {
+		regulator-name = "axp2202-dcdc2";
+		regulator-min-microvolt = <500000>;
+		regulator-max-microvolt = <1540000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+	……
+};
+virtual-dcdc1 {
+	compatible = "xpower-vregulator,dcdc1";
+	dcdc1-supply = <&reg_dcdc1>;
+};
+……
+```
+
+```
+reg_aldo1: aldo1{
+	regulator-name = "axp2202-dcdc1";
+			为电源设备的名称
+
+	regulator-min-microvolt = <1500000>;
+			电源的最小值，单位：uV
+
+	regulator-max-microvolt = <3400000>;
+			电源的最大值，单位：uV
+
+	regulator-ramp-delay = <2500>;
+			电源的调压延时，单位：us
+
+	regulator-enable-ramp-delay = <1000>;
+			电源从关闭到开启的使能延时，单位：us
+
+	regulator-boot-on;
+			电源从启动时开启
+
+	regulator-always-on;
+			电源保持常开
+};
+
+virtual-dcdc1 {
+	compatible = "xpower-vregulator,dcdc1";
+			为虚拟设备的名称
+	dcdc1-supply = <&reg_dcdc1>;
+			引用对应的regulator_dev
+};
+```
+
+* powerkey
+
+power key设备为按键设备，具体的说为电源按键设备。  
+
+以AXP2202为例：
+
+```
+powerkey0: powerkey@0{
+	status = "okay";
+	compatible = "x-powers,axp2101-pek";
+……
+};
+```
+
+```
+compatible <char>
+		在单pmic方案下所有版本的AXP的匹配项都是"x-powers,axp2101-pek"。
+		多pmu方案中，副pmic的匹配项是"x-powers,{axp_name}-pek",其中axp_name为副pmic的名字，且status必定要配置成disabled。
+```
+
+* power_supply
+
+power_supply属性配置，根据ac、usb、battery三种供电方式分成三个子节点。
+
+其中battery为电池节点，ac和usb为充电节点。
+
+具体节点情况视具体axp而定，部分axp仅包含usb、battery两个子节点。
+
+Table:各AXP的power supply支持情况
+
++----------------+-------------------------+
+| 驱动名         | 支持的power supply      |
++================+=========================+
+| AXP22x         | ac、usb、battery        |
++----------------+-------------------------+
+| AXP803         | ac、usb、battery        |
++----------------+-------------------------+
+| AXP2101        | usb、battery            |
++----------------+-------------------------+
+| AXP2202        | acin、usb、battery      |
++----------------+-------------------------+
+| AXP515         | acin、usb、battery      |
++----------------+-------------------------+
+
+:::note
+
+acin的含义与ac的不同，但均为充电节点。
+
+两者详细差异详见《模块功能配置-ACIN属性配置》章节。
+
+:::
+
+以下例子以包含三种供电方式的axp803为例：
+
+```
+ac_power_supply: ac-power-supply {
+	compatible = "x-powers,axp803-ac-power-supply";
+	status = "okay";
+	……
+};
+usb_power_supply: usb_power_supply {
+	compatible = "x-powers,axp803-usb-power-supply";
+	status = "okay";
+	……
+};
+battery_power_supply: battery-power-supply {
+	compatible = "x-powers,axp803-battery-power-supply";
+	status = "okay";
+	……
+};
+```
+
+```
+compatible <char>
+		匹配不同的供电模式
+
+注：在一些AXP（例如AXP2202）中，battery的供电节点是以“bat_power_supply”来命名
+```
+
+* power temp ctrl
+
+power temp ctrl为pmu做温度控制的驱动，一般为虚拟驱动。
+
+在当使用特定pmu的adc进行温度采样，且根据采样结果进行额外控制时会有dts属性配置。  
+
+以AXP8191为例：
+
+```
+power_temp_ctrl0: power_temp_ctrl@0 {
+	compatible = "x-powers,axp8191-temp-ctrl";
+	status = "okay";
+	det_bat_supply = <&bat_power_supply>;
+};
+```
+
+```
+compatible <char>
+		设备匹配名，对应AXP的型号
+
+det_bat_supply
+		当temp_ctrl设备用于进行管理电池充电限流时，配置相关的battery驱动。
+```
+
+
+(kernel menuconfig 配置说明)=
+#### kernel menuconfig 配置说明
+
+进入内核根目录，执行make ARCH=arm menuconfig（64位平台为make ARCH=arm64 menuconfig），
+以AXP2202的设备举例，其他参考相应的defconfig文件。
+进入配置主界面，并按以下步骤操作：
+
+
+* PMIC
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	I2C Drivers  --->  <*> I2C Support for Allwinner SoCs
+	PMIC Drivers  --->  <*> X-POWERS AXP2101 PMICs with I2C
+```
+
+* regulator
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <*> X-POWERS AXP2101 PMIC Regulators
+```
+
+* charger
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <*> AXP2202 Power Supply Driver
+```
+
+* power key
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <*> X-POWERS AXP2101 Power Button Driver
+```
+
+* power temp ctrl
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  {M} Allwinner Power Temp Ctrl support
+```
+
+* notifier
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <M> Allwinner Power Notifier support
+```
+
+* virtual regulator
+
+```
+Device Drivers  --->
+	[*] Voltage and Current Regulator Support  --->
+		<*>   Virtual regulator consumer support
+```
+
+* acin
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <*> AXP2202 Power Virtual ACIN
+```
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+AXP PMIC是高度集成的电源系统管理芯片，针对单芯锂电池且需要多路电源转换输出的应用，提供简单易用而又可以灵活配置的完整电源解决方案，充分满足目前日益复杂的应用处理器系统对于电源精确控制的要求。
+
+![PMIC驱动总体结构](figures/PMICqudongzongtijiegou.png)
+
+其中：      
+1. PMIC的mfd代码，负责管理PMIC整体配置。  
+2. PMIC的regulator驱动代码，负责对LDO、DC-DC等的控制。  
+3. PMIC的power key驱动代码，负责电源按键的管理；   
+4. PMIC的charger驱动代码，负责管理电池和充电等事项。  
+5. PMIC的gpio驱动代码，负责管理PMIC芯片上的gpio引脚。  
+6. PMIC的notifier驱动代码，负责管理PMIC驱动之间的互相通讯。    
+7. PMIC的power temp ctrl驱动代码，负责管理和温控相关的内容。   
+
+:::note
+
+notifier与power temp ctrl一般为虚拟驱动。
+
+在当使用特定pmu的adc进行温度采样，且根据采样结果进行额外控制时，power temp ctrl才会是实体驱动。
+
+:::
+
+以AXP2202为例，其在原理图如下所示：
+
+![PMIC原理框图](figures/PMICyuanlikuangtu.png)
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+以下源码结构的介绍顺序为开机流程的顺序：
+
+
+(boot0)=
+#### boot0
+
+在boot0中，AXP PMIC主要负责以下事项：
+
+* 调节cpu、sys的电压
+* 给接口让dram进行调压
+
+其源码结构以在sun50iw10p1上使用axp2202为例：
+
+```
+brandy/brandy-2.0/spl
+|-- board/sun50iw10p1/board.c
+|-- drivers/power/
+	|-- axp2202.c
+	|-- axp.c
+...
+```
+
+
+(uboot)=
+#### uboot
+
+在uboot中，AXP PMIC的代码分为PMU（管理LDO、DC-DC、识别按键）和BMU（管理电池、充电）两个部分，主要负责以下事项：
+
+* 开机状态判断：正常开机或进入Android充电模式
+* 电池低电量检测
+* 预充电
+* 电池温度状态检测
+* 各路电的电压和开关
+* 控制各dcdc的pwm模式
+
+:::note
+
+源码结构v0.0.x与后面的v1.0.x差异较大，使用时注意版本状态。
+
+:::
+
+:::note
+
+如何区分v0.0.x与v1.0.x：看是否存在相关版本管理文件version。
+
+version路径：`longan\brandy\brandy-2.0\u-boot-2018\drivers\sunxi_power\version`
+
+:::
+
+其源码结构以axp2202为例：
+
+
+(v0.0.x)=
+##### v0.0.x
+
+```
+brandy/brandy-2.0/u-boot-2018
+|-- board/sunxi/power_manage.c
+|-- drivers/sunxi_power/
+	|-- axp.c
+	|-- bmu.c
+	|-- pmu.c
+	|-- bmu_axp2202.c
+	|-- pmu_axp2202.c
+|-- include/sunxi_power/
+	|-- axp.h
+	|-- power_manage.h
+	|-- pmu_axp2202.h
+	|-- bmu_axp2202.h
+...
+```
+
+
+(v1.0.x及之后)=
+##### v1.0.x及之后
+
+```
+brandy/brandy-2.0/u-boot-2018
+|-- drivers/sunxi_power/
+	|-- version
+	|-- core/
+	    |-- axp.c
+	    |-- pmu.c
+	    |-- bmu.c
+	    |-- power_manage.c
+	    |-- pmu_general.c
+	|-- pmu/
+		|-- pmu_axp2202.c
+	|-- bmu/
+		|-- bmu_axp2202.c
+	|-- include/
+		|-- axp.h
+		|-- power_manage.h
+		|-- pmu_axp2202.h
+		|-- bmu_axp2202.h
+|-- include/sunxi_power/
+		|-- sunxi_power.h
+...
+```
+
+对比v0.0.x版本，v1.0.x新增了：
+
+1. sunxi_power.h头文件专门处理对外接口
+
+2. pmu_general.c专门用于多pmu调压场景。
+
+
+(kernel)=
+#### kernel
+
+:::note
+
+AXP2202下有两个充电管理单元，分别对应管理usb充电和多口充电（ACIN），  
+后者与AXP803的ac不同，会在《模块功能配置-ACIN属性配置》章节进行详细介绍
+
+:::
+
+:::note
+
+源码结构v0.0.x与后面的v1.0.x差异较大，使用时注意版本状态。
+
+:::
+
+:::note
+
+如何区分v0.0.x与v1.0.x：看是否存在相关版本管理文件version。
+
+version路径：`longan\bsp\drivers\power\version`
+
+:::
+
+其源码结构以axp2202为例：
+
+
+(v0.0.x)=
+##### v0.0.x
+```
+bsp/
+|-- drivers/power
+	|-- mfd/
+		|-- axp2101.c
+		|-- axp2101-i2c.c
+	|-- supply/
+		|-- axp2202_usb_power.c
+		|-- axp2202_battery.c
+		|-- axp2202_gpio_power.c
+	|-- regulator/
+		|-- axp2101-regulator.c
+	|-- power_key/
+		|-- axp2101-pek.c
+|-- include/power
+	|-- axp2101.h
+...
+```
+
+
+(v1.0.x及之后)=
+##### v1.0.x及之后
+```
+bsp/drivers/power
+|-- version
+|-- include/
+	|-- axp2101.h
+	|-- sunxi-power-core.h
+	|-- sunxi-power-mfd.h
+	|-- sunxi-power-regulator.h
+	|-- sunxi-power-powerkey.h
+	|-- sunxi-power-supply.h
+	|-- sunxi-power-notifier.h
+	|-- sunxi-power-temp-ctrl.h
+|-- mfd/
+	|-- axp2101.c
+	|-- axp2101-i2c.c
+|-- supply/
+	|-- axp2202_usb_power.c
+	|-- axp2202_battery.c
+	|-- axp2202_gpio_power.c
+|-- regulator/
+	|-- axp2101-regulator.c
+|-- power_key/
+	|-- axp2101-pek.c
+|-- temp_ctrl/
+	|-- sunxi_power_temp_ctrl.c
+|-- notifier/
+	|-- sunxi-power-notifier.c
+...
+```
+
+对比v0.0.x版本，v1.0.x新增了：
+
+1. include目录以及相关按功能区分的头文件
+
+2. sunxi-power-temp-ctrl.c专门用于处理power相关温控功能。
+
+3. sunxi-power-notifier.c专门用于管理power驱动之间的信息传递。
+
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(uboot调压接口)=
+### uboot调压接口
+
+当前仅v1.0.x后版本支持，注意相关version信息
+
+
+(sunxi_get_voltage_by_phandle)=
+#### sunxi_get_voltage_by_phandle
+
+* 函数原型：int sunxi_get_voltage_by_phandle(const void *fdt, uint32_t phandle)
+
+* 作用：根据引用供电的句柄，获取对应供电电路的电压值。
+
+* 参数：
+    - fdt：从外部传入的work fdt。
+    - phandle：指向引用供电的句柄。
+
+* 返回：
+    - 成功，返回电压值。
+    - 失败，返回-1。
+
+
+(sunxi_get_voltage_by_full_name)=
+#### sunxi_get_voltage_by_full_name
+
+* 函数原型：int sunxi_get_voltage_by_full_name(char *name)
+
+* 作用：根据引用供电的名字，获取对应供电电路的电压值。
+
+* 参数：
+    - name：供电的名字。
+    - phandle：指向引用供电的句柄。
+
+* 返回：
+    - 成功，返回电压值。
+    - 失败，返回-1。
+
+
+(sunxi_set_voltage_by_phandle)=
+#### sunxi_set_voltage_by_phandle
+
+* 函数原型：int sunxi_set_voltage_by_phandle(const void *fdt, uint32_t phandle, uint vol_value, uint onoff)
+
+* 作用：根据引用供电的句柄，配置对应供电电路的电压值与开关状态。
+
+* 参数：
+    - fdt：从外部传入的work fdt。
+    - phandle：指向引用供电的句柄。
+    - vol_value：设置目标电压，-1则不调压。
+    - onoff：是否开关供电，-1则不改动开关状态。
+
+* 返回：
+    - 成功，返回0。
+    - 失败，返回-1。
+
+
+(sunxi_set_voltage_by_full_name)=
+#### sunxi_set_voltage_by_full_name
+
+* 函数原型：int sunxi_set_voltage_by_full_name(char *name, uint vol_value, uint onoff)
+
+* 作用：根据引用供电的句柄，配置对应供电电路的电压值与开关状态。
+
+* 参数：
+    - name：供电的名字。
+    - vol_value：设置目标电压，-1则不调压。
+    - onoff：是否开关供电，-1则不改动开关状态。
+
+* 返回：
+    - 成功，返回0。
+    - 失败，返回-1。
+
+
+(模块使用范例)=
+## 模块使用范例
+
+
+(regulator使用demo)=
+### regulator使用demo
+
+```
+其他设备对regulator_dev设备的引用通过设备树配置。
+	<name>-supply = <&reg_dcdc1>;
+设备中通过对name的获取，可以获取reg_dcdc1的regulator_dev设备，然后对此路电源进行电源开关，电压设置等功能。
+具体设备引用参考内核的regulator使用文档。
+```
+
+
+(gpio使用demo)=
+### gpio使用demo
+
+```
+其他设备对gpio_chip设备的引用通过设备树配置。
+	<gpio name> = <&axp_gpio 2 GPIO_ACTIVE_HIGH>;
+设备中通过对name的获取，可以获取gpio的gpio_chip设备，然后对此gpio设置输出高低电平等功能。
+具体设备引用参考内核的gpio使用文档。
+```
+
+
+(power_supply使用demo)=
+### power_supply使用demo
+
+* dts配置示例
+
+其他设备对power supply设备的引用通过设备树配置。
+	<power supply name> = <&usb_power_supply>;
+设备中通过对name的获取，可以获取usb_power_supply的power_supply设备，然后读取或设置此供电状态。  
+具体设备引用参考内核的power supply使用文档。
+
+```
+pmu0: pmu@34 {
+...
+	usb_power_supply: usb_power_supply {
+		compatible = "x-powers,axp803-usb-power-supply";
+		status = "okay";
+
+	};
+...
+}
+
+...
+udc:udc-controller@0x05100000 {
+	det_vbus_supply = <&usb_power_supply>;
+};
+...
+```
+
+* 驱动代码示例
+
+模块驱动通过devm_power_supply_get_by_phandle获取usb_power_supply的power_supply设备，然后使用power_supply_set_property等接口，读取或设置此供电状态。
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+if (of_find_property(g_udc_pdev->dev.of_node, "det_vbus_supply", NULL))
+	psy = devm_power_supply_get_by_phandle(&g_udc_pdev->dev,
+					     "det_vbus_supply");
+
+if (!psy || IS_ERR(psy)) {
+	DMSG_PANIC("%s()%d WARN: get power supply failed\n",
+		   __func__, __LINE__);
+} else {
+	temp.intval = 500;
+
+	power_supply_set_property(psy,
+				POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT, &temp);
+}
+```
+
+
+(watchdog使用demo)=
+### watchdog使用demo
+
+PMU会创建一个hw\_timeout为4s的一个看门狗，默认timeout为5s。使用方法如下。
+
+创建的watchdog 会在/dev/watchdog\*, 如果使能sunxi-dev的soc内部watchdog，pmic的watchdog会抢先使用/dev/watchdog -> /dev/watchdog0,这样保证直接使用/dev/watchdog 为使用pmic的watchdog。  
+在某些情况下面，soc内部的watchdog会存在不能复位pmic的情况，这时需要使用pmic的watchdog。
+
+1. pmic的watchdog打开后即开启，关闭文件不能关闭看门狗。
+2. 如需要关闭看门狗，需要发送'V'字符即可关闭看门狗。
+3. 看门狗使用标准的set_timeout方法设置看门狗时间。
+4. 通过写watchdog可以喂狗，或者使用标准的ioctl方法。
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试工具)=
+### 调试工具
+
+
+(调试power key)=
+#### 调试power key
+
+在用户空间调用evtest,通过evtest选择pmic的evdev测试。按下按钮为1，弹起为0。
+
+```
+available devices:
+/dev/input/event0:      axp2101-pek
+/dev/input/event1:      sunxi-gpadc0
+Select the device event number [0-1]: 0
+Input driver version is 1.0.1
+Input device ID: bus 0x0 vendor 0x0 product 0x0 version 0x0
+Input device name: "axp2101-pek"
+Supported events:
+  Event type 0 (EV_SYN)
+  Event type 1 (EV_KEY)
+	Event code 116 (KEY_POWER)
+Key repeat handling:
+  Repeat type 20 (EV_REP)
+  Repeat code 0 (REP_DELAY)
+	Value    250
+  Repeat code 1 (REP_PERIOD)
+	Value     33
+Properties:
+Testing ... (interrupt to exit)
+Event: time 84985.644515, type 1 (EV_KEY), code 116 (KEY_POWER), value 1
+Event: time 84985.644515, -------------- SYN_REPORT ------------
+Event: time 84985.900628, type 1 (EV_KEY), code 116 (KEY_POWER), value 2
+Event: time 84985.900628, -------------- SYN_REPORT ------------
+Event: time 84985.934310, type 1 (EV_KEY), code 116 (KEY_POWER), value 0
+Event: time 84985.934310, -------------- SYN_REPORT ------------
+Event: time 84986.267772, type 1 (EV_KEY), code 116 (KEY_POWER), value 1
+Event: time 84986.267772, -------------- SYN_REPORT ------------
+Event: time 84986.446532, type 1 (EV_KEY), code 116 (KEY_POWER), value 0
+Event: time 84986.446532, -------------- SYN_REPORT ------------
+```
+
+
+(调试节点)=
+### 调试节点
+
+
+(设置regulator电压)=
+#### 设置regulator电压
+
+:::note
+
+需要确保虚拟设备Virtual regulator已编译，详见《模块基础配置-regulator》
+
+:::
+
+对各路电压的控制是常用的调试手段，通过对各路不同电压设置，实现功耗，性能，稳定性等信息。  
+内核通过对每一路电源创建一个virtual设备，通过导出virtual设备的电源控制结点，用来对每一路电源的电压进行控制。通过进入不同的virtual设备，来控制不同的电源。
+
+virtual设备存在于axp2101主设备结点下面，因此设备路径为主设备下面的从设备。以AXP2101的设备举例。  
+
+```
+/sys/devices/platform/soc/twi4/i2c-4/4-0034/regulator/regulator.1/reg-virt-consomer.1-dcdc1/
+```
+
+通过此路径下面的max_microvolts和min_microvolts设备结点进行写操作，用来完成对设备电源的控制，此例为：  
+
+```
+echo 3000000 > max_microvolts  
+echo 3000000 > min_microvolts  
+```
+
+
+设置电压为3000000uV，3000mV，3V。
+
+:::note
+
+可以通过这个节点，将某路电设置成常开。
+
+:::
+
+
+(获取regulator引用设备)=
+#### 获取regulator引用设备
+
+获取有哪几路电源引用了电源，进入需要查看的电源,
+
+以AXP2101为例：
+
+```
+进入/sys/class/regulator/regulator.1
+通过sl查看当前目录下的目录，即可确定有哪几路引用设备。
+```
+
+也可以进入入regulator的debugfs结点，用来查看regulator的map信息，详见下章。
+
+
+(查询regulator状态)=
+#### 查询regulator状态
+
+kernel提供调试结点供电源进行调试进行，我们可以通过kernel的调试结点获取各路电源的各个详细状态。
+
+```
+要求内核已打开DEBUG_FS的宏
+```
+
+以AXP2101的设备举例，首先需要mount debugfs文件系统。  
+
+然后就可以很直观的看出各路电源有哪几路设备请求，已经请求的值和目前各路电源的状态。
+
+```
+mount -t debugfs none /sys/kernel/debug
+cat /sys/kernel/debug/regulator/regulator_summary
+
+regulator                      use open bypass voltage current     min     max
+-------------------------------------------------------------------------------
+regulator-dummy                  0    1      0     0mV     0mA     0mV     0mV
+   uart0                                                           0mV     0mV
+axp2101-dcdc1                    0    7      0  3300mV     0mA  1500mV  3400mV
+   spi0                                                            0mV     0mV
+   sdc0                                                            0mV     0mV
+   sdc0                                                            0mV     0mV
+   sdc0                                                            0mV     0mV
+   sdc0                                                            0mV     0mV
+   sdc0                                                            0mV     0mV
+   reg-virt-consumer.1                                             0mV     0mV
+axp2101-dcdc2                    0    1      0   900mV     0mA   500mV  1540mV
+   reg-virt-consumer.2                                             0mV     0mV
+axp2101-dcdc3                    0    2      0  1000mV     0mA   500mV  3400mV
+   cpu0                                                         1000mV  1000mV
+   reg-virt-consumer.3                                             0mV     0mV
+axp2101-dcdc4                    0    1      0  1500mV     0mA   500mV  1840mV
+   reg-virt-consumer.4                                             0mV     0mV
+axp2101-dcdc5                    0    1      0  1400mV     0mA  1400mV  3700mV
+   reg-virt-consumer.5                                             0mV     0mV
+axp2101-rtcldo                   0    0      0  1800mV     0mA  1800mV  1800mV
+axp2101-rtcldo1                  0    0      0  1800mV     0mA  1800mV  1800mV
+axp2101-aldo1                    0    1      0  1800mV     0mA   500mV  3500mV
+   reg-virt-consumer.8                                             0mV     0mV
+axp2101-aldo2                    0    2      0  3300mV     0mA   500mV  3500mV
+   spi2                                                            0mV     0mV
+   reg-virt-consumer.9                                             0mV     0mV
+axp2101-aldo3                    0    1      0  3300mV     0mA   500mV  3500mV
+   reg-virt-consumer.10                                            0mV     0mV
+axp2101-aldo4                    0    1      0  3300mV     0mA   500mV  3500mV
+   reg-virt-consumer.11                                            0mV     0mV
+axp2101-bldo1                    0    1      0  1800mV     0mA   500mV  3500mV
+   reg-virt-consumer.12                                            0mV     0mV
+axp2101-bldo2                    0    1      0  3300mV     0mA   500mV  3500mV
+   reg-virt-consumer.13                                            0mV     0mV
+axp2101-dldo1                    1    1      0  1200mV     0mA   500mV  3500mV
+   reg-virt-consumer.14                                            0mV     0mV
+axp2101-dldo2                    0    1      0  1200mV     0mA   500mV  1400mV
+   reg-virt-consumer.15                                            0mV     0mV
+axp2101-cpusldo                  0    0      0   900mV     0mA   500mV  1400mV
+```
+
+
+(手动读写PMIC寄存器)=
+#### 手动读写PMIC寄存器
+
+
+(使用标准regmap registers节点)=
+##### 使用标准regmap registers节点
+
+寄存器调试是指直接对PMIC的寄存器进行读写操作，此操作应该对寄存器有了解的情况下进行操作，不正确的操作方式将会导致芯片烧毁。      
+在终端中，对抛出的调试结点进行读写操作，即可对寄存器进行读写操作。     
+无论是读还是写寄存器，都应该首先挂载debugfs文件系统。   
+
+```
+mount -t debugfs none /sys/kernel/debug
+```
+
+由于PMIC是通过regmap进行读写操作，应该可以使用regmap的调试结点进行对PMIC的读写访问操作。   
+regmap的调试结点在debugfs文件系统下面，通过对regmap调试结点的操作可以对PMIC的寄存器进行读写访问操作。
+
+:::note
+
+需要注意，原生内核默认不支持写操作，需要增加宏定义REGMAP_ALLOW_WRITE_DEBUGFS
+
+对应驱动：`drivers/base/regmap/regmap-debugfs.c`
+
+:::
+
+* 写操作
+
+```
+寄存器调试挂载在debugfs文件系统。
+mount -t debugfs none /sys/kernel/debug
+echo ${reg} ${value} > /sys/kernel/debug/regmap/${dev-name}/registers
+
+实例：
+echo 0xff 0x01 > /sys/kernel/debug/regmap/4-0034/registers
+写0xff寄存器值为0x01
+```
+
+* 读操作
+
+```
+寄存器调试挂载在debugfs文件系统。
+mount -t debugfs none /sys/kernel/debug
+cat /sys/kernel/debug/regmap/${dev-name}/registers
+
+实例：
+cat /sys/kernel/debug/regmap/4-0034/registers
+读取pmic所有寄存器
+```
+
+
+(axp_reg节点)=
+##### axp_reg节点
+
+另外，还支持axp驱动自定义节点axp_reg读写寄存器。
+
+示例如下：
+
+```
+往axp寄存器0x0f写入值0x55：
+echo 0x0f55 > /sys/class/axp/axp_reg
+读出axp寄存器0x0f的值：
+echo 0x0f > /sys/class/axp/axp_reg
+cat /sys/class/axp/axp_reg
+```
+
+
+(查看供电状态)=
+#### 查看供电状态
+
+根据供电的种类，读取/sys/class/power_supply/{battery,usb,ac}下面状态，判断一致性。
+
+以axp517为例，部分节点可能不在其中：
+
+
+(battery)=
+##### battery
+
+```
+/ # cat sys/class/power_supply/axp517-battery/uevent
+POWER_SUPPLY_NAME=axp517-battery
+POWER_SUPPLY_TYPE=Battery
+POWER_SUPPLY_PRESENT=1
+POWER_SUPPLY_CAPACITY=99
+POWER_SUPPLY_CAPACITY_LEVEL=High
+POWER_SUPPLY_HEALTH=Good
+POWER_SUPPLY_TEMP=209
+POWER_SUPPLY_STATUS=Discharging
+POWER_SUPPLY_VOLTAGE_NOW=4268000
+POWER_SUPPLY_CURRENT_NOW=19000
+POWER_SUPPLY_CONSTANT_CHARGE_CURRENT=1984
+POWER_SUPPLY_CHARGE_CONTROL_LIMIT=0
+POWER_SUPPLY_CHARGE_COUNTER=6930000
+POWER_SUPPLY_CHARGE_FULL=7000000
+POWER_SUPPLY_CYCLE_COUNT=0
+POWER_SUPPLY_MODEL_NAME=axp517-battery
+POWER_SUPPLY_MANUFACTURER=xpower,axp517
+POWER_SUPPLY_CAPACITY_ALERT_MIN=5
+POWER_SUPPLY_VOLTAGE_MAX_DESIGN=4350
+POWER_SUPPLY_TEMP_ALERT_MIN=-100
+POWER_SUPPLY_TEMP_ALERT_MAX=648
+POWER_SUPPLY_TEMP_AMBIENT_ALERT_MIN=-50
+POWER_SUPPLY_TEMP_AMBIENT_ALERT_MAX=600
+POWER_SUPPLY_ENERGY_FULL_DESIGN=7000000
+POWER_SUPPLY_CHARGE_FULL_DESIGN=7000000
+POWER_SUPPLY_CHARGE_CONTROL_LIMIT_MAX=2
+POWER_SUPPLY_MANUFACTURE_YEAR=2024
+POWER_SUPPLY_MANUFACTURE_MONTH=1
+POWER_SUPPLY_MANUFACTURE_DAY=1
+
+```
+
+Table:battery状态动态信息一览
+
+| 参数名称                             | 对应含义                          |
+| ------------------------------------ | --------------------------------- |
+| POWER_SUPPLY_PRESENT                 | 电池存在状态                      |
+| POWER_SUPPLY_CAPACITY                | 电池电量百分比                    |
+| POWER_SUPPLY_CAPACITY_LEVEL          | 电池电量等级                      |
+| POWER_SUPPLY_HEALTH                  | 电池健康状态                      |
+| POWER_SUPPLY_TEMP                    | 电池温度                          |
+| POWER_SUPPLY_STATUS                  | 充电状态                          |
+| POWER_SUPPLY_VOLTAGE_NOW             | 电池电压                          |
+| POWER_SUPPLY_CURRENT_NOW             | 电池充电电流                      |
+| POWER_SUPPLY_CONSTANT_CHARGE_CURRENT | 充电电流上限                      |
+| POWER_SUPPLY_CHARGE_CONTROL_LIMIT    | charger cooling等级               |
+| POWER_SUPPLY_CHARGE_COUNTER          | 当前电流                          |
+| POWER_SUPPLY_CHARGE_FULL             | 当前满充电量                      |
+| POWER_SUPPLY_CYCLE_COUNT             | 当前充电循环次数                  |
+| POWER_SUPPLY_TIME_TO_EMPTY_NOW       | 放电放光时间                      |
+| POWER_SUPPLY_TIME_TO_FULL_NOW        | 电池充满时间                      |
+
+
+Table:battery状态静态信息一览
+
+| 参数名称                             | 对应含义                          |
+| ------------------------------------ | --------------------------------- |
+| POWER_SUPPLY_NAME                    | 驱动名称                          |
+| POWER_SUPPLY_TYPE                    | 驱动类型（电池）                  |
+| POWER_SUPPLY_MODEL_NAME              | 驱动名称                          |
+| POWER_SUPPLY_MANUFACTURER            | 电池驱动名字                      |
+| POWER_SUPPLY_CHARGE_FULL_DESIGN      | 设计的满充电量                    |
+| POWER_SUPPLY_ENERGY_FULL_DESIGN      | 设计的满充电量                    |
+| POWER_SUPPLY_CAPACITY_ALERT_MIN      | 警告电量                          |
+| POWER_SUPPLY_VOLTAGE_MAX_DESIGN      | 满充电压                          |
+| POWER_SUPPLY_TEMP_ALERT_MIN          | 电池欠温关机温度                  |
+| POWER_SUPPLY_TEMP_ALERT_MAX          | 电池过温关机温度                  |
+| POWER_SUPPLY_TEMP_AMBIENT_ALERT_MIN  | 电池欠温停充温度                  |
+| POWER_SUPPLY_TEMP_AMBIENT_ALERT_MAX  | 电池过温停充温度                  |
+| POWER_SUPPLY_CHARGE_CONTROL_LIMIT_MAX| charger cooling最大等级           |
+| POWER_SUPPLY_MANUFACTURE_YEAR        | 电池出厂日期-年                   |
+| POWER_SUPPLY_MANUFACTURE_MONTH       | 电池出厂日期-月                   |
+| POWER_SUPPLY_MANUFACTURE_DAY         | 电池出厂日期-日                   |
+
+
+
+(usb)=
+##### usb
+
+```
+/ # cat sys/class/power_supply/axp517-usb/uevent
+POWER_SUPPLY_NAME=axp517-usb
+POWER_SUPPLY_TYPE=USB
+POWER_SUPPLY_ONLINE=1
+POWER_SUPPLY_PRESENT=1
+POWER_SUPPLY_VOLTAGE_NOW=5000
+POWER_SUPPLY_INPUT_CURRENT_LIMIT=2500
+POWER_SUPPLY_TEMP=353
+POWER_SUPPLY_SCOPE=Unknown
+POWER_SUPPLY_USB_TYPE=SDP [DCP]
+POWER_SUPPLY_MANUFACTURER=xpower,axp517
+POWER_SUPPLY_VOLTAGE_MIN_DESIGN=4700
+
+```
+
+Table:usb状态动态信息一览
+
+| 参数名称                             | 对应含义                          |
+| ------------------------------------ | --------------------------------- |
+| POWER_SUPPLY_ONLINE                  | usb接入状态                       |
+| POWER_SUPPLY_PRESENT                 | usb接入状态                       |
+| POWER_SUPPLY_VOLTAGE_NOW             | vbus设置电压                      |
+| POWER_SUPPLY_INPUT_CURRENT_LIMIT     | 输入限流                          |
+| POWER_SUPPLY_TEMP                    | 充电芯片温度                      |
+| POWER_SUPPLY_SCOPE                   | 充电cc状态                        |
+| POWER_SUPPLY_USB_TYPE                | usb接入充电类型                   |
+
+
+Table:usb状态静态信息一览
+
+| 参数名称                             | 对应含义                          |
+| ------------------------------------ | --------------------------------- |
+| POWER_SUPPLY_NAME                    | 驱动名称                          |
+| POWER_SUPPLY_TYPE                    | 驱动类型（usb）                   |
+| POWER_SUPPLY_MANUFACTURER            | 充电驱动名字                      |
+| POWER_SUPPLY_VOLTAGE_MIN_DESIGN      | vindpm电压                        |
+
+
+(其他AXP调试节点)=
+#### 其他AXP调试节点
+
+
+(debug_mask节点)=
+##### debug_mask节点
+
+axp驱动自定义节点debug_mask打开和关闭调试信息。相关调试信息参考具体的PMIC驱动。
+
+
+
+:::note
+
+当前仅AXP803支持
+
+:::
+
+
+
+以AXP803为例：
+
+```
+系统打印等级设置为8：
+echo 8 > /proc/sys/kernel/printk
+打开所有axp调试信息：
+echo 0xf > /sys/class/axp/debug_mask
+关闭所有axp调试信息：
+echo 0x0 > /sys/class/axp/debug_mask
+```
+
+调试信息一般如下：
+
+```
+[  712.458412] ic_temp = 45
+[  712.461311] vbat = 3977
+[  712.464082] ibat = -779
+[  712.475174] charge_ibat = 0
+[  712.478448] dis_ibat = 779
+[  712.481545] ocv = 4073
+[  712.484239] rest_vol = 96
+[  712.487182] rdc = 123
+[  712.489862] batt_max_cap = 5066
+[  712.493472] coulumb_counter = 4857
+[  712.497583] AXP803_COULOMB_CTL = 0xe0
+[  712.501803] ocv_percentage = 86
+[  712.505436] col_percentage = 96
+[  712.509061] bat_current_direction = 0
+[  712.513386] ext_valid = 0
+```
+
+```
+ic_temp <u32>
+		芯片温度或电池温度，单位°C。
+
+rdc <u32>
+		电池内阻，单位Ω。
+
+vbat、ibat <u32>
+		电池电压、电流，单位分别为mV和mA。
+
+charge_ibat、dis_ibat <u32>
+		充电、放电电流，单位为mA。
+
+rest_vol <u32>
+		电池剩余电量，为百分比。
+
+AXP803_COULOMB_CTL <u32>
+		AXP803_COULOMB_CTL（0xB8）寄存器内的值
+
+batt_max_cap <u32>
+		满充电量，单位mAh。
+
+ocv <u32>
+		电量计中的值。
+
+coulumb_counter <u32>
+		库伦计中的值
+
+ocv_percentage、col_percentage <u32>
+		电量计、库仑计百分比
+
+bat_current_direction <u32>
+		指示USB连接有效且可以选择vbus
+		0：无效
+		1：有效
+
+ext_valid <u32>
+		判断是充电还是放电状态
+		0：放电
+		1：充电
+```
+
+
+
+
+(FAQ)=
+## FAQ
+
+
+(常见功能配置)=
+### 常见功能配置
+
+这部分将根据实现的不同功能进行配置的讲解，可根据功能检索对应配置项。
+
+:::note
+
+以下代码演示如无特殊说明均以linux5.15及以上使用axp2202为例，且为通用配置。  
+其余版本可以参考模块配置介绍寻找对应配置文件。
+
+:::
+
+
+(唤醒/开关机/重启配置)=
+#### 唤醒/开关机/重启配置
+
+
+(唤醒源配置)=
+##### 唤醒源配置
+
+:::note
+
+按键部分的唤醒配置归类在powerkey自定义属性中
+
+:::
+
+```
+device/……/board.dts:
+pmu0: pmu@34 {
+	……
+	pmu_irq_wakeup = <1>;
+	wakeup-source;
+
+	ac_power_supply: ac-power-supply {
+		……
+		wakeup_ac_in;
+		wakeup_ac_out;
+		……
+	};
+
+	usb_power_supply: usb_power_supply {
+		……
+		wakeup_usb_in;
+		wakeup_usb_out;
+		……
+	};
+
+	battery_power_supply: battery-power-supply {
+		……
+		wakeup_bat_out;
+		wakeup_new_soc;
+		/* wakeup_bat_in; */
+		/* wakeup_bat_charging; */
+		/* wakeup_bat_charge_over; */
+		/* wakeup_low_warning1; */
+		/* wakeup_low_warning2; */
+		/* wakeup_bat_untemp_work; */
+		/* wakeup_bat_ovtemp_work; */
+		/* wakeup_bat_untemp_chg; */
+		/* wakeup_bat_ovtemp_chg; */
+		……
+	};
+	……
+};
+```
+
+```
+wakeup-source <bool>
+		是否作为唤醒源，在使用PMU任何中断时必须配置
+
+pmu_irq_wakeup
+		trigger irq wakeup or not when sleep or power down，default 0
+		0: not wakeup
+		1: wakeup
+
+wakeup_ac_in <bool>
+		ac插入唤醒使能
+
+wakeup_ac_out <bool>
+		ac拔出唤醒使能
+
+wakeup_usb_in <bool>
+		usb插入唤醒使能
+
+wakeup_usb_out <bool>
+		usb拔出唤醒使能
+
+wakeup_bat_in <bool>
+		电池插入唤醒使能
+
+wakeup_bat_out <bool>
+		电池拔出唤醒使能
+
+wakeup_new_soc <bool>
+		电池电量更新唤醒使能
+
+wakeup_bat_charging <bool>
+		电池充电唤醒使能
+
+wakeup_bat_charge_over <bool>
+		电池充电结束唤醒使能
+
+wakeup_low_warning1 <bool>
+		电池低电量告警唤醒使能
+
+wakeup_low_warning2 <bool>
+		电池低电量告警2唤醒使能
+
+wakeup_bat_untemp_chg <bool>
+		电池低温充电唤醒使能
+
+wakeup_bat_ovtemp_chg <bool>
+		电池超温充电唤醒使能
+
+wakeup_bat_untemp_work <bool>
+		电池低温工作唤醒使能，欠温关机必须配置
+
+wakeup_bat_ovtemp_work <bool>
+		电池高温工作唤醒使能，过温关机必须配置
+```
+
+
+(开关机配置)=
+##### 开关机配置
+
+:::note
+
+关机充电电流归类在基础充电属性中
+
+:::
+
+```
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	pmu_powerok_noreset = <0>;
+	pmu_hot_shutdown = <1>;
+	pmu_hot_shutdown_value = <125>;
+	pmu_over_current = <1>;
+	……
+};
+```
+
+```
+pmu_powerok_noreset <bool>
+		powerok pin 下拉复位功能使能，默认disable。
+		0：disabe
+		1：enable
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202**
+
+pmu_hot_shutdown
+		配置触发pmu过温保护使能，默认enable。
+		0: disable
+		1: enable
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP803、AXP221/AXP223、AXP809、AXP202/AXP209、AXP152、AXP806、**
+		**AXP1530、AXP858**
+
+pmu_hot_shutdown_value
+		配置触发pmu过温保护时的温度，默认值跟随pmu型号。
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP803、AXP221/AXP223、AXP809、AXP202/AXP209、AXP152、AXP806、**
+		**AXP1530、AXP858**
+
+pmu_over_current
+		配置触发pmu的ldo过流保护使能，默认enable。
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP8191**
+```
+
+
+
+
+(重启配置)=
+##### 重启配置
+
+```
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	pmu_reset = <1>;
+	……
+};
+```
+
+```
+pmu_reset
+		长按按键16s后，进行关机/重启，默认关机
+		0: 关机
+		1: 重启
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP803、AXP221/AXP223、AXP809**
+
+```
+
+
+(powerkey自定义属性)=
+#### powerkey自定义属性
+
+```
+device/……/board.dts:
+powerkey0: powerkey@0{
+	status = "okay";
+	compatible = "x-powers,axp2101-pek";
+	pmu_powkey_off_time = <6000>;
+	pmu_powkey_off_func = <0>;
+	pmu_powkey_off_en = <1>;
+	pmu_powkey_long_time = <1500>;
+	pmu_powkey_on_time = <512>;
+	wakeup_rising;
+	wakeup_falling;
+};
+```
+
+```
+pmu_powkey_off_time <u32>
+		控制按下多长时间响应poweroff事件，默认6s
+		可选的值根据不同AXP变化，示例中6000指6s
+
+pmu_powkey_off_func <u32>
+		控制power_off事件功能,如果不配置，默认为关机
+		1 复位系统
+		0 关机
+
+pmu_powkey_off_en <u32>
+		控制按键关机使能，默认使能
+		1 使能
+		0 不使能
+
+pmu_powkey_long_time <u32>
+		控制ponlevel 寄存器，默认1.5s
+		可选的值根据不同AXP变化，示例中1500指1.5s
+
+pmu_powkey_on_time <u32>
+		控制按钮按下多长时间开机，默认1s
+		128  0.128s
+		512  0.512s
+		1000 1s
+		2000 2s
+
+pmu_pwrok_time <u32>
+		delay of PWROK after all power output good，default 64ms
+		8 8ms
+		16 16ms
+		32 32ms
+		64 64ms
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202**
+
+wakeup_rising <bool>
+		控制是否弹起按钮唤醒系统
+
+wakeup_falling <bool>
+		控制是否按下按钮唤醒系统
+```
+
+
+(无电池方案属性)=
+#### 无电池方案属性
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	status = "disabled";
+	……
+	pmu_bat_unused = <0>;
+	……
+};
+
+device/……/uboot-board.dts:
+&power_sply {
+……
+	battery_exist = <0>;
+……
+};
+```
+
+```
+status = "disabled";
+		该属性配置后不加载电池驱动，强制认为无电池存在，仅内核生效。
+		建议优先使用该方法来配置无电池模式。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP515**
+
+pmu_bat_unused <bool>
+		该属性不配置默认为0，仅内核生效。
+		1：强制判断为不使用电池
+		0：根据实际寄存器情况来判断
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP221s/AXP223、AXP2585、AXP203/AXP209**
+
+battery_exist <bool>
+		该属性不配置默认为0，仅uboot生效。
+		0： 强制认为无电池存在，uboot阶段不做电池相关状态判断
+		1： 认为电池存在，uboot阶段正常进行电池状态的相关判断
+
+注：在配置无电池方案的同时，建议关闭NTC温控属性功能，详见《模块功能配置-NTC温控属性配置》
+```
+
+
+(uboot供电调节)=
+#### uboot供电调节
+
+在uboot阶段，供电可调节：
+
+1. 各路电的电压和开关
+2. dcdc的pwm模式
+
+```
+device/……/uboot-board.dts:
+&power_sply {
+	aldo1_vol = <1101800>;
+	aldo2_vol = <1101800>;
+	aldo3_vol = <1003300>;
+	aldo4_vol = <1001800>;
+	bldo1_vol = <3300>;
+	bldo2_vol = <1001800>;
+	bldo4_vol = <1101800>;
+	cldo1_vol = <1001800>;
+	cldo3_vol = <1003300>;
+	cldo4_vol = <1103300>;
+	cpusldo_vol = <1000900>;
+	dcdc1_mode = <1>;
+	dcdc2_mode = <1>;
+};
+```
+
+```
+xxxx_vol <u32>
+		uboot阶段xxxx这路电是否开关及输出电压配置，其中xxxx为供电输出名。属性由前缀(100/000)和后缀组成。
+		未配置的电在uboot阶段不会进行开关电和调压操作。
+		前缀： 100，这路电在uboot阶段打开
+		前缀： 110，这路电在uboot阶段打开，但是烧写时会关闭
+		前缀： 000，这路电在uboot阶段关闭, 可省去		
+		后缀： 3300，这路电输出电压设置为3300 mV
+
+dcdcx_mode <u32>
+		uboot阶段强制将dcdcx设置为fpwm开关模式，提高这路抗负载扰动能力，但同时会增大功耗。
+		该属性不配置默认为0。目前仅AXP806/AXP305/AXP81X/AXP803支持该功能。
+		0： pfm-pwm模式自由切换
+		1： 强制pwm模式
+```
+
+
+(开机判断配置)=
+#### 开机判断配置
+
+以下几项内容跟开机判断相关：
+
+1. 强制电池不存在判断
+2. 机器的开机模式
+3. 开机最低电压和电量
+
+```
+device/……/uboot-board.dts:
+&power_sply {
+	charge_mode = <1>;
+	battery_exist = <1>;
+};
+&charger0 {
+	pmu_safe_vol = <3400>;
+	pmu_safe_ratio = <1>;
+};
+```
+
+```
+battery_exist <u32>
+		强制电池存在状态，uboot阶段根据该属性决定是否做电池状态的相关判断。
+		适用于部分无电持方案或factory_mode的无电池场景的调试。
+		如果该属性不进行配置，默认为1。
+		0： 强制认为无电池存在，uboot阶段不做电池相关状态判断
+		1： 认为电池存在，uboot阶段正常进行电池状态的相关判断
+
+charge_mode <u32>
+        配置开机方式，根据该属性决定接适配器开机的方式：进入充电页面、需等待按键摁下开机和直接开机。
+        适用于不需要充电页面，或者适配器唤醒直接开机的需求。
+        又或者是需要等待按键摁下才能开机的需求。
+        如果该属性不进行配置，默认为1。
+		0： 不进入充电页面，接适配器开机直接进入开机流程
+			此情况下在接适配器时关机后会重启
+		1： 接适配器开机后进入关机充电页面
+			此情况下在接适配器时关机后会进入关机充电页面
+		2： 接适配器开机进入等待状态，摁下按键后直接进入开机流程
+			此情况下在接适配器时关机后会重新进入等待状态，摁下按键后会直接进入开机流程
+
+pmu_safe_vol <u32>
+	uboot阶段允许开机到内核的最低电压，默认为3.4v
+
+pmu_safe_radio <u32>
+	uboot阶段允许开机到内核的最低电量，默认为1%
+
+```
+
+
+(低电图标显示模式配置)=
+#### 低电图标显示模式配置
+
+```
+device/……/uboot-board.dts:
+pmu0: pmu@0{
+	……
+	bat_bmp_type = <0>;
+	……
+};
+```
+
+````
+bat_bmp_type <bool>
+		配置是否第一时间显示低电图标，即，在低电状态下接入充电器时：
+		0：先保持黑屏，直到拔掉充电器或者摁下按键才出现红色图标
+		1：直接显示红色低电图标
+		默认配置是0。
+````
+
+
+(关机充电模式配置)=
+#### 关机充电模式配置
+
+```
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	pmu-charging-poweroff = <1>;
+	……
+};
+```
+
+````
+pmu-charging-powerof <bool>
+		配置是否禁用关机充电模式，即，即使有电池+充电器都会走关机流程
+		默认disable。
+		0：使用关机充电模式
+		1：禁用关机充电模式
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2202、AXP803、AXP8191+AXP515**
+````
+
+
+(GPIO口耐压值配置)=
+#### GPIO口耐压值配置
+
+该配置在uboot中用于调整GPIOx口的耐压值，使其与GPIOx模块挂载的电压匹配，避免IO口损坏，提升信号质量。
+
+:::note
+
+该功能在A523及之后的平台失效。
+
+:::
+
+```
+device/……/uboot-board.dts:
+&gpio_bias {  /* Avoid dtc compiling warnings. @TODO: Developer should modify this to the actual value */
+	device_type = "gpio_bias";
+	pl_bias = <3300>;
+	pl_supply = "aldo3_vol";
+};
+```
+
+```
+xx_bias <u32>
+		GPIOx口的耐压值设置，单位：mV。
+
+xx_supply <char>
+		GPIOx模块挂载的输出电压名，名字格式需与**power_sply**中的xxx_vol一致。该属性如果配上，在GPIOx挂载的输出改变后，会将对应的GPIOx bias耐压值修改过来。
+```
+
+
+(基础电池属性)=
+#### 基础电池属性
+
+基础电池属性包含以下几个方面：
+
+1. 电池满充电压、电池内阻、电池容量
+2. 低电警告电量
+3. 电池曲线参数
+
+
+(电池满充电压、电池内阻、电池容量)=
+##### 电池满充电压、电池内阻、电池容量
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_init_chgvol = <4200>;
+	pmu_battery_rdc= <147>;
+	pmu_battery_cap = <1771>;
+	……
+};
+```
+
+```
+pmu_init_chgvol <u32>
+		电池满充电压，默认4.2v
+		单位为mV
+
+pmu_battery_rdc <u32>
+		电池内阻
+		单位为mΩ
+
+pmu_battery_cap <u32>
+		电池容量，默认4000mAh
+		单位为mAh
+```
+
+
+(低电警告电量)=
+##### 低电警告电量
+
+低电警告电量有两个等级，一般默认为15%和0%
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_battery_warning_level1 = <15>;
+	pmu_battery_warning_level2 = <0>;
+	……
+};
+```
+
+```
+pmu_battery_warning_level1 <u32>
+		5-20 5% - 20% 警告等级1，默认15%
+
+pmu_battery_warning_level2 <u32>
+		0-15 0% - 15% 警告等级2，默认0%
+```
+
+* 电池曲线参数
+
+电池曲线参数分为两种版本，以AXP803和AXP2202为例：
+
+AXP803：
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_runtime_chgcur = <1000>;
+	pmu_suspend_chgcur = <2000>;
+	pmu_shutdown_chgcur = <2000>;
+	……
+};
+```
+
+```
+pmu_bat_para1 <u32>
+pmu_bat_para2 <u32>
+...
+pmu_bat_para32 <u32>
+		电池曲线参数，输入的是电量相关的信息，可通过仪器或APP测量出来
+		**电池参数根据使用的电池不同，更换电池后需要重新测量**
+		**当前支持AXP：AXP803、AXP515**
+```
+
+AXP2202：
+
+:::note
+
+若要更新该参数，可参考1号通上的文档《X-POWERS 电池参数测试系统使用说明_V1.4.pdf》来进行电池参数测试
+
+当前支持AXP：AXP2202、AXP2101。
+
+:::
+
+```
+device/……/board.dts:
+/{
+	axp2101_parameter:axp2101-parameter {
+			select = "battery-model";
+
+			battery-model {
+					parameter = /bits/ 8 <0x01 0xF5 0x00 0x00 0xFB 0x00 0x00 0xFB
+							0x00 0x1E 0x32 0x01 0x14 0x04 0xD8 0x04
+							0x74 0xFD 0x58 0x0B 0xB3 0x10 0x3F 0xFB
+							0xC8 0x00 0xBE 0x03 0x4E 0x06 0x3F 0x06
+							0x02 0x0A 0xD3 0x0F 0x74 0x0F 0x31 0x09
+							0xE5 0x0E 0xB9 0x0E 0xC0 0x04 0xBE 0x04
+							0xBB 0x09 0xB4 0x0E 0xA0 0x0E 0x92 0x09
+							0x79 0x0E 0x4C 0x0E 0x27 0x03 0xFC 0x03
+							0xD5 0x08 0xBC 0x0D 0x9C 0x0D 0x55 0x06
+							0xB8 0x2E 0x24 0x2E 0x2E 0x24 0x2E 0x24
+							0xC5 0x98 0x7E 0x66 0x4E 0x44 0x38 0x1A
+							0x12 0x0A 0xF6 0x00 0x00 0xF6 0x00 0xF6
+							0x00 0xFB 0x00 0x00 0xFB 0x00 0x00 0xFB
+							0x00 0x00 0xF6 0x00 0x00 0xF6 0x00 0xF6
+							0x00 0xFB 0x00 0x00 0xFB 0x00 0x00 0xFB
+							0x00 0x00 0xF6 0x00 0x00 0xF6 0x00 0xF6>;
+			};
+	};
+};
+
+```
+
+```
+param <phandler>
+		指定电池充电结点，节点名称统一为“axp2101_parameter”
+		电池参数由多个字节组成,在param指定的phandler结点里面添加电池结点，然后通过select选择参数结点名字用来指定哪个结点。
+		参考实例：根据前面的pmic参考设备树节点的pmic-parameter结点。
+		**电池参数根据使用的电池不同，通过仪器测量出来。**
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2202、AXP2101**
+```
+
+
+(输入限流/限压)=
+##### 输入限流/限压
+
+限流分为输入限流和电池充电限流，前者决定适配器/pc能输入到机器的电流上限，后者决定充到电池的电流上限。
+
+限压指的是输入到机器的电压上限。
+
+```
+输入电流 = 电池充电电流 + SOC功耗
+```
+
+以AXP803为例：
+
+```
+device/……/board.dts:
+ac_power_supply: ac-power-supply {
+	……
+	pmu_ac_vol = <4600>;
+	pmu_ac_cur = <3000>;
+	……
+};
+usb_power_supply: usb_power_supply {
+	……
+	pmu_usbpc_vol = <4600>;
+	pmu_usbpc_cur = <500>;
+	pmu_usbad_vol = <4000>;
+	pmu_usbad_cur = <2500>;
+	……
+};
+```
+
+```
+pmu_ac_vol <u32>
+		ac输入电压限制值
+		单位为mV
+
+pmu_ac_cur <u32>
+		ac输入电流限制值
+		单位为mA
+
+pmu_usbpc_vol <u32>
+		usb pc输入电压限制值
+		单位为mV
+
+pmu_usbpc_cur <u32>
+		usb pc输入电流限制值
+		单位为mA
+
+pmu_usbad_vol <u32>
+		usb adaptor输入电压限制值(vimdpm)
+		单位为mV
+
+pmu_usbad_cur <u32>
+		usb adaptor输入电流限制值
+		单位为mA
+```
+
+
+
+(充电属性配置)=
+#### 充电属性配置
+
+充电相关的内容如下所示：
+
+1. bc1.2模式配置
+
+2. 电池充电限流
+
+3. 预充电电流限制
+
+4. 截至充电电流
+
+5. 充电温控策略（charger cooling）
+
+
+(bc1.2模式配置)=
+##### bc1.2模式配置
+
+:::note
+
+当前仅axp2202/axp803支持内核配置。
+
+仅axp2202支持uboot配置。
+
+:::
+
+```
+device/……/uboot-board.dts:
+&power_sply {
+	bc12_mode = <0>;
+};
+
+device/……/board.dts:(axp803)
+battery_power_supply: battery-power-supply {
+	……
+	pmu_init_bc_en = <0>;
+	……
+};
+
+device/……/board.dts:(axp2202)
+usb_power_supply: usb-power-supply {
+	……
+	pmu_bc12_en = <0>;
+	……
+};
+```
+
+```
+bc12_mode <u32>
+		bc1.2模式开启后可根据充电源（pc或充电器）进行自动调节充电电流。
+		该属性不配置默认为0，仅在uboot阶段生效。
+		0： 不开启bc1.2模式
+		1： 开启bc1.2模式
+
+pmu_init_bc_en\pmu_bc12_en <u32>
+		bc1.2模式开启后可根据充电源（pc或充电器）进行自动调节充电电流。
+		该属性不配置默认为0，仅在内核生效。
+		0： 不开启bc1.2模式
+		1： 开启bc1.2模式
+```
+
+
+(电池充电限流)=
+##### 电池充电限流
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_runtime_chgcur = <1000>;
+	pmu_suspend_chgcur = <2000>;
+	pmu_shutdown_chgcur = <2000>;
+	……
+};
+```
+
+```
+pmu_runtime_chgcur <u32>
+		运行时constant充电电流限制，默认300mA(axp803)/500mA(axp2202)
+		单位为mA
+
+pmu_suspend_chgcur <u32>
+		休眠时constant充电电流限制，默认1200mA
+		单位为mA
+
+pmu_shutdown_chgcur <u32>
+		关机时constant充电电流限制，默认1200mA
+		单位为mA
+```
+
+
+(预充电电流限制)=
+##### 预充电电流限制
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_pre_chg = <100>;
+	……
+};
+```
+
+```
+pmu_pre_chg <u32>
+		设置预充电电流限制
+		0 - 200 step is 25单位为mA
+		**部分型号PMU驱动暂未支持该功能**
+```
+
+
+(截止充电电流)=
+##### 截止充电电流
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_iterm_limit = <100>;
+	……
+};
+```
+
+```
+pmu_iterm_limit <u32>
+		设置截止充电电流
+		0 - 200 step is 25 mA
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101**
+```
+
+
+(充电温控策略)=
+##### 充电温控策略
+
+限流值配置：
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_charge_control_lim = <600>;
+	……
+};
+```
+
+```
+pmu_bat_charge_control_lim <u32>
+		当板卡其他sensor温度偏高时constant充电电流限制，默认600mA
+		单位为mA
+		**视具体的board.dts属性节点而定，部分芯片平台暂未支持该功能**
+		**当前支持平台：A523及之后的平台**
+```
+
+限流温度配置：
+
+```
+/{
+	battery_supply_ths: battery_supply_ths {
+		compatible = "allwinner,sunxi-max-temp-ths";
+		ext-ths-rely = <&cpub_thermal_zone>, <&cpul_thermal_zone>, <&gpu_thermal_zone>, <&npu_thermal_zone>, <&ddr_thermal_zone>;
+		#thermal-sensor-cells = <0>;
+		status = "okay";
+	};
+};
+
+&thermal_zones {
+	battery_zone: battery_zone {
+		polling-delay = <10000>;
+		polling-delay-passive = <10000>;
+		thermal-sensors = <&battery_supply_ths>;
+		trips {
+			battery_trip0: t0 {
+				temperature = <60000>;
+				hysteresis = <0>;
+				type = "passive";
+			};
+			battery_trip1: t1 {
+				temperature = <70000>;
+				hysteresis = <0>;
+				type = "passive";
+			};
+		};
+		cooling-maps {
+			map0 {
+				trip = <&battery_trip0>;
+				cooling-device = <&bat_power_supply 1 1>;
+			};
+
+			map1 {
+				trip = <&battery_trip1>;
+				cooling-device = <&bat_power_supply 2 2>;
+			};
+		};
+	};
+};
+```
+
+```
+**视具体的board.dts属性节点而定，部分芯片平台暂未支持该功能**
+**当前支持平台：A733及之后的平台**
+battery_supply_ths {
+	ext-ths-rely
+		当前取哪些sensor的温度，并取其中最高值为温控检测温度
+}
+thermal_zones {
+	battery_zone {
+		battery_trip0
+			过温后恢复限流的温度点
+		battery_trip1
+			开始限流的温度点
+	}
+	cooling-maps {
+		map0 {
+			cooling-device
+				配置相对应的电池驱动
+		};
+	}
+}
+
+```
+
+
+(充电指示灯配置)=
+#### 充电指示灯配置
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_chled_enable = <0>;
+	pmu_chgled_func = <0>;
+	pmu_chgled_type = <0>;
+	……
+};
+```
+
+```
+pmu_chgled_func <u32>
+		CHGKED pin control
+		0: controlled by pmu
+		1: controlled by Charger
+
+pmu_chgled_type <u32>
+		CHGLED Type select when pmu_chgled_func is 0
+		0: display with type A function
+		1: display with type B function
+		3: output controlled by the register of chgled_out_ctrl
+		**对应指示灯的A、B模式视具体PMU型号而定，可参考对应说明书中《LED指示功能》章节**
+
+pmu_chled_enable <u32>
+		设置CHGLED pin 是否使能
+		0: disalbe
+		1: enable
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+```
+
+
+(drivevbus属性配置)=
+#### drivevbus属性配置
+
+:::note
+
+当前支持drivevbus功能的AXP型号为：AXP803、AXP2202。
+
+:::
+
+AXP803：
+
+```
+
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	x-powers,drive-vbus-en;
+	……
+		regulator0: regulators@0 {
+			……
+			reg_drivevbus: drivevbus {
+				regulator-name = "axp803-drivevbus";
+				regulator-enable-ramp-delay = <1000>;
+			};
+		};
+	};
+	……
+};
+
+```
+
+AXP2202：
+
+```
+
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	x-powers,drive-vbus-en;
+	……
+		regulator0: regulators@0 {
+			……
+			reg_vmid: vmid {
+				regulator-name = "axp2202-vmid";
+				regulator-enable-ramp-delay = <1000>;
+			};
+			reg_drivevbus: drivevbus {
+				regulator-name = "axp2202-drivevbus";
+				regulator-enable-ramp-delay = <1000>;
+				drivevbusin-supply = <&reg_vmid>;
+			};
+
+		};
+	};
+	……
+};
+
+```
+
+usb部分：
+
+```
+
+&ehci0 {
+	drvvbus-supply = <&reg_drivevbus>;
+};
+
+&ohci0 {
+	drvvbus-supply = <&reg_drivevbus>;
+};
+
+```
+
+```
+
+reg_vmid: vmid
+	仅开启boost供电，仅AXP2202-D有实际效果
+
+reg_drivevbus: drivevbus
+	AXP2202-C:同时操作boost供电和rbfet开关
+	AXP2202-D：仅操作rbfet开关
+	其他AXP:控制drivevbus输出pin脚的模式
+	
+```
+
+
+(NTC温控属性配置)=
+#### NTC温控属性配置
+
+NTC温控相关属性如下所示：
+
+1. ntc、jeita使能、jeita限流参数 
+2. 电池温度参数、ts电流配置
+3. 开机温度限制(uboot)
+4. 触发限流、停充、关机的电压阈值
+5. 多adc进行ntc温控功能实现
+
+:::note
+
+当前支持ntc功能的AXP型号为：AXP803、AXP2202。
+
+当前支持jeita功能的AXP型号为：AXP2202。
+
+:::
+
+:::note
+
+需内核过温关机功能，则必须配置过温关机的唤醒源，相关配置归类于唤醒源配置中
+
+:::
+
+
+(ntc、jeita使能、jeita限流参数)=
+##### ntc、jeita使能、jeita限流参数
+
+```
+device/……/uboot-board.dts:
+&power_sply {
+	ntc_status = <1>;
+};
+
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_temp_enable = <0>;
+	pmu_jetia_en        = <0>;
+	pmu_jcool_ifall = <1>;
+	pmu_jwarm_ifall = <1>;
+	……
+};
+```
+
+```
+ntc_status <u32>
+		配置ts引脚电流开关，根据该属性决定是否开启，该属性不配置默认为0，仅在uboot生效。
+		如果不使用ntc功能，则配置为0。
+		如果使用ntc功能，则必须配置成1或2。
+		0：关闭ts引脚的电，ntc功能失效
+		1：开启ts引脚的电，ntc功能启用,在过温/欠温时直接关机
+		2：开启ts引脚的电，ntc功能启用,在过温/欠温时进入等待状态，如果没接适配器则关机
+
+pmu_bat_temp_enable <u32>
+		设置电池温度检测、ntc是否使能，该设置必须与ntc_status保持一致。
+		该属性不配置默认为0，仅在内核生效。
+		0: disalbe
+		1: enable
+
+pmu_jetia_en <u32>
+		设置jeita功能是否使能，需配置pmu_bat_temp_enable为1才生效。
+		该属性不配置默认为0，仅在内核生效。
+		0: disalbe
+		1: enable
+
+pmu_jcool_ifall <u32>
+		低温电流限流降，需配置pmu_jetia_en为1才生效
+		该属性不配置默认为50%，仅在内核生效。
+		00：100%
+		01：50%，电流降低到一半
+		10：75%，电流降低到75%
+		00：0%
+
+pmu_jwarm_ifall <u32>
+		高温电流限流降，需配置pmu_jetia_en为1才生效
+		该属性不配置默认为50%，仅在内核生效。
+		00：100%
+		01：50%，电流降低到一半
+		10：75%，电流降低到75%
+		00：0%
+```
+
+
+
+
+(电池温度参数、ts电流配置)=
+##### 电池温度参数、ts电流配置
+
+:::note
+
+由于TS pin电压寄存器存在上下限，因而电池温度参数尽量配置在一定范围内。
+
+AXP803：80 ~ 3,276mV。
+
+AXP2202/AXP2101：0 ~ 4,095 mV。
+
+:::
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_ts_current = <40>;
+	……
+	pmu_bat_temp_para1 = <2814>;
+	pmu_bat_temp_para2 = <2202>;
+	pmu_bat_temp_para3 = <1737>;
+	pmu_bat_temp_para4 = <1381>;
+	pmu_bat_temp_para5 = <1105>;
+	pmu_bat_temp_para6 = <890>;
+	pmu_bat_temp_para7 = <722>;
+	pmu_bat_temp_para8 = <484>;
+	pmu_bat_temp_para9 = <332>;
+	pmu_bat_temp_para10 = <233>;
+	pmu_bat_temp_para11 = <196>;
+	pmu_bat_temp_para12 = <166>;
+	pmu_bat_temp_para13 = <141>;
+	pmu_bat_temp_para14 = <121>;
+	pmu_bat_temp_para15 = <89>;
+	pmu_bat_temp_para16 = <66>;
+	……
+};
+
+device/……/uboot-board.dts:
+&charger0 {
+	ntc_cur = <40>;
+	pmu_bat_temp_para1 = <2814>;
+	……
+	pmu_bat_temp_para16 = <66>;
+};
+```
+
+```
+pmu_bat_ts_current <u32>
+		TS pin的电流大小配置，电流大小跟随AXP
+		AXP803：20uA/40uA/60uA/80uA 四档可配，默认80uA
+		AXP2202/AXP2101：20uA/40uA/50uA/60uA 四档可配，默认50uA
+		如若修改，下面的pmu_bat_temp_para计算时也要换成对应的TS电流
+
+pmu_bat_temp_para1 <u32>
+		电池包-25度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para2 <u32>
+		电池包-15度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para3 <u32>
+		电池包-10度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para4 <u32>
+		电池包-5度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para5 <u32>
+		电池包0度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para6 <u32>
+		电池包5度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para7 <u32>
+		电池包10度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para8 <u32>
+		电池包20度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para9 <u32>
+		电池包30度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para10 <u32>
+		电池包40度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para11 <u32>
+		电池包45度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para12 <u32>
+		电池包50度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para13 <u32>
+		电池包55度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para14 <u32>
+		电池包60度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para15 <u32>
+		电池包70度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para16 <u32>
+		电池包80度对应的TS pin电压，单位：mV
+		**不同电池包的温敏电阻特性不一样，根据电池包的TS温敏电阻手册，找到pmu_bat_temp_para[1-16]对应温度点的电阻阻值，将阻值乘以pmu_bat_ts_current中的值得到的电压数值（单位：mV），将电压数值填进pmu_bat_temp_para[1-16]的节点中即可**
+
+ntc_cur <u32>
+		配置ts引脚电流，默认为0，该配置必须跟内核dts的一致
+
+pmu_bat_temp_para[16] <u32>
+		配置16个ntc参数，默认为0，该配置必须跟内核dts的一致
+```
+
+
+
+
+(开关机温度限制（uboot）)=
+##### 开关机温度限制（uboot）
+
+:::note
+
+uboot阶段中，目前仅AXP2202支持了温控配置。
+
+:::
+
+开关机温度限制即只允许一定温度范围内的机器开机：
+
+```
+device/……/uboot-board.dts:
+&charger0 {
+	safe_temp_H = <600>;
+	safe_temp_L = <0xFFFFFFCE>;
+};
+
+```
+
+```
+safe_temp_H\safe_temp_L <u32>
+		配置uboot阶段允许开机的温度范围，该范围为小于safe_temp_H，大于safe_temp_L
+		该属性不配置默认为0，仅在uboot生效。
+		注：此处填入的值为: 温度值 * 10，负数需要转化成32进制负数
+		例：在-5°~60°才能开机
+		safe_temp_H = <600>;
+		safe_temp_L = <0xFFFFFFCE>;
+```
+
+
+(触发限流、停充、关机的电压阈值)=
+##### 触发限流、停充、关机的电压阈值
+
+:::note
+
+由于寄存器存在上下限，因此TS pin电压阈值必须配置在一定范围内。
+
+AXP803可配范围：0 ~ 3624mV。
+
+AXP2202可配范围：
+
+停充/关机过温：0 ~ 8160mV。
+	
+停充/关机欠温：0 ~ 510mV。
+	
+限流过温：0-4080mV。
+	
+限流欠温：0-2040mV。
+
+:::
+
+:::note
+
+对于限流、停充、关机的阈值
+
+过温情况下：关机 <= 停充 <= 限流
+欠温情况下：关机 >= 停充 >= 限流
+
+:::
+
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_charge_ltf = <1105>;
+	pmu_bat_charge_htf = <141>;
+	pmu_bat_shutdown_ltf = <1381>;
+	pmu_bat_shutdown_htf = <89>;
+	pmu_jetia_cool = <722>;
+	pmu_jetia_warm = <196>;
+	……
+};
+```
+
+```
+pmu_bat_charge_ltf <u32>
+		触发电池低温停充的TS pin电压阈值，单位：mV
+		默认：1312mV
+		范围：0-8160mV
+
+pmu_bat_charge_htf <u32>
+		触发电池高温停充的TS pin电压阈值，单位：mV
+		默认：176mV
+		范围：0-510mV
+
+pmu_bat_shutdown_ltf <u32>
+		非充电模式下，触发电池低温中断的TS pin电压阈值，单位：mV
+		默认：1984mV
+		范围：0-8160mV
+
+pmu_bat_shutdown_htf <u32>
+		非充电模式下，触发电池高温中断的TS pin电压阈值，单位：mV
+		默认：152mV
+		范围：0-510mV
+
+pmu_jetia_cool <u32>
+		触发电池低温限流/限压的TS pin电压阈值，单位：mV
+		默认：880mV(10°C)
+		范围：0-4080mV
+		
+pmu_jetia_warm <u32>
+		触发电池高温限流/限压的TS pin电压阈值，单位：mV
+		默认：240mV(45°C)
+		范围：0-2040mV
+```
+
+
+(多adc进行ntc温控功能实现)=
+##### 多adc进行ntc温控功能实现
+
+有部分bmu由于自身中断数不足，无法实现jeita功能。
+此时就需要借用pmu的adc来补全jeita逻辑，来实现完整的ntc功能。
+
+:::note
+
+当前支持AXP：AXP8191+AXP515
+
+:::
+
+```
+power_temp_ctrl0: power_temp_ctrl@0 {
+	compatible = "x-powers,axp8191-temp-ctrl";
+	status = "okay";
+	det_bat_supply = <&bat_power_supply>;
+};
+```
+
+```
+power_temp_ctrl0: power_temp_ctrl@0 {
+	status
+		在不使用jeita的场景下，status一定要配置disabled
+
+	det_bat_supply = <&bat_power_supply>;
+		配置相对应的电池驱动
+};
+```
+
+
+(type-c属性配置)=
+#### type-c属性配置
+
+:::note
+
+当前支持type-c功能的AXP型号为：AXP2202。  
+
+且同时需要配置pmic和usb的节点。
+
+:::
+
+```
+device/……/board.dts:
+usb_power_supply: usb_power_supply {
+	……
+	pmu_usb_typec_used = <1>;
+	……
+};
+usbc0:usbc0@0 {
+	……
+	usb_detect_type = <0x2>;
+	……
+};
+```
+
+```
+pmu_usb_typec_used <bool>
+		usb接口为type-c
+		1:使用type-c接口
+		0:不使用type-c接口
+
+usb_detect_type <u32>
+		设置usb的扫描模式
+		2:使用type-c接口
+		1:不使用type-c接口
+```
+
+
+(ACIN属性配置)=
+#### ACIN属性配置
+
+:::note
+
+当前支持acin功能的AXP型号为：AXP2202、AXP515。  
+
+且同时硬件要满足能使用acin的要求。
+
+:::
+
+ACIN，为AXP下特殊的一种多口充电管理驱动。
+
+因初次应用于普通充电口（USB）+ 火牛充电（AC）口的场景中，故以ACIN来命名驱动。
+
+其特点是：
+
+1. 有两个充电口，一般分别根据使用的驱动称呼为USB与AC口
+
+2. 当AC口接入充电器时，充电限流固定为usb adaptor的输入电流限制值（pmu_usbad_cur）
+
+当前应用场景：
+
+1. ACIN：普通充电口（USB）+ 火牛充电（AC）
+
+         其中usb口能接入外设，而ac口仅能作为充电使用
+
+2. 双TYPE-C：type-c充电口（USB/USB0）+ type-c充电口（USB-EXT/USB1）
+
+         其中两个type-c口都能接入外设，usb1口接入充电器时，充电限流固定为pmu_usbad_cur
+
+
+Table:各AXP的ACIN支持情况
+
++----------------+-------------------------+
+| 驱动名         | ACIN支持情况            |
++================+=========================+
+| AXP2202        | 支持ACIN                |
++----------------+-------------------------+
+| AXP515         | 支持ACIN与双TYPE-C      |
++----------------+-------------------------+
+
+因ACIN与双TYPE-C的电源部分驱动配置差异不大，因此以下内容以ACIN应用场景为例介绍电源配置。
+
+:::note
+
+ACIN与双TYPE-C的硬件与usb配置差异很大，进行开发使用时需要注意。  
+
+:::
+
+
+(ACIN方案原理图)=
+##### ACIN方案原理图
+
+![PMIC_ACIN方案原理图](figures/PMIC_acinfanganyuanlitu.png)
+
+ACIN兼容方案电路，整体包含A、B、C三个模块：
+
+1. 当客户方案确认没有ACIN接口，A、B两个模块NC，C模块电路贴片。
+2. 当客户方案确认有ACIN需求，A、B两个模块包含元件需贴片，C模块NC。
+
+对于OTG的供电开关的使能方案，有solution1（软件GPIO控制）和solution2（纯硬件电平控制）。
+
+1. 若IO数量充裕，可选solution1。
+2. 若IO数量紧张，建议采用solution2。
+
+具体方案由客户实际情况而定，对于驱动配置而言，默认按solution1配置。
+
+
+(menuconfig配置)=
+##### menuconfig配置
+
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <*> AXP2202 Power Virtual ACIN
+```
+
+
+(Device Tree配置)=
+##### Device Tree配置
+
+电源部分配置：
+
+```
+device/……/board.dts:
+usb_power_supply: usb_power_supply {
+	……
+	det_acin_supply = <&gpio_power_supply>;
+	pmu_acin_usbid_drv = <&pio PH 12 GPIO_ACTIVE_LOW>;
+	pmu_vbus_det_gpio = <&pio PH 13 GPIO_ACTIVE_LOW>;
+	……
+};
+
+gpio_power_supply: gpio_power_supply {
+	compatible = "x-powers,axp2202-acin-power-supply";
+	status = "disabled";
+	pmu_acin_det_gpio = <&pio PH 14 GPIO_ACTIVE_LOW>;
+	//extcon = <&extcon_usb1>;
+	det_usb_supply = <&usb_power_supply>;
+};
+```
+
+```
+det_acin_supply = <&gpio_power_supply>;
+		引用acin配置，用于检测ac接入状态。
+
+pmu_acin_usbid_drv
+		当usb-id不存在时，用于充当usb-id的gpio口。
+		仅在type-c使用的情况下有效。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2202**
+
+pmu_vbus_det_gpio
+		检测vbus接入的gpio口，用于判断usb接入。
+
+status <args>
+		配置是否加载acin这个驱动，默认为disabled。
+
+pmu_acin_det_gpio
+		检测ac接入的gpio口，用于判断ac接入。
+
+extcon = <&extcon_usb1>
+		检测ac接入的extcon来源，用于判断ac接入。
+		当acin接入时，usb进行接入判断，并将结果通过extcon的方式发给acin驱动。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP515**
+
+```
+
+usb部分配置：
+```
+&usbc0 {
+	usb_drv_vbus_gpio = <&pio PH 7 GPIO_ACTIVE_HIGH>;
+	enable-active-high;
+};
+
+&ehci0 {
+	drvvbus-supply = <&reg_vmid>;
+};
+
+&ohci0 {
+	drvvbus-supply = <&reg_vmid>;
+};
+
+extcon_usb1: extcon-usb1 {
+	compatible = "allwinner,extcon-usb-gpio", "linux,extcon-usb-gpio";
+	reg = <0x0 0x10 0x0 0x0>;
+	interrupt-parent = <&r_pio>;
+	id-gpios = <&r_pio PL 3 GPIO_ACTIVE_HIGH>;
+	vbus-gpios = <&pio PJ 27 GPIO_ACTIVE_HIGH>;
+	id-set-debounce = <0x1>;
+	wakeup-source;
+	status = "okay";
+};
+```
+
+```
+det_usb_supply = <&usb_power_supply>;
+		引用usb配置，用于检测usb接入状态，同时进行限流处理。
+
+usb_drv_vbus_gpio = <&pio PH 7 GPIO_ACTIVE_HIGH>;
+enable-active-high;
+		需要在usbc0下多加上一个gpio口配置。
+		用于检测到otg存在时打开drivvbus-en的gpio口。
+
+drvvbus-supply = <&reg_vmid>;
+		需要将ehci0和ohci0下引用的reg_drivevbus修改成reg_vmid。
+
+extcon_usb1: extcon-usb1 {
+	id-gpios = <&r_pio PL 3 GPIO_ACTIVE_HIGH>;
+		配置识别usb id的gpio口。
+	vbus-gpios = <&pio PJ 27 GPIO_ACTIVE_HIGH>;
+		配置识别acin接入充电器的gpio口。
+};
+
+```
+
+
+(外挂DCDC配置)=
+#### 外挂DCDC配置
+
+:::note
+
+当前支持外挂DCDC功能的平台为：A133、A523、A537。  
+
+:::
+
+
+(menuconfig配置)=
+##### menuconfig配置
+
+menuconfig配置所有外挂芯片都一致。
+
+
+```
+Allwinner BSP  --->  Device Drivers  --->
+	PMIC Drivers  --->  <*> PMU_EXT Power regulator
+```
+
+
+(Device Tree配置)=
+##### Device Tree配置
+
+以外挂芯片TCS4838为例。
+
+```
+device/……/uboot-board.dts:
+&power_sply {
+	……
+	tcs_dcdc0_mode = <0>;
+	tcs_dcdc1_mode = <0>;
+	……
+};
+
+device/……/board.dts:
+twi6: s_twi@0x07081400{
+	……
+	tcs0: tcs@41 {
+		compatible = "ti,tcs4838";
+		reg = <0x41>;
+		status = "okay";
+		tcs4838_delay = <0>;
+		regulator1: regulators@1 {
+			reg_tcs0: dcdc0 {
+				regulator-name = "tcs4838-dcdc0";
+				regulator-min-microvolt = <712500>;
+				regulator-max-microvolt = <1500000>;
+				regulator-always-on;
+				regulator-boot-on;
+			};
+			reg_tcs1: dcdc1 {
+				regulator-name = "tcs4838-dcdc1";
+				regulator-min-microvolt = <712500>;
+				regulator-max-microvolt = <1500000>;
+			};
+		};
+	};
+	……
+};
+```
+
+```
+tcs_dcdcx_mode <u32>
+		uboot阶段强制将dcdcx设置为fpwm开关模式，提高这路抗负载扰动能力，但同时会增大功耗。
+		该属性不配置默认为0，仅在uboot生效。
+		0： pfm-pwm模式自由切换
+		1： 强制pwm模式
+
+regulator基础配置与AXP一致
+tcs4838_delay <u32>
+		修改外挂芯片的调压速率。
+		该属性不配置默认为0，仅在内核生效。
+		0:10mv/0.15us
+		1:10mv/0.3us
+		2:10mv/0.6us
+		3:10mv/1.2us
+		4:10mv/2.4us
+		5:10mv/4.8us
+		6:10mv/9.6us
+		7:10mv/19.2us
+		**当前支持外挂芯片型号：TCS4838、SY8827G**
+```
+
+Table:外挂芯片型号、节点简称和基地址对照表
+
+| 外挂芯片型号 | 节点简称 | 基地址 |
+| ------------ | -------- | ------ |
+| TCS4838      | tcs      | 0x41   |
+| SY8827G      | sy       | 0x60   |
+| AXP323       | axp1530  | 0x36   |
+
+:::note
+
+外挂芯片需要用到独立的驱动和独立的配置，这里的axp323不使用axp1530的驱动。
+
+:::
+
+
+(其他配置)=
+#### 其他配置
+
+:::note
+
+视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能，为无效参数。
+
+:::
+
+```
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_chg_ic_temp = <0>;
+	pmu_bat_det = <0>;
+	……
+};
+
+&power_sply {
+	……
+	axp_bus_num = <0>;
+	……
+};
+```
+
+```
+pmu_chg_ic_temp <u32>
+		1: 可读PMIC芯片温度。
+		0: 不可读PMIC芯片温度。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+
+pmu_bat_det <u32>
+		bat_det此为一个byte写入bat_det寄存器，由三个有效数据或组成。
+		battery detection means select
+		byte[2]: 0 charge/discharge
+				 1 NTC
+		battery detection charge/discharge current time
+		byte[1]: 0 1s
+				 1 128ms
+		battery detection enable
+		byte[0]: 0 disable
+				 1 enable
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101**
+
+axp_bus_num <u32>
+		为pmu所引用的twi的编号。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP221s**
+```
+
+
+(常见问题)=
+### 常见问题
+
+
+(内核阶段-电池图标显示异常)=
+#### 内核阶段-电池图标显示异常
+
+**问题现象：**
+
+电池图标无法正常显示
+
+**问题分析：**
+
+电池状态的获取函数在`driver/power/supply`目录下的xxx-battery.c 中定义。
+以axp2202为例，系统需要获取电池状态时会调用`axp2202_bat_get_property()`，根据电池图标异常的类型可以进到对应的case路径下进行排查。
+代码如下：
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+static int axp2202_bat_get_property(struct power_supply *psy,
+				enum power_supply_property psp,
+				union power_supply_propval *val)
+	...
+	switch (psp) {
+	...
+	case POWER_SUPPLY_PROP_CAPACITY_LEVEL: // customer modify
+		ret = axp2202_get_bat_present(psy, val);
+		if (ret < 0)
+			return ret;
+
+		if (val->intval) {
+			ret = axp2202_get_soc(psy, val);
+			if (ret < 0)
+				return ret;
+
+			if (val->intval == 100)
+				val->intval = POWER_SUPPLY_CAPACITY_LEVEL_FULL;
+			else if (val->intval > 80)
+				val->intval = POWER_SUPPLY_CAPACITY_LEVEL_HIGH;
+			else if (val->intval > bat_power->dts_info.pmu_battery_warning_level1)
+				val->intval = POWER_SUPPLY_CAPACITY_LEVEL_NORMAL;
+			else if (val->intval > bat_power->dts_info.pmu_battery_warning_level2)
+				val->intval = POWER_SUPPLY_CAPACITY_LEVEL_LOW;
+			else if (val->intval >= 0)
+				val->intval = POWER_SUPPLY_CAPACITY_LEVEL_CRITICAL;
+			else
+				val->intval = POWER_SUPPLY_CAPACITY_LEVEL_UNKNOWN;
+			}
+		else
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_UNKNOWN;
+		break;
+	case POWER_SUPPLY_PROP_STATUS:
+		ret = axp2202_get_bat_status(psy, val);
+		if (ret < 0)
+			return ret;
+		break;
+	case POWER_SUPPLY_PROP_PRESENT:
+		ret = axp2202_get_bat_present(psy, val);
+		if (ret < 0)
+			return ret;
+		break;
+	...
+}
+```
+
+**问题原因：**
+
+造成电池图标显示异常的原因一般为PMU设计缺陷导致驱动读出的电池有效状态错误，电池状态返回0导致。
+
+
+(uboot阶段-开机流程错误)=
+#### uboot阶段-开机流程错误
+
+**问题现象：**
+
+无法正常开机，开机卡在uboot阶段。
+
+**问题分析：**
+
+目前sunxi平台在boot阶段的开机流程如下：	
+			  
+
+											|Y->为上次插着适配器关机，走关机充电流程
+							|Y->适配器是否存在|
+	  		  				|			    |N->上次插着适配器关机，但是后来适配器移除，走关机流程
+							|									  
+		|Y->上次关机时是否往  |	          		     |->适配器接入开机：走关机充电流程
+	    |  PMU BUFF里面写值  |					    |
+	  电|				   |					  |		    |->电池低电量：走关机充电流程
+	  池|				   |N->为正常开机，判断开机源|->按键开机|
+	  存|										  |         |->电池非低电量：走正常开机流程
+	  在|										  |
+	  ？|										  |->无开机源：上次系统重启，走正常开机流程
+		|
+		|N->走开机流程，因为没有电池但系统能跑，一定是接了适配器
+
+
+开机时系统在uboot阶段会调用board/sunxi/power_manage.c中的sunxi_update_axp_info()获取开机源和适配器状态，其最终会调用对应AXP驱动下的.get_poweron_source 更新chargemode属性，当chargemode属性为1时，系统走关机充电流程，当chargemode为0时，系统走开机流程。代码如下：
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+int sunxi_update_axp_info(void)
+{
+	...
+	if ((val == -1) && (pmu_get_sys_mode() == SUNXI_CHARGING_FLAG)) {
+		val = AXP_BOOT_SOURCE_CHARGER;
+		pmu_set_sys_mode(0);
+	}
+	switch (val) {
+	case AXP_BOOT_SOURCE_BUTTON:
+		strncpy(bootreason, "button", sizeof("button"));
+		break;
+	case AXP_BOOT_SOURCE_IRQ_LOW:
+		strncpy(bootreason, "irq", sizeof("irq"));
+		break;
+	case AXP_BOOT_SOURCE_VBUS_USB:
+		strncpy(bootreason, "usb", sizeof("usb"));
+		break;
+	case AXP_BOOT_SOURCE_CHARGER:
+		strncpy(bootreason, "charger", sizeof("charger"));
+		gd->chargemode = 1;
+		break;
+	case AXP_BOOT_SOURCE_BATTERY:
+		strncpy(bootreason, "battery", sizeof("battery"));
+		break;
+	default:
+		strncpy(bootreason, "unknow", sizeof("unknow"));
+		break;
+	}
+	env_set("bootreason", bootreason);
+	return 0;
+	...
+}
+```
+
+**问题排查步骤：**
+
+顺着uboot开机流程进行加打印调试，定位问题地点。
+
+
+(PMU异常断电)=
+#### PMU异常断电
+
+**问题现象：**
+
+系统运行过程中突然挂死，VDD-CPU、VDD-SYS均掉电，疑似PMIC异常断电
+
+**问题分析：**
+
+PMIC支持过温、过压、欠压等多种关机源，当出现关机源时PMIC会自动断电保护。PMIC支持的关机源说明如下，仅供参考，详见PMIC芯片手册。
+
+![AXP2202关机源](figures/AXP2202guanjiyuan.png)
+
+![AXP8191关机源](figures/AXP8191guanjiyuan.png)
+
+当出现PMIC异常断电时，可以按RESET键复位或先长按电源键关机后短按电源键开机，系统重新启动，u-boot阶段打印出开关机源寄存器信息，可以确定PMIC异常断电原因。
+
+以AXP2202为例说明，“onoff status: 0x20 = 0x1, 0x21 = 0x80”即关机源寄存器0x21的值为0x80，所以关机源是“Die over temperature”即PMIC芯片过温。
+
+```
+[00.551]CPU:   Allwinner Family
+[00.553]Model: sun55iw3
+I2C:   ready
+[00.564]DRAM:  2 GiB
+[00.568]Relocation Offset is: 75e98000
+[00.613]secure enable bit: 0
+[00.616]PMU: AXP2202
+[00.618]BMU: AXP2202
+[00.620][AXP2202] comm status : 0x0 = 0x20, 0x1 = 0x90
+[00.625][AXP2202] onoff status: 0x20 = 0x1, 0x21 = 0x80
+[00.630][AXP2202] reboot/charge status: 0xf0 = 0x0
+```
+
+**问题原因：**
+
+通过u-boot阶段打印出开关机源寄存器信息，对照PMIC芯片手册，可以确定PMIC异常断电原因。

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_HWSPINLOCK_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="RTOS_MSGBOX_开发指南" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="RTOS_GPIO_开发指南" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_GPIO_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_HWSPINLOCK_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#v821-freertos-hal-hwspinlock-c">V821         FreeRTOS                hal_hwspinlock.c</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#hal-hardware-abstraction-layer">HAL                     Hardware Abstraction Layer，硬件抽象层</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id32">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id34">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id36">模块配置介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id38">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#hal-hwspinlock-put">hal_hwspinlock_put</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-hwspinlock-get">hal_hwspinlock_get</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-hwspinlock-check-taken">hal_hwspinlock_check_taken</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-hwspin-lock">hal_hwspin_lock</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-hwspin-lock-timeout">hal_hwspin_lock_timeout</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-hwspin-unlock">hal_hwspin_unlock</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id46">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id48">开发流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id50">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id52">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id54">调试节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id56">hal_hwspinlock_get</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id58">hal_hwspinlock_put</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id61">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_UART_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_HWSPINLOCK_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-hwspinlock">
+<h1>RTOS_HWSPINLOCK_开发指南<a class="headerlink" href="#rtos-hwspinlock" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档介绍AW平台RTOS中HWSPINLOCK驱动的接口及使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>RTOS HWSPINLOCK 模块开发工程师</p></li>
+<li><p>RTOS HWSPINLOCK 模块使用工程师</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<hr class="docutils" />
+<p><strong>产品名称</strong> <strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>F133         Melis                   hal_hwspinlock.c</p>
+<p>R128         FreeRTOS                hal_hwspinlock.c</p>
+<p>A523         FreeRTOS                hal_hwspinlock.c</p>
+<p>XR875         FreeRTOS               hal_hwspinlock.c</p>
+<p>R528         FreeRTOS                hal_hwspinlock.c</p>
+</section>
+</section>
+<section id="v821-freertos-hal-hwspinlock-c">
+<h2>V821         FreeRTOS                hal_hwspinlock.c<a class="headerlink" href="#v821-freertos-hal-hwspinlock-c" title="此标题的永久链接"></a></h2>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<hr class="docutils" />
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>hwspinlock              在多核系统中，hwspinlock提供一种硬件锁同步机制</p>
+</section>
+</section>
+</section>
+<section id="hal-hardware-abstraction-layer">
+<h2>HAL                     Hardware Abstraction Layer，硬件抽象层<a class="headerlink" href="#hal-hardware-abstraction-layer" title="此标题的永久链接"></a></h2>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块功能<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>hwspinlock提供一种硬件同步机制，lock操作可以防止多处理器同时处理共享数据。保证数据的一致性。</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>模块配置<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="menuconfig">
+<span id="id29"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> hwspinlock driver
+         <span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> hwspinlock hal APIS <span class="nb">test</span> <span class="nb">command</span>
+         <span class="o">[</span>*<span class="o">]</span>   <span class="nb">enable</span> hwspinlock clk init <span class="k">in</span> other core
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>源码结构介绍<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>驱动源码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/source/hwspinlock/
+├── hal_hwspinlock.c
+├── hwspinlock.h
+├── Kconfig
+├── Makefile
+├── platform
+│   ├── hwspinlock-sun20iw2.h
+│   ├── hwspinlock-sun50iw11.h
+│   └── hwspinlock-sun8iw20.h
+│   └── hwspinlock-sun300iw1.h
+└── platform-hwspinlock.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>驱动APIs声明头文件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>include/hal/
+└── hal_hwspinlock.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>驱动APIs测试代码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/test/hwspinlock/
+├── Makefile
+└── test_hwspinlock.c
+</pre></div>
+</div>
+</section>
+<section id="id32">
+<span id="id33"></span><h3>软件框架<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h3>
+<p><img alt="RTOS HWSPINLOCK驱动框架" src="../../../_images/rtos-hal.png" /></p>
+</section>
+</section>
+<section id="id34">
+<span id="id35"></span><h2>模块接口说明<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h2>
+<section id="id36">
+<span id="id37"></span><h3>模块配置介绍<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h3>
+<p>配置路径如下:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>There is no <span class="nb">help</span> available <span class="k">for</span> this option.
+Symbol: DRIVERS_HWSPINLOCK <span class="o">[=</span>y<span class="o">]</span>
+Type  : boolean
+Prompt: <span class="nb">enable</span> hwspinlock driver
+  Location:
+    -&gt; Drivers options
+      -&gt; Supported drivers
+        -&gt; HW SPINLOCK Devices
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id38">
+<span id="id39"></span><h2>模块接口说明<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h2>
+<p>Table:模块接口列表</p>
+<p>+————————————+—————————————–+
+| API                                | 解释说明                                 |
++====================================+=========================================+
+| hal_hwspinlock_put                 | hwspinlock解锁（非阻塞）                 |
++————————————+—————————————–+
+| hal_hwspinlock_get                 | hwspinlock上锁（非阻塞）                 |
++————————————+—————————————–+
+| hal_hwspinlock_check_taken         | hwspinlock获取上锁状态                   |
++————————————+—————————————–+
+| hal_hwspin_lock                    | hwspinlock上锁（阻塞）                   |
++————————————+—————————————–+
+| hal_hwspin_lock_timeout            | hwspinlock带超时上锁                     |
++————————————+—————————————–+
+| hal_hwspin_unlock                  | hwspinlock解锁（阻塞）                   |
++————————————+—————————————–+</p>
+<section id="hal-hwspinlock-put">
+<span id="id40"></span><h3>hal_hwspinlock_put<a class="headerlink" href="#hal-hwspinlock-put" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：hwspinlock解锁（非阻塞）</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>num：锁序号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：失败</p></li>
+<li><p>0：成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-hwspinlock-get">
+<span id="id41"></span><h3>hal_hwspinlock_get<a class="headerlink" href="#hal-hwspinlock-get" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：hwspinlock上锁（非阻塞），无论上锁是否成功都会立即返回</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>num：锁序号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：失败</p></li>
+<li><p>0：成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-hwspinlock-check-taken">
+<span id="id42"></span><h3>hal_hwspinlock_check_taken<a class="headerlink" href="#hal-hwspinlock-check-taken" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：hwspinlock检查上锁状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>num：锁序号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：已上锁</p></li>
+<li><p>0：未上锁</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-hwspin-lock">
+<span id="id43"></span><h3>hal_hwspin_lock<a class="headerlink" href="#hal-hwspin-lock" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：hwspinlock上锁（阻塞），直到上锁成功才会返回</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>num：锁序号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：失败</p></li>
+<li><p>0：成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-hwspin-lock-timeout">
+<span id="id44"></span><h3>hal_hwspin_lock_timeout<a class="headerlink" href="#hal-hwspin-lock-timeout" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：hwspinlock上锁（阻塞），直到上锁成功或超时后才会返回</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>num：锁序号</p></li>
+<li><p>ms_timeout：上锁超时时间</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0：超时</p></li>
+<li><p>0：成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-hwspin-unlock">
+<span id="id45"></span><h3>hal_hwspin_unlock<a class="headerlink" href="#hal-hwspin-unlock" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：hwspinlock上锁（阻塞）</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>num：锁序号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id46">
+<span id="id47"></span><h2>功能开发<a class="headerlink" href="#id46" title="此标题的永久链接"></a></h2>
+<section id="id48">
+<span id="id49"></span><h3>开发流程<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h3>
+<p><strong>步骤1</strong>  根据需求调用其中一个接口上锁，hal_hwspinlock_get（非阻塞上锁）/hal_hwspin_lock（阻塞上锁）/hal_hwspin_lock_timeout（超时上锁）</p>
+<p><strong>步骤2</strong>  执行需要保护的代码。</p>
+<p><strong>步骤3</strong>  执行hal_hwspinlock_put/hal_hwspin_unlock解锁，两个接口实现一致，只是接口命名上和上锁接口有对应关系。</p>
+</section>
+<section id="id50">
+<span id="id51"></span><h3>编程示例<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>测试demo路径</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">lichee</span><span class="o">/</span><span class="n">rtos</span><span class="o">-</span><span class="n">hal</span><span class="o">/</span><span class="n">hal</span><span class="o">/</span><span class="n">test</span><span class="o">/</span><span class="n">hwspinlock</span><span class="o">/</span><span class="n">test_hwspinlock</span><span class="p">.</span><span class="n">c</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>驱动调用示例</p></li>
+</ol>
+<p>非阻塞上锁应用</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">app_lock_unblock</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* hwspinlock0 lock unblock */</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hal_hwspinlock_get</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="cm">/* hwspinlock0 lock fail */</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span>
+<span class="w">	</span><span class="cm">/* code need to protect */</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+
+<span class="w">	</span><span class="cm">/* hwspinlock0 unlock */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_hwspinlock_put</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>阻塞上锁应用</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">app_lock_block</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* hwspinlock0 lock block */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_hwspin_lock</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span>
+<span class="w">	</span><span class="cm">/* code need to protect */</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+
+<span class="w">	</span><span class="cm">/* hwspinlock0 unlock */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_hwspin_unlock</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>超时上锁应用</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">app_lock_timeout</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* hwspinlock0 lock 1s timeout */</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hal_hwspin_lock_timeout</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="cm">/* hwspinlock0 lock timeout */</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span>
+<span class="w">	</span><span class="cm">/* code need to protect */</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+
+<span class="w">	</span><span class="cm">/* hwspinlock0 unlock */</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_hwspin_unlock</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id52">
+<span id="id53"></span><h2>调试方法<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h2>
+<section id="id54">
+<span id="id55"></span><h3>调试节点<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h3>
+<section id="id56">
+<span id="id57"></span><h4>hal_hwspinlock_get<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>hal_hwspinlock_get XX</p></li>
+<li><p>用途：hwspinlock上锁测试</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_hwspinlock_get <span class="m">0</span>
+hwspinlock get success
+</pre></div>
+</div>
+</section>
+<section id="id58">
+<span id="id59"></span><h4>hal_hwspinlock_put<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>hal_hwspinlock_put XX</p></li>
+<li><p>用途：hwspinlock解锁测试</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_hwspinlock_put <span class="m">0</span>
+hwspinlock put success
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id60"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id61">
+<span id="id62"></span><h3>一号通FAQ列表<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h3>
+<p>暂无</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="RTOS_GPIO_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="RTOS_MSGBOX_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

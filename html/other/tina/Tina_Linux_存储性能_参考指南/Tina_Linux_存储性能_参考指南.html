@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_存储性能_参考指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="&lt;no title&gt;" href="../Tina_Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_存储_开发指南" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_存储性能_参考指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#openwrt">openwrt存储性能</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id10">经验性能值</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id12">顺序读写性能经验值</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id14">随机读写性能经验值</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id16">顺序读写性能</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id18">顺序写性能理论值计算</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id20">顺序性能测试方法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id22">顺序性能解读</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id24">随机读写性能</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id26">随机性能测试方法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id28">随机性能解读</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">读写性能的影响因素</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#o-sync">O_SYNC</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">调频策略</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id35">其他</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_存储性能_参考指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux">
+<h1>Tina_Linux_存储性能_参考指南<a class="headerlink" href="#tina-linux" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍TinaLinux存储性能的测试方法和历史数据，提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Tina V3.0 及其后续版本。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>适用于TinaLinux平台的客户及相关技术人员。</p>
+</section>
+</section>
+<section id="openwrt">
+<span id="id9"></span><h2>openwrt存储性能<a class="headerlink" href="#openwrt" title="此标题的永久链接"></a></h2>
+<p>Tina4.0与Tina5.0 openwrt构建方式适用于此章节。</p>
+<p>Tina4.0的SDK有build/version.mk文件。</p>
+<p>若没有以上文件，则为Tina5.0的SDK，执行./build.sh config或者source, lunch之后，会在根目录生成.buildconfig文件。
+打开此文件，若有LICHEE_LINUX_DEV=openwrt，即为openwrt构建方式。</p>
+<section id="id10">
+<span id="id11"></span><h3>经验性能值<a class="headerlink" href="#id10" title="此标题的永久链接"></a></h3>
+<p>Flash性能与实际使用物料有关，受不同存储介质、不同厂家、不同型号甚至不同老化程度的影响，所以经验值仅供参考。</p>
+<section id="id12">
+<span id="id13"></span><h4>顺序读写性能经验值<a class="headerlink" href="#id12" title="此标题的永久链接"></a></h4>
+<p>Table: 顺序性能经验值</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">IC</th>
+<th style="text-align: left;">物料类型</th>
+<th style="text-align: left;">Flash型号</th>
+<th style="text-align: left;">顺序读性能</th>
+<th style="text-align: left;">顺序写性能</th>
+<th style="text-align: left;">其他说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">AI985</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">AT70B64G4</td>
+<td style="text-align: left;">278.8M/s</td>
+<td style="text-align: left;">95.4M/s</td>
+<td style="text-align: left;">见注12</td>
+</tr>
+<tr>
+<td style="text-align: left;">D1</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">MX35LF2GE4AD</td>
+<td style="text-align: left;">4.8M/s</td>
+<td style="text-align: left;">2.9M/s</td>
+<td style="text-align: left;">见注10</td>
+</tr>
+<tr>
+<td style="text-align: left;">MR813</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">THGBMBG7D2KBAIL</td>
+<td style="text-align: left;">165.56M/s</td>
+<td style="text-align: left;">32.18M/s</td>
+<td style="text-align: left;">见注7</td>
+</tr>
+<tr>
+<td style="text-align: left;">MR153</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">KLM4G1FETE</td>
+<td style="text-align: left;">77.4M/s</td>
+<td style="text-align: left;">23.5M/s</td>
+<td style="text-align: left;">见注13</td>
+</tr>
+<tr>
+<td style="text-align: left;">MR153</td>
+<td style="text-align: left;">spinand</td>
+<td style="text-align: left;">GD5F2GM7UEYI</td>
+<td style="text-align: left;">10.6M/s</td>
+<td style="text-align: left;">8.5M/s</td>
+<td style="text-align: left;">见注14</td>
+</tr>
+<tr>
+<td style="text-align: left;">R16</td>
+<td style="text-align: left;">raw nand</td>
+<td style="text-align: left;">K9F4G08U0F</td>
+<td style="text-align: left;">40M/s</td>
+<td style="text-align: left;">5.6M/s</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">R6</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">MX35LF1GE4AB</td>
+<td style="text-align: left;">4M/s</td>
+<td style="text-align: left;">2M/s</td>
+<td style="text-align: left;">见注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">R6</td>
+<td style="text-align: left;">spi nor</td>
+<td style="text-align: left;">FM25Q128</td>
+<td style="text-align: left;">5.6M/s</td>
+<td style="text-align: left;">3.1M/s</td>
+<td style="text-align: left;">见注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">R30</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">KLM8G1WEPD-B031</td>
+<td style="text-align: left;">77M/s</td>
+<td style="text-align: left;">7.7M/s</td>
+<td style="text-align: left;">见注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">R333</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">F50L1G41LB</td>
+<td style="text-align: left;">5.7M/s</td>
+<td style="text-align: left;">2.0M/s</td>
+<td style="text-align: left;">见注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">R328</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">DS35X1GAXXX</td>
+<td style="text-align: left;">12.1M/s</td>
+<td style="text-align: left;">4M/s</td>
+<td style="text-align: left;">见注4</td>
+</tr>
+<tr>
+<td style="text-align: left;">R328</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">W25N01GVZE1G</td>
+<td style="text-align: left;">6.9M/s</td>
+<td style="text-align: left;">2.7M/s</td>
+<td style="text-align: left;">见注5</td>
+</tr>
+<tr>
+<td style="text-align: left;">R329</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">GD5F1GQ4UBYIG</td>
+<td style="text-align: left;">7.5M/s</td>
+<td style="text-align: left;">2.9M/s</td>
+<td style="text-align: left;">见注6</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">GD5F1GQ4UBYIG</td>
+<td style="text-align: left;">5.1M/s</td>
+<td style="text-align: left;">2.8M/s</td>
+<td style="text-align: left;">见注6</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAB7</td>
+<td style="text-align: left;">62.5M/s</td>
+<td style="text-align: left;">17.4M/s</td>
+<td style="text-align: left;">见注8</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">KLM8G1GESD</td>
+<td style="text-align: left;">63M/s</td>
+<td style="text-align: left;">20.4M/s</td>
+<td style="text-align: left;">见注8</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">KLM8G1GESD</td>
+<td style="text-align: left;">61.8M/s</td>
+<td style="text-align: left;">39.5M/s</td>
+<td style="text-align: left;">见注9</td>
+</tr>
+<tr>
+<td style="text-align: left;">R853</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">AT70B16G4</td>
+<td style="text-align: left;">154.8M/s</td>
+<td style="text-align: left;">28.8M/s</td>
+<td style="text-align: left;">见注7</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAU7</td>
+<td style="text-align: left;">156M/s</td>
+<td style="text-align: left;">25M/s</td>
+<td style="text-align: left;">见注7</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAU7</td>
+<td style="text-align: left;">69M/s</td>
+<td style="text-align: left;">25M/s</td>
+<td style="text-align: left;">见注8</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">spinand</td>
+<td style="text-align: left;">MX35LF1GE4AB-Z4I</td>
+<td style="text-align: left;">7.7M/s</td>
+<td style="text-align: left;">2.9M/s</td>
+<td style="text-align: left;">见注11</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">spi nor</td>
+<td style="text-align: left;">GD25F256</td>
+<td style="text-align: left;">7.4M/s</td>
+<td style="text-align: left;">270KB/s</td>
+<td style="text-align: left;">见注4</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>单线写，双线读，100MHz。</p></li>
+<li><p>单线写，单线读，50MHz。</p></li>
+<li><p>HS400，50MHz，8线。</p></li>
+<li><p>四线读写，100MHz。</p></li>
+<li><p>ubifs，非压缩，四线读写，100MHz。</p></li>
+<li><p>ubifs，lzo压缩，50%随机数据，四线读写，100MHz，performance调频策略。</p></li>
+<li><p>hs400，100MHz，8线。</p></li>
+<li><p>hs200，150MHz，4线, 1.8V。</p></li>
+<li><p>hs200，150MHz，4线, 1.8V, 不带O_SYNC</p></li>
+<li><p>ubifs，lzo压缩，50%随机数据，四线读写，100MHz。performance调频策略, cpu频率 1440000Hz, dram频率 792MHz;</p></li>
+<li><p>ubifs，lzo压缩，50%随机数据，四线读写，100MHz。performance调频策略, cpu频率 1104000Hz, dram频率 936MHz;</p></li>
+<li><p>hs400，200MHz，8线, 1.8V。performance调频策略, cpu频率 1416000Hz, dram频率 933MHz;</p></li>
+<li><p>ddr50，50MHz，8线, 3.3V。开启async, dram频率 1200MHz;</p></li>
+<li><p>ubifs，lzo压缩，四线读写，100MHz。开启async, dram频率 1200MHz;</p></li>
+</ol>
+</div>
+</section>
+<section id="id14">
+<span id="id15"></span><h4>随机读写性能经验值<a class="headerlink" href="#id14" title="此标题的永久链接"></a></h4>
+<p>Table: 随机性能经验值</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">IC</th>
+<th style="text-align: left;">物料类型</th>
+<th style="text-align: left;">Flash型号</th>
+<th style="text-align: left;">随机读性能(IOPS)</th>
+<th style="text-align: left;">随机写性能(IOPS)</th>
+<th style="text-align: left;">其他说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">AI985</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">AT70B64G4</td>
+<td style="text-align: left;">6032</td>
+<td style="text-align: left;">1594</td>
+<td style="text-align: left;">见注8</td>
+</tr>
+<tr>
+<td style="text-align: left;">D1</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">MX35LF2GE4AD</td>
+<td style="text-align: left;">919</td>
+<td style="text-align: left;">425</td>
+<td style="text-align: left;">见注6</td>
+</tr>
+<tr>
+<td style="text-align: left;">MR813</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAU</td>
+<td style="text-align: left;">6015</td>
+<td style="text-align: left;">1596</td>
+<td style="text-align: left;">见注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">MR153</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">KLM4G1FETE</td>
+<td style="text-align: left;">4061</td>
+<td style="text-align: left;">3931</td>
+<td style="text-align: left;">见注9</td>
+</tr>
+<tr>
+<td style="text-align: left;">MR153</td>
+<td style="text-align: left;">spinand</td>
+<td style="text-align: left;">GD5F2GM7UEYI</td>
+<td style="text-align: left;">1678</td>
+<td style="text-align: left;">752</td>
+<td style="text-align: left;">见注10</td>
+</tr>
+<tr>
+<td style="text-align: left;">R6</td>
+<td style="text-align: left;">raw nand</td>
+<td style="text-align: left;">K9F4G08U0F</td>
+<td style="text-align: left;">2486</td>
+<td style="text-align: left;">146</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">R333</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">F50L1G41LB</td>
+<td style="text-align: left;">959</td>
+<td style="text-align: left;">266</td>
+<td style="text-align: left;">见注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">R329</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">GD5F1GQ4UBYIG</td>
+<td style="text-align: left;">1890</td>
+<td style="text-align: left;">592</td>
+<td style="text-align: left;">见注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">spi nand</td>
+<td style="text-align: left;">GD5F1GQ4UBYIG</td>
+<td style="text-align: left;">907</td>
+<td style="text-align: left;">385</td>
+<td style="text-align: left;">见注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAB7</td>
+<td style="text-align: left;">2657</td>
+<td style="text-align: left;">830</td>
+<td style="text-align: left;">见注4</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAB7</td>
+<td style="text-align: left;">2657</td>
+<td style="text-align: left;">830</td>
+<td style="text-align: left;">见注4</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">KLM8G1GESD</td>
+<td style="text-align: left;">2582</td>
+<td style="text-align: left;">872</td>
+<td style="text-align: left;">见注4</td>
+</tr>
+<tr>
+<td style="text-align: left;">R528</td>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">KLM8G1GESD</td>
+<td style="text-align: left;">2038</td>
+<td style="text-align: left;">2220</td>
+<td style="text-align: left;">见注5</td>
+</tr>
+<tr>
+<td style="text-align: left;">R853</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">AT70B16G4</td>
+<td style="text-align: left;">3834</td>
+<td style="text-align: left;">1306</td>
+<td style="text-align: left;">见注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAU7</td>
+<td style="text-align: left;">4407</td>
+<td style="text-align: left;">1363</td>
+<td style="text-align: left;">见注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">THGBMJG6C1LBAU7</td>
+<td style="text-align: left;">3833</td>
+<td style="text-align: left;">1287</td>
+<td style="text-align: left;">见注4</td>
+</tr>
+<tr>
+<td style="text-align: left;">V853</td>
+<td style="text-align: left;">spinand</td>
+<td style="text-align: left;">MX35LF1GE4AB-Z4I</td>
+<td style="text-align: left;">1773</td>
+<td style="text-align: left;">590</td>
+<td style="text-align: left;">见注7</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>单线写，双线读，100MHz</p></li>
+<li><p>ubifs，lzo压缩，50%随机数据，四线读写，100MHz，performance调频策略。</p></li>
+<li><p>hs400，100MHz，8线</p></li>
+<li><p>hs200，150MHz，4线, 1.8V</p></li>
+<li><p>hs200，150MHz，4线, 1.8V, 不带O_SYNC</p></li>
+<li><p>ubifs，lzo压缩，50%随机数据，四线读写，100MHz，performance调频策略, cpu频率 1440000Hz, dram频率 792MHz;</p></li>
+<li><p>ubifs，lzo压缩，50%随机数据，四线读写，100MHz。performance调频策略, cpu频率 1104000Hz, dram频率 936MHz;</p></li>
+<li><p>hs400，200MHz，8线, 1.8V。performance调频策略, cpu频率 1416000Hz, dram频率 933MHz;</p></li>
+<li><p>ddr50，50MHz，8线, 3.3V。开启async, dram频率 1200MHz;</p></li>
+<li><p>ubifs，lzo压缩，四线读写，100MHz。开启async, dram频率 1200MHz;</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="id16">
+<span id="id17"></span><h3>顺序读写性能<a class="headerlink" href="#id16" title="此标题的永久链接"></a></h3>
+<section id="id18">
+<span id="id19"></span><h4>顺序写性能理论值计算<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h4>
+<p>物料的数据手册一般会提供擦除和写的耗时，关注数据手册中 Block Erase time、Page Program time此类关键字数值。
+以GD25Q256E（spi nor）为例，Block Erase time: 0.12s/0.15s typical(Block size 64KByte) ,Page Program time: 0.25ms typical(Page size 256Byte)。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">|</span> <span class="n">High</span> <span class="n">Speed</span> <span class="n">Clock</span> <span class="n">Frequency</span> <span class="o">|</span> <span class="n">Fast</span> <span class="n">Program</span><span class="o">/</span><span class="n">Erase</span> <span class="n">Speed</span> <span class="o">|</span>
+<span class="o">|</span> <span class="mi">133</span><span class="n">MHz</span> <span class="k">for</span> <span class="n">fast</span> <span class="n">read</span> <span class="k">with</span> <span class="mi">30</span><span class="n">PF</span> <span class="n">load</span> <span class="o">|</span> <span class="n">Page</span> <span class="n">Program</span> <span class="n">time</span><span class="p">:</span> <span class="mf">0.25</span><span class="n">ms</span> <span class="n">typical</span> <span class="o">|</span>
+<span class="o">|</span> <span class="n">Dual</span> <span class="n">I</span><span class="o">/</span><span class="n">O</span> <span class="n">Data</span> <span class="n">transfer</span> <span class="n">up</span> <span class="n">to</span> <span class="mi">266</span><span class="n">Mbits</span><span class="o">/</span><span class="n">s</span> <span class="o">|</span> <span class="n">Sector</span> <span class="n">Erase</span> <span class="n">time</span><span class="p">:</span> <span class="mi">45</span><span class="n">ms</span> <span class="n">typical</span> <span class="o">|</span>
+<span class="o">|</span> <span class="n">Quad</span> <span class="n">I</span><span class="o">/</span><span class="n">O</span> <span class="n">Data</span> <span class="n">transfer</span> <span class="n">up</span> <span class="n">to</span> <span class="mi">532</span><span class="n">Mbits</span><span class="o">/</span><span class="n">s</span> <span class="o">|</span> <span class="n">Block</span> <span class="n">Erase</span> <span class="n">time</span><span class="p">:</span> <span class="mf">0.12</span><span class="n">s</span><span class="o">/</span><span class="mf">0.15</span><span class="n">s</span> <span class="n">typical</span> <span class="o">|</span>
+</pre></div>
+</div>
+<p>上面的Quad的传输速率，是通过133MHZ * 4 line计算到的，是一个理论数据，而实际的使用场景，我们要读数据前要用1 line发送5(6)Bytes数据，即cmd + addr[3(4)] + dummy(大于16M的FLASH，需要发4byte地址),其次我们SPI控制器最大输出频率100Mhz。
+假设发一次命令读N bytes数据，则命令和数据所占时间的比例为5 : (N/4), 那么实际4 line的极限速度等于(N/4) / [5+(N/4)] * CLK * 4 Mbits/s。以100Mhz 4line为例，理论极限速度为47.68MB/s。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">speed</span> <span class="o">=</span> <span class="mi">32</span><span class="n">MByte</span><span class="o">/</span><span class="p">(</span><span class="n">erase_time</span> <span class="o">+</span> <span class="n">program_time</span> <span class="o">+</span> <span class="n">spi_time</span><span class="p">)</span>
+      <span class="o">=</span> <span class="mi">32</span><span class="n">MByte</span><span class="o">/</span><span class="p">(</span><span class="mf">0.15</span><span class="n">s</span><span class="o">*</span><span class="p">(</span><span class="mi">32</span><span class="n">MByte</span><span class="o">/</span><span class="mi">64</span><span class="n">KByte</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.25</span><span class="n">ms</span><span class="o">*</span><span class="p">(</span><span class="mi">32</span><span class="n">MByte</span><span class="o">/</span><span class="mi">256</span><span class="n">Byte</span><span class="p">)</span> <span class="o">+</span> <span class="mi">32</span><span class="n">MByte</span><span class="o">/</span><span class="mf">47.68</span><span class="n">MB</span><span class="o">/</span><span class="n">s</span><span class="p">)</span>
+      <span class="o">=</span> <span class="mi">32</span><span class="n">MByte</span><span class="o">/</span><span class="p">(</span><span class="mf">76.8</span><span class="n">s</span> <span class="o">+</span> <span class="mf">32.8</span><span class="n">s</span> <span class="o">+</span><span class="mf">0.67</span><span class="n">s</span><span class="p">)</span>
+      <span class="o">=</span> <span class="mi">290</span><span class="n">KByte</span><span class="o">/</span><span class="n">s</span>
+</pre></div>
+</div>
+<p>以GD5F1GQ4UAYIG（spinand）为例，Block Erase time: 3ms typical(Block size 128KByte) ,Page Program time: 0.4ms typical(Page size 2048Byte)。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">speed</span> <span class="o">=</span> <span class="mi">128</span><span class="n">MByte</span><span class="o">/</span><span class="p">(</span><span class="n">erase_time</span> <span class="o">+</span> <span class="n">program_time</span><span class="p">)</span>
+      <span class="o">=</span> <span class="mi">128</span><span class="n">MByte</span><span class="o">/</span><span class="p">(</span><span class="mi">3</span><span class="n">ms</span><span class="o">*</span><span class="p">(</span><span class="mi">128</span><span class="n">MByte</span><span class="o">/</span><span class="mi">128</span><span class="n">KByte</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.4</span><span class="n">ms</span><span class="o">*</span><span class="p">(</span><span class="mi">128</span><span class="n">MByte</span><span class="o">/</span><span class="mi">2048</span><span class="n">Byte</span><span class="p">)</span> <span class="o">+</span> <span class="mi">128</span><span class="n">MByte</span><span class="o">/</span><span class="mf">47.68</span><span class="n">MB</span><span class="o">/</span><span class="n">s</span><span class="p">)</span>
+      <span class="o">=</span> <span class="mi">128</span><span class="n">MByte</span><span class="o">/</span><span class="p">(</span><span class="mi">3072</span><span class="n">ms</span> <span class="o">+</span> <span class="mf">26214.4</span><span class="n">ms</span> <span class="o">+</span> <span class="mi">2684</span><span class="n">ms</span><span class="p">)</span>
+      <span class="o">=</span> <span class="mf">4.0</span><span class="n">MByte</span><span class="o">/</span><span class="n">s</span>
+</pre></div>
+</div>
+</section>
+<section id="id20">
+<span id="id21"></span><h4>顺序性能测试方法<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h4>
+<p>Tina测试平台有2个顺序读写性能的测试用例，分别如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">spec</span><span class="o">/</span><span class="n">storage</span><span class="o">/</span><span class="n">seq</span> <span class="c1">#适用于&gt;64M 内存的方案</span>
+<span class="o">/</span><span class="n">spec</span><span class="o">/</span><span class="n">storage</span><span class="o">/</span><span class="n">tiny</span><span class="o">-</span><span class="n">seq</span> <span class="c1">#适用于&lt;=64M 内存的方案和使用ubifs的存储方案</span>
+</pre></div>
+</div>
+<p>特别注意的是，在测试文件数据量非常小时，内存对测试影响太大，
+测试出来的读数据会非常不准确。例如，对spinor的测试分区只有5M大小，而内存有64M，
+测试出的读可能达到 100+M/s，此时的读数据不具有参考价值。</p>
+</section>
+<section id="id22">
+<span id="id23"></span><h4>顺序性能解读<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h4>
+<p>顺序读写性能 以读写速度(KB/s;MB/s)作为衡量标准，主要体现大文件连续读写的性能。
+此时，速度值越大，顺序读写性能越好。</p>
+<p>不同存储介质的读写性能是有差异的，甚至同一种存储介质，不同厂家不同型号可能都
+有差别。以mmc为例，有的mmc写性能只能达到10M/s，而有的mmc写性能达到150M/s。
+一般来说，MMC的规格书中有体现性能估值。</p>
+<p>常见的，不同介质顺序读写性能排序如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>读： mmc &gt; raw nand &gt; spinor &gt; spinand
+写： mmc &gt; raw nand &gt; spinand &gt; spinor
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>随机读写性能<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<section id="id26">
+<span id="id27"></span><h4>随机性能测试方法<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h4>
+<p>Tina测试平台有1个随机读写性能的测试用例，且只适用于<code class="docutils literal notranslate"><span class="pre">&gt;64M</span></code>内存方案。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">spec</span><span class="o">/</span><span class="n">storage</span><span class="o">/</span><span class="n">rand</span>
+</pre></div>
+</div>
+</section>
+<section id="id28">
+<span id="id29"></span><h4>随机性能解读<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h4>
+<p>随机读写性能 以IOPS(IO per second)为衡量标准，理解为每秒处理多少个IO请求。
+此指标反应的是<strong>小文件的读写性能</strong>。此数值越高，表示其随机读写性能越好。</p>
+<p>与顺序读写相似的是，其数值也与实际物料，当前工作模式有关。</p>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>读写性能的影响因素<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<section id="o-sync">
+<span id="id32"></span><h4>O_SYNC<a class="headerlink" href="#o-sync" title="此标题的永久链接"></a></h4>
+<p>注意Tina使用iozone时，默认参数是使能了O_SYNC的，降低了cache的影响。</p>
+<p>应用正常运行时，一般不使用O_SYNC，可获得比所测数据更佳的性能。</p>
+<p>如需测不带O_SYNC的性能，需修改iozone参数，测试用例的menuconfig中提供了ASYNC选项，选上即可。</p>
+<p>测试用例运行过程会打印出iozone的参数，具体参数含义请查看iozone的帮助。</p>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>调频策略<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<p>不同调频策略会对读写性能造成影响，建议在测试的时候切换到performance策略。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">find</span> <span class="o">.</span> <span class="o">-</span><span class="n">name</span> <span class="n">scaling_governor</span> <span class="c1">#找到调频节点</span>
+<span class="n">echo</span> <span class="s2">&quot;performance&quot;</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">system</span><span class="o">/</span><span class="n">cpu</span><span class="o">/</span><span class="n">cpufreq</span><span class="o">/</span><span class="n">policy0</span><span class="o">/</span><span class="n">scaling_governor</span> <span class="c1">#修改策略</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">system</span><span class="o">/</span><span class="n">cpu</span><span class="o">/</span><span class="n">cpufreq</span><span class="o">/</span><span class="n">policy0</span><span class="o">/</span><span class="n">scaling_governor</span> <span class="c1">#确认策略切换成功</span>
+</pre></div>
+</div>
+</section>
+<section id="id35">
+<span id="id36"></span><h4>其他<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<p>对比性能时，需保持其他条件尽可能一致，包括但不限于CPU频率，DDR频率，DDR类型，系统负载等。多次测试会有波动，可以烧录固件后第一次测试的数据为准，或多次取平均。</p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_存储_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="&lt;no title&gt;" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_DMAC_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="RTOS_GPIO_开发指南" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="RTOS_CCU_开发指南" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_CCU_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_DMAC_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1. 前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">2. 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id30">使用配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id32">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id34">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id36">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id38">数据结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#dma">dma传输配置结构体</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-chan-status-t-hal-dma-chan-request">hal_dma_chan_status_t hal_dma_chan_request</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-chan-free">hal_dma_status_t hal_dma_chan_free</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-chan-desc-free">hal_dma_status_t hal_dma_chan_desc_free</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-prep-cyclic">hal_dma_status_t hal_dma_prep_cyclic</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-prep-memcpy">hal_dma_status_t hal_dma_prep_memcpy</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-prep-device">hal_dma_status_t hal_dma_prep_device</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-callback-install">hal_dma_status_t hal_dma_callback_install</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-slave-config">hal_dma_status_t hal_dma_slave_config</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#enum-dma-status-hal-dma-tx-status">enum dma_status hal_dma_tx_status</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-start">hal_dma_status_t hal_dma_start</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-dma-status-t-hal-dma-stop">hal_dma_status_t hal_dma_stop</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#void-hal-dma-init-void">void hal_dma_init(void)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#void-dma-alloc-coherent">void *dma_alloc_coherent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#void-dma-free-coherent">void dma_free_coherent</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id55">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id57">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id59">开发流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id61">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id63">日志分析</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id65">调试信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id67">调试工具</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id70">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_UART_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_DMAC_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-dmac">
+<h1>RTOS_DMAC_开发指南<a class="headerlink" href="#rtos-dmac" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1. 前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍RTOS中DMA驱动的接口及使用方法，为DMA的使用者提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>DMA驱动开发人员</p></li>
+<li><p>DMA驱动使用人员</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+—————-+———————+————————+
+| 产品名称       | 内核版本            | 驱动文件               |
++================+=====================+========================+
+| F133           | Melis               | hal_dma.c              |
++—————-+———————+————————+
+| V833           | Melis               | hal_dma.c              |
++—————-+———————+————————+
+| R328           | FreeRTOS            | hal_dma.c              |
++—————-+———————+————————+
+| R329-DSP       | FreeRTOS            | hal_dma.c              |
++—————-+———————+————————+
+| R128           | FreeRTOS            | hal_dma.c              |
++—————-+———————+————————+
+| MR527          | FreeRTOS            | hal_dma.c              |
++—————-+———————+————————+
+| XR875          | FreeRTOS            | hal_dma.c              |
++—————-+———————+————————+
+| AI985          | FreeRTOS            | hal_dma.c              |
++—————-+———————+————————+
+| V821           | FreeRTOS            | hal_ndma.c             |
++—————-+———————+————————+</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<p>+—————-+————————————————————-+
+| 术语           |    解释说明                                                 |
++================+=============================================================+
+| DMA            |   Direct Memory Access，直接存储器存取        |
++—————-+————————————————————-+</p>
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<p>Table:软件术语</p>
+<p>+—————-+————————————————————-+
+| 术语           |    解释说明                                                 |
++================+=============================================================+
+| HAL            | Hardware Abstraction Layer，硬件抽象层                      |
++—————-+————————————————————-+
+| RTOS           | Real Time Operatiing System，实时操作系统                   |
++—————-+————————————————————-+
+| GPIO           | General Purpose Input/Output，通用输入输出                  |
++—————-+————————————————————-+
+| DRQSRC_XXX     |   源DRQ号                                                  |
++—————-+————————————————————-+
+| DRQDST_XXX     |   目的DRQ号                                                |
++—————-+————————————————————-+</p>
+</section>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>2. 模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块功能<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>DMA主要实现设备与设备、设备与memory、memory与memory之间的数据搬运与传输。BSP DMA驱动主要实现设备驱动的底层细节，并为上层提供一套标准的API接口以供使用。DMA驱动中有sgdma（下称dma）和ndma两种，区别如下。</p>
+<p>1、sgdma：支持链式传输，驱动源码对应hal_dma.c。链式传输格式说明如下</p>
+<ul class="simple">
+<li><p>传输一大串数据的时候，需要把数据分成n块，每一块配置好描述符，组成一个链表。将第一个块的描述符地址传到描述符寄存器中，就可以开始链式传输了</p></li>
+<li><p>每个描述符长度为6word，包含configuration、source address、destination address、 byte counter、 parameter、 link。</p></li>
+<li><p>configuration：包含DRQ type、传输端地址计数模式、传输block长度等；</p></li>
+<li><p>source address： 配置传输的源地址；</p></li>
+<li><p>destination address： 配置传输的目的地址；</p></li>
+<li><p>byte counter： 配置一个数据包的数据量大小，最大不超过2^25-1byte;</p></li>
+<li><p>parameter：配置一些参数，比如timeout等。</p></li>
+<li><p>link：指向下一个描述符地址，当link等于0xFFFFF800时，DMAC会传输完这个包就停止传输。</p></li>
+</ul>
+<p><img alt="DMA 链式传输" src="../../../_images/2_dma_link_tranfer.png" /></p>
+<p>2、ndma：不支持链式传输，驱动源码对应hal_ndma.c。传输一大段数据的时候，配置好源地址和目的地址，一次传输完，最大能传输256Kbyte。</p>
+<p>v821(sun300iw1)的rtos驱动使用的是ndma，其他用的是sgdma。不管是ndma还是sgdma，对外接口都是一致的。</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>模块配置<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="menuconfig">
+<span id="id29"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<p>Melis版本：make menuconfig配置路径:</p>
+<p>Kernel Setup  —&gt; Drivers Setup  —&gt; SoC HAL Drivers  —&gt;  DMA Devices</p>
+<p>FreeRTOS版本：mrtos_menuconfig配置路径：</p>
+<p>Drivers Options  —&gt; soc related device drivers  —&gt;  DMA Devices</p>
+<p><img alt="DMA menuconfig" src="../../../_images/3_menuconfig.jpg" /></p>
+<p>处于v821（sun300iw1）方案的时候，会默认选上“enable ndma driver”，此时打开ndma。</p>
+<p><img alt="NDMA menuconfig" src="../../../_images/4_ndma_menuconfig.png" /></p>
+</section>
+<section id="id30">
+<span id="id31"></span><h4>使用配置说明<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h4>
+<p>在不同的Sunxi硬件平台中，DMA设计不同，但平台配置文件的信息基本类似，一般位置为<code class="docutils literal notranslate"><span class="pre">rtos-hal/hal/source/dma/platform/dma-xx.h</span></code>。</p>
+<p>内容如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##define SUNXI_DMAC_PBASE        0x03002000</span>
+<span class="c1">##define DMA_IRQ_NUM             42</span>
+
+<span class="o">/*</span>
+ <span class="o">*</span> <span class="n">The</span> <span class="n">source</span> <span class="n">DRQ</span> <span class="nb">type</span> <span class="ow">and</span> <span class="n">port</span> <span class="n">corresponding</span> <span class="n">relation</span>
+ <span class="o">*/</span>
+<span class="c1">##define DRQSRC_SRAM             0</span>
+<span class="c1">##define DRQSRC_SDRAM            0</span>
+<span class="c1">##define DRQSRC_DAUDIO_0_RX      3</span>
+<span class="c1">##define DRQSRC_DAUDIO_1_RX      4</span>
+<span class="c1">##define DRQSRC_AUDIO_CODEC      6</span>
+<span class="o">...</span>
+<span class="o">/*</span>
+ <span class="o">*</span> <span class="n">The</span> <span class="n">destination</span> <span class="n">DRQ</span> <span class="nb">type</span> <span class="ow">and</span> <span class="n">port</span> <span class="n">corresponding</span> <span class="n">relation</span>
+ <span class="o">*/</span>
+<span class="c1">##define DRQDST_SRAM             0</span>
+<span class="c1">##define DRQDST_SDRAM            0</span>
+<span class="c1">##define DRQDST_DAUDIO_0_TX      3</span>
+<span class="c1">##define DRQDST_DAUDIO_1_TX      4</span>
+<span class="c1">##define DRQDST_AUDIO_CODEC      6</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<p>其中：</p>
+<p>1．SUNXI_DMAC_PBASE，表示DMAC基地址。</p>
+<p>2．DMA_IRQ_NUM，表示DMAC中断号。</p>
+<p>3．DRQSRC_XXX，表示源DRQ号。</p>
+<p>4．DRQDST_XXX，表示目的DRQ号。</p>
+</section>
+</section>
+<section id="id32">
+<span id="id33"></span><h3>源码结构<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>hal/source/dma/           # 驱动源码
+├── hal_dma.c             # dma驱动源码
+├── hal_ndma.c            # ndma驱动源码
+├── Kconfig               # dma驱动的menuconfig配置文件
+├── Makefile              # dma驱动的makefile文件
+├── platfrom-nd           # ndma的芯片差异配置头文件
+│   ├── ndma-sun300iw1.h
+├── platform              # dma的芯片差异配置头文件
+│   ├── dma-sun8iw18.h
+│   └── dma-sun8iw19.h
+│   └── dma-sun8iw20.h
+├── platform-dma.h        # ndma的芯片差异配置总头文件
+├── platform-ndma.h       # dma的芯片差异配置总头文件
+
+include/hal/              # 驱动APIs声明头文件
+└── hal_dma.h
+
+hal/test/dma/             # 驱动APIs测试代码
+├── Makefile
+└── test_dma.c
+
+</pre></div>
+</div>
+</section>
+<section id="id34">
+<span id="id35"></span><h3>软件框架<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h3>
+<p><img alt="DMA驱动框架" src="../../../_images/1_rtos-hal.jpg" /></p>
+<p>如上图是dma驱动的软件框架。主要包括source，test，hal，osal四部分。</p>
+<ul class="simple">
+<li><p>source</p></li>
+</ul>
+<p>这是dma的驱动源码。其中platform和platform-nd文件里包含dma和ndma的不同芯片的寄存器信息，中断源等差异化配置。hal_dma.c和hal_ndma.c分别是dma和ndma的驱动源码。</p>
+<ul class="simple">
+<li><p>hal</p></li>
+</ul>
+<p>这是dma驱动apis的声明头文件。应用开发中可以包含这个头文件，即可使用dma的接口。dma和ndma底层实现有差异，但是对外支持的接口一致的，通过这个头文件透出接口。</p>
+<ul class="simple">
+<li><p>osal</p></li>
+</ul>
+<p>rtos平台的公共api，提供了memry，delay，os等相关的接口。</p>
+<ul class="simple">
+<li><p>test</p></li>
+</ul>
+<p>test_dma.c这是dma的测试示例。</p>
+</section>
+</section>
+<section id="id36">
+<span id="id37"></span><h2>模块接口说明<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h2>
+<p>使用下述模块接口，需包含头文件：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##include &lt;hal_dma.h&gt;</span>
+</pre></div>
+</div>
+<p>+————————————+—————————————–+
+| API                                |    解释说明                       |
++====================================+=========================================+
+| hal_dma_chan_request               | 申请DMA通道               |
++————————————+—————————————–+
+| hal_dma_chan_free                  | 释放DMA通道              |
++————————————+—————————————–+
+| hal_dma_chan_desc_free             | 释放DMA通道描述符              |
++————————————+—————————————–+
+| hal_dma_prep_cyclic                | 初始化环形DMA传输    |
++————————————+—————————————–+
+| hal_dma_prep_memcpy                | 初始化memory to memory DMA传输         |
++————————————+—————————————–+
+| hal_dma_prep_device                | 初始化通用DMA传输              |
++————————————+—————————————–+
+| hal_dma_callback_install           | 注册DMA回调函数              |
++————————————+—————————————–+
+| hal_dma_slave_config               | 配置DMA描述符传输信息     |
++————————————+—————————————–+
+| hal_dma_tx_status                  | 获取DMA发送状态       |
++————————————+—————————————–+
+| hal_dma_start                      | 启动DMA传输          |
++————————————+—————————————–+
+| hal_dma_stop                       | 停止DMA传输             |
++————————————+—————————————–+
+| hal_dma_init                       | 初始化DMA控制器驱动              |
++————————————+—————————————–+
+| dma_alloc_coherent                 | 申请一致性内存              |
++————————————+—————————————–+
+| dma_free_coherent                  | 释放一致性内存              |
++————————————+—————————————–+</p>
+<section id="id38">
+<span id="id39"></span><h3>数据结构<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h3>
+<p>在dma传输的时候，方向，数据类型等参数都需要配置。下面介绍配置这些数据的结构体。</p>
+<section id="dma">
+<span id="id40"></span><h4>dma传输配置结构体<a class="headerlink" href="#dma" title="此标题的永久链接"></a></h4>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_slave_config</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">enum</span><span class="w"> </span><span class="n">dma_transfer_direction</span><span class="w"> </span><span class="n">direction</span><span class="p">;</span><span class="w">  </span><span class="c1">//数据传输方向</span>
+<span class="w">    </span><span class="k">enum</span><span class="w"> </span><span class="n">dma_continue_mode</span><span class="w"> </span><span class="n">conti_mode</span><span class="p">;</span><span class="w">      </span><span class="c1">//连续模式</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">src_addr</span><span class="p">;</span><span class="w">                 </span><span class="c1">//数据源地址</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">dst_addr</span><span class="p">;</span><span class="w">                 </span><span class="c1">//数据目的地址</span>
+<span class="w">    </span><span class="k">enum</span><span class="w"> </span><span class="n">dma_slave_buswidth</span><span class="w"> </span><span class="n">src_addr_width</span><span class="p">;</span><span class="w"> </span><span class="c1">//源数据传输位宽</span>
+<span class="w">    </span><span class="k">enum</span><span class="w"> </span><span class="n">dma_slave_buswidth</span><span class="w"> </span><span class="n">dst_addr_width</span><span class="p">;</span><span class="w"> </span><span class="c1">//目的数据传输位宽</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">src_maxburst</span><span class="p">;</span><span class="w">                  </span><span class="c1">//源数据传输dma触发最小单元</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">dst_maxburst</span><span class="p">;</span><span class="w">                  </span><span class="c1">//目的数据传输dma触发最小单元</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">slave_id</span><span class="p">;</span><span class="w">                      </span><span class="c1">//dma id号</span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>direction</p></li>
+</ul>
+<p>dma支持内存（mem）和设备（dev）之间相互搬运，一共支持4中模式：DMA_MEM_TO_MEM，DMA_MEM_TO_DEV，DMA_DEV_TO_MEM，DMA_DEV_TO_DEV；</p>
+<ul class="simple">
+<li><p>conti_mode</p></li>
+</ul>
+<p>v821平台驱动新支持上的功能，一旦启动，dma搬运一直运行。直到配置停止dma loading。</p>
+<ul class="simple">
+<li><p>src_addr_width、dst_addr_width、src_maxburst、dst_maxburst</p></li>
+</ul>
+<p>其中burst表示dma传输中最小触发单元。addr_width表示每个单元的数据位宽。比如，burst=1，addr_wid=32bit，那么一次传输最小单元就是1*32bit。要注意的是src和dst的burst*addr_wid要一致！</p>
+<ul class="simple">
+<li><p>slave_id</p></li>
+</ul>
+<p>这是配置每个dma通道对应的DRQ号，可以查找一号通上xx_User_Manual文档的dma章节介绍的《DMA DRQ类型》篇章。</p>
+</section>
+</section>
+<section id="hal-dma-chan-status-t-hal-dma-chan-request">
+<span id="id41"></span><h3>hal_dma_chan_status_t hal_dma_chan_request<a class="headerlink" href="#hal-dma-chan-status-t-hal-dma-chan-request" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_chan_status_t hal_dma_chan_request(struct sunxi_dma_chan **dma_chan)</p></li>
+<li><p>作用：申请DMA通道</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dma_chan:存放DMA通道的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_CHAN_STATUS_BUSY:申请失败</p></li>
+<li><p>HAL_DMA_CHAN_STATUS_FREE:申请成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-chan-free">
+<span id="id42"></span><h3>hal_dma_status_t hal_dma_chan_free<a class="headerlink" href="#hal-dma-status-t-hal-dma-chan-free" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_chan_free(struct sunxi_dma_chan *chan)</p></li>
+<li><p>作用：释放DMA通道</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:要释放的DMA通道结构体指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-chan-desc-free">
+<span id="id43"></span><h3>hal_dma_status_t hal_dma_chan_desc_free<a class="headerlink" href="#hal-dma-status-t-hal-dma-chan-desc-free" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_chan_desc_free(struct sunxi_dma_chan *chan)</p></li>
+<li><p>作用：释放DMA通道描述符</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:要释放的DMA通道结构体指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-prep-cyclic">
+<span id="id44"></span><h3>hal_dma_status_t hal_dma_prep_cyclic<a class="headerlink" href="#hal-dma-status-t-hal-dma-prep-cyclic" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_prep_cyclic(struct sunxi_dma_chan *chan, uint32_t buf_addr, uint32_t buf_len, uint32_t period_len, enum dma_transfer_direction dir)</p></li>
+<li><p>作用：初始化环形DMA传输</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+<li><p>buf_addr:数据缓冲区</p></li>
+<li><p>buf_len:数据缓冲区长度</p></li>
+<li><p>period_len:单次DMA搬运长度</p></li>
+<li><p>dir:DMA传输方向</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>在ndma和sgdma驱动中都支持这个函数。不同的是，接口传输要传输的数据地址和长度的时候。在sgdma驱动中改函数会将数据分割成几块，并配置好描述符，进行链式传输。在ndma驱动中则是直接将数据全部传输，注意一次最大传输256Kbyte。不过接口形式都是一致的。</p>
+</div>
+</section>
+<section id="hal-dma-status-t-hal-dma-prep-memcpy">
+<span id="id45"></span><h3>hal_dma_status_t hal_dma_prep_memcpy<a class="headerlink" href="#hal-dma-status-t-hal-dma-prep-memcpy" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_prep_memcpy(struct sunxi_dma_chan *chan, uint32_t dest, uint32_t src, uint32_t len)</p></li>
+<li><p>作用：初始化memory to memory DMA传输</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+<li><p>dest:目的地址</p></li>
+<li><p>src:源地址</p></li>
+<li><p>len:传输长度</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-prep-device">
+<span id="id46"></span><h3>hal_dma_status_t hal_dma_prep_device<a class="headerlink" href="#hal-dma-status-t-hal-dma-prep-device" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_prep_device(struct sunxi_dma_chan *chan, uint32_t dest, uint32_t src, uint32_t len, enum dma_transfer_direction dir)</p></li>
+<li><p>作用：初始化通用DMA传输</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+<li><p>dest:目的地址</p></li>
+<li><p>src:源地址</p></li>
+<li><p>len:传输长度</p></li>
+<li><p>dir:DMA传输方向</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-callback-install">
+<span id="id47"></span><h3>hal_dma_status_t hal_dma_callback_install<a class="headerlink" href="#hal-dma-status-t-hal-dma-callback-install" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_callback_install(struct sunxi_dma_chan *chan, dma_callback callback, void *callback_param)</p></li>
+<li><p>作用：注册DMA回调函数</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+<li><p>callback:回调函数handler</p></li>
+<li><p>callback_param:回调函数传参</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-slave-config">
+<span id="id48"></span><h3>hal_dma_status_t hal_dma_slave_config<a class="headerlink" href="#hal-dma-status-t-hal-dma-slave-config" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_slave_config(struct sunxi_dma_chan *chan, struct dma_slave_config *config)</p></li>
+<li><p>作用：配置DMA描述符传输信息</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+<li><p>config:DMA描述符结构体指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="enum-dma-status-hal-dma-tx-status">
+<span id="id49"></span><h3>enum dma_status hal_dma_tx_status<a class="headerlink" href="#enum-dma-status-hal-dma-tx-status" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： enum dma_status hal_dma_tx_status(struct sunxi_dma_chan *chan, uint32_t *left_size)</p></li>
+<li><p>作用：获取DMA发送状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+<li><p>left_size:存放剩余长度的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>DMA_INVALID_PARAMETER:参数非法</p></li>
+<li><p>DMA_IN_PROGRESS:正在进行</p></li>
+<li><p>DMA_COMPLETE:传输完成</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-start">
+<span id="id50"></span><h3>hal_dma_status_t hal_dma_start<a class="headerlink" href="#hal-dma-status-t-hal-dma-start" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_start(struct sunxi_dma_chan *chan)</p></li>
+<li><p>作用：启动DMA传输</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-dma-status-t-hal-dma-stop">
+<span id="id51"></span><h3>hal_dma_status_t hal_dma_stop<a class="headerlink" href="#hal-dma-status-t-hal-dma-stop" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： hal_dma_status_t hal_dma_stop(struct sunxi_dma_chan *chan)</p></li>
+<li><p>作用：停止DMA传输</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>chan:DMA通道结构体指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_DMA_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_DMA_STATUS_ERROR:失败</p></li>
+<li><p>HAL_DMA_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="void-hal-dma-init-void">
+<span id="id52"></span><h3>void hal_dma_init(void)<a class="headerlink" href="#void-hal-dma-init-void" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： void hal_dma_init(void)</p></li>
+<li><p>作用：初始化DMA控制器驱动</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="void-dma-alloc-coherent">
+<span id="id53"></span><h3>void *dma_alloc_coherent<a class="headerlink" href="#void-dma-alloc-coherent" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： void *dma_alloc_coherent(size_t size)</p></li>
+<li><p>作用：申请一致性内存</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>参数1:申请内存的大小</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>ptr:内存缓冲区指针</p></li>
+</ul>
+</li>
+<li><p>Note: 需包含头文件<code class="docutils literal notranslate"><span class="pre">sunxi_hal_common.h</span></code></p></li>
+</ul>
+</section>
+<section id="void-dma-free-coherent">
+<span id="id54"></span><h3>void dma_free_coherent<a class="headerlink" href="#void-dma-free-coherent" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： void dma_free_coherent(void *addr)</p></li>
+<li><p>作用：释放一致性内存</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>addr:内存缓冲区指针</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+<li><p>Note: 需包含头文件<code class="docutils literal notranslate"><span class="pre">sunxi_hal_common.h</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="id55">
+<span id="id56"></span><h2>功能开发<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h2>
+<section id="id57">
+<span id="id58"></span><h3>功能概述<a class="headerlink" href="#id57" title="此标题的永久链接"></a></h3>
+<p>DMA 驱动提供了以下常用功能：</p>
+<ul class="simple">
+<li><p>dma四种传输方式（mem2mem、mem2dev、dev2mem、dev2dev）</p></li>
+<li><p>链式和非链式传输（v821 rtos平台使用ndma驱动，不支持链式传输，但是使用接口是一致的）</p></li>
+</ul>
+</section>
+<section id="id59">
+<span id="id60"></span><h3>开发流程<a class="headerlink" href="#id59" title="此标题的永久链接"></a></h3>
+<p><strong>步骤1</strong> 刷cache</p>
+<p>如果打开cache的情况下，需要使用clean cache接口。将对应的数据清出cache，即把数据写回到RAM中。触发写回。解决DMA发送时RAM中的buffer数组没更新的问题。</p>
+<p>刷cache的函数只是针对mem中的数据。当mem2dev和dev2mem的时候，只需要处理mem的数据就好。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="n">hal_dcache_clean_invalidate</span><span class="p">((</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf1</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">  </span><span class="n">hal_dcache_clean_invalidate</span><span class="p">((</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤2</strong> 申请dma通道</p>
+<p>不同芯片平台dma通道数不一样。比如r128有16个通道，v821有8个。具体可参考一号通上xx_User_Manual文档的dma章节。下面接口是在dma传输之前申请一个通道。通道是从0开始申请。申请了之后需要释放了，别的设备才可以用。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_dma_chan</span><span class="w"> </span><span class="o">*</span><span class="n">hdma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"> </span><span class="c1">//申明通道结构体变量</span>
+
+<span class="cm">/* request dma chan */</span><span class="w"></span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_chan_request</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HAL_DMA_CHAN_STATUS_BUSY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma channel busy!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤3</strong> 注册dma回调函数</p>
+<p>dma中断触发方式主要有两种：全传输结束起中断，传输完一半起中断。注意的是当数据量比较小的时候，dma搬运很快的，如果配置了半包起中断，传输到一半的时候可能没有中断起来，传输结束会来中断。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">dma_test_cb</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">param</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+<span class="cm">/* register dma callback */</span><span class="w"></span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_callback_install</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="n">dma_test_cb</span><span class="p">,</span><span class="w"> </span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;register dma callback failed!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤4</strong> 配置dma传输结构体</p>
+<p>配置dma传输的结构体，其中direction根据场景需求配置（mem2dev，dev2mem，mem2dev，dev2dev）；</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_slave_config</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_MEM_TO_MEM</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_addr_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BUSWIDTH_8_BYTES</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_addr_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BUSWIDTH_8_BYTES</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_maxburst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BURST_16</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_maxburst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BURST_16</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">test_dma_para_t</span><span class="p">.</span><span class="n">conti_mode</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">config</span><span class="p">.</span><span class="n">conti_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_CONTI_ENABLE</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">slave_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_slave_id</span><span class="p">(</span><span class="n">DRQDST_SDRAM</span><span class="p">,</span><span class="w"> </span><span class="n">DRQSRC_SDRAM</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_slave_config</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">config</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma config error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>如果是涉及到dev传输（dev2mem，mem2dev，dev2dev），那么对应的目的地或源地址配置成设备的寄存器地址。举个例子：twi的接收，方向是dev2mem，就是twi获取数据的寄存器里的数据搬运到内存（mem）。那么src地址就是twi设备的rx寄存器，dst就是mem地址。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="n">slave_config</span><span class="p">.</span><span class="n">src_addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">twi</span><span class="o">-&gt;</span><span class="n">base_addr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">TWI_DRIVER_RECVF</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">slave_config</span><span class="p">.</span><span class="n">dst_addr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤5</strong> 配置dma传输地址</p>
+<p>这一步有三种接口可以选择</p>
+<p>1.hal_dma_prep_memcpy</p>
+<p>这是memtomem接口，使用如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_prep_memcpy</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf1</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma prep error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>2，hal_dma_prep_device</p>
+<p>这个接口是针对dev的搬运的。相比hal_dma_prep_memcpy多了个配置方向的传参，支持dev2dev，mem2dev，dev2mem。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">hal_dma_prep_device</span><span class="p">(</span><span class="n">dma_chan</span><span class="p">,</span><span class="w"> </span><span class="n">slave_config</span><span class="p">.</span><span class="n">dst_addr</span><span class="p">,</span><span class="w"> </span><span class="n">slave_config</span><span class="p">.</span><span class="n">src_addr</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_MEM_TO_DEV</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>3，hal_dma_prep_cyclic</p>
+<p>这是支持链式传输的接口,支持mem2mem，dev2dev，mem2dev，dev2mem。这个接口有个传参（实例中的uart_priv-&gt;uart_config-&gt;uart_rx_trigger_size），配置一次触发的长度。比如总传输4096B，uart_rx_trigger_size配置成1024.那么这些数据被分成4份，链式传输，每一份1024B.</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w"> </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_prep_cyclic</span><span class="p">(</span><span class="n">uart_priv</span><span class="o">-&gt;</span><span class="n">rx_dma</span><span class="p">,</span><span class="w"> </span><span class="n">uart_priv</span><span class="o">-&gt;</span><span class="n">rx_slave_config</span><span class="p">.</span><span class="n">dst_addr</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">uart_priv</span><span class="o">-&gt;</span><span class="n">uart_config</span><span class="o">-&gt;</span><span class="n">rx_buf_len</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">uart_priv</span><span class="o">-&gt;</span><span class="n">uart_config</span><span class="o">-&gt;</span><span class="n">uart_rx_trigger_size</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">uart_priv</span><span class="o">-&gt;</span><span class="n">rx_slave_config</span><span class="p">.</span><span class="n">direction</span><span class="p">);</span><span class="w"></span>
+
+</pre></div>
+</div>
+<div class="note docutils">
+<p>v821不支持链式传输，但是这个接口也可以用。只是配置trigger_size没用，对于v821会一次性把总的数据全部传输完，一次传输的最大数是256kB。</p>
+</div>
+<p><strong>步骤6</strong> 开始dma传输</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="n">hdma</span><span class="o">-&gt;</span><span class="n">irq_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">test_dma_para_t</span><span class="p">.</span><span class="n">irq_type</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">IRQ_PKG</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">IRQ_HALF</span><span class="p">);</span><span class="c1">//配置中断起来方式：半包或全包</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_start</span><span class="p">(</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma start error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤7</strong> 等待dma传输结束</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">hal_dma_tx_status</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">size</span><span class="p">)</span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;wait dma transfer finash ... </span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p><strong>步骤8</strong> 停止dma传输和释放dma通道</p>
+<p>dma传输结束，停止dma，释放通道。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_stop</span><span class="p">(</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma stop error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_chan_free</span><span class="p">(</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma free error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤9</strong> 无效cache</p>
+<p>使缓存中的数据为无效，cpu下次使用该数据时，就会从RAM中重新载入。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">hal_dcache_invalidate</span><span class="p">((</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id61">
+<span id="id62"></span><h3>编程示例<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>驱动测试示例</p></li>
+</ol>
+<p>路径：lichee/rtos-hal/hal/test/dma/test_dma.c</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">cmd_test_dma</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">dma_slave_config</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="c1">//声明dma配置结构体</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_dma_chan</span><span class="w"> </span><span class="o">*</span><span class="n">hdma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"> </span><span class="c1">//声明通道</span>
+<span class="w">    </span><span class="c1">//申请两个cache line对齐的buf</span>
+<span class="w">    </span><span class="n">buf2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_malloc_coherent</span><span class="p">(</span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">buf1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_malloc_coherent</span><span class="p">(</span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">buf1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;malloc buf1 error!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">buf2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;malloc buf2 error!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">buf1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">buf1</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xff</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// clean cache</span>
+<span class="w">    </span><span class="n">hal_dcache_clean_invalidate</span><span class="p">((</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf1</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">hal_dcache_clean_invalidate</span><span class="p">((</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="cm">/* request dma chan */</span><span class="w"></span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_chan_request</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HAL_DMA_CHAN_STATUS_BUSY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma channel busy!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="cm">/* register dma callback */</span><span class="w"></span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_callback_install</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="n">dma_test_cb</span><span class="p">,</span><span class="w"> </span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;register dma callback failed!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_MEM_TO_MEM</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_addr_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BUSWIDTH_8_BYTES</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_addr_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BUSWIDTH_8_BYTES</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">dst_maxburst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BURST_16</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">src_maxburst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA_SLAVE_BURST_16</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="n">slave_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_slave_id</span><span class="p">(</span><span class="n">DRQDST_SDRAM</span><span class="p">,</span><span class="w"> </span><span class="n">DRQSRC_SDRAM</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_slave_config</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">config</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma config error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_prep_memcpy</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf1</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma prep error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_start</span><span class="p">(</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma start error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">hal_sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">hal_dma_tx_status</span><span class="p">(</span><span class="n">hdma</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">size</span><span class="p">)</span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;wait dma transfer finash ... </span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_stop</span><span class="p">(</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma stop error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_dma_chan_free</span><span class="p">(</span><span class="n">hdma</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_DMA_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_log_err</span><span class="p">(</span><span class="s">&quot;dma free error, ret:%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">hal_dcache_invalidate</span><span class="p">((</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">buf2</span><span class="p">,</span><span class="w"> </span><span class="n">DMA_TEST_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="nl">end</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="n">hal_free_coherent</span><span class="p">(</span><span class="n">buf1</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">hal_free_coherent</span><span class="p">(</span><span class="n">buf2</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id63">
+<span id="id64"></span><h2>日志分析<a class="headerlink" href="#id63" title="此标题的永久链接"></a></h2>
+<section id="id65">
+<span id="id66"></span><h3>调试信息<a class="headerlink" href="#id65" title="此标题的永久链接"></a></h3>
+<p>RTC 驱动默认输出DEBUG信息：</p>
+<p>1.打印dma驱动错误信息</p>
+<p>dma驱动路径：lichee/rtos/drivers/rtos-hal/hal/source/dma/hal_dma.c</p>
+<p>ndma驱动路径：lichee/rtos/drivers/rtos-hal/hal/source/ndma/hal_ndma.c</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define DMA_ERR(fmt, arg...) printf(&quot;%s()%d &quot; fmt, __func__, __LINE__, ##arg)</span>
+</pre></div>
+</div>
+<p>2.打印寄存器，dma链配置等信息</p>
+<p>路径：lichee/rtos/drivers/rtos-hal/include/hal/hal_dma.h</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define DMA_DEBUG</span>
+</pre></div>
+</div>
+<p>配置上述宏之后，会使用下面函数打印dma寄存器</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">sunxi_dump_chan_regs</span><span class="p">(</span><span class="n">u32</span><span class="w"> </span><span class="n">chan_num</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="cp">##ifdef DMA_DEBUG</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Chan %d reg:</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_IRQ_EN(0x%08lx):   0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_IRQ_STAT(0x%08lx): 0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_GATE(0x%08lx):     0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_GATE_LEN(0x%08lx): 0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_CFG(0x%08lx):      0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_CUR_SRC(0x%08lx):  0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_CUR_DST(0x%08lx):  0x%08x</span><span class="se">\n</span><span class="s">&quot;</span><span class="w"></span>
+<span class="w">           </span><span class="s">&quot;</span><span class="se">\t</span><span class="s">DMA_CNT(0x%08lx):      0x%08x</span><span class="se">\n\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">           </span><span class="n">chan_num</span><span class="p">,</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_IRQ_EN</span><span class="p">(</span><span class="n">chan_num</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_IRQ_EN</span><span class="p">(</span><span class="n">chan_num</span><span class="p">)),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_IRQ_STAT</span><span class="p">(</span><span class="n">chan_num</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_IRQ_STAT</span><span class="p">(</span><span class="n">chan_num</span><span class="p">)),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_GATE</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_GATE</span><span class="p">),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_GATE_LEN</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_GATE_LEN</span><span class="p">),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_CFG</span><span class="p">(</span><span class="n">chan_num</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_CFG</span><span class="p">(</span><span class="n">chan_num</span><span class="p">)),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_CUR_SRC</span><span class="p">(</span><span class="n">chan_num</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_CUR_SRC</span><span class="p">(</span><span class="n">chan_num</span><span class="p">)),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_CUR_DST</span><span class="p">(</span><span class="n">chan_num</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_CUR_DST</span><span class="p">(</span><span class="n">chan_num</span><span class="p">)),</span><span class="w"></span>
+<span class="w">           </span><span class="n">DMA_CNT</span><span class="p">(</span><span class="n">chan_num</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hal_readl</span><span class="p">(</span><span class="n">DMA_CNT</span><span class="p">(</span><span class="n">chan_num</span><span class="p">)));</span><span class="w"></span>
+<span class="cp">##endif</span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id67">
+<span id="id68"></span><h3>调试工具<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h3>
+<p>配置CONFIG_HAL_TEST_DMA后，可以使用hal_dma 命令验证DMA模块是否能正常工作。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_dma
+DMA finished, callback to <span class="k">do</span> something...
+src buf:
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+
+dst buf:
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5 a5
+
+dma <span class="nb">test</span> pass
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id69"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id70">
+<span id="id71"></span><h3>一号通FAQ列表<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>FAQ2771</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="RTOS_CCU_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="RTOS_GPIO_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

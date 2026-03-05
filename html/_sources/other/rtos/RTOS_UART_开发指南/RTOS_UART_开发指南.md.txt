@@ -1,0 +1,793 @@
+---
+title: RTOS UART
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.7.7
+  author: AWA1636
+  desc: |
+		初始版本
+
+- ver: 1.1
+  date: 2021.4.14
+  author: AWA1636
+  desc: |
+		增加sys_config.fex
+
+- ver: 1.2
+  date: 2023.2.15
+  author: XAA0249
+  desc: |
+		修改格式
+
+- ver: 1.3
+  date: 2023.12.18
+  author: XAA0312
+  desc: |
+		修改测试demo
+
+- ver: 1.4
+  date: 2023.11.27
+  author: XAA0312
+  desc: |
+		更新产品列表
+
+- ver: 1.5
+  date: 2024.10.22
+  author: AWA1427
+  desc: |
+		基于新模板更新文档
+
+- ver: 1.6
+  date: 2025.04.07
+  author: XAA0249
+  desc: |
+		增加MR536平台、新增接口与FAQ具体问题
+---
+
+# RTOS_UART_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档介绍RTOS平台UART驱动的接口及使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+* RTOS UART驱动开发工程师
+
+* RTOS UART驱动使用工程师 
+
+
+(适用范围)=
+### 适用范围
+
+
+Table:适用产品列表
+
+-------------------------------------------------------------------------------------
+**产品名称** **内核版本**            **驱动文件**
+------------ ----------------------- ------------------------------------------------
+AI985        FreeRTOS                hal_uart.c     
+
+F133         Melis                   hal_uart.c     
+
+MR153        FreeRTOS                hal_uart.c     
+
+MR527        FreeRTOS                hal_uart.c     
+
+R328         FreeRTOS                hal_uart.c     
+
+R329-DSP     FreeRTOS                hal_uart.c     
+
+R128         FreeRTOS                hal_uart.c     
+
+V833         Melis                   hal_uart.c     
+
+V821         FreeRTOS                hal_uart.c     
+
+XR875        FreeRTOS                hal_uart.c     
+-------------------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+UART                     Universal Asynchronous Receiver/Transmitter
+-------------------------------------------------------------------------------------
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+HAL                      Hardware Abstraction Layer，硬件抽象层
+
+BaudRate                 波特率，UART通信中每秒钟传输符号的数量
+-------------------------------------------------------------------------------------
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块配置)=
+### 模块配置
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+```shell
+Drivers Options  --->
+    soc related device drivers  --->
+         [*] enable uart driver
+         [ ]   enable uart hal APIs test command
+         [ ]   support poll APIs
+         [ ]   support uart0 device
+         [ ]   support uart1 device
+         [ ]   support uart2 device
+         ....
+         (2)   cli uart port number
+         [ ]   support transfer uart data through dma
+```
+
+:::note
+cli uart port number 填入的序号是串口控制台使用的UART口
+:::
+
+
+(源码结构)=
+### 源码结构
+
+1. 驱动源码
+
+```shell
+hal/source/uart/
+├── hal_uart.c
+├── Kconfig
+├── Makefile
+├── platform  # 平台相关的寄存器配置信息
+│   ├── uart-sun20iw2p1.h
+│   ├── uart-sun300iw1.h
+│   ├── uart-sun50iw11.h
+│   ├── uart-sun55iw3.h
+│   ├── uart-sun55iw6.h
+│   ├── uart-sun60iw1.h
+│   ├── uart-sun8iw18.h
+│   ├── uart-sun8iw19.h
+│   ├── uart-sun8iw20.h
+│   └── uart-sun8iw21.h
+|       ...
+├── platform-uart.h
+└── uart.h
+```
+
+2. 驱动APIs声明头文件
+
+```shell
+include/hal/
+└── hal_uart.h
+```
+
+3. 驱动APIs测试代码
+
+```shell
+hal/test/uart/
+├── Makefile
+└── test_uart.c
+```
+
+
+(软件框架)=
+### 软件框架
+
+![RTOS UART驱动框架](figures/1_uart.jpg)
+
+
+(模块接口说明)=
+## 模块接口说明
+
+Table:模块接口列表
+
++------------------------------------+-----------------------------------------+
+| API                                |    解释说明                       |
++====================================+========================================+
+| hal_uart_get_version               | 获取uart驱动版本号               |
++------------------------------------+-----------------------------------------+
+| hal_uart_init                      | 初始化uart驱动    |
++------------------------------------+-----------------------------------------+
+| hal_uart_init_for_amp_cli          | 作为控制台初始化uart驱动              |
++------------------------------------+-----------------------------------------+
+| hal_uart_deinit                    | 卸载uart驱动              |
++------------------------------------+-----------------------------------------+
+| hal_uart_send                      | 发送数据              |
++------------------------------------+-----------------------------------------+
+| hal_uart_receive                   | 接收数据    |
++------------------------------------+-----------------------------------------+
+| hal_uart_receive_no_block          | 非阻塞接收       |
++------------------------------------+-----------------------------------------+
+| hal_uart_control                   | 设置uart工作参数          |
++------------------------------------+-----------------------------------------+
+| hal_uart_receive_polling           | 轮询接收             |
++------------------------------------+-----------------------------------------+
+| hal_uart_check_poll_state          | 查看轮询接收状态              |
++------------------------------------+-----------------------------------------+
+| hal_uart_poll_wakeup               | 唤醒接收              |
++------------------------------------+-----------------------------------------+
+| hal_uart_set_hardware_flowcontrol  | 设置硬件流控              |
++------------------------------------+-----------------------------------------+
+| hal_uart_disable_flowcontrol       | 禁止硬件流控             |
++------------------------------------+-----------------------------------------+
+| hal_uart_check_poll_state          | 查看轮询接收状态              |
++------------------------------------+-----------------------------------------+
+| hal_uart_set_loopback              | 设置回环模式              |
++------------------------------------+-----------------------------------------+
+| hal_uart_enable_rx                 | 使能接收              |
++------------------------------------+-----------------------------------------+
+| hal_uart_disable_rx                | 关闭接收             |
++------------------------------------+-----------------------------------------+
+| hal_callback_install               | 注册中断回调函数(部分平台支持)   |
++------------------------------------+-----------------------------------------+
+| hal_uart_set_mailbox_size          | 设置mailbox大小(部分平台支持)    |
++------------------------------------+-----------------------------------------+
+
+
+(hal_uart_get_version)=
+### hal_uart_get_version
+* 作用：获取UART驱动的版本号
+* 参数：
+	- dev:UART端口号
+* 返回：
+	- 非空:UART驱动版本号
+
+
+(hal_uart_init)=
+### hal_uart_init
+* 作用：初始化UART驱动
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- SUNXI_HAL_OK:成功
+	- HAL_UART_STATUS_ERROR:失败
+
+
+(hal_uart_init_for_amp_cli)=
+### hal_uart_init_for_amp_cli
+* 作用：初始化UART驱动作为控制台
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- SUNXI_HAL_OK:成功
+	- HAL_UART_STATUS_ERROR:失败
+
+
+(hal_uart_deinit)=
+### hal_uart_deinit
+* 作用：卸载UART驱动
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- SUNXI_HAL_OK:成功
+
+
+(hal_uart_send)=
+### hal_uart_send
+* 作用：发送数据
+* 参数：
+	- dev:UART端口号
+	- data:发送数据缓冲区
+	- num:发送数据长度
+* 返回：
+	- size:成功发送的字节数
+
+
+(hal_uart_receive)=
+### hal_uart_receive
+* 作用：接收数据
+* 参数：
+	- dev:UART端口号
+	- data:接收数据缓冲区
+	- num:接收数据长度
+* 返回：
+	- size:成功接收的字节数
+
+
+(hal_uart_receive_no_block)=
+### hal_uart_receive_no_block
+* 作用：非阻塞接收
+* 参数：
+	- dev:UART端口号
+	- data:接收数据缓冲区
+	- num:接收数据长度
+	- timeout:等待超时时长
+* 返回：
+	- size:成功接收的字节数
+
+
+(hal_uart_control)=
+### hal_uart_control
+* 作用：设置uart工作参数
+* 参数：
+	- uart_port:UART端口号
+	- cmd:保留
+	- args:指向_uart_config_t类型的结构体
+* 返回：
+	- SUNXI_HAL_OK:成功设置
+
+
+(hal_uart_receive_polling)=
+### hal_uart_receive_polling
+* 作用：轮询接收
+* 参数：
+	- dev:UART端口号
+	- data:接收数据缓冲区
+	- num:接收数据长度
+* 返回：
+	- size:成功接收的字节数
+
+
+(hal_uart_check_poll_state)=
+### hal_uart_check_poll_state
+* 作用：查看轮询接收状态
+* 参数：
+	- dev_id:UART端口号
+	- key:标志位，取值POLLIN、POLLOUT、POLLERR
+* 返回：
+	- mask:uart当前接收状态
+
+
+(hal_uart_poll_wakeup)=
+### hal_uart_poll_wakeup
+* 作用：执行唤醒处理函数
+* 参数：
+	- dev_id:UART端口号
+	- key:标志位，取值POLLIN、POLLOUT、POLLERR
+* 返回：
+	- mask:回调函数执行返回值
+
+
+(hal_uart_register_poll_wakeup)=
+### hal_uart_register_poll_wakeup
+* 作用：注册唤醒处理函数
+* 参数：
+	- poll_wakeup:回调函数
+* 返回：
+	- 0
+
+
+(hal_uart_set_hardware_flowcontrol)=
+### hal_uart_set_hardware_flowcontrol
+* 作用：设置硬件流控
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- void
+
+
+(hal_uart_disable_flowcontrol)=
+### hal_uart_disable_flowcontrol
+* 作用：禁止硬件流控
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- void
+
+
+(hal_uart_set_loopback)=
+### hal_uart_set_loopback
+* 作用：设置uart回环
+* 参数：
+	- uart_port:UART端口号
+	- enable:是否开启
+* 返回：
+	- void
+
+
+(hal_uart_enable_rx)=
+### hal_uart_enable_rx
+* 作用：使能rx中断
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- 0
+
+
+(hal_uart_disable_rx)=
+### hal_uart_disable_rx
+* 作用：关闭rx中断
+* 参数：
+	- uart_port:UART端口号
+* 返回：
+	- 0
+
+
+(hal_callback_install)=
+### hal_callback_install
+* 作用：注册中断回调函数(部分平台支持)
+* 参数：
+	- uart_port:UART端口号
+	- callback:回调函数
+* 返回：
+	- HAL_UART_STATUS_OK:成功
+	- HAL_UART_STATUS_ERROR:失败
+
+
+(hal_uart_set_mailbox_size)=
+### hal_uart_set_mailbox_size
+* 作用：设置mailbox大小(部分平台支持)
+* 参数：
+	- uart_port:UART端口号
+	- size:设置mailbox大小
+* 返回：
+	- void
+
+(功能开发)=
+## 功能开发
+
+
+(功能概述)=
+### 功能概述
+
+UART 驱动提供了以下核心功能：
+
+- UART硬件初始化;
+- 数据发送和接收;
+- 波特率设置;
+- 数据位、停止位和校验位配置;
+- 发送、接收缓冲区管理;
+
+
+(开发流程)=
+### 开发流程
+
+
+(初始化某个uart port)=
+#### 初始化某个uart port
+
+**步骤1**  定义_uart_config_t类型uart参数变量，并配置波特率、停止位等信息。
+
+**步骤2**  调用hal_uart_init 初始化指定uart port。
+
+**步骤3**  调用hal_uart_control 设置uart参数。
+
+**步骤4**  调用hal_uart_set_hardware_flowcontrol或hal_uart_disable_flowcontrol 设置流控。
+
+
+(反初始化某个uart port)=
+#### 反初始化某个uart port
+
+**步骤1**  调用hal_uart_deinit 反初始化
+
+
+(发送接收数据)=
+#### 发送接收数据
+
+**步骤1**  调用hal_uart_send 发送数据。
+
+**步骤2**  调用 hal_uart_receive 或 hal_uart_receive_no_block 接收数据。
+
+:::note
+默认未使用DMA，若需要请打开CONFIG_DRIVERS_UART配置。
+:::
+
+
+(编程示例)=
+### 编程示例
+
+参考代码：rtos-hal/hal/test/uart/test_uart.c
+
+```c
+int cmd_test_uart(int argc, char **argv)
+{
+        uint8_t tbuf[6] = {"hello"};
+        uint8_t rbuf[10] = {0};
+        uart_port_t port;
+        uint32_t baudrate;
+        _uart_config_t uart_config;
+        int i;
+
+        hal_log_info("Testing UART in loopback mode");
+
+        if (argc != 3) {
+                cmd_usage();
+                return -1;
+        }
+
+        port = strtol(argv[1], NULL, 0);
+        baudrate = strtol(argv[2], NULL, 0);
+
+        if(CONFIG_CLI_UART_PORT == port){
+                hal_log_info("uart0 can't test, please use other port!");
+                return -1;
+        }
+        memset(rbuf, 0, 10 * sizeof(uint8_t));
+        switch (baudrate) {
+                case 4800:
+                        uart_config.baudrate = UART_BAUDRATE_4800;
+                        break;
+
+                case 9600:
+                        uart_config.baudrate = UART_BAUDRATE_9600;
+                        break;
+
+                case 38400:
+                        uart_config.baudrate = UART_BAUDRATE_38400;
+                        break;
+
+                case 115200:
+                        uart_config.baudrate = UART_BAUDRATE_115200;
+                        break;
+
+                case 230400:
+                        uart_config.baudrate = UART_BAUDRATE_230400;
+                        break;
+
+                case 460800:
+                        uart_config.baudrate = UART_BAUDRATE_460800;
+                        break;
+
+                case 921600:
+                        uart_config.baudrate = UART_BAUDRATE_921600;
+                        break;
+
+                case 1500000:
+                        uart_config.baudrate = UART_BAUDRATE_1500000;
+                        break;
+
+                case 4000000:
+                        uart_config.baudrate = UART_BAUDRATE_4000000;
+                        break;
+                default:
+                        hal_log_info("Using default baudrate: 115200");
+                        uart_config.baudrate = UART_BAUDRATE_115200;
+                        break;
+        }
+
+        uart_config.word_length = UART_WORD_LENGTH_8;
+        uart_config.stop_bit = UART_STOP_BIT_1;
+        uart_config.parity = UART_PARITY_NONE;
+
+        /* 初始化uart */
+        hal_uart_init(port);
+        /* 设置各项配置（波特率、数据位、停止位等）*/
+        hal_uart_control(port, 0, &uart_config);
+       /* 关闭流控 */
+        hal_uart_disable_flowcontrol(port);
+        /* 设置软件回环，若硬件回环省略此步骤 */
+        hal_uart_set_loopback(port, 1);
+
+        /* send */
+        hal_uart_send(port, tbuf, 5);
+
+        /* loopback receive */
+        hal_uart_receive_no_block(port, rbuf, 5, MS_TO_OSTICK(1000));
+
+        printf("Sending:");
+        for (i = 0; i < 5; i++)
+                printf("%c", tbuf[i]);
+        printf("\n");
+
+        printf("Receiving:");
+        for (i = 0; i < 5; i++)
+                printf("%c", rbuf[i]);
+        printf("\n");
+
+        ....
+        ....
+
+        /* 反初始化uart */
+        hal_uart_deinit(port);
+
+        return 0;
+}
+```
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试工具)=
+### 调试工具
+
+配置CONFIG_HAL_TEST_UART，可使用一些测试命令
+
+```shell
+Drivers Options  --->
+    soc related device drivers  --->
+         [*] nable uart hal APIs test command
+```
+
+
+(hal_uart)=
+#### hal_uart
+
+- 使用方法：hal_uart port baudrate
+
+- 用途：测试uart的基础功能，包含自发自收。
+
+使用示例：
+```shell
+cpu0>hal_uart 2 115200
+Testing UART in loopback mode
+Sending:hello
+Receiving:hello
+Test hal_uart_init API success!
+Test hal_uart_control API success!
+Test hal_uart_disable_flowcontrol API success!
+Test hal_uart_set_loopback API success!
+Test hal_uart_send API success!
+Test hal_uart_receive API success!
+Test hal_uart_deinit API success!
+Test uart hal APIs success!
+```
+
+
+(hal_uart_stress)=
+#### hal_uart_stress
+
+- 使用方法：hal_uart_stress port baudrate flowctrl loopback len
+
+- 用途：测试UART的数据收发
+
+使用示例：
+```shell
+uart>hal_uart_stress 2 115200 0 1 128
+Testing UART in loopback mode with stress
+[E(pm)] syscore:  sunxi_uart(81129488) has already registered
+flow:0, loopback:1 len:128
+send
+send done
+recv
+recv done
+Sending:
+0x61 0x62 0x63 0x64 0x65 0x66 0x67 0x68 0x69 0x6a 0x6b 0x6c 0x6d 0x6e 0x6f 0x70 
+0x71 0x72 0x73 0x74 0x75 0x76 0x77 0x78 0x79 0x7a 0x7b 0x7c 0x7d 0x7e 0x7f 0x80 
+0x81 0x82 0x83 0x84 0x85 0x86 0x87 0x88 0x89 0x8a 0x8b 0x8c 0x8d 0x8e 0x8f 0x90 
+0x91 0x92 0x93 0x94 0x95 0x96 0x97 0x98 0x99 0x9a 0x9b 0x9c 0x9d 0x9e 0x9f 0xa0 
+0xa1 0xa2 0xa3 0xa4 0xa5 0xa6 0xa7 0xa8 0xa9 0xaa 0xab 0xac 0xad 0xae 0xaf 0xb0 
+0xb1 0xb2 0xb3 0xb4 0xb5 0xb6 0xb7 0xb8 0xb9 0xba 0xbb 0xbc 0xbd 0xbe 0xbf 0xc0 
+0xc1 0xc2 0xc3 0xc4 0xc5 0xc6 0xc7 0xc8 0xc9 0xca 0xcb 0xcc 0xcd 0xce 0xcf 0xd0 
+0xd1 0xd2 0xd3 0xd4 0xd5 0xd6 0xd7 0xd8 0xd9 0xda 0xdb 0xdc 0xdd 0xde 0xdf 0xe0 
+Receiving:
+0x61 0x62 0x63 0x64 0x65 0x66 0x67 0x68 0x69 0x6a 0x6b 0x6c 0x6d 0x6e 0x6f 0x70 
+0x71 0x72 0x73 0x74 0x75 0x76 0x77 0x78 0x79 0x7a 0x7b 0x7c 0x7d 0x7e 0x7f 0x80 
+0x81 0x82 0x83 0x84 0x85 0x86 0x87 0x88 0x89 0x8a 0x8b 0x8c 0x8d 0x8e 0x8f 0x90 
+0x91 0x92 0x93 0x94 0x95 0x96 0x97 0x98 0x99 0x9a 0x9b 0x9c 0x9d 0x9e 0x9f 0xa0 
+0xa1 0xa2 0xa3 0xa4 0xa5 0xa6 0xa7 0xa8 0xa9 0xaa 0xab 0xac 0xad 0xae 0xaf 0xb0 
+0xb1 0xb2 0xb3 0xb4 0xb5 0xb6 0xb7 0xb8 0xb9 0xba 0xbb 0xbc 0xbd 0xbe 0xbf 0xc0 
+0xc1 0xc2 0xc3 0xc4 0xc5 0xc6 0xc7 0xc8 0xc9 0xca 0xcb 0xcc 0xcd 0xce 0xcf 0xd0 
+0xd1 0xd2 0xd3 0xd4 0xd5 0xd6 0xd7 0xd8 0xd9 0xda 0xdb 0xdc 0xdd 0xde 0xdf 0xe0 
+```
+
+
+(hal_uart_dma)=
+#### hal_uart_dma
+
+- 使用方法：hal_uart_dma port baudrate date_len num
+
+- 用途：测试UART DMA 数据收发
+
+使用示例：
+```shell
+hal_uart_dma 2 115200 128 1
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(如何修改DEBUG串口的默认波特率)=
+### 如何修改DEBUG串口的默认波特率
+
+路径：lichee/rtos-hal/hal/source/uart/hal_uart.c
+
+```c
+/* default uart config */
+_uart_config_t uart_defconfig =
+{
+	.baudrate    = UART_BAUDRATE_115200,
+	.word_length = UART_WORD_LENGTH_8,
+	.stop_bit    = UART_STOP_BIT_1,
+	.parity      = UART_PARITY_NONE,
+};
+```
+修改.baudrate值即可, 如修改为UART_BAUDRATE_921600
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+- FAQ92	如何设置1.5M 速率打印
+- FAQ2436	 melis访问B盘设备节点访问部分UART设备失败问题解决
+- FAQ2590	DSP的串口功能在关闭UART引脚后仍能使用问题解决
+
+
+

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_CPUFREQ_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_CPUHOTPLUG_开发指南" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_CE_开发指南" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_CPUFREQ_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1. 前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">2. 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">相关术语介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#board-dts">board.dts 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id20">源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id22">驱动框架介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">调试方法</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id27">调试节点</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id29">常见问题</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id31">调频策略使用说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">怎样获取当前使用的电压频率表</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id35">怎样修改电压频率表</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#cpufreq">怎样验证cpufreq电压频率</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_CPUFREQ_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-cpufreq">
+<h1>Linux_CPUFREQ_开发指南<a class="headerlink" href="#linux-cpufreq" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1. 前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍CPUFREQ使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>CPUFREQ驱动及应用层的使用人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+———————-+———————-+—————————-+
+|  产品名称            |  内核版本            | 驱动文件
++======================+======================+============================+
+| T507                 | Linux-5.10           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| T3/T3-C/T3-Pro       | Linux-5.10           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| A40i/A40i-C/A40i-H   | Linux-5.10           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| A523                 | Linux-5.15           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| MR527                | Linux-5.15           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| AI985                | Linux-5.15           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| T527                 | Linux-5.15           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| MR536                | Linux-5.15-origin    | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| T536                 | Linux-5.10-origin    | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| A733                 | Linux-6.6            | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| H135                 | Linux-6.6-xuantie    | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| H136                 | Linux-6.6-xuantie    | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| A537                 | Linux-6.6            | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| A333                 | Linux-6.6            | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+
+| T736                 | Linux-5.15           | bsp/drivers/cpufreq/*
++———————-+———————-+—————————-+</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>2. 模块介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>模块功能介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>CPUFREQ负责系统运行过程中CPU频率和电压的动态调整。</p>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>相关术语介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>Table:术语介绍</p>
+<p>+—————-+——————————————————–+
+| 术语           |     说明                                               |
++================+========================================================+
+| Sunxi          | 指Allwinner的一系列SOC硬件平台。                       |
++—————-+——————————————————–+
+| DVFS           | 动态频率电压调整                                       |
++—————-+——————————————————–+</p>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>模块配置介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<section id="device-tree">
+<span id="id17"></span><h4>Device Tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>设备树中存在的是该类芯片所有平台的模块配置，设备树文件的路径为：bsp/configs/KERNEL_VER/CHIP.dtsi(KERNEL_VER为内核版本，如linux-5.10；CHIP为研发代号，如sun50iw10p1等)。</p>
+<ul class="simple">
+<li><p>对于sun8iw19p1等没有cpu分bin需求的平台，<br />
+v-f表：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    cpu_opp_l_table: opp_l_table {
+        compatible = &quot;operating-points-v2&quot;;
+        opp-shared;
+
+        opp@720000000 {
+            opp-hz = /bits/ 64 &lt;720000000&gt;;
+            opp-microvolt = &lt;820000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+        opp@936000000 {
+            opp-hz = /bits/ 64 &lt;936000000&gt;;
+            opp-microvolt = &lt;820000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+        opp@1104000000 {
+            opp-hz = /bits/ 64 &lt;1104000000&gt;;
+            opp-microvolt = &lt;900000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+        opp@1200000000 {
+            opp-hz = /bits/ 64 &lt;1200000000&gt;;
+            opp-microvolt = &lt;950000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+        opp@1320000000 {
+            opp-hz = /bits/ 64 &lt;1320000000&gt;;
+            opp-microvolt = &lt;1000000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+        opp@1416000000 {
+            opp-hz = /bits/ 64 &lt;1416000000&gt;;
+            opp-microvolt = &lt;1050000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+        opp@1512000000 {
+            opp-hz = /bits/ 64 &lt;1512000000&gt;;
+            opp-microvolt = &lt;1050000&gt;;
+            clock-latency-ns = &lt;244144&gt;;
+        };
+    };
+
+compatible = &quot;operating-points-v2&quot;; ：用于匹配驱动的属性。
+opp-hz ：某个频点的频率。
+opp-microvolt ：频率对应的电压。
+</pre></div>
+</div>
+<p>cpu节点：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>        cpu0: cpu@0 {
+            device_type = &quot;cpu&quot;;
+            compatible = &quot;arm,cortex-a53&quot;,&quot;arm,armv8&quot;;
+            reg = &lt;0x0 0x0&gt;;
+            enable-method = &quot;psci&quot;;
+            clocks = &lt;&amp;clk_pll_cpu&gt;;
+            clock-latency = &lt;2000000&gt;;
+            clock-frequency = &lt;1320000000&gt;;
+            dynamic-power-coefficient = &lt;190&gt;;
+            operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;
+            cpu-idle-states = &lt;&amp;CPU_SLEEP_0 &amp;CLUSTER_SLEEP_0&gt;;
+            #cooling-cells = &lt;2&gt;;
+        };
+
+        cpu@1 {
+            device_type = &quot;cpu&quot;;
+            compatible = &quot;arm,cortex-a53&quot;,&quot;arm,armv8&quot;;
+            reg = &lt;0x0 0x1&gt;;
+            enable-method = &quot;psci&quot;;
+            clocks = &lt;&amp;clk_pll_cpu&gt;;
+            clock-frequency = &lt;1320000000&gt;;
+            operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;
+            cpu-idle-states = &lt;&amp;CPU_SLEEP_0 &amp;CLUSTER_SLEEP_0&gt;;
+            #cooling-cells = &lt;2&gt;;
+        };
+
+operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;：引用v-f表。
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>对于sun50iw9p1、sun50iw10p1等有cpu分bin需求的平台，<br />
+v-f表：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    cpu_opp_l_table: opp_l_table {
+        compatible = &quot;allwinner,sun50i-operating-points&quot;;
+        nvmem-cells = &lt;&amp;speedbin_efuse&gt;;
+        nvmem-cell-names = &quot;speed&quot;;
+        opp-shared;
+
+        opp@480000000-0 {
+            opp-hz = /bits/ 64 &lt;480000000&gt;;
+            opp-microvolt = &lt;820000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x3&gt;;
+        };
+        opp@480000000-1 {
+            opp-hz = /bits/ 64 &lt;480000000&gt;;
+            opp-microvolt = &lt;880000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x4&gt;;
+        };
+        opp@600000000-0 {
+            opp-hz = /bits/ 64 &lt;600000000&gt;;
+            opp-microvolt = &lt;820000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x3&gt;;
+        };
+        opp@600000000-1 {
+            opp-hz = /bits/ 64 &lt;600000000&gt;;
+            opp-microvolt = &lt;880000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x4&gt;;
+        };
+        opp@792000000-0 {
+            opp-hz = /bits/ 64 &lt;792000000&gt;;
+            opp-microvolt = &lt;860000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x3&gt;;
+        };
+        opp@792000000-1 {
+            opp-hz = /bits/ 64 &lt;792000000&gt;;
+            opp-microvolt = &lt;940000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x4&gt;;
+        };
+        opp@1008000000-0 {
+            opp-hz = /bits/ 64 &lt;1008000000&gt;;
+            opp-microvolt = &lt;900000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x3&gt;;
+        };
+        opp@1008000000-1 {
+            opp-hz = /bits/ 64 &lt;1008000000&gt;;
+            opp-microvolt = &lt;1020000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x4&gt;;
+        };
+        opp@1200000000-0 {
+            opp-hz = /bits/ 64 &lt;1200000000&gt;;
+            opp-microvolt = &lt;960000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x3&gt;;
+        };
+        opp@1200000000-1 {
+            opp-hz = /bits/ 64 &lt;1200000000&gt;;
+            opp-microvolt = &lt;1100000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x4&gt;;
+        };
+        opp@1296000000 {
+            opp-hz = /bits/ 64 &lt;1296000000&gt;;
+            opp-microvolt = &lt;1100000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x2&gt;;
+        };
+        opp@1344000000 {
+            opp-hz = /bits/ 64 &lt;1344000000&gt;;
+            opp-microvolt = &lt;1120000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x4&gt;;
+        };
+        opp@1512000000 {
+            opp-hz = /bits/ 64 &lt;1512000000&gt;;
+            opp-microvolt = &lt;1100000&gt;;
+            clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+            opp-supported-hw = &lt;0x1&gt;;
+        };
+    };
+
+compatible = &quot;allwinner,sun50i-operating-points&quot;; ：用于匹配驱动的属性。
+opp-hz ：某个频点的频率。
+opp-microvolt ：频率对应的电压。
+opp@480000000-0、opp@480000000-1 ：后缀的0、1仅用于区分不同节点名字，以免报错。
+opp-supported-hw： 选择该频点所支持的芯片版本。如“opp-supported-hw = &lt;0x3&gt;;”，表示该频点支持bit0、bit1所表示的芯片版本。详见内核文档Documentation/devicetree/bindings/opp/opp.txt关于opp-supported-hw的说明。
+需要注意，因为不能存在多个相同频率的频点，所以要避免相同频率的频点都被选择的情况，如opp@480000000-0、opp@480000000-1不能被同一个芯片版本选择。
+</pre></div>
+</div>
+<p>或v-f表：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>        cpu_opp_l_table: opp_l_table {
+                compatible = &quot;allwinner,sun50i-operating-points&quot;;
+                nvmem-cells = &lt;&amp;speedbin_efuse&gt;, &lt;&amp;cpubin_efuse&gt;;
+                nvmem-cell-names = &quot;speed&quot;, &quot;bin&quot;;
+                opp-shared;
+
+                opp@408000000 {
+                        opp-hz = /bits/ 64 &lt;408000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;900000&gt;;
+                        opp-microvolt-a1 = &lt;900000&gt;;
+                        opp-microvolt-a2 = &lt;900000&gt;;
+                        opp-microvolt-b0 = &lt;900000&gt;;
+                        opp-microvolt-b1 = &lt;900000&gt;;
+                };
+
+                opp@600000000 {
+                        opp-hz = /bits/ 64 &lt;600000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;900000&gt;;
+                        opp-microvolt-a1 = &lt;900000&gt;;
+                        opp-microvolt-a2 = &lt;900000&gt;;
+                        opp-microvolt-b0 = &lt;900000&gt;;
+                        opp-microvolt-b1 = &lt;900000&gt;;
+                };
+
+                opp@816000000 {
+                        opp-hz = /bits/ 64 &lt;816000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;940000&gt;;
+                        opp-microvolt-a1 = &lt;900000&gt;;
+                        opp-microvolt-a2 = &lt;900000&gt;;
+                        opp-microvolt-b0 = &lt;900000&gt;;
+                        opp-microvolt-b1 = &lt;900000&gt;;
+                };
+
+                opp@1008000000 {
+                        opp-hz = /bits/ 64 &lt;1008000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;1020000&gt;;
+                        opp-microvolt-a1 = &lt;980000&gt;;
+                        opp-microvolt-a2 = &lt;950000&gt;;
+                        opp-microvolt-b0 = &lt;980000&gt;;
+                        opp-microvolt-b1 = &lt;950000&gt;;
+                };
+
+                opp@1200000000 {
+                        opp-hz = /bits/ 64 &lt;1200000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;1100000&gt;;
+                        opp-microvolt-a1 = &lt;1020000&gt;;
+                        opp-microvolt-a2 = &lt;1000000&gt;;
+                        opp-microvolt-b0 = &lt;1020000&gt;;
+                        opp-microvolt-b1 = &lt;1000000&gt;;
+                };
+
+                opp@1320000000 {
+                        opp-hz = /bits/ 64 &lt;1320000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;1160000&gt;;
+                        opp-microvolt-a1 = &lt;1060000&gt;;
+                        opp-microvolt-a2 = &lt;1030000&gt;;
+                        opp-microvolt-b0 = &lt;1060000&gt;;
+                        opp-microvolt-b1 = &lt;1030000&gt;;
+                };
+
+                opp@1416000000 {
+                        opp-hz = /bits/ 64 &lt;1416000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-a0 = &lt;1180000&gt;;
+                        opp-microvolt-a1 = &lt;1180000&gt;;
+                        opp-microvolt-a2 = &lt;1130000&gt;;
+                        opp-microvolt-b0 = &lt;1100000&gt;;
+                        opp-microvolt-b1 = &lt;1070000&gt;;
+                };
+
+                opp@1512000000 {
+                        opp-hz = /bits/ 64 &lt;1512000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-b0 = &lt;1180000&gt;;
+                        opp-microvolt-b1 = &lt;1130000 1130000 1140000&gt;;
+                };
+
+                opp@1608000000 {
+                        opp-hz = /bits/ 64 &lt;1608000000&gt;;
+                        clock-latency-ns = &lt;244144&gt;; /* 8 32k periods */
+                        opp-microvolt-b0 = &lt;1180000&gt;;
+                        opp-microvolt-b1 = &lt;1130000 1130000 1140000&gt;;
+                };
+        };
+
+compatible = &quot;allwinner,sun50i-operating-points&quot;; ：用于匹配驱动的属性。
+opp-hz ：某个频点的频率。
+opp-microvolt-x ：该频率下，x类型bin对应的电压。详见内核文档Documentation/devicetree/bindings/opp/opp.txt关于opp-microvolt-&lt;name&gt;的说明。
+</pre></div>
+</div>
+<p>cpu节点：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>        cpu0: cpu@0 {
+            device_type = &quot;cpu&quot;;
+            compatible = &quot;arm,cortex-a53&quot;,&quot;arm,armv8&quot;;
+            reg = &lt;0x0 0x0&gt;;
+            enable-method = &quot;psci&quot;;
+            clocks = &lt;&amp;clk_pll_cpu&gt;;
+            operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;
+            cpu-idle-states = &lt;&amp;CPU_SLEEP_0&gt;;
+            dynamic-power-coefficient = &lt;100&gt;;
+            #cooling-cells = &lt;2&gt;;
+        };
+
+        cpu@1 {
+            device_type = &quot;cpu&quot;;
+            compatible = &quot;arm,cortex-a53&quot;,&quot;arm,armv8&quot;;
+            reg = &lt;0x0 0x1&gt;;
+            enable-method = &quot;psci&quot;;
+            clocks = &lt;&amp;clk_pll_cpu&gt;;
+            operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;
+            cpu-idle-states = &lt;&amp;CPU_SLEEP_0&gt;;
+            #cooling-cells = &lt;2&gt;;
+        };
+
+operating-points-v2 = &lt;&amp;cpu_opp_l_table&gt;;：引用v-f表。
+</pre></div>
+</div>
+<p>对于sun8iw18p1这个没有使用标准pwm regulator驱动的平台，与没有cpu分bin需求的平台基本一样，不再赘述。</p>
+</section>
+<section id="board-dts">
+<span id="id18"></span><h4>board.dts 配置说明<a class="headerlink" href="#board-dts" title="此标题的永久链接"></a></h4>
+<p>board.dts用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree默认配置信息。</p>
+<p>cpu节点（具体参考相应的dts文件）：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">cpu0</span> <span class="p">{</span>
+    <span class="n">cpu</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_dcdc2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="kernel-menuconfig">
+<span id="id19"></span><h4>kernel menuconfig 配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>在命令行中进入linux目录，执行make ARCH=arm64 menuconfig(32位系统为make ARCH=arm menuconfig) 进入配置主界面(Linux-5.4及以上内核版本执行：./build.sh menuconfig)，并按以下步骤操作。</p>
+<p>对于sun8iw19p1等没有cpu分bin需求的平台：</p>
+<p><img alt="配置图1" src="../../../_images/menuconfig11.png" /></p>
+<p>对于sun50iw9p1、sun50iw10p1等有cpu分bin需求的平台：</p>
+<p><img alt="配置图2" src="../../../_images/menuconfig21.png" /></p>
+<p>对于sun8iw18p1这个没有使用标准pwm regulator驱动的平台：</p>
+<p><img alt="配置图3" src="../../../_images/menuconfig3.png" /></p>
+<p>对于sun65iw1这类支持cpu硬件调频的平台：</p>
+<p><img alt="配置图4" src="../../../_images/menuconfig4.png" /></p>
+<p><img alt="配置图5" src="../../../_images/menuconfig5.png" /></p>
+<p>注：使用不同目录下的cpufreq驱动需要注意如下配置项：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>1.使用longan/kernel/linux-xxx/drivers/cpufreq/目录下的cpufreq驱动配置项:
+CONFIG_CPUFREQ_DT &amp;&amp; CONFIG_CPUFREQ_DT_PLATDEV
+2.使用longan/bsp/drivers/cpufreq/cpufreq-linux-xxx目录下的cpufreq驱动配置项:
+CONFIG_AW_CPUFREQ_DT &amp;&amp; CONFIG_AW_CPUFREQ_DT_PLATDEV
+3.使用cpu硬件调频，需要关闭CONFIG_AW_CPUFREQ_DT，打开CONFIG_AW_HW_CPUFREQ &amp;&amp; CONFIG_ARM_AW_SUN50I_CPUFREQ_NVMEM，最终生成sunxi-cpufreq-hw.ko文件
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id20">
+<span id="id21"></span><h3>源码结构介绍<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h3>
+<p>CPUFREQ的源代码位于内核drivers/cpufreq/目录下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>bsp/drivers/cpufreq/
+├── cpufreq-linux-5.10
+│   ├── cpufreq-dt.c
+│   ├── cpufreq-dt.h
+│   ├── cpufreq-dt-platdev.c
+│   ├── Kconfig
+│   ├── Kconfig.arm
+│   └── Makefile
+├── cpufreq-linux-5.15
+│   ├── cpufreq-dt.c
+│   ├── cpufreq-dt.h
+│   ├── cpufreq-dt-platdev.c
+│   ├── Kconfig
+│   ├── Kconfig.arm
+│   └── Makefile
+├── cpufreq-linux-5.4
+│   ├── Kconfig
+│   └── Makefile
+├── cpufreq-linux-6.1
+│   ├── cpufreq-dt.c
+│   ├── cpufreq-dt.h
+│   ├── cpufreq-dt-platdev.c
+│   ├── Kconfig
+│   ├── Kconfig.arm
+│   └── Makefile
+├── cpufreq-linux-6.6
+│   ├── cpufreq-dt.c
+│   ├── cpufreq-dt.h
+│   ├── cpufreq-dt-platdev.c
+│   ├── Kconfig
+│   ├── Kconfig.arm
+│   ├── Makefile
+│   └── sunxi-cpufreq-hw.c
+├── Kconfig
+├── Makefile
+├── sun50i-cpufreq-nvmem.c
+└── vf-test.c
+</pre></div>
+</div>
+<p>cpufreq-dt.c为调频调压功能实现代码。<br />
+cpufreq-dt-platdev.c为匹配没有cpu分bin需求的平台的代码。<br />
+sun50i-cpufreq-nvmem.c为匹配有cpu分bin需求的平台的代码，它依赖于nvmem模块驱动提供芯片版本信息。</p>
+</section>
+<section id="id22">
+<span id="id23"></span><h3>驱动框架介绍<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h3>
+<p>无。</p>
+</section>
+</section>
+<section id="faq">
+<span id="id24"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>调试方法<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<section id="id27">
+<span id="id28"></span><h4>调试节点<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h4>
+<p>+——————————-+——–+——————————————–+
+| 节点                           | 权限   |     说明                                    |
++================================+=======+============================================+
+| scaling_setspeed               | R/W   | 设置频率的接口，仅当调频策略为userspace时可用   |
++——————————–+——-+——————————————–+
+| scaling_governor               | R/W   | 调频策略                                    |
++——————————–+——-+——————————————–+
+| scaling_max_freq               | R/W   | 软件调频最大频率                             |
++——————————–+——-+——————————————–+
+| scaling_min_freq               | R/W   | 软件调频最小频率                             |
++——————————–+——-+——————————————–+
+| affected_cpus                  | R     | 受到该调频策略影响且在线的cpu                 |
++——————————–+——-+——————————————–+
+| related_cpus                   | R     | 受到该调频策略影响的所有cpu                   |
++——————————–+——-+——————————————–+
+| scaling_cur_freq               | R     | 当前频率                                    |
++——————————–+——-+——————————————–+
+| scaling_driver                 | R     | 调频驱动名称                                 |
++——————————–+——-+——————————————–+
+| scaling_available_governors    | R     | 可用调频策略                                 |
++——————————–+——-+——————————————–+
+| cpuinfo_transition_latency     | R     | 频率转换延迟                                 |
++——————————–+——-+——————————————–+
+| cpuinfo_max_freq               | R     | 硬件最大频率                                 |
++——————————–+——-+——————————————–+
+| cpuinfo_min_freq               | R     | 硬件最小频率                                 |
++——————————–+——-+——————————————–+
+| cpuinfo_cur_freq               | R     | 硬件实际运行频率                             |
++——————————–+——-+——————————————–+</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>节点位于/sys/devices/system/cpu/cpufreq/policyX (X = 0,4,6，根据方案是否支持大中核而定)下
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id29">
+<span id="id30"></span><h3>常见问题<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<section id="id31">
+<span id="id32"></span><h4>调频策略使用说明<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h4>
+<p>+—————-+——————————————————–+
+| governor       | 说明                                                    |
++================+========================================================+
+| powersace      | 节能                                                    |
++—————-+——————————————————–+
+| performance    | 性能                                                    |
++—————-+——————————————————–+
+| userspace      | 由用户控制                                               |
++—————-+——————————————————–+
+| ondemand       | 按需                                                    |
++—————-+——————————————————–+
+| conservative   | 保守，适用于带电池设备                                    |
++—————-+——————————————————–+
+| schedutil      | 利用调度器提供信息进行调频，与EAS调度器一起配合使用          |
++—————-+——————————————————–+</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>选择合适的governor，并勾选对应的调频驱动即可。
+
+如果需要手动更改频率，选择governor为userspace。  
+echo userspace &gt; /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
+
+需要注意，CPU调频功能会受到温控功能影响。所以如果有自主调频而不受温控影响的需求，要关闭温控功能。详细参考《Linux_Thermal_开发指南》。
+</pre></div>
+</div>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>怎样获取当前使用的电压频率表<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<p>方法一：使用sunxi自定义节点cpufreq_table。<br />
+注意，这个节点并不是每个平台都支持（Linux-5.4及以上内核版本不支持），是需要kernel编译drivers/soc/sunxi/vf-table.c才有。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span> <span class="c1"># mount -t debugfs none /sys/kernel/debug/</span>
+<span class="o">/</span> <span class="c1"># cat /sys/kernel/debug/cpufreq_table</span>
+<span class="n">freq</span><span class="p">(</span><span class="n">kHz</span><span class="p">)</span>       <span class="n">vol</span><span class="p">(</span><span class="n">mv</span><span class="p">)</span>
+<span class="o">-----------------------</span>
+<span class="mi">408000</span>          <span class="mi">900</span>
+<span class="mi">600000</span>          <span class="mi">900</span>
+<span class="mi">816000</span>          <span class="mi">900</span>
+<span class="mi">1008000</span>         <span class="mi">980</span>
+<span class="mi">1200000</span>         <span class="mi">1020</span>
+<span class="mi">1320000</span>         <span class="mi">1060</span>
+<span class="mi">1416000</span>         <span class="mi">1180</span>
+</pre></div>
+</div>
+<p>方法二：使用内核原生的opp节点。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>/ # mount -t debugfs none /sys/kernel/debug/
+
+/* 对于Linux4.9 */
+/* 获取所有频点的频率，单位是Hz */
+/ # cat /sys/kernel/debug/opp/cpu0/opp*/rate_hz
+1008000000
+1200000000
+1320000000
+1416000000
+1464000000
+1512000000
+1608000000
+408000000
+600000000
+816000000
+
+/* 获取所有频点的电压，单位是mV */
+/ # cat /sys/kernel/debug/opp/cpu0/opp*/u_volt_target
+1020000
+1100000
+1160000
+0
+1180000
+0
+0
+900000
+900000
+940000
+
+/* 对于Linux5.4及以上版本 */
+/* 获取所有频点的频率，单位是Hz */
+/ # cat /sys/kernel/debug/opp/cpu0/opp*/rate_hz
+1008000000
+1200000000
+1320000000
+1464000000
+408000000
+600000000
+816000000
+
+/* 获取所有频点的电压，单位是mV */
+/ # cat /sys/kernel/debug/opp/cpu0/opp*/supply-0/u_volt_target
+1020000
+1100000
+1160000
+1180000
+900000
+900000
+940000
+</pre></div>
+</div>
+</section>
+<section id="id35">
+<span id="id36"></span><h4>怎样修改电压频率表<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<p>原则上不允许私自修改电压频率表，如下方法仅供调试使用。</p>
+<p>方法一：直接修改dts文件中的v-f表，再重新编译固件。具体参考Device Tree配置说明。</p>
+<p>方法二：在uboot修改v-f表，这样不需要重新编译固件。但是安全固件是不支持修改保存，所以机器重启后修改失效。</p>
+<p>以某个平台为例，说明如何通过uboot修改v-f表。其他平台的节点路径和命名可能不同，具体参考Device Tree配置说明。</p>
+<p>进入uboot命令行：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>/* 获取v-f表 */
+=&gt; fdt list /opp_l_table
+opp_l_table {
+        compatible = &quot;allwinner,sun50i-operating-points&quot;;
+        nvmem-cells = &lt;0x000000ff 0x00000100&gt;;
+        nvmem-cell-names = &quot;speed&quot;, &quot;bin&quot;;
+        opp-shared;
+        linux,phandle = &lt;0x000000fc&gt;;
+        phandle = &lt;0x000000fc&gt;;
+        opp@408000000 {
+        };
+        opp@600000000 {
+        };
+        opp@816000000 {
+        };
+        opp@1008000000 {
+        };
+        opp@1200000000 {
+        };
+        opp@1320000000 {
+        };
+        opp@1416000000 {
+        };
+        opp@1464000000 {
+        };
+        opp@1512000000 {
+        };
+        opp@1608000000 {
+        };
+};
+
+/* 删除不想要的频点，如408MHz的频点 */
+=&gt; fdt rm /opp_l_table/opp@408000000
+
+/* 保存修改，注意安全固件是不支持修改保存 */
+=&gt; fdt save
+
+/* 从uboot启动到内核后，确认频点修改是否正确 */
+/ # cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies
+600000 816000 1008000 1200000 1320000 1464000
+</pre></div>
+</div>
+</section>
+<section id="cpufreq">
+<span id="id37"></span><h4>怎样验证cpufreq电压频率<a class="headerlink" href="#cpufreq" title="此标题的永久链接"></a></h4>
+<p>先获取当前使用的电压频率表，再调节至某个频点，读出CPU时钟寄存器确认CPU频率正确，使用万用表实测CPU电压正确，验证时注意覆盖每个频点。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span> <span class="c1"># echo userspace &gt; /sys/devices/system/cpu/cpufreq/policy0/scaling_governor</span>
+<span class="o">/</span> <span class="c1"># cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies</span>
+<span class="mi">408000</span> <span class="mi">600000</span> <span class="mi">816000</span> <span class="mi">1008000</span> <span class="mi">1200000</span> <span class="mi">1320000</span> <span class="mi">1416000</span>
+<span class="o">/</span> <span class="c1"># echo 1200000 &gt; /sys/devices/system/cpu/cpufreq/policy0/scaling_setspeed</span>
+<span class="o">/</span> <span class="c1"># cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq</span>
+<span class="mi">1200000</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_CE_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_CPUHOTPLUG_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

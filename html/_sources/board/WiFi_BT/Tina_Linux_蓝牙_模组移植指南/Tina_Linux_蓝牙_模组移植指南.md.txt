@@ -1,0 +1,2654 @@
+---
+title: Tina Linux 蓝牙
+subtitle: 模组移植指南
+author: AWA1423
+changelog:
+- ver: 1.0
+  date: 2021.12.01
+  author: AWA1423
+  desc: |
+        初始版本。
+
+- ver: 1.1
+  date: 2022.06.02
+  author: AWA1887
+  desc: |
+		增加第5章 新模组移植示例。
+
+        增加第6章 模组从已支持平台添加到新平台示例。
+
+        增加第7章 常见问题排查指南。
+
+- ver: 1.2
+  date: 2023.10.30
+  author: AWA1887
+  desc: |
+		修复文档里错误的内容描述与格式。
+
+- ver: 1.3
+  date: 2023.11.27
+  author: AWA1887
+  desc: |
+		增加文档适用buildroot构建方式。
+
+- ver: 1.4
+  date: 2024.08.27
+  author: KPA0568
+  desc: |
+		刷新支持列表。
+
+---
+
+# Tina_Linux_蓝牙_模组移植指南
+
+
+(1 前言)=
+## 1 前言
+
+
+(1.1 文档简介)=
+### 1.1 文档简介
+
+本文档主要介绍Tina Linux平台上蓝牙模组移植的基本原理和验证方法，以指引开发者能快速在Tina Linux平台上适配一款蓝牙模组。
+
+
+(1.2 目标读者)=
+### 1.2 目标读者
+
+Tina Linux开发用户、蓝牙开发使用人员。
+
+
+(1.3 适用范围)=
+### 1.3 适用范围
+
+Tina Linux平台。
+
+
+(1.4 文档约定)=
+### 1.4 文档约定
+
+
+(1.4.1 标志说明)=
+#### 1.4.1 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(1.4.2 地址与数据描述方法约定)=
+#### 1.4.2 地址与数据描述方法约定
+
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+(2 简述)=
+## 2 简述
+
+蓝牙模组移植分为以下两类，其移植方法不同，难度依次递增，在移植之前建议用户先检查下支持列表，判断当前需移植的物料是否在其他方案已支持，如果其他平台方案有支持，参考<模组从已支持平台添加到新平台示例>章节。难度比较大是新的物料(所有平台方案都未支持过)，可以参考<新模组移植入示例>章节。本文将首先介绍下模组移植的基本原理和套路，使用户能够掌握模组移植的核心技能，以不变应万变，因此建议用户在移植模组前能够认真研读<移植原理概述>章节；其次会对两类模组移植进行示例阐述，方便用户能够快速上手理解（用户可以根据当前移植的物料选择对应章节阅读）；最后会列出模组移植常见的问题，便于提供用户遇到问题可以进行参考。
+
+- 平台方案未支持，但其他方案有支持。
+- 所有平台方案都未支持过。
+
+:::note
+平台方案指的是Tina Linux的工程在编译时，进行lunch动作，选择的方案。
+:::
+
+
+(3 支持列表)=
+## 3 支持列表
+
+------------------------------------------------------------------------------------
+**厂商**       **芯片型号**     **BT接口**     **BT版本**   **BT特性**
+
+------------- ---------------  -------------- ------------ -------------------------
+Allwinner     XR829            UART           4.1          BR/EDR/BLE
+
+Allwinner     XR819S           UART           5.0          BLE
+
+Realtek       RTL8723DS        UART           4.2          BR/EDR/BLE
+
+Realtek       RTL8721CS        UART           4.2          BR/EDR/BLE
+
+Realtek       RTL8733BS        UART           5.2          BR/EDR/BLE
+
+AIC           AIC8800D         UART           5.2          BR/EDR/BLE
+
+AIC           AIC8800D40       UART           5.4          BR/EDR/BLE
+
+AIC           AIC8800D40L      UART           5.4          BLE
+
+AIC           AIC8800D80       UART           5.4          BR/EDR/BLE
+
+UWE           UWE2652          UART           5.2          BR/EDR/BLE
+
+------------------------------------------------------------------------------------
+
+
+(4 移植原理概述)=
+## 4 移植原理概述
+
+本章总体先从蓝牙系统软件架构、移植原理、移植步骤等方面进行阐述说明，使读者对整个蓝牙体系结构以及移植原理有一个初步认识。
+
+
+(4.1 蓝牙系统软件框架)=
+### 4.1 蓝牙系统软件框架
+
+蓝牙是一种短距离无线通信，从整体结构上蓝牙可以分为控制器（Controller）和主机（Host）；控制器主要实现底层射频硬件的链路管理，接口管理等，包括了Link manager、Baseband controller、Phy等；主机（Host）则主要是提供蓝牙应用服务的基础，方便向应用层对蓝牙功能的访问，包括L2CAP、SMP、SDP、A2DP、HFP、GATT等。而主机（Host）又是通过Host Controller interface（简称HCI）来访问控制器（Controller）的。针对不同的场景，Host和Controller可以运行在一个设备上，也可以运行在不同的设备上。本文章主要阐述的是Host和Controller运行在不同的设备上。
+
+![Host_and_Controller](figures/4.1-Host_and_Controller.png)
+
+对于Host和Controller分别运行在不同的设备上时，就需要通信接口进行连接，常见的通信接口有USB、SDIO、UART等。目前大部分模组厂商使用的接口类型都是UART，所以本文中主要还是以UART的接口类型来进行阐述说明。
+
+Tina Linux主流平台上，Host软件一般运行在全志平台的主控上，Controller软件运行在无线模组端。对于应用开发者这来说，不需要关心Controller端的软件实现，重点是在Host端的软件上。目前Tina Linux平台上，Host端的协议栈主要是采用开源BlueZ协议栈。所以最终的目标就是在主控搭配指定蓝牙模组的平台上，将BlueZ协议栈跑起来。
+
+![蓝牙整体软件框架图](figures/4.2-lanyazhengtiruanjiankuangjiatu.png)
+
+所以蓝牙用到的组件可以分为几个部分：
+
+用户空间：btmanager、BlueZ(hciattach)、Bluealsa、dbus
+内核空间：hci driver、lpm driver、rfkill driver、kernel_bluez
+
+模组端：firmware
+
+蓝牙组件的介绍：
+
+------------------------------------------------------------------------------------
+**组件**            **说明**
+------------------  ----------------------------------------------------------------
+btmanager           由全志开发的蓝牙中间件。
+
+BlueZ               BlueZ协议栈用户空间协议部分，开源软件包，包括hciattach、bluetoothd等工具的实现。
+
+hciattach           用于对蓝牙模组进行初始化，包括UART接口初始化、蓝牙固件下载、同步波特率等，厂商提供。
+
+Bluealsa            蓝牙协议栈音频处理部分，开源软件包。
+
+Dbus                一种进程间的通讯工具，BlueZ主要采用这种方式和其他应用同步状态，开源软件包。
+
+kernel_bluez        包含HCI、L2CAP、RFCOMM、SCO等，BlueZ协议栈有部分协议在Linux kernel中实现。
+
+hci uart driver     主控端与蓝牙模组通信的接口驱动, 分为标准H4/H5驱动、厂商定制两种。
+
+bt lpm driver       用于管理主控休眠唤醒蓝牙模组以及蓝牙模组唤醒主控，厂商提供。
+
+rfkill driver       Linux提供用于管理蓝牙卡片供电,复位使能等功能的子系统。
+
+firmware            Controller运行需要的固件程序，一般通过hciattach下载到蓝牙模组中。
+
+------------------------------------------------------------------------------------
+
+在进行模组移植时，一般模组厂商至少需提供firmware和hciattach。而其他部分模块如果厂商没有定制修改，则可以使用Linux标准提供的组件系统。
+
+以Tina4.0 SDK XR829为例各组件的代码位置：
+
+----------------------------------------------------------------------------------------
+**组件**           **说明**
+----------------   ---------------------------------------------------------------------
+btmanager          package/allwinner/wireless/btmanager4.0/、package/allwinner/btmanager/
+
+BlueZ              package/utils/bluez/
+
+hciattach          package/utils/bluez/patch/、out/r853-scanp/compile_dir/target/bluez-5.54/tools/
+
+Bluealsa           package/multimedia/bluez-alsa-3.1/
+
+Dbus               package/utils/dbus/、target/allwinner/r853-scanp/busybox-init-base-files/etc/init.d/dbus
+
+kernel_bluez       linux-4.9/net/bluetooth/
+
+hci uart driver    linux-4.9/drivers/bluetooth/hci_h4.c
+
+bt lpm driver      linux-4.9/drivers/bluetooth/xradio_btlpm.c
+
+rfkill driver      linux-4.9/drivers/misc/sunxi-rf/
+
+firmware           package/firmware/linux-firmware/xr829/
+
+----------------------------------------------------------------------------------------
+
+:::note
+上述路径是基于openwrt构建方式的SDK举例，若采用buildroot构建方式的SDK，BlueZ和Bluealsa组件的路径有变化，find . -name bluez* 命令可找到，其他组件的路径均无变化。
+:::
+
+
+(4.2 移植流程)=
+### 4.2 移植流程
+
+移植适配蓝牙模组，本小节详细描述移植一款新物料的步骤。总结为五步法，接下来将对其5步依次展开叙述。
+
+- 获取模组原厂提供的驱动资料包
+- 确认硬件工作的条件配置软件输出
+- 使能蓝牙协议栈
+- 移植hciattach
+- 调试验证
+
+
+(4.2.1 获取模组厂提供的驱动资料包)=
+#### 4.2.1 获取模组厂提供的驱动资料包
+
+在方案上移植一款蓝牙模组时，可以先查看《支持列表》章节是否有类似方案支持该模组。如果没有支持，则需要跟模组原厂获取驱动资料包。拿到原厂提供的资料包需要仔细阅读模组原厂提供的材料，阅读蓝牙模组正常工作需要满足什么硬件条件，软件上是否支持BlueZ协议栈以及是否有定制修改，如果支持BlueZ协议栈资料包中至少应该包含hciattach和firmware。
+
+
+(4.2.2 确认硬件的工作条件配置软件)=
+#### 4.2.2 确认硬件的工作条件配置软件
+
+![硬件接线简图](figures/4.3-yingjianjiexianjiantu.png)
+
+蓝牙模组移植的第一步就是需要满足蓝牙模组启动的硬件工作条件，主流的蓝牙模组和主控的接线图简化如上。可以分为以下几个部分：
+
+| 功能     | 说明                                                         |
+| -------- | ------------------------------------------------------------ |
+| 供电     | 一般情况下，蓝牙供电和WiFi供电是复用的，分别提供模组的供电以及IO通信的上拉。如果供电是从电源管理芯片中给出，那么软件上需要配置电源管理芯片，使能对应的电源域输出稳定电压；如果是直接供电，则软件上一般不需要做配置。 |
+| 时钟     | 分为主时钟和次时钟，主时钟为蓝牙模块正常工作提供时钟源，可以由外挂晶振或者主控输出24M/26M等（根据实际模组规格而定）；次时钟（AP-CK32K-OUT）主要是蓝牙模组的辅助时钟，对于一些模组并不是必须的，常用来在模组休眠提供时钟源。通常情况下主时钟直接由外挂晶振给出，不需要做软件配置；次时钟一般由主控输出，需要软件配置使能。 |
+| 复位使能 | 主主控GPIO会输出一路信号用来复位使能蓝牙模块，如图BT-RESETN；蓝牙要正常工作，需要将其复位拉高。 |
+| 休眠唤醒 | 分为主控控制蓝牙模块休眠与唤醒（AP-WAKE-BT）和蓝牙模块唤醒主控（BT-WAKE-AP），前者主控通过拉高或拉低使蓝牙模组进入休眠或者唤醒状态；后者主要是在主控进入休眠状态后，蓝牙可以通过中断信号触发主控唤醒。一般需要软件配置将AP-WAKE-BT设置为输出模式，BT-WAKE-AP设置为中断触发输入模式。休眠唤醒在一些模组上如果不需要此功能时，则不需要进行配置，而一些模组在正在工作模式需要把AP-WAKE-BT输出拉高，否则蓝牙会进入休眠模式，具体如何操作还需要跟模组原厂进行确认。 |
+| UART接口 | 蓝牙模组和主控数据传输接口，硬件根据不同蓝牙模组要求可能需要外接上拉；通常软件上的只需要选定打开使用的UART号即可。 |
+| PCM接口  | 蓝牙语音通话音频传输接口，只有在蓝牙语音通话才会用到此部分。 |
+
+Linux对无线设备供电使能有一套标准的子系统（rfkill子系统），关于本小节大部分的软件操作都是围绕rfkill子系统来进行，Allwinner对应rfkill子系统已经实现，用户一般都不需要再进行修改，大部分工作只需要根据实际的板级来配置设备树即可，关于rfkill详细的实现可以参考<sunxi-rf驱动>章节。下面以一款WiFi和BT二合一的无线模组根据实际原理图来依次阐述硬件的工作条件，软件上如何进行配置。
+
+![实际原理图](figures/4.4-shijiyuanlitu.png)
+
+
+(确认供电)=
+##### 确认供电
+
+模组的供电，我们需要确认的是VCC-WIFI和VCCIO-WIFI供电的来源，如果两路供电来源来自电源管理芯片，则需要配置电源管理芯片输出两路电，如果是直接供电，那么就不需要进行软件配置输出。下面以两路供电来源于AXP305B的进行举例说明：
+
+![AXP](figures/4.5-AXP.png)
+
+对于WiFi和BT二合一的模组，供电部分是复用的。分为为VCC-WIFI和VCCIO-WIFI，从原理图来判断，两路电源是由电源管理芯片DC/DCE和ALD02分别输出。关于电源管理芯片的驱动原理可参考电源管理驱动使用说明或咨询电源管理芯片驱动开发工程师。通常情况下该部分已经准备好，对于蓝牙开发工程师来说只需要会配置电源输出即可，配置方法见<蓝牙设备树配置>小节关于bt_power1、bt_io_regulator、bt_io_voltage、bt_power_voltage标识的配置。
+
+
+(确认复位使能GPIO)=
+##### 确认复位使能GPIO
+
+蓝牙正常工作时，需要将BT-RESETN将GPIO配置为输出模式，从低电平拉到高电平，从原理图中确认到BT-RESETN连接的是GPIO PL2，因此设备树中配置bt_rst_n标识为PL2即可（见<蓝牙设备树配置>小节）。
+
+注意：不同厂家可能对BT-RESETN的信号时序有要求，如果默认sunxi-rf驱动的实现无法启动蓝牙，需要跟模组厂商进行确认规格需求。
+
+
+(休眠与唤醒功能)=
+##### 休眠与唤醒功能
+
+休眠与唤醒功能大多数情况下与蓝牙模组正常工作是不耦合的，即使这部分不进行移植适配，蓝牙也能正常工作。当然也有部分蓝牙模组存在特殊情况，即使不使用休眠唤醒功能，也需要把AP-WAKE-BT（见硬件接线简图、实际原理图）进行拉高，原因为如果不拉高，controller会一直进入休眠状态。下面以XR829进行说明配置过程：
+
+（1） 获取到XR829模组厂商提供的xradio_btlpm.c。
+
+（2） 将该文件放到linux-xx/drivers/bluetooth目录下。
+
+（3） 修改Makefie和Kconfig使其能够编译和配置选择。
+
+```
+linux-xx/drivers/bluetooth/Makefile
++obj-$(CONFIG_XR_BT_LPM)     += xradio_btlpm.o
+
+linux-xx/drivers/bluetooth/Makefile/Kconfig
++config XR_BT_LPM
++    tristate "Xradio Bluetooth sleep driver support"
++    depends on BT_HCIUART_H4
++    help
++      Bluetooth Bluetooth sleep Driver.
++      This driver provides the dynamic active power saving mechanism for
++      bluetooth radio devices.
+
++      Say Y here to compile support for bluesleep support into the kernel
++      or say M to compile it as module (bluesleep).
+```
+
+（4）添加板级相关配置，xradio_btlpm.c中将GPIO相关板级配置将通过读取设备的方式获取，因此需要在设备树中进行配置板级的GPIO，主要是对bt_wake，bt_hostwake，uart_inde标识填充（见<蓝牙设备树配置>小节）。
+
+（5） 内核配置选择。
+
+```
+在tina根目录下执行：make kernel_menuconfig
+[*] Networking support  --->
+   <*>   Bluetooth subsystem support  --->
+    Bluetooth device drivers  --->  
+      <*> Xradio Bluetooth sleep driver support //依赖H4协议，所以需要先选择H4
+      <*> HCI UART driver
+        [*]   UART (H4) protocol support
+```
+
+
+(UART接口配置)=
+##### UART接口配置
+
+蓝牙模组是通过UART通信接口与主控进行连接，BlueZ协议栈对UART的操作都是调用标准API接口。在移植蓝牙模组前，需要确保UART驱动时正常的（UART驱动请参见《UART驱动开发指南》）。通常情况下，UART已经准备好，可以在设备开机启动之后，通过检查是否存在/dev/ttyS1（UART1）节点来判断UART是否已经使能，如果没有使能，可以先查看设备树中关于UART是否已经enable，同时需要确认UART的GPIO是否对应上，是否存在引脚冲突。
+
+```
+uart1: uart@05000400 {
+       status = "okay";  //开启uart，如果是disabled则表示未启动。
+};
+```
+
+如果dts配置成功后，UART依旧未设置成功，则与UART工程师进行沟通确认。
+
+
+(主时钟输入)=
+##### 主时钟输入
+
+主时钟是提供给蓝牙模组工作的时钟源，需要检查原理图时钟源的输入是通过外挂时钟提供还是通过主控芯片输出提供，通常情况下大部分都还是使用外挂时钟提供时钟源，软件不需要进行配置。如果使用的是模块，那么模块厂商多数情况下都已经将晶振直接贴在模块上了。因此可以检查下原理图，确定时钟源来源，检查板子是否已经贴了晶振，必要情况可以通过示波器测量来进行确认。
+
+
+(次时钟输入)=
+##### 次时钟输入
+
+次时钟，主要是提供模组32.768kHz的时钟源，通过检查原理图确认时钟源的输入是主控提供还是外接晶振提供，如果直接外接了晶振，那么软件也不需要在进行配置。如果需要主控输出，那么就需要配置CLK驱动，使其输出时钟。关于主控端CLK驱动需由CLK驱动开发工程师先完成，完成之后，只需要在设备树中引用即可。在设备树中，主要是通过clocks符号来进行引用选择那一路时钟源，sunxi-rf驱动中将会解析该符号标识，调用devm_clk_get函数进行使能输出（见<sunxi-rf驱动>章节）。
+
+
+(PCM接口配置)=
+##### PCM接口配置
+
+PCM接口是用于蓝牙语音通话功能。也称其物理接口为I2S，通过检查原理图确认与主控相连的I2S，再去dts里配置I2S挂载CODEC，至于I2S如何配置正确的参数需要与模组厂家确认。
+
+
+(4.2.3 sunxi-rf驱动)=
+#### 4.2.3 sunxi-rf驱动
+
+Linux提供了标准的rfkill子系统来管理射频的供电使能，主控厂商需要根据标准的rfkill子系统来进行注册实现WiFi或BT的操作。在Tina Linux平台中，关于蓝牙的rfkill实现在linux-x.x/drivers/misc/sunxi-rf/sunxi_bluetooth.c中。下面是配置内核的使能方法：
+
+```
+make kernel_menuconfig
+ /*allwinner rfkill实例实现*/
+ Device Drivers  --->  
+   Misc devices  --->
+    <*> Allwinner rfkill driver
+
+ /*Networking rfkill0 switch 子系统使能*/    
+ [*] Networking support  --->
+  <*>   RF switch subsystem support  --->
+    [ ] RF switch input support //这个不能选
+    <*> GPIO RFKILL driver
+```
+
+Linux驱动遵循设备驱动模型，所以自Linux3.4内核以上，板级相关的配置归纳到设备树dts中实现。驱动程序会读取解析设备树的配置标识，实现多平台方案核心驱动不用改动，差异点只需要各平台的设备树即可。
+
+
+(蓝牙设备树配置)=
+##### 蓝牙设备树配置
+
+dts文件路径，如R328在/tina/device/config/chips/r328s2/configs/std/board.dts，除此之外还有该路径下的sys_config.fex文件，其优先级更高。除了这两个文件可以配置外，还有个原始方案的基本配置/tina/lichee/linux-4.9/arch/arm/boot/dts/方案代号.dtsi。
+
+```
+bt: bt@0 {
+    compatible    = "allwinner,sunxi-bt";          蓝牙供电和使能的属性名称，一般不需要修改。
+    clocks        = <&clk_losc_out>;               主控输出给32khz信号引用，对应硬件接线简图中的AP-CK32K-OUT。
+    bt_power_num = <0x01>;                         使用电源管理芯片供电蓝牙模块的供电数目，如果不使用电源管理芯片可忽略。
+    bt_power1      = "axp806-dcdce";               使用电源管理芯片DCDCE域输出的主电源，对应硬件接线简图中的VCC-WIFI。
+    bt_io_regulator = "axp806-aldo2";              使用电源管理芯片ALDO2域输出的上拉电源，对应硬件接线简图中的VCCIO-WIFI。
+    bt_io_voltage = <3300000>;                     使用电源管理芯片输出的上拉电源默认电压值。
+    bt_power_voltage =<330000>;                    使用电源管理芯片输出的主电源默认电压值。
+    bt_rst_n      = <&r_pio PL 2 1 0x1 0x2 0>;     蓝牙复位使能GPIO，对应硬件接线简图中的BT-RESETN。
+    status        = "okay";
+};
+
+btlpm: btlpm@0 {
+    compatible  = "allwinner,sunxi-btlpm";
+    uart_index  = <0x1>;                           使用的UART序号。
+    bt_wake     = <&r_pio PL 4 1 0x1 0x2 1>;       主控控制蓝牙模块休眠与唤醒GPIO，对应硬件简图AP-WAKE-BT，设置为输出模式。
+    bt_hostwake = <&r_pio PL 3 6 0x1 0x2 1>;       蓝牙模块唤醒主控GPIO，对应硬件简图BT-WAKE-AP，设置为中断输入模式。
+    status      = "okay";
+};
+```
+
+
+(驱动简析)=
+##### 驱动简析
+
+下面我们来分析下sunx-rf驱动中，是如何读取设备树中的配置进而使能供电和GPIO的，代码位于linux-x.x/drivers/misc/sunxi-rf/sunxi_bluetooth.c（如果不感兴趣可以跳过）。
+
+（1）解析dts配置
+Linux设备和驱动实现是分离的，平台相关的配置在设备树中实现，这里简单描述下sunxi-rf驱动如何解析设备树board.dts。
+
+```
+int sunxi_bt_probe(struct platform_device *pdev)
+{
+  /*1. 获取主电源供电的电源数目，对应的是VCC-WIFI，只有一路则dts中应该配置bt_power_num = 1。*/
+  of_property_read_u32(np, "bt_power_num", &val)
+
+  /*2. 从bt_power_voltage和bt_io_voltage标识读取电压值。*/
+  of_property_read_u32(np, "bt_power_voltage", &val)
+  of_property_read_u32(np, "bt_io_voltage", &val)
+
+  /*3. 根据1步骤获取的主电源数进行遍历各个电源域的名称，对应bt_power1。*/
+  for(i = 0; i < (data->power_num); i++) {
+    of_property_read_string(np, bt_name_buf, &power)
+    strcpy(data->bt_power_name[i], power);
+  }
+
+  /*4. 获取IO上拉的电源域名称，对应VCCIO-WIFI，dts标识为bt_io_regulator。*/
+  of_property_read_string(np, "bt_io_regulator", &io_regulator)
+
+
+  /*5. 解析BT-RESETN引脚标识，配置GPIO模式，默认先拉低。*/
+  data->gpio_bt_rst = of_get_named_gpio_flags(np, "bt_rst_n", 0,(enum of_gpio_flags *)&config);
+  ret = devm_gpio_request(dev, data->gpio_bt_rst, "bt_rst");
+  ret = gpio_direction_output(data->gpio_bt_rst, 0);
+
+  /*6. 解析次时钟源时钟域，并使能。*/
+  of_property_read_string(np, "clocks", &clocks)
+  data->clk_name = devm_kzalloc(dev, 64, GFP_KERNEL);
+  strcpy(data->clk_name, clocks);
+  data->lpo = devm_clk_get(dev, data->clk_name);
+  ret = clk_prepare_enable(data->lpo);
+
+  /*7. 注册rfkill驱动*/
+  /*
+  * linux系统提供rfkill子系统用来管理无线模块供电使能的通用接口，驱动注册成功后，
+  * 用户就可以通过/dev/rfkill和属性文件来操作蓝牙进行上下电，如下：
+  * 上电：echo 0 >/sys/class/rfkill/rfkill0/state
+  * 下电：echo 1 >/sys/class/rfkill/rfkill0/state
+  * 关于上下电的实际操作就在sunxi_bt_rfkill_ops函数集合中实现，调用到sunxi_bt_on函数。
+  */
+  data->rfkill = rfkill_alloc("sunxi-bt", dev, RFKILL_TYPE_BLUETOOTH,&sunxi_bt_rfkill_ops, data);
+  rfkill_set_states(data->rfkill, true, false);
+  ret = rfkill_register(data->rfkill);
+}
+```
+
+（2）上下电操作
+前面说到Linux系统提供了rfkill子系统来规范无线模块的上下电等使能操作，用户可以通过操作文件节点来进行控制。
+
+```
+echo 0 >/sys/class/rfkill/rfkill0/state //下电
+echo 1 >/sys/class/rfkill/rfkill0/state //上电
+```
+
+当用户操作rfkill节点时，对应操作的时sunxi-rf驱动中sunxi_bt_on函数，接下来就简单进行分析该函数的实现原理。
+
+```
+static int sunxi_bt_on(struct sunxi_bt_platdata *data, bool on_off)
+{
+  /*1. 如果是上电操作，则初始值先将BT-RESETN GPIO先拉低。*/
+  if (!on_off && gpio_is_valid(data->gpio_bt_rst))
+    gpio_set_value(data->gpio_bt_rst, 0);
+  /*2. 根据sunxi_bt_probe函数中解析的主电源数进行遍历处理。*/
+  for (i = 0; i < (data->power_num); i++) {
+    /*2.1 获取电源域句柄*/
+    data->bt_power[i] = regulator_get(dev, data->bt_power_name[i]);
+    /*2.2 如果是上电操作，则enable对应电源域，并设置电压值。*/
+    if(on_off) {
+      regulator_enable(data->bt_power[i]);
+      regulator_put(data->bt_power[i]);
+      ret = regulator_get_voltage(data->bt_power[i]);
+      if (ret < data->bt_power_voltage) {
+        regulator_set_voltage(data->bt_power[i],data->bt_power_voltage,data->bt_power_voltage);
+      }
+    /*2.3 如果是下电操作，则disable对应电源域，进行下电。*/
+    }else {
+      regulator_disable(data->bt_power[i]);
+    }
+    regulator_put(data->bt_power[i]);
+  }
+
+  /*3. 设置上拉的电源的值，逻辑也是根据是上电操作还是下电操作来处理，同2。*/
+  ...
+
+  /*4. BT-RESETN GPIO拉高*/
+  if (on_off && gpio_is_valid(data->gpio_bt_rst)) {
+    mdelay(10); //一般拉高需要一定时序，所以延时10ms。
+    gpio_set_value(data->gpio_bt_rst, 1);
+  }
+}
+```
+
+
+(4.2.4 使能蓝牙协议栈)=
+#### 4.2.4 使能蓝牙协议栈
+
+从<蓝牙系统软件架构章节>蓝牙整体软件框架图中，BlueZ协议栈一部分在用户空间实现，一部分在内核中实现。协议栈的部分在Tina Linux移植中已经移植了，对于用户来说，只需要在编译之前配置选择上即可。下面是配置选择方法：
+
+
+(openwrt构建方式)=
+##### openwrt构建方式
+
+协议栈内核空间部分选择：
+
+```
+make kernel_menuconfig
+[*] Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [*]   Bluetooth Classic (BR/EDR) features   //经典蓝牙特性支持
+    < >     RFCOMM protocol support             //如果需要SPP文件传输等相关功能可以选上
+    [*]   Bluetooth Low Energy (LE) features    //低功耗蓝牙特性支持
+    [*]   Export Bluetooth internals in debugfs //蓝牙调试节点
+      Bluetooth device drivers  --->  
+        <*> HCI UART driver
+          -*-   UART (H4) protocol support      //hci uart h4驱动
+```
+
+协议栈用户空间部分选择：
+
+```
+make menuconfig
+Utilities  --->
+  -*- bluez-daemon.............................. Bluetooth daemon  //协议栈核心进程
+  -*- bluez-utils............................... Bluetooth utilities  //协议栈调试工具
+  -*- bluez-utils-extra......................... Bluetooth additional utilities
+Multimedia --->
+‑*‑ bluez‑alsa.................................. Bluetooth Audio ALSA backend
+```
+
+下面列出协议栈的代码路径，开发能力强的开发者可以进行阅读，必要情况下可以进行定制修改。用户空间的协议栈部分，构建编译规则遵循openwrt构建法则，感兴趣的可以看下openwrt的官网先熟悉下packge的编译方式，主要是分为源码包、构建编译规则包，编译输出包三部分，如下：
+
+| 软件包                         | 说明                                                         |
+| ------------------------------ | ------------------------------------------------------------ |
+| tina/dl/bluez-5.54.tar.xz      | 软件源码包                                                   |
+| tina/package/utils/bluez       | 控制编译逻辑:解压bluez-5.54.tar.xz，进行编译生成可执行文件，再将对应文件和配置拷贝到文件系统中. |
+| tina/out/.../target/bluez-5.54 | 实际编译的目录                                               |
+
+内核的协议栈部分，如下：
+
+| 路径                          | 说明                                                         |
+| ----------------------------- | ------------------------------------------------------------ |
+| lichee/linux-xx/net/bluetooth | 协议核心代码，主要实现HCI,L2CAP以及跟用户空间交换的socket等，这部分也是Linux内核社区代码，一般情况下都不需要更改。 |
+| drivers/bluetooth             | 厂商驱动适配层代码，包含各模组厂商的休眠唤醒驱动、hci uart适配驱动等等。 |
+
+
+(buildroot构建方式)=
+##### buildroot构建方式
+
+内核空间配置：
+
+```
+> Networking support
+	<*>   Bluetooth subsystem support  --->
+		[*]   Bluetooth Classic (BR/EDR) features
+		<*>     RFCOMM protocol support
+		[*]       RFCOMM TTY support
+		< >     BNEP protocol support
+		< >     HIDP protocol support
+		[*]     Bluetooth High Speed (HS) features
+		[*]   Bluetooth Low Energy (LE) features
+		[ ]   Bluetooth self testing support
+		[*]   Export Bluetooth internals in debugfs
+			Bluetooth device drivers  --->
+				<*> HCI UART driver
+				[*]   UART (H4) protocol support  //若使用rtk模组，这里改为h5驱动
+				<*> Xradio Bluetooth sleep driver support
+
+	<*>   RF switch subsystem support  --->
+		[ ]   RF switch input support
+		<*>   GPIO RFKILL driver
+```
+
+用户空间配置：
+
+```
+Target packages  --->
+	Audio and video applications  --->
+		-*- bluez-alsa
+	Networking applications  --->
+		[ ] bluez-tools
+		[ ] bluez-utils
+		-*- bluez-utils
+			[ ]   build OBEX support
+			[*]   build CLI client
+			[*]   build monitor utility
+			[*]   build tools
+			[*]     install deprecated tools
+			[ ]   build experimental tools
+			-*-   build audio plugins (a2dp and avrcp)
+```
+
+
+
+
+(4.2.5 移植hciattach)=
+#### 4.2.5 移植hciattach
+
+蓝牙模组初始化主要是通过hciattach进行完成，hciattch依次完成uart接口初始化、蓝牙固件下载、传输波特率协商、复位启动等功能。一般该部分有模组厂商进行提供，不同的厂商实现方式有所差别，一般两种方式：基于原生BlueZ协议栈的tools工具进行适配生成hciattach和单独给出hciattach的软件包，前者需要将补丁打到BlueZ协议栈中编译生成hciattach可执行文件，后者只需要使用平台的交叉编译工具链直接编译生成可执行文件即可。
+
+```
+tina/out/.../target/bluez-5.54/tools/hciattach.c
+```
+
+目前Tina Linux平台已经适配支持Xadio，realteak厂商部分模组的hciattach，用户只需要进行配置选择即可，此外其他厂商的如果没有先进行适配，则需要跟模组厂商获取hciattach的软件包，依据情况进行适配生成hciatach可以执行文件。
+
+```
+make menuconfig
+Utilities  --->
+  rtk_hciattach  --->
+    <*> rtk_hciattach................... Realtek BT HCI UART initialization tools
+    //realteak模组厂商提供的hciattch，该厂商是以独立的软件包方式提供，选择该配置文件后，编译就会生成rtk_hciattach的可执行文件。
+  -*- bluez-daemon............................................ Bluetooth daemon
+```
+
+
+(4.2.6 调试验证)=
+#### 4.2.6 调试验证
+
+硬件的工作条件、协议栈使能、以及hciattach都准备好之后，就可以进行编译调试了，整体编译打包生成固件烧录到设备中。就可以按照下面的启动部分进行测试验证：
+
+```
+1. 硬件工作条件：供电使能
+echo 0 > /sys/class/rfkill/rfkill0/state //蓝牙复位
+echo 1 > /sys/class/rfkill/rfkill0/state
+2. 蓝牙初始化
+hciattach -n ttyS1 xradio &   //以XR829为例，不同的模组厂商，命令不一样。
+3. 启动协议栈
+bluetoothd -n -d &
+4. 网卡启动
+hciconfig hci0 up
+5. 验证功能
+查询状态：hciconfig -a
+扫描：hcitool -i hci0 lescan
+```
+
+在通过软件配置完成硬件的工作条件之后，在设备运行起来之后，如果无法正常运行蓝牙设备，我们则需要通过辅助设备如万用表、示波器来逐一进行排查确认，所有的工作条件是否满足，如果不满足，则需要仔细检查board.dts的配置文件是否正确，必要情况下，需要跟踪sunxi-rf驱动模块代码的实现，确认是否符号预期。
+
+以下是软件启动流程，便于开发者进行对照分析：
+
+![启动流程](figures/4.6-qidongliucheng.png)
+
+
+(5 新模组移植示例)=
+## 5 新模组移植示例
+
+关于模组移植的原理，请参考《移植原理概述》章节。本章节将分别选择D1+AW869B，R528+XR819S两个平台进行说明AW869B，XR819S的移植过程。
+
+
+(5.1 D1+AW869B(AIC8800))=
+### 5.1 D1+AW869B(AIC8800)
+
+```
+主控：D1
+无线模组：AW869B(AIC8800)
+内核版本：linux-5.4
+方案：d1-nezha
+```
+
+
+(5.1.1 获取模组原厂提供的驱动资料包)=
+#### 5.1.1 获取模组原厂提供的驱动资料包
+
+模组原厂一般会提供基础的资料包，这里通过模组原厂的技术接口获取到资料包，如下：
+
+```
+.
+├── AIC8800_SDIO_porting_guide_v1_1.pdf
+└── driver_fw
+    ├── aic
+    │   ├── libbt
+    │   │   ├── Android.mk
+    │   │   ├── firmware
+    │   │   ├── gen-buildcfg.sh
+    │   │   ├── include
+    │   │   ├── OWNERS
+    │   │   ├── src
+    │   │   └── vnd_buildcfg.mk
+    │   ├── rftest-tools
+    │   │   ├── aicrf_test_apk_v3.0.pdf
+    │   │   ├── Android.mk
+    │   │   └── app-debug.apk
+    │   └── wlan
+    ├── driver
+    │   └── aic8800
+    │       ├── aic8800_bsp
+    │       ├── aic8800_btlpm
+    │       ├── aic8800_fdrv
+    │       ├── Kconfig
+    │       └── Makefile
+    └── fw
+        ├── aic_userconfig.txt
+        ├── fmacfw.bin
+        ├── fmacfw_rf.bin
+        ├── fw_adid.bin
+        ├── fw_adid_u03.bin
+        ├── fw_patch.bin
+        ├── fw_patch_table.bin
+        ├── fw_patch_table_u03.bin
+        ├── fw_patch_test.bin
+        └── fw_patch_u03.bin
+```
+
+从上面的资料包来进行分析，资料包主要适用于Android部分，并不适用于Linux平台，但对于Tina Linux平台蓝牙用的是标准BlueZ协议栈，最终目的需要把蓝牙卡片初始化起来，通常情况下需要把firmware下载到卡片中，发送HCI复位、同步等指令。初步判断AW869蓝牙的固件下载跟WiFi的固件下载是一起的，在aic8800_bsp中实现，因此蓝牙要启动，需要先将WiFi移植完成，先将固件下载到模组中。固件下载完成之后，使用hciattach进行与模组同步，就可以将hci0带起来了。本章节不会说明WiFi部分的移植，关于WiFi的移植请参考WiFi移植文档。
+
+
+(5.1.2 确认硬件的工作条件配置软件)=
+#### 5.1.2 确认硬件的工作条件配置软件
+
+根据平台的硬件原理图，进行分析主控(D1)与模组(AW869)硬件连线情况，主要梳理供电电源、上拉电源、复位使能GPIO、休眠与唤醒GPIO、UART GPIO、主次时钟。AW869B的原理图引脚图如下所示。
+
+![AW869B原理图](figures/5.1-AW869Byuanlitu.png)
+
+下面将依次进行确认。
+
+
+(电源)=
+##### 电源
+
+根据原理图找到AW869B的VCC-WIFI和VDDIO的连接方式。VCC-WIFI属于D1电源树的DC/DC4，其默认开启3.3V，不需要额外配置；VDDIO对应VCC-PG，根据芯片手册其电压需要配置到1.8V。
+
+![D1电源树](figures/5.2-D1dianyuanshu.png)
+
+VCC-PG的配置在tina/device/config/chips/d1/configs/nezha/board.dts
+
+```
+vcc-pg-supply = <&reg_pio1_8>;
+```
+
+
+(复位使能)=
+##### 复位使能
+
+根据原理图中找到BT-RESETN 连接的是GPIO PG18，因此设备树中配置 bt_rst_n 标识为GP18。
+
+配置文件路径tina/device/config/chips/d1/configs/nezha/board.dts
+
+```
+bt: bt@0 {
+    compatible    = "allwinner,sunxi-bt";
+    clock-names = "32k-fanout1";
+    clocks = <&ccu CLK_FANOUT1_OUT>;
+    /*bt_power_num = <0x01>;*/
+    /*bt_power      = "axp803-dldo1";*/
+    /*bt_io_regulator = "axp803-dldo1";*/
+    /*bt_io_vol = <3300000>;*/
+    /*bt_power_vol = <330000>;*/
+    bt_rst_n      = <&pio PG 18 GPIO_ACTIVE_HIGH>;   //复位引脚配置
+    status        = "okay";
+};
+```
+
+
+(休眠唤醒)=
+##### 休眠唤醒
+
+休眠唤醒暂时不支持，这里不做阐述。
+
+
+(UART 接口配置)=
+##### UART 接口配置
+
+根据原理图中找到 UART 引脚 PG06 PG07 PG08 PG09，在设备树里进行配置并使能。   
+
+配置文件路径是tina/device/config/chips/d1/configs/nezha/board.dts
+
+```
+uart1_pins_a: uart1_pins@0 {  /* For EVB1 board */
+pins = "PG6", "PG7", "PG8", "PG9";
+function = "uart1";
+drive-strength = <10>;
+bias-pull-up;
+};
+
+uart1_pins_b: uart1_pins {  /* For EVB1 board */
+pins = "PG6", "PG7", "PG8", "PG9";
+function = "gpio_in";
+};
+
+&uart1 {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&uart1_pins_a>;
+	pinctrl-1 = <&uart1_pins_b>;
+	status = "okay";
+};
+```
+
+
+(主次时钟)=
+##### 主次时钟
+
+根据原理图看出主时钟由外部24M晶振提供，次时钟是主控输出32k时钟。  
+
+配置文件路径是tina/device/config/chips/d1/configs/nezha/board.dts
+
+```
+bt: bt@0 {
+    compatible    = "allwinner,sunxi-bt";
+    clock-names = "32k-fanout1";       //主控输出32k时钟名字
+    clocks = <&ccu CLK_FANOUT1_OUT>;   //主控输出32k时钟
+    /*bt_power_num = <0x01>;*/
+    /*bt_power      = "axp803-dldo1";*/
+    /*bt_io_regulator = "axp803-dldo1";*/
+    /*bt_io_vol = <3300000>;*/
+    /*bt_power_vol = <330000>;*/
+    bt_rst_n      = <&pio PG 18 GPIO_ACTIVE_LOW>;   
+    status        = "okay";
+};
+```
+
+
+(5.1.3 sunxi-rf驱动)=
+#### 5.1.3 sunxi-rf驱动
+
+使能sunx-rf驱动，用于解析上一章节中dts中的配置项：
+
+```
+  > Device Drivers
+    > Misc devices
+      <*> Allwinner rfkill driver
+```
+
+
+(5.1.4 使能蓝牙协议栈)=
+#### 5.1.4 使能蓝牙协议栈
+
+协议栈分为内核层和用户层，这部分只需要配置选择即可，协议栈内核空间配置选择如下：
+
+```
+make kernel_menuconfig
+[*] Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [*]   Bluetooth Classic (BR/EDR) features //经典蓝牙特性支持
+    < >     RFCOMM protocol support   //如果需要SPP文件传输等相关功能可以选上
+    [*]   Bluetooth Low Energy (LE) features  //低功耗蓝牙特性支持
+    [*]   Export Bluetooth internals in debugfs //蓝牙调试节点
+      Bluetooth device drivers  --->  
+        <*> HCI UART driver
+          -*-   UART (H4) protocol support  //hci uart h4驱动
+```
+
+协议栈用户空间配置选择如下：
+
+```
+make menuconfig
+Utilities  --->
+  -*- bluez-daemon................................. Bluetooth daemon  //协议栈核心进程
+  -*- bluez-utils.................................. Bluetooth utilities  //协议栈调试工具
+  -*- bluez-utils-extra......................... Bluetooth additional utilities
+```
+
+
+(5.1.5 启动初始化)=
+#### 5.1.5 启动初始化
+
+启动初始化大部分厂商都是通过hciattach来实现，启动流程可以参考<图4-6启动流程>。对于AW869B模组实际上也大同小异，区别在于其固件下载是同WiFi一起通过SDIO进行的，所以免去的固件下载的步骤,需要在WiFi驱动中使能蓝牙支持即可（这里看起来模组厂提供的驱动并不规范，蓝牙和WiFi的耦合在一起了）。
+
+```
+make kernel_menuconfig
+> Device Drivers
+ > Network device support
+  > Wireless LAN
+    <*> AIC wireless Support
+     ├── <M> AIC8800 bluetooth Support
+```
+
+
+(firmware)=
+##### firmware
+
+设备在启动的时候需要从文件系统中读取firmware文件，所以需要在编译的时候将firmware文件配置到文件系统中，根据提供的资料包里的固件，在tina/package/firmware/linux-firmware/添加aic8800需要的firmware。
+
+```
+tina/package/firmware/linux-firmware/aic8800
+├── aic_userconfig.txt    //射频功率校准文件
+├── aic8800.mk
+├── fmacfw.bin
+├── fmacfw_rf.bin
+├── fw_adid.bin
+├── fw_patch.bin
+├── fw_patch_bt_only.bin
+├── fw_patch_combo.bin
+├── fw_patch_table.bin
+└── fw_patch_test.bin
+```
+
+配置 aic8800.mk 文件，该文件在系统编译的时候，就会将firmware拷贝到文件系统中。
+
+```
+Package/aic8800-firmware = $(call Package/firmware-default,AIC aic8800 firmware)
+
+define Package/aic8800-firmware/install
+	$(INSTALL_DIR) $(1)/$(FIRMWARE_PATH)
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fmacfw.bin $(1)/$(FIRMWARE_PATH)/fmacfw.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fmacfw_rf.bin $(1)/$(FIRMWARE_PATH)/fmacfw_rf.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fw_adid.bin $(1)/$(FIRMWARE_PATH)/fw_adid.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fw_patch.bin $(1)/$(FIRMWARE_PATH)/fw_patch.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fw_patch_bt_only.bin $(1)/$(FIRMWARE_PATH)/fw_patch_bt_only.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fw_patch_combo.bin $(1)/$(FIRMWARE_PATH)/fw_patch_combo.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fw_patch_table.bin $(1)/$(FIRMWARE_PATH)/fw_patch_table.bin
+	$(INSTALL_DATA) $(TOPDIR)/package/firmware/linux-firmware/aic8800/fw_patch_test.bin $(1)/$(FIRMWARE_PATH)/fw_patch_test.bin
+endef
+$(eval $(call BuildPackage,aic8800-firmware))
+```
+
+注意：firmware 文件在编译后一般在系统 lib/firmware/。需核对驱动中的定义是否一致。
+
+```
+aic880/aic8800_bsp/aic_bsp_driver.h
+##define AICBSP_FW_PATH    "/lib/firmware"
+
+aic8800/aic8800_bsp/Makefile
+CONFIG_AIC_FW_PATH = "/lib/firmware"
+
+aic8800/aic8800_fdrv/Makefile
+CONFIG_AIC_FW_PATH = "/lib/firmware"
+
+aic8800/aic8800_fdrv/rwnx_platform.c
+##define AIC_FW_PATH      "/lib/firmware"
+```
+
+配置完成之后，m menuconfig 就可以看到新添加的 firmware 配置。注意要取消别的方案的firmware。
+
+![配置Firmware](figures/5.3-peizhiFirmware.png)
+
+
+(移植hciattach)=
+##### 移植hciattach
+
+模组厂商或者驱动人员会提供hciattach.c和模组单独的hciattach_aic.c，这两个文件用于hciattach初始化。
+
+注意AW869b的firmware是通过bsp驱动在模块上电的时候下载进去的，所以在AW869b的hciattach_aic里面是没有下载固件过程的。整个移植过程大致分为四个步骤：
+
+第一步：在目录tina/out/d1-nezha/compile_dir/target/bluez-5.54/tools/hciattach.c中添加一组参数到uart_t结构体类型的数组里面。
+
+![AW869B-hciattach](figures/5.4-AW869B-hciattach.png)
+
+第二步：将hciattach_aic.c复制到tina/out/d1-nezha/compile_dir/target/bluez-5.54/tools/目录下，这个文件是aw869b具体的初始化函数，在tina/out/d1-nezha/compile_dir/target/bluez-5.54/tools/makefile中添加hciattach_aic.c相关的编译中间件。
+
+第三步：在tina/package/utils/bluez目录下执行编译命令: mm，注意不要加-B，然后回到根目录下编译打包成固件烧录验证。根据测试的异常log分析原因。
+
+第四步：编译生成hciattach后，按照后小节<调试验证>进行测试，测试通过之后，在tina/out/d1-nezha/compile_dir/target/bluez-5.54/路径下生成patch放在tina/package/utils/bluez/patches文件夹下面。
+
+
+(5.1.6 调试验证)=
+#### 5.1.6 调试验证
+
+配置完编译打包生成固件烧录到设备中，准备测试验证AW869蓝牙功能。
+
+
+(分步骤测试验证：)=
+##### 分步骤测试验证：
+
+```
+注：新驱动可单独给蓝牙开电：echo 1 > /sys/devices/platform/aic-bsp/rfkill/rfkill1/state
+注：新firmware支持休眠唤醒：echo 1 > /proc/bluetooth/sleep/btwrite
+
+1.硬件工作条件：供电使能
+echo 0 > /sys/class/rfkill/rfkill0/state
+echo 1 > /sys/class/rfkill/rfkill0/state //蓝牙复位
+2. 蓝牙初始化
+hciattach -s 1500000 /dev/ttyS1 aic &
+hciconfig -a //查询状态 DOWN状态
+3. 网卡启动
+hciconfig hci0 up
+hciconfig -a //查询状态 UP状态
+4. 启动协议栈
+bluetoothd -n -d &
+5. 验证功能
+hcitool -i hci0 scan //扫描附近蓝牙设备
+```
+
+按照上面的指令在终端执行正常 log 如下：
+
+```
+root@TinaLinux:/# echo 0 > /sys/class/rfkill/rfkill0/state
+[   83.099248] sunxi-rfkill soc@3000000:rfkill@0: block state already is 1
+root@TinaLinux:/# echo 1 > /sys/class/rfkill/rfkill0/state      //蓝牙上电使能
+[   88.579526] sunxi-rfkill soc@3000000:rfkill@0: set block: 0
+[   88.595900] sunxi-rfkill soc@3000000:rfkill@0: bt power on success
+root@TinaLinux:/# hciattach -s 1500000 /dev/ttyS1 aic &         //蓝牙初始化
+root@TinaLinux:/# AIC Bluetooth init uart with init speed:1500000, final_speed:1500000, type:HCI UART H4
+AIC Bluetooth: aic_send_hci_cmd
+AIC Bluetooth: 03 0c 00
+AIC Bluetooth: Received event, len: 7
+AIC Bluetooth: 04 0e 04 05 03 0c 00
+AIC Bluetooth: Setting local bd addr to 10:11:12:13:14:15
+AIC Bluetooth: aic_send_hci_cmd
+AIC Bluetooth: 70 fc 06 15 14 13 12 11 10
+AIC Bluetooth: Received event, len: 7
+AIC Bluetooth: 04 0e 04 05 70 fc 00
+AIC Bluetooth: aic_send_hci_cmd
+AIC Bluetooth: 4d fc 68 00 d7 18 00 00 f7 18 00 40 00 00 00 28
+AIC Bluetooth: 00 90 01 90 01 03 00 02 00 03 00 02 00 28 00 00
+AIC Bluetooth: 02 14 00 15 00 14 00 20 00 00 00 08 00 00 00 ff
+AIC Bluetooth: ff ff ff 00 00 00 00 20 4e 00 00 13 01 00 00 02
+AIC Bluetooth: 73 06 20 07 00 40 00 48 00 47 00 20 00 00 02 a4
+AIC Bluetooth: 01 64 00 64 00 08 00 18 00 28 00 8c 00 00 00 40
+AIC Bluetooth: 00 00 00 20 4e 00 00 32 00 00 00
+AIC Bluetooth: Received event, len: 7
+AIC Bluetooth: 04 0e 04 05 4d fc 00
+AIC Bluetooth: aic_send_hci_cmd
+AIC Bluetooth: 50 fc 01 02
+AIC Bluetooth: Received event, len: 7
+AIC Bluetooth: 04 0e 04 05 50 fc 00
+AIC Bluetooth: aic_send_hci_cmd
+AIC Bluetooth: 51 fc 01 01
+AIC Bluetooth: Received event, len: 7
+AIC Bluetooth: 04 0e 04 05 51 fc 00
+AIC Bluetooth: aic_send_hci_cmd
+AIC Bluetooth: 52 fc 01 01
+AIC Bluetooth: Received event, len: 7
+AIC Bluetooth: 04 0e 04 05 52 fc 00
+AIC Bluetooth post process
+AIC Bluetooth: Done setting line discpline
+Device setup complete
+
+[1]+  Done                       hciattach -s 1500000 /dev/ttyS1 aic
+root@TinaLinux:/# hciconfig -a               //查询状态 DOWN状态
+hci0:   Type: Primary  Bus: UART
+        BD Address: 10:11:12:13:14:15  ACL MTU: 1021:9  SCO MTU: 255:4
+        DOWN
+        RX bytes:676 acl:0 sco:0 events:37 errors:0
+        TX bytes:435 acl:0 sco:0 commands:37 errors:0
+        Features: 0xbf 0xee 0xcd 0xfe 0xd8 0x3f 0x7b 0x87
+        Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV3
+        Link policy: RSWITCH SNIFF
+        Link mode: SLAVE ACCEPT
+
+root@TinaLinux:/# hciconfig hci0 up          //启动hci0
+root@TinaLinux:/# hciconfig -a               //查询状态 up状态
+hci0:   Type: Primary  Bus: UART
+        BD Address: 10:11:12:13:14:15  ACL MTU: 1021:9  SCO MTU: 255:4
+        UP RUNNING
+        RX bytes:1352 acl:0 sco:0 events:74 errors:0
+        TX bytes:870 acl:0 sco:0 commands:74 errors:0
+        Features: 0xbf 0xee 0xcd 0xfe 0xd8 0x3f 0x7b 0x87
+        Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV3
+        Link policy: RSWITCH SNIFF
+        Link mode: SLAVE ACCEPT
+        Name: ''
+        Class: 0x000000
+        Service Classes: Unspecified
+        Device Class: Miscellaneous,
+        HCI Version: 5.2 (0xb)  Revision: 0x14
+        LMP Version: 5.2 (0xb)  Subversion: 0x14
+        Manufacturer: RivieraWaves S.A.S (96)
+
+root@TinaLinux:/# bluetoothd -n -d &             //启动蓝牙协议栈
+root@TinaLinux:/# bluetoothd[645]: Bluetooth daemon 5.54
+bluetoothd[645]: src/main.c:parse_config() parsing /etc/bluetooth/main.conf
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'DiscoverableTimeout' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'AlwaysPairable' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'PairableTimeout' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'Privacy' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'JustWorksRepairing' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'Name' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'Class' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'DeviceID' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'ReverseServiceDiscovery' in group 'General'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'Cache' in group 'GATT'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'KeySize' in group 'GATT'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'ExchangeMTU' in group 'GATT'
+bluetoothd[645]: src/main.c:parse_config() Key file does not have key 'Channels' in group 'GATT'
+bluetoothd[645]: src/adapter.c:adapter_init() sending read version command
+bluetoothd[645]: Starting SDP server
+bluetoothd[645]: src/sdpd-service.c:register_device_id() Adding device id record for 0002:1d6b:0246:0536
+bluetoothd[645]: src/plugin.c:plugin_init() Loading builtin plugins
+bluetoothd[645]: src/plugin.c:add_plugin() Loading hostname plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading wiimote plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading autopair plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading policy plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading a2dp plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading avrcp plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading network plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading input plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading hog plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading gap plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading scanparam plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading deviceinfo plugin
+bluetoothd[645]: src/plugin.c:add_plugin() Loading battery plugin
+bluetoothd[645]: src/plugin.c:plugin_init() Loading plugins /usr/lib/bluetooth/plugins
+bluetoothd[645]: Failed to init battery plugin
+bluetoothd[645]: profiles/input/suspend-none.c:suspend_init()
+bluetoothd[645]: profiles/network/manager.c:read_config() /etc/bluetooth/network.conf: Key file does not have key 'DisableSecurity' in group 'General'
+bluetoothd[645]: profiles/network/manager.c:read_config() Config options: Security=true
+bluetoothd[645]: kernel lacks bnep-protocol support
+bluetoothd[645]: System does not support network plugin
+bluetoothd[645]: src/main.c:main() Entering main loop
+bluetoothd[645]: src/rfkill.c:rfkill_event() RFKILL event idx 0 type 2 op 0 soft 0 hard 0
+bluetoothd[645]: Bluetooth management interface 1.14 initialized
+bluetoothd[645]: src/adapter.c:read_version_complete() sending read supported commands command
+bluetoothd[645]: src/adapter.c:read_version_complete() sending read index list command
+bluetoothd[645]: src/rfkill.c:rfkill_event() RFKILL event idx 1 type 2 op 0 soft 1 hard 0
+bluetoothd[645]: src/rfkill.c:rfkill_event() RFKILL event idx 2 type 1 op 0 soft 0 hard 0
+bluetoothd[645]: src/adapter.c:read_commands_complete() Number of commands: 65
+bluetoothd[645]: src/adapter.c:read_commands_complete() Number of events: 35
+bluetoothd[645]: src/adapter.c:read_commands_complete() enabling kernel-side connection control
+bluetoothd[645]: src/rfkill.c:rfkill_event() RFKILL event idx 3 type 2 op 0 soft 0 hard 0
+bluetoothd[645]: src/adapter.c:read_index_list_complete() Number of controllers: 1
+bluetoothd[645]: src/adapter.c:read_index_list_complete() Found index 0
+bluetoothd[645]: src/adapter.c:index_added() index 0
+bluetoothd[645]: src/adapter.c:btd_adapter_new() System name: BlueZ 5.54
+bluetoothd[645]: src/adapter.c:btd_adapter_new() Major class: 0
+bluetoothd[645]: src/adapter.c:btd_adapter_new() Minor class: 0
+bluetoothd[645]: src/adapter.c:btd_adapter_new() Modalias: usb:v1D6Bp0246d0536
+bluetoothd[645]: src/adapter.c:btd_adapter_new() Discoverable timeout: 180 seconds
+bluetoothd[645]: src/adapter.c:btd_adapter_new() Pairable timeout: 0 seconds
+bluetoothd[645]: src/adapter.c:index_added() sending read info command for index 0
+bluetoothd[645]: src/adapter.c:read_info_complete() index 0 status 0x00
+bluetoothd[645]: src/adapter.c:clear_uuids() sending clear uuids command for index 0
+bluetoothd[645]: src/adapter.c:clear_devices() sending clear devices command for index 0
+bluetoothd[645]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[645]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[645]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[645]: src/adapter.c:set_privacy() sending set privacy command for index 0
+bluetoothd[645]: src/adapter.c:set_privacy() setting privacy mode 0x00 for index 0
+bluetoothd[645]: src/advertising.c:btd_adv_manager_new() LE Advertising Manager created for adapter: /org/bluez/hci0
+bluetoothd[645]: profiles/audio/a2dp.c:media_server_probe() path /org/bluez/hci0
+bluetoothd[645]: plugins/hostname.c:hostname_probe()
+bluetoothd[645]: profiles/audio/avrcp.c:avrcp_controller_server_probe() path /org/bluez/hci0
+bluetoothd[645]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10001
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110f-0000-1000-8000-00805f9
+bluetoothd[645]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[645]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[645]: profiles/audio/avrcp.c:avrcp_target_server_probe() path /org/bluez/hci0
+bluetoothd[645]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10002
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110c-0000-1000-8000-00805f9
+bluetoothd[645]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+bluetoothd[645]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[645]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[645]: profiles/audio/a2dp.c:a2dp_sink_server_probe() path /org/bluez/hci0
+bluetoothd[645]: profiles/audio/a2dp.c:a2dp_source_server_probe() path /org/bluez/hci0
+bluetoothd[645]: src/adapter.c:btd_adapter_unblock_address() hci0 00:00:00:00:00:00
+bluetoothd[645]: src/adapter.c:load_link_keys() hci0 keys 0 debug_keys 0
+bluetoothd[645]: src/adapter.c:load_ltks() hci0 keys 0
+bluetoothd[645]: src/adapter.c:load_irks() hci0 irks 0
+bluetoothd[645]: src/adapter.c:load_conn_params() hci0 conn params 0
+bluetoothd[645]: src/adapter.c:load_connections() sending get connections command for index 0
+bluetoothd[645]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[645]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[645]: src/adapter.c:set_did() hci0 source 2 vendor 1d6b product 246 version 536
+bluetoothd[645]: src/adapter.c:adapter_register() Adapter /org/bluez/hci0 registered
+bluetoothd[645]: src/adapter.c:set_dev_class() sending set device class command for index 0
+bluetoothd[645]: src/adapter.c:set_name() sending set local name command for index 0
+bluetoothd[645]: src/adapter.c:adapter_start() adapter /org/bluez/hci0 has been enabled
+bluetoothd[645]: src/adapter.c:new_settings_callback() Settings: 0x000000c1
+bluetoothd[645]: src/adapter.c:settings_changed() Changed settings: 0x00000040
+bluetoothd[645]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[645]: src/adapter.c:new_settings_callback() Settings: 0x000002c1
+bluetoothd[645]: src/adapter.c:settings_changed() Changed settings: 0x00000200
+bluetoothd[645]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[645]: src/adapter.c:trigger_passive_scanning()
+bluetoothd[645]: src/adapter.c:new_settings_callback() Settings: 0x00000ac1
+bluetoothd[645]: src/adapter.c:settings_changed() Changed settings: 0x00000800
+bluetoothd[645]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[645]: Failed to set privacy: Rejected (0x0b)
+bluetoothd[645]: src/adapter.c:load_link_keys_complete() link keys loaded for hci0
+bluetoothd[645]: src/adapter.c:load_ltks_complete() LTKs loaded for hci0
+bluetoothd[645]: src/adapter.c:load_irks_complete() IRKs loaded for hci0
+bluetoothd[645]: src/adapter.c:load_conn_params_complete() Connection Parameters loaded for hci0
+bluetoothd[645]: src/adapter.c:get_connections_complete() Connection count: 0
+bluetoothd[645]: src/adapter.c:local_name_changed_callback() Name: BlueZ 5.54
+bluetoothd[645]: src/adapter.c:local_name_changed_callback() Short name:
+bluetoothd[645]: src/adapter.c:local_name_changed_callback() Current alias: BlueZ 5.54
+
+root@TinaLinux:/# hcitool -i hci0 scan         //扫描周围蓝牙设备
+Scanning ...
+        A4:4B:D5:72:8C:9A       Redmi
+        E0:DC:FF:E9:34:1E       flyBT
+        B8:94:36:DD:8F:5B       jianjun_2.4G
+```
+
+
+(使用demo测试验证)=
+##### 使用demo测试验证
+
+使用demo测试之前要确认/etc/bluetooth/bt_init.sh脚本，里面使用AW869B的相关指令。
+
+```
+##!/bin/sh
+bt_hciattach="hciattach"
+
+reset_bluetooth_power()
+{
+        echo 0 > /sys/class/rfkill/rfkill0/state;
+        sleep 1
+        echo 1 > /sys/class/rfkill/rfkill0/state;
+        sleep 1
+}
+
+start_hci_attach()
+{
+        h=`ps | grep "$bt_hciattach" | grep -v grep`
+        [ -n "$h" ] && {
+                killall "$bt_hciattach"
+        }
+
+        echo 1 > /proc/bluetooth/sleep/btwrite
+        reset_bluetooth_power
+
+        "$bt_hciattach" -n ttyAS1 aic >/dev/null 2>&1 &
+
+        wait_hci0_count=0
+        while true
+        do
+                [ -d /sys/class/bluetooth/hci0 ] && break
+                usleep 100000
+                let wait_hci0_count++
+                [ $wait_hci0_count -eq 70 ] && {
+                        echo "bring up hci0 failed"
+                        exit 1
+                }
+        done
+}
+
+start() {
+
+        if [ -d "/sys/class/bluetooth/hci0" ];then
+                echo "Bluetooth init has been completed!!"
+        else
+                start_hci_attach
+        fi
+
+        # r=`ps | grep hcidump | grep -v grep`
+        # [ -z "$r" ] && {
+        #       hcidump -z &
+        # }
+
+        d=`ps | grep bluetoothd | grep -v grep`
+        [ -z "$d" ] && {
+                # bluetoothd -n &
+                /etc/bluetooth/bluetoothd start
+                sleep 1
+        }
+}
+
+ble_start() {
+        if [ -d "/sys/class/bluetooth/hci0" ];then
+                echo "Bluetooth init has been completed!!"
+        else
+                start_hci_attach
+        fi
+
+        hci_is_up=`hciconfig hci0 | grep UP`
+        [ -z "$hci_is_up" ] && {
+                hciconfig hci0 up
+        }
+}
+
+xr819s_stop() {
+        hcitool -i hci0 off
+        echo 0 > /sys/class/rfkill/rfkill1/state;
+        sleep 1
+        h=`ps | grep "$bt_hciattach" | grep -v grep`
+        [ -n "$h" ] && {
+                        killall "$bt_hciattach"
+                        sleep 1
+        }
+        exit 1
+}
+
+stop() {
+        d=`ps | grep bluetoothd | grep -v grep`
+        [ -n "$d" ] && {
+                killall bluetoothd
+                sleep 1
+        }
+
+        t=`ps | grep hcidump | grep -v grep`
+        [ -n "$t" ] && {
+                killall hcidump
+        }
+        # xr819s_stop
+
+        h=`ps | grep "$bt_hciattach" | grep -v grep`
+        [ -n "$h" ] && {
+                killall "$bt_hciattach"
+                usleep 500000
+        }
+        echo 0 > /sys/class/rfkill/rfkill0/state;
+        echo "stop bluetoothd and hciattach"
+}
+
+case "$1" in
+        start|"")
+                start
+                ;;
+        stop)
+                stop
+                ;;
+        ble_start)
+                ble_start
+                ;;
+        hci_attach)
+                start_hci_attach
+                ;;
+        *)
+                echo "Usage: $0 {start|stop}"
+                exit 1
+esac
+##
+```
+
+启动demo的bt_test进行测试:
+
+```
+root@TinaLinux:/# bt_test -i -d4
+```
+
+用手机连接蓝牙，播放音乐验证BT是否正常。  
+
+暂不支持BLE验证。  
+
+如遇到异常问题，请开发者参考本文档**第7章 常见问题排查指南** 。
+
+
+(5.2 R528+XR819S)=
+### 5.2 R528+XR819S
+
+```
+主控：R528
+无线模组：XR819s
+内核版本：linux-5.4
+方案：r528-evb2
+```
+
+
+(5.2.1 确认硬件的工作条件配置软件)=
+#### 5.2.1 确认硬件的工作条件配置软件
+
+该部分的硬件条件需要关心的有：电源、复位、休眠唤醒、UART、主次时钟。然后对照硬件原理图，确认相应的引脚。xr819s 的原理图引脚图如下所示。
+
+![XR819s原理图](figures/5.5-XR819syuanlitu.png)
+
+
+(电源)=
+##### 电源
+
+根据原理图找到 XR819s的 VCC-WIFI 和 VDDIO 的供电方式DC/DC5，属于默认开启的电源，不需要额外配置。
+
+![R528EVB2电源树](figures/5.6-R528EVB2dianyuanshu.png)
+
+
+(复位使能)=
+##### 复位使能
+
+根据原理图中找到 BT-RESETN 连接的是 GPIO PG18，因此设备树中配置 bt_rst_n 标识为 PG18。
+
+配置文件路径是Tina/device/config/chips/r528/configs/evb2/board.dts
+
+```
+bt: bt@0 {
+    compatible    = "allwinner,sunxi-bt";
+    clock-names = "32k-fanout1";
+    clocks = <&ccu CLK_FANOUT1_OUT>;
+    /*bt_power_num = <0x01>;*/
+    /*bt_power      = "axp803-dldo1";*/
+    /*bt_io_regulator = "axp803-dldo1";*/
+    /*bt_io_vol = <3300000>;*/
+    /*bt_power_vol = <330000>;*/
+    bt_rst_n      = <&pio PG 18 GPIO_ACTIVE_HIGH>;   //复位引脚配置
+    status        = "okay";
+};
+```
+
+
+(休眠唤醒)=
+##### 休眠唤醒
+
+根据原理图中找到 bt_wake 和 bt_hostwake分别对应 GPIO PG16、 GPIO PG17，注意配置 dts 时 bt_wake 默认输出高平。  
+
+配置文件路径是Tina/device/config/chips/r528/configs/evb2/board.dts
+
+```
+btlpm: btlpm@0 {
+    compatible  = "allwinner,sunxi-btlpm";
+    uart_index  = <0x1>;
+    bt_wake     = <&pio PG 16 GPIO_ACTIVE_HIGH>;   // bt_wake的引脚配置
+    bt_hostwake = <&pio PG 17 GPIO_ACTIVE_HIGH>;   // bt_hostwake 的引脚配置
+    status      = "okay";
+};
+```
+
+
+(UART接口配置)=
+##### UART接口配置
+
+根据原理图中找到 UART 引脚 PG06 PG07 PG08 PG09，在设备树里进行配置并使能。   
+
+配置文件路径是Tina/device/config/chips/r528/configs/evb2/board.dts
+
+```
+uart1_pins_a: uart1_pins@0 {  /* For EVB2 board */
+    pins = "PG6", "PG7", "PG8", "PG9";
+    function = "uart1";
+    drive-strength = <10>;
+    bias-pull-up;
+};
+
+uart1_pins_b: uart1_pins@1{  /* For EVB2 board */
+    pins = "PG6", "PG7", "PG8", "PG9";
+    function = "gpio_in";
+};
+
+&uart1 {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&uart1_pins_a>;
+	pinctrl-1 = <&uart1_pins_b>;
+	status = "okay";
+};
+```
+
+
+(主次时钟)=
+##### 主次时钟
+
+根据原理图看出主时钟由外部晶振提供，次时钟是主控输出。需要配置主控端的 CLK 驱动。  
+
+配置文件路径是Tina/device/config/chips/r528/configs/evb2/board.dts
+
+```
+bt: bt@0 {
+    compatible    = "allwinner,sunxi-bt";
+    clock-names = "32k-fanout1";
+    clocks = <&ccu CLK_FANOUT1_OUT>;   //时钟配置
+    /*bt_power_num = <0x01>;*/
+    /*bt_power      = "axp803-dldo1";*/
+    /*bt_io_regulator = "axp803-dldo1";*/
+    /*bt_io_vol = <3300000>;*/
+    /*bt_power_vol = <330000>;*/
+    bt_rst_n      = <&pio PG 18 GPIO_ACTIVE_LOW>;  
+    status        = "okay";
+};
+```
+
+
+(5.2.2 sunxi-rf驱动)=
+#### 5.2.2 sunxi-rf驱动
+
+使能sunx-rf驱动，用于解析上一章节中dts中的配置项：
+
+```
+  > Device Drivers
+    > Misc devices
+      <*> Allwinner rfkill driver
+```
+
+
+(5.2.3 使能蓝牙协议栈)=
+#### 5.2.3 使能蓝牙协议栈
+
+（1） 协议栈内核空间的配置：
+
+```
+make kernel_menuconfig
+[*] Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [ ]   Bluetooth Classic (BR/EDR) features //经典蓝牙特性支持
+    [*]   Bluetooth Low Energy (LE) features   //低功耗蓝牙特性支持
+    [ ]   Enable LED triggers
+    [ ]   Bluetooth self testing support
+    [*]   Export Bluetooth internals in debugfs   //蓝牙调试节点
+          Bluetooth device drivers  --->
+      <*> HCI UART driver
+      [*]   UART (H4) protocol support    //HCIUART H4驱动
+      <*> Xradio Bluetooth sleep driver support   //LPM驱动
+```
+
+（2） 协议栈用户空间的配置：
+
+```
+make menuconfig
+Firmware  --->
+  -*- xr819s with 40M sdd
+Kernel modules  --->
+  Wireless Drivers  --->
+    <*> kmod-net-xr819s-40M    
+Utilities  --->
+  -*- bluez-daemon
+  -*- bluez-utils          //协议栈调试工具
+  -*- bluez-utils-extra
+  rf test tool --->
+    <*> xr819s-rftest       //rf测试工具
+```
+
+
+(5.2.4 移植hciattach)=
+#### 5.2.4 移植hciattach
+
+XR819s的hciattach是基于原生BlueZ协议栈适配的，是在原XR829的hciattach_xradio.c上添加了XR819S部分。可以参考
+
+Tina/package/utils/bluez/patches/011-add-xr819s-hciattach-support.patch。
+
+编译后生成的hciattach.c 可以在路径在Tina/out/r528-evb2/compile_dir/target/bluez-5.54/tools/里面看到。
+
+
+(5.2.5 调试验证)=
+#### 5.2.5 调试验证
+
+配置完编译打包生成固件烧录到设备中，准备测试验证。XR819s只有BLE，没有经典蓝牙，所以只需验证BLE部分即可。
+
+
+(分步骤测试验证)=
+##### 分步骤测试验证
+
+```
+1. 硬件工作条件：供电使能
+echo 0 > /sys/class/rfkill/rfkill0/state //蓝牙复位
+echo 1 > /sys/class/rfkill/rfkill0/state //蓝牙上电使能
+2. 蓝牙初始化
+hciattach -n ttyS1 xr819s &  //以xr819s为例，不同的模组厂商，命令不一样。
+3. 启动协议栈
+bluetoothd -n -d &
+4. 网卡启动
+hciconfig hci0 up
+5. 验证功能
+hciconfig -a //查询状态
+hcitool -i hci0 lescan //扫描
+```
+
+按照上面的指令在终端执行 log 如下：
+
+```
+root@TinaLinux:/# hciattach -n ttyS1 xr819s &    //蓝牙初始化
+root@TinaLinux:/# xradio_init
+[  274.013804] sunxi-rfkill soc@3000000:rfkill@0: set block: 1
+[  274.020908] sunxi-rfkill soc@3000000:rfkill@0: bt power off success
+[  274.528571] sunxi-rfkill soc@3000000:rfkill@0: set block: 0
+[  274.544864] sunxi-rfkill soc@3000000:rfkill@0: bt power on success
+[  274.572339] [XR_BT_LPM] bluedroid_write_proc_btwake: bluedroid_write_proc_btwake 1
+[  274.580852] [XR_BT_LPM] bluedroid_write_proc_btwake: wakeup bt device
+[  274.588161] [XR_BT_LPM] bluedroid_write_proc_lpm: disable lpm mode
+set LPM mode:disabled[userial_sync] uart sync count: 1.
+[userial_sync] read buf: 00 00.
+[userial_sync] uart sync count: 2.
+[userial_sync] read buf: 4f 4b.
+[userial_sync] Receive OK, uart sync done.
+Set uart mode done
+[userial_sync] uart sync count: 1.
+[userial_sync] read buf: 00 00.
+[userial_sync] uart sync count: 2.
+[userial_sync] read buf: 4f 4b.
+[userial_sync] Receive OK, uart sync done.
+[load_btfirmware] start loading firmware...
+[load_btfirmware] open firmware file success. loading...
+remain len:     0x2076C.
+remain len:     0x2036C.
+remain len:     0x1FF6C.
+...
+...
+remain len:     0x076C.
+remain len:     0x036C.
+remain len:     0x0000.
+load firmware done.
+jump:
+set pc 201101, val 1112000
+Now the system will jump to 00201101
+Set HW FlowControl Off
+userial_vendor_set_hw_fctrl set hw flowcontrol off
+[xradio_init] send reset cmd...
+writing
+01 03 0c 00
+received 7
+04 0e 04 01 03 0c 00
+[xradio_init] set bdaddr...
+writing
+01 0a fc 09 02 00 06 7f 9d 8e de 22 22
+received 7
+04 0e 04 01 0a fc 00
+writing
+01 03 0c 00
+received 7
+04 0e 04 01 03 0c 00
+[xradio_init] bring up hci...
+Done setting line discpline
+Device setup complete
+//回车
+root@TinaLinux:/# bluetoothd -n -d &      //启动蓝牙协议栈
+root@TinaLinux:/# bluetoothd[1790]: Bluetooth daemon 5.54
+bluetoothd[1790]: src/main.c:parse_config() parsing /etc/bluetooth/main.conf
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'DiscoverableTimeout' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'AlwaysPairable' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'PairableTimeout' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'Privacy' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'JustWorksRepairing' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'Name' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'Class' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'DeviceID' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'ReverseServiceDiscovery' in group 'General'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'Cache' in group 'GATT'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'KeySize' in group 'GATT'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'ExchangeMTU' in group 'GATT'
+bluetoothd[1790]: src/main.c:parse_config() Key file does not have key 'Channels' in group 'GATT'
+bluetoothd[1790]: src/adapter.c:adapter_init() sending read version command
+bluetoothd[1790]: Starting SDP server
+bluetoothd[1790]: src/sdpd-service.c:register_device_id() Adding device id record for 0002:1d6b:0246:0536
+bluetoothd[1790]: src/plugin.c:plugin_init() Loading builtin plugins
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading hostname plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading wiimote plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading autopair plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading policy plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading a2dp plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading avrcp plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading network plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading input plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading hog plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading gap plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading scanparam plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading deviceinfo plugin
+bluetoothd[1790]: src/plugin.c:add_plugin() Loading battery plugin
+bluetoothd[1790]: src/plugin.c:plugin_init() Loading plugins /usr/lib/bluetooth/plugins
+bluetoothd[1790]: Failed to init battery plugin
+bluetoothd[1790]: profiles/input/suspend-none.c:suspend_init()
+bluetoothd[1790]: profiles/network/manager.c:read_config() /etc/bluetooth/network.conf: Key file does not have key 'DisableSecurity' in group 'General'
+bluetoothd[1790]: profiles/network/manager.c:read_config() Config options: Security=true
+bluetoothd[1790]: kernel lacks bnep-protocol support
+bluetoothd[1790]: System does not support network plugin
+bluetoothd[1790]: src/main.c:main() Entering main loop
+bluetoothd[1790]: src/rfkill.c:rfkill_event() RFKILL event idx 0 type 2 op 0 soft 0 hard 0
+bluetoothd[1790]: Bluetooth management interface 1.14 initialized
+bluetoothd[1790]: src/adapter.c:read_version_complete() sending read supported commands command
+bluetoothd[1790]: src/adapter.c:read_version_complete() sending read index list command
+bluetoothd[1790]: src/rfkill.c:rfkill_event() RFKILL event idx 1 type 1 op 0 soft 0 hard 0
+bluetoothd[1790]: src/rfkill.c:rfkill_event() RFKILL event idx 2 type 2 op 0 soft 0 hard 0
+bluetoothd[1790]: src/adapter.c:read_commands_complete() Number of commands: 65
+bluetoothd[1790]: src/adapter.c:read_commands_complete() Number of events: 35
+bluetoothd[1790]: src/adapter.c:read_commands_complete() enabling kernel-side connection control
+bluetoothd[1790]: src/adapter.c:read_index_list_complete() Number of controllers: 1
+bluetoothd[1790]: src/adapter.c:read_index_list_complete() Found index 0
+bluetoothd[1790]: src/adapter.c:index_added() index 0
+bluetoothd[1790]: src/adapter.c:btd_adapter_new() System name: BlueZ 5.54
+bluetoothd[1790]: src/adapter.c:btd_adapter_new() Major class: 0
+bluetoothd[1790]: src/adapter.c:btd_adapter_new() Minor class: 0
+bluetoothd[1790]: src/adapter.c:btd_adapter_new() Modalias: usb:v1D6Bp0246d0536
+bluetoothd[1790]: src/adapter.c:btd_adapter_new() Discoverable timeout: 180 seconds
+bluetoothd[1790]: src/adapter.c:btd_adapter_new() Pairable timeout: 0 seconds
+bluetoothd[1790]: src/adapter.c:index_added() sending read info command for index 0
+bluetoothd[1790]: src/adapter.c:read_info_complete() index 0 status 0x00
+bluetoothd[1790]: src/adapter.c:clear_uuids() sending clear uuids command for index 0
+bluetoothd[1790]: src/adapter.c:clear_devices() sending clear devices command for index 0
+bluetoothd[1790]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[1790]: src/adapter.c:set_privacy() sending set privacy command for index 0
+bluetoothd[1790]: src/adapter.c:set_privacy() setting privacy mode 0x00 for index 0
+bluetoothd[1790]: src/advertising.c:btd_adv_manager_new() LE Advertising Manager created for adapter: /org/bluez/hci0
+bluetoothd[1790]: profiles/audio/a2dp.c:media_server_probe() path /org/bluez/hci0
+bluetoothd[1790]: plugins/hostname.c:hostname_probe()
+bluetoothd[1790]: profiles/audio/avrcp.c:avrcp_controller_server_probe() path /org/bluez/hci0
+bluetoothd[1790]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10001
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110f-0000-1000-8000-00805f9
+bluetoothd[1790]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[1790]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[1790]: profiles/audio/avrcp.c:avrcp_target_server_probe() path /org/bluez/hci0
+bluetoothd[1790]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10002
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110c-0000-1000-8000-00805f9
+bluetoothd[1790]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+bluetoothd[1790]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[1790]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[1790]: profiles/audio/a2dp.c:a2dp_sink_server_probe() path /org/bluez/hci0
+bluetoothd[1790]: profiles/audio/a2dp.c:a2dp_source_server_probe() path /org/bluez/hci0
+bluetoothd[1790]: src/adapter.c:btd_adapter_unblock_address() hci0 00:00:00:00:00:00
+bluetoothd[1790]: src/adapter.c:load_ltks() hci0 keys 0
+bluetoothd[1790]: src/adapter.c:load_irks() hci0 irks 0
+bluetoothd[1790]: src/adapter.c:load_conn_params() hci0 conn params 0
+bluetoothd[1790]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[1790]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[1790]: src/adapter.c:set_did() hci0 source 2 vendor 1d6b product 246 version 536
+bluetoothd[1790]: src/adapter.c:adapter_register() Adapter /org/bluez/hci0 registered
+bluetoothd[1790]: src/adapter.c:set_name() sending set local name command for index 0
+bluetoothd[1790]: src/adapter.c:new_settings_callback() Settings: 0x00000a00
+bluetoothd[1790]: src/adapter.c:settings_changed() Changed settings: 0x00000800
+bluetoothd[1790]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1790]: src/adapter.c:set_privacy_complete() Successfuly set privacy for index 0
+bluetoothd[1790]: src/adapter.c:load_ltks_complete() LTKs loaded for hci0
+bluetoothd[1790]: src/adapter.c:load_irks_complete() IRKs loaded for hci0
+bluetoothd[1790]: src/adapter.c:load_conn_params_complete() Connection Parameters loaded for hci0
+bluetoothd[1790]: src/adapter.c:local_name_changed_callback() Name: BlueZ 5.54
+bluetoothd[1790]: src/adapter.c:local_name_changed_callback() Short name:
+bluetoothd[1790]: src/adapter.c:local_name_changed_callback() Current alias: BlueZ 5.54
+//回车
+root@TinaLinux:/# hciconfig hci0 up   //网卡启动
+Can't init device hci0: Invalid argument (22)
+bluetoothd[1790]: src/adapter.c:new_settings_callback() Settings: 0x00000a01
+bluetoothd[1790]: src/adapter.c:settings_changed() Changed settings: 0x00000001
+bluetoothd[1790]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1790]: src/adapter.c:adapter_start() adapter /org/bluez/hci0 has been enabled
+bluetoothd[1790]: src/adapter.c:trigger_passive_scanning()
+root@TinaLinux:/# hciconfig -a        //查看网卡状态
+hci0:   Type: Primary  Bus: UART
+        BD Address: 22:22:DE:8E:9D:7F  ACL MTU: 251:13  SCO MTU: 0:0
+        UP RUNNING
+        RX bytes:507 acl:0 sco:0 events:38 errors:0
+        TX bytes:294 acl:0 sco:0 commands:38 errors:0
+        Features: 0x00 0x00 0x00 0x00 0x60 0x00 0x00 0x00
+        Packet type: DM1 DH1 HV1
+        Link policy:
+        Link mode: SLAVE ACCEPT
+Can't read local name on hci0: Input/output error (5)
+root@TinaLinux:/# hcitool -i hci0 lescan   //扫描周围设备
+LE Scan ...
+1B:E6:FD:74:47:7C (unknown)
+7D:7C:57:DC:91:C7 (unknown)
+32:C9:91:D3:A6:A1 (unknown)
+FA:A5:B6:17:A5:A8 (unknown)
+```
+
+
+(使用demo测试验证)=
+##### 使用demo测试验证
+
+测试之前要确认/etc/bluetooth/bt_init.sh脚本，里面使用XR819s的相关指令。启动demo的bt_gatt_server_test进行测试：
+
+```
+root@TinaLinux:/# bt_test -i -p gatt-server
+```
+
+用手机安卓nRF软件，看是否能连上设备释放出的广播，进行读写特性操作。
+
+如遇到异常问题，请开发者参考本文档**第7章 常见问题排查指南**。
+
+
+(6 模组从已支持平台添加到新平台示例)=
+## 6 模组从已支持平台添加到新平台示例
+
+如果调试的物料发现已经在其他平台上有支持，那么就可以复用其他平台的成果，快速的完成移植过程。
+
+
+(6.1 R328+XR829)=
+### 6.1 R328+XR829
+
+```
+主控：R328
+无线模组：XR829
+内核版本：linux-4.9
+方案：r328s2-std
+```
+
+
+(6.1.1 确认硬件的工作条件配置软件)=
+#### 6.1.1 确认硬件的工作条件配置软件
+
+该部分的硬件条件需要关心的有：电源、复位、休眠唤醒、UART、主次时钟。然后对照硬件原理图，确认相应的引脚。XR829的引脚图如下所示。
+
+![XR829原理图](figures/6.1-XR829yuanlitu.png)
+
+
+(电源)=
+##### 电源
+
+XR829是WiFi和BT合一的模组，供电部分是复用的。根据原理图找到XR829的VCC-WIFI和VCCIO-WIFI的供电方式是电源管理芯片,划分在LDO3电源域，从原理图中可以看到红色框表示DEFAULT POWER ON，已经是默认输出3.3V，所以不用再单独配。
+
+![R328电源树](figures/6.2-R328dianyuanshu.png)
+
+
+(复位使能)=
+##### 复位使能
+
+根据原理图中找到 BT-RESETN 连接的是 GPIO PE04，因此设备树中配置 bt_rst_n 标识为 PE04。
+
+配置文件路径是/Tina/device/config/chips/r328s2/configs/std/sys_config.fex
+
+![复位配置](figures/6.3-fuweipeizhi.png)
+
+
+(休眠唤醒)=
+##### 休眠唤醒
+
+前面已经告诉大家如何对btlpm进行配置，其次就是要在设备树里配置引脚，根据原理图中找到bt_wake和bt_hostwake分别对应GPIO PE03、GPIO PE00，注意配置dts时bt_wake默认输出高平。  
+
+配置文件路径是/Tina/device/config/chips/r328s2/configs/std/sys_config.fex
+
+![lpm引脚配置](figures/6.4-lpmyinjiaopeizhi.png)
+
+
+(UART接口配置)=
+##### UART接口配置
+
+根据原理图中找到UART引脚PG06 PG07 PG08 PG09，在设备树里进行配置并使能。  
+
+配置文件路径是/Tina/device/config/chips/r328s2/configs/std/sys_config.fex
+
+![UART1串口配置](figures/6.5-UART1chuankoupeizhi.png)
+
+
+(主时钟和次时钟)=
+##### 主时钟和次时钟
+
+根据原理图看出主时钟由外部晶振提供，次时钟是主控输出。需要配置主控端的CLK驱动。   
+
+配置文件路径是/Tina/device/config/chips/r328s2/configs/std/sys_config.fex
+
+![时钟配置](figures/6.6-shizhongpeizhi.png)
+
+
+(6.1.2 内核配置和用户空间配置)=
+#### 6.1.2 内核配置和用户空间配置
+
+通过界面配置的方式打开相应的选项，分为协议栈内核部分的配置和协议栈用户空间的配置。注意有些默认配置与本方案冲突的需取消勾选。
+
+下图的配置不仅展示了蓝牙协议栈部分，也包括R328适配XR829的其他重点配置：uart驱动、fireware、kernel模块、rf测试工具。  
+
+(1) 协议栈内核空间的配置--->make kernel_menuconfig：
+
+```
+make kernel_menuconfig
+[*] Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [*]   Bluetooth Classic (BR/EDR) features //经典蓝牙特性支持
+    <*>     RFCOMM protocol support    //如果需要SPP文件传输等相关功能可以选上
+    [*]       RFCOMM TTY support
+    < >     BNEP protocol support
+    < >     HIDP protocol support
+    [ ]     Bluetooth High Speed (HS) features
+    [*]   Bluetooth Low Energy (LE) features   //低功耗蓝牙特性支持
+    [ ]   Enable LED triggers
+    [ ]   Bluetooth self testing support
+    [*]   Export Bluetooth internals in debugfs   //蓝牙调试节点
+          Bluetooth device drivers  --->
+      <*> Xradio Bluetooth sleep driver support   //LPM驱动
+      <*> Xradio Bluetooth farmware debug interface support
+      <*> HCI UART driver
+      [*]   UART (H4) protocol support    //HCI UART H4驱动
+```
+
+(2) 协议栈用户空间的配置--->make menuconfig：
+
+```
+make menuconfig
+Firmware  --->
+  <*> xr829-firmware
+  [*] xr829 with 40M sdd
+Kernel modules  --->
+  Wireless Drivers  --->
+    <*> kmod-net-xrbtlpm     //休眠唤醒功能
+Utilities  --->
+  -*- bluez-daemon
+  [*]   Enable xr829 lpm   //使能休眠唤醒功能
+  -*- bluez-utils          //协议栈调试工具
+  -*- bluez-utils-extra
+  rf test tool --->
+    <*> xr829-rftest       //rf测试工具
+```
+
+
+(6.1.3 调试验证)=
+#### 6.1.3 调试验证
+
+配置完编译打包生成固件烧录到设备中，准备测试验证。  
+
+
+(分步骤测试验证)=
+##### 分步骤测试验证
+
+```
+1. 硬件工作条件：供电使能
+echo 0 > /sys/class/rfkill/rfkill0/state //蓝牙复位
+echo 1 > /sys/class/rfkill/rfkill0/state //蓝牙上电使能
+2. 蓝牙初始化
+hciattach -n ttyS1 xradio &  //以XR829为例，不同的模组厂商，命令不一样。
+3. 启动协议栈
+bluetoothd -n -d &
+4. 网卡启动
+hciconfig hci0 up
+5. 验证功能
+hciconfig -a   //查询状态
+hcitool -i hci0 lescan  //扫描
+```
+
+按照上面的指令在终端执行log如下：
+
+```
+root@TinaLinux:/# echo 0 > /sys/class/rfkill/rfkill0/state   //蓝牙复位
+root@TinaLinux:/# echo 1 > /sys/class/rfkill/rfkill0/state   //蓝牙上电使能
+root@TinaLinux:/# hciattach -n ttyS1 xradio &    //蓝牙初始化
+root@TinaLinux:/# xradio_init
+set LPM mode:disabled[userial_sync] uart sync count: 1.
+[userial_sync] read buf: 00 00.
+[userial_sync] uart sync count: 2.
+[userial_sync] read buf: 4f 4b.
+[userial_sync] Receive OK, uart sync done.
+Set uart mode done
+[userial_sync] uart sync count: 1.
+[userial_sync] read buf: 00 00.
+[userial_sync] uart sync count: 2.
+[userial_sync] read buf: 00 00.
+[userial_sync] uart sync count: 3.
+[userial_sync] read buf: 4f 4b.
+[userial_sync] Receive OK, uart sync done.
+[load_btfirmware] start loading firmware...
+[load_btfirmware] open firmware file success.
+load firmware done.
+jump:
+set pc 0, val 0
+Now the system will jump to 00000000
+Set HW FlowControl On
+userial_vendor_set_hw_fctrl set hw flowcontrol on
+[xradio_init] send reset cmd...
+writing
+01 03 0c 00
+received 7
+04 0e 04 05 03 0c 00
+[xradio_init] update hci baudrate...
+writing
+01 18 fc 04 60 e3 16 00
+received 7
+04 0e 04 05 18 fc 00
+Done setting baudrate
+[xradio_init] set bdaddr...
+bdaddr is null, not valid
+writing
+01 0a fc 09 02 00 06 2c 80 60 85 22 22
+received 7
+04 0e 04 05 0a fc 00
+writing
+01 03 0c 00
+received 7
+04 0e 04 05 03 0c 00
+[xradio_init] bring up hci...
+Done setting line discpline
+Device setup complete
+//回车
+root@TinaLinux:/# bluetoothd -n -d &   //启动协议栈
+root@TinaLinux:/# bluetoothd[1523]: Bluetooth daemon 5.54
+bluetoothd[1523]: src/main.c:parse_config() parsing /etc/bluetooth/main.conf
+bluetoothd[1523]: src/main.c:parse_config() Key file does not have key 'DiscoverableTimeout' in group 'General'
+bluetoothd[1523]: src/main.c:parse_config() Key file does not have key 'AlwaysPairable' in group 'General'
+bluetoothd[1523]: src/main.c:parse_config() Key file does not have key 'PairableTimeout' in group 'General'
+bluetoothd[1523]: src/main.c:parse_config() Key file does not have key 'Privacy' in group 'General'
+...
+...
+...
+bluetoothd[1523]: src/adapter.c:new_settings_callback() Settings: 0x00000ac0
+bluetoothd[1523]: src/adapter.c:settings_changed() Changed settings: 0x00000800
+bluetoothd[1523]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1523]: src/adapter.c:set_privacy_complete() Successfuly set privacy for index 0
+bluetoothd[1523]: src/adapter.c:add_whitelist_complete() 40:26:19:94:25:B0 added to kernel whitelist
+bluetoothd[1523]: src/adapter.c:load_link_keys_complete() link keys loaded for hci0
+bluetoothd[1523]: src/adapter.c:load_ltks_complete() LTKs loaded for hci0
+bluetoothd[1523]: src/adapter.c:load_irks_complete() IRKs loaded for hci0
+bluetoothd[1523]: src/adapter.c:load_conn_params_complete() Connection Parameters loaded for hci0
+bluetoothd[1523]: src/adapter.c:local_name_changed_callback() Name: aw-bt-test-80-2C
+bluetoothd[1523]: src/adapter.c:local_name_changed_callback() Short name:
+bluetoothd[1523]: src/adapter.c:local_name_changed_callback() Current alias: aw-bt-test-80-2C
+
+root@TinaLinux:/# hciconfig hci0 up    //网卡启动
+bluetoothd[1523]: src/adapter.c:new_settings_callback() Settings: 0x00000ac1
+bluetoothd[1523]: src/adapter.c:settings_changed() Changed settings: 0x00000001
+bluetoothd[1523]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1523]: src/adapter.c:adapter_start() adapter /org/bluez/hci0 has been enabled
+bluetoothd[1523]: src/adapter.c:trigger_passive_scanning()
+root@TinaLinux:/# hciconfig -a        //查看网卡状态信息
+hci0:   Type: Primary  Bus: UART
+        BD Address: 22:22:85:60:80:2C  ACL MTU: 1021:8  SCO MTU: 255:4
+        UP RUNNING PSCAN
+        RX bytes:1182 acl:0 sco:0 events:58 errors:0
+        TX bytes:1012 acl:0 sco:0 commands:58 errors:0
+        Features: 0xbf 0xfe 0xcd 0xfe 0xdb 0xfd 0x7b 0x87
+        Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV2 HV3
+        Link policy: RSWITCH SNIFF
+        Link mode: SLAVE ACCEPT
+        Name: 'aw-bt-test-80-2C'
+        Class: 0x000000
+        Service Classes: Unspecified
+        Device Class: Miscellaneous,
+        HCI Version: 4.1 (0x7)  Revision: 0xc21
+        LMP Version: 4.1 (0x7)  Subversion: 0xc21
+        Manufacturer: not assigned (1597)
+
+root@TinaLinux:/# hcitool -i hci0 lescan    //扫描周围设备
+LE Scan ...
+1E:08:2F:1C:70:E3 (unknown)
+34:46:19:F7:D2:91 (unknown)
+62:FA:11:FA:7C:5D (unknown)
+DD:BD:04:79:92:8D (unknown)
+DD:BD:04:79:92:8D XRADIOCAI
+E2:C6:4A:47:D6:80 U-GTW945F
+E2:C6:4A:47:D6:80 (unknown)
+```
+
+
+(使用demo测试验证)=
+##### 使用demo测试验证
+
+测试之前要确认/etc/bluetooth/bt_init.sh脚本，里面使用XR829的相关指令。
+
+使用下面的指令进入demo测试。
+
+```
+bt_test -i -p a2dp-sink -p gatt-server
+```
+
+用手机连接蓝牙，播放音乐验证BT是否正常。   
+
+用nRF手机APP连接蓝牙，通过connect、read、write特征值验证BLE是否正常。 
+
+如遇到异常问题，请开发者参考本文档**第7章 常见问题排查指南**。
+
+
+(6.2 R329+RTL8723DS)=
+### 6.2 R329+RTL8723DS
+
+```
+主控：R329
+无线模组：RTL8723DS
+内核版本：linux-4.9
+方案：r329-evb5_v1
+```
+
+
+(6.2.1 确认硬件的工作条件配置软件)=
+#### 6.2.1 确认硬件的工作条件配置软件
+
+该部分的硬件条件需要关心的有：电源、复位、休眠唤醒、UART、主次时钟。然后对照硬件原理图，确认相应的引脚，在进行设备树配置。RTL8723DS的原理图如下所示。
+
+![RTL8723DS原理图](figures/6.7-RTL8723DSyuanlitu.png)
+
+
+(电源)=
+##### 电源
+
+根据R329电源树找到RTL8723DS供电VCC-WIFI 和 VCCIO-WIFI在DCDC3 3.3V，属于默认开启的电源，不需要额外配置。
+
+![R329电源树](figures/6.8-R329dianyuanshu.png)
+
+
+(复位)=
+##### 复位
+
+根据原理图中找到 BT-RESETN 连接的是 GPIO PM02，因此设备树文件中配置 bt_rst_n 标识为 PM 2,默认输出低电平。  
+
+配置文件路径是/Tina/device/config/chips/r329/configs/evb5_v1/board.dts
+
+```
+bt:bt {
+    compatible = "allwinner,sunxi-bt";
+    clocks = <&clk_losc_out>;
+    bt_rst_n = <&r_pio PM 2 1 1 2 0>;   //复位引脚配置
+    status = "okay";
+};
+```
+
+
+(休眠唤醒)=
+##### 休眠唤醒
+
+根据原理图中找到 bt_wake 和 bt_hostwake 分别对应 GPIO PM01、 GPIO PM03，注意配置 dts 时 bt_wake 默认输出高电平。  
+
+配置文件路径是/Tina/device/config/chips/r329/configs/evb5_v1/board.dts
+
+```
+btlpm:btlpm {
+    compatible = "allwinner,sunxi-btlpm";
+    uart_index = <1>;
+    bt_wake = <&r_pio PM 1 1 1 2 1>;
+    bt_hostwake = <&r_pio PM 3 6 0 0 0>;
+    status = "okay";
+};
+```
+
+
+(主次时钟)=
+##### 主次时钟
+
+根据原理图看到主时钟由外部24M晶振提供，次时钟是主控输出32k时钟。  
+
+配置文件路径是/Tina/device/config/chips/r329/configs/evb5_v1/board.dts
+
+```
+bt:bt {
+    compatible = "allwinner,sunxi-bt";
+    clocks = <&clk_losc_out>;      //主控输出32k时钟
+    bt_rst_n = <&r_pio PM 2 1 1 2 0>;
+    status = "okay";
+};
+```
+
+
+(UART接口配置)=
+##### UART接口配置
+
+根据原理图中找到 UART 引脚 PG06、PG07、PG08、PG09，在设备树里进行配置并使能。
+
+```
+文件Tina/lichee/linux-4.9/arch/arm64/boot/dts/sunxi/sun50iw10p1-pinctrl.dtsi
+uart1_pins_a: uart1@0 {
+    allwinner,pins = "PG6", "PG7", "PG8", "PG9";
+    allwinner,pname = "uart1_tx", "uart1_rx",
+    "uart1_rts", "uart1_cts";
+    allwinner,function = "uart1";
+    allwinner,muxsel = <2>;
+    allwinner,drive = <1>;
+    allwinner,pull = <1>;
+};
+uart1_pins_b: uart1@1 {
+    allwinner,pins = "PG6", "PG7", "PG8", "PG9";
+    allwinner,function = "io_disabled";
+    allwinner,muxsel = <7>;
+    allwinner,drive = <1>;
+    allwinner,pull = <0>;
+};
+
+文件Tina/lichee/linux-4.9/arch/arm64/boot/dts/sunxi/sun50iw11p1.dtsi
+uart1: uart@02500400 {
+    compatible = "allwinner,sun50i-uart";
+    device_type = "uart1";
+    reg = <0x0 0x02500400 0x0 0x400>;
+    interrupts = <GIC_SPI 3 IRQ_TYPE_LEVEL_HIGH>;
+    sunxi,uart-fifosize = <256>;
+    clocks = <&clk_uart1>;
+    use_rxdma = <0>;
+    pinctrl-names = "default", "sleep";
+    pinctrl-0 = <&uart1_pins_a>;
+    pinctrl-1 = <&uart1_pins_b>;
+    uart1_port = <1>;
+    uart1_type = <4>;
+    status = "okay";
+};
+```
+
+然后在内核配置里选上 UARTH5驱动，make kernel_menuconfig-->Networking support  --->Bluetooth device drivers。
+
+![RTL8723DS串口驱动](figures/6.9-RTL8723DSchuankouqudong.png)
+
+
+(6.2.2 内核配置和用户空间配置)=
+#### 6.2.2 内核配置和用户空间配置
+
+通过界面配置的方式打开相应的选项, 分为协议栈内核部分的配置和协议栈用户空间的配置。注意有些默认配置与本方案冲突的需取消勾选。下图的配置不仅展示了蓝牙协议栈部分，也包括 R329 适配 RTL8723DS的其他重点配置：uart驱动、fireware、kernel模块、rf测试工具。
+
+（1） 协议栈内核空间的配置：
+
+```
+make kernel_menuconfig
+[*] Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [*]   Bluetooth Classic (BR/EDR) features //经典蓝牙特性支持
+    <*>     RFCOMM protocol support    //如果需要SPP文件传输等相关功能可以选上
+    [*]       RFCOMM TTY support
+    < >     BNEP protocol support
+    < >     HIDP protocol support
+    [ ]     Bluetooth High Speed (HS) features
+    [*]   Bluetooth Low Energy (LE) features   //低功耗蓝牙特性支持
+    [ ]   Enable LED triggers
+    [ ]   Bluetooth self testing support
+    [*]   Export Bluetooth internals in debugfs   //蓝牙调试节点
+          Bluetooth device drivers  --->
+          <*> Realtek Three-wire UART (5) protocol support   //RTL UART H5驱动
+          <*> HCI UART driver
+          [*]   UART (H4) protocol support    //HCI UART H4驱动
+```
+
+（2） 协议栈用户空间的配置：
+
+```
+make menuconfig
+Firmware  --->
+  -*- r8723ds-firmware
+Kernel modules  --->
+  Wireless Drivers  --->
+    <*> kmod-net-rtl8723ds   
+Utilities  --->
+  -*- bluez-daemon
+  -*- bluez-utils            //协议栈调试工具
+  -*- bluez-utils-extra
+  rf test tool --->
+    <*> realtek-rftest       //realtek rf测试工具
+  rf_hciattach --->
+    <*> rf_hciattach         //hciattach
+```
+
+
+(6.2.3 调试验证)=
+#### 6.2.3 调试验证
+
+配置完编译打包生成固件烧录到设备中，准备测试验证RTL8723DS蓝牙功能。
+
+
+(分步骤测试验证)=
+##### 分步骤测试验证
+
+```
+1. 硬件工作条件：供电使能
+echo 0 > /sys/class/rfkill/rfkill0/state
+echo 1 > /sys/class/rfkill/rfkill0/state //蓝牙上电使能
+2. 蓝牙初始化
+rtk_hciattach -n -s 115200 /dev/ttyS1 rtk_h5 &
+3. 网卡启动
+hciconfig -a          //查询状态
+hciconfig hci0 up
+hciconfig -a          
+4. 启动协议栈
+bluetoothd -n -d &
+5. 验证功能
+hcitool -i hci0 scan         //扫描周围蓝牙设备
+hcitool -i hci0 lescan       //扫描周围LE设备
+```
+
+按照上面的指令在终端执行正常 log 如下：
+
+```
+root@TinaLinux:/# echo 0 > /sys/class/rfkill/rfkill0/state
+[   45.176671] sunxi-bt soc@03000000:bt: block state already is 1
+root@TinaLinux:/# echo 1 > /sys/class/rfkill/rfkill0/state   //蓝牙上电使能
+[   52.055378] sunxi-bt soc@03000000:bt: set block: 0        //蓝牙初始化
+root@TinaLinux:/# rtk_hciattach -n -s 115200 /dev/ttyS1 rtk_h5 &
+root@TinaLinux:/# Realtek Bluetooth :Realtek Bluetooth init uart with init speed:115200, type:HCI UART H5
+Realtek Bluetooth :Realtek hciattach version 3.1
+
+Realtek Bluetooth :Use epoll
+Realtek Bluetooth :[SYNC] Get SYNC Resp Pkt
+Realtek Bluetooth :[CONFIG] Get SYNC pkt
+Realtek Bluetooth :[CONFIG] Get CONFG pkt
+Realtek Bluetooth :[CONFIG] Get CONFG resp pkt
+Realtek Bluetooth :dic is 1, cfg field 0x14
+Realtek Bluetooth :H5 init finished
+
+Realtek Bluetooth :Realtek H5 IC
+Realtek Bluetooth :Receive cmd complete event of command: 1001
+Realtek Bluetooth :HCI Version 0x08
+Realtek Bluetooth :HCI Revision 0x000d
+Realtek Bluetooth :LMP Subversion 0x8723
+Realtek Bluetooth :Receive cmd complete event of command: fc6d
+Realtek Bluetooth :Read ROM version 02
+Realtek Bluetooth :LMP Subversion 0x8723
+Realtek Bluetooth :EVersion 2
+Realtek Bluetooth :IC: RTL8723DS
+Realtek Bluetooth :Firmware/config: rtl8723d_fw, rtl8723d_config
+Realtek Bluetooth :Couldnt open extra config /opt/rtk_btconfig.txt, No such file or directory
+Realtek Bluetooth :Couldnt access customer BT MAC file /opt/bdaddr
+Realtek Bluetooth :Origin cfg len 48
+Realtek Bluetooth :55 ab 23 87 2a 00 0c 00 10 02 80 92 04 50 c5 ea
+Realtek Bluetooth :19 e1 1b fd af 5f 01 a4 0b d9 00 01 0f e4 00 01
+Realtek Bluetooth :08 f3 00 01 0c f4 00 08 01 00 01 90 00 00 09 04
+Realtek Bluetooth :Config baudrate: 04928002
+Realtek Bluetooth :uart flow ctrl: 1
+Realtek Bluetooth :Vendor baud from Config file: 04928002
+Realtek Bluetooth :New cfg len 48
+Realtek Bluetooth :55 ab 23 87 2a 00 0c 00 10 02 80 92 04 50 c5 ea
+Realtek Bluetooth :19 e1 1b fd af 5f 01 a4 0b d9 00 01 0f e4 00 01
+Realtek Bluetooth :08 f3 00 01 0c f4 00 08 01 00 01 90 00 00 09 04
+Realtek Bluetooth :Load FW /lib/firmware/rtlbt/rtl8723d_fw OK, size 52096
+Realtek Bluetooth :rtb_get_fw_project_id: opcode 0, len 1, data 9
+Realtek Bluetooth :FW version 0xaa7add92, Patch num 3
+Realtek Bluetooth :Chip id 0x0001
+Realtek Bluetooth :Chip id 0x0002
+Realtek Bluetooth :Chip id 0x0003
+Realtek Bluetooth :Patch length 0x81b8
+Realtek Bluetooth :Start offset 0x00004980
+Realtek Bluetooth :Svn version:    20318
+Realtek Bluetooth :Coexistence: BTCOEX_20180125-2323
+
+Realtek Bluetooth :FW  exists, Config file  exists
+Realtek Bluetooth :Total len 33256 for fwc
+Realtek Bluetooth :baudrate in change speed command: 0x02 0x80 0x92 0x04
+Realtek Bluetooth :Receive cmd complete event of command: fc17
+Realtek Bluetooth :Received cc of vendor change baud
+Realtek Bluetooth :Final speed 1500000
+Realtek Bluetooth :end_idx: 131, lp_len: 244, additional pkts: 0
+
+Realtek Bluetooth :Start downloading...
+Realtek Bluetooth :Send last pkt
+Realtek Bluetooth :Enable host hw flow control
+Realtek Bluetooth :h5_hci_reset: Issue hci reset cmd
+Realtek Bluetooth :Receive cmd complete event of command: 0c03
+Realtek Bluetooth :Received cc of hci reset cmd
+Realtek Bluetoo[   58.412657] Bluetooth: hci_uart_tty_ioctl HCIUARTSETPROTO
+th :Init Process finished
+[   58.421487] Bluetooth: h5_open
+[   58.427194] Bluetooth: hci_uart_register_dev
+Realtek Bluetooth :Realtek Bluetooth post process
+Realtek Bluetooth :Device setup complete
+
+root@TinaLinux:/# hciconfig -a       //hci查询状态
+hci0:   Type: Primary  Bus: UART
+        BD Address: 7C:A7:B0:26:50:65  ACL MTU: 1021:8  SCO MTU: 255:12
+        DOWN
+        RX bytes:1067 acl:0 sco:0 events:30 errors:0
+        TX bytes:859 acl:0 sco:0 commands:30 errors:0
+        Features: 0xff 0xff 0xff 0xfe 0xdb 0xfd 0x7b 0x87
+        Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV2 HV3
+        Link policy: RSWITCH HOLD SNIFF PARK
+        Link mode: SLAVE ACCEPT
+
+root@TinaLinux:/# hciconfig hci0 up     //启动hci0状态
+[   93.668552] Bluetooth: hu ffffffc0049ae400 retransmitting 1 pkts
+root@TinaLinux:/# hciconfig -a          //hci0查询状态
+hci0:   Type: Primary  Bus: UART
+        BD Address: 7C:A7:B0:26:50:65  ACL MTU: 1021:8  SCO MTU: 255:12
+        UP RUNNING
+        RX bytes:2133 acl:0 sco:0 events:60 errors:0
+        TX bytes:1543 acl:0 sco:0 commands:61 errors:0
+        Features: 0xff 0xff 0xff 0xfe 0xdb 0xfd 0x7b 0x87
+        Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV2 HV3
+        Link policy: RSWITCH HOLD SNIFF PARK
+        Link mode: SLAVE ACCEPT
+[  104.812536] Bluetooth: hu ffffffc0049ae400 retransmitting 1 pkts
+        Name: 'RTK_BT_4.1'
+        Class: 0x000000
+        Service Classes: Unspecified
+        Device Class: Miscellaneous,
+        HCI Version: 4.1 (0x7)  Revision: 0xaa7a
+        LMP Version: 4.1 (0x7)  Subversion: 0xdd92
+        Manufacturer: Realtek Semiconductor Corporation (93)
+
+root@TinaLinux:/# bluetoothd -n -d &      //启动蓝牙协议栈
+root@TinaLinux:/# bluetoothd[1545]: Bluetooth daemon 5.54
+bluetoothd[1545]: src/main.c:parse_config() parsing /etc/bluetooth/main.conf
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'DiscoverableTimeout' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'AlwaysPairable' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'PairableTimeout' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'Privacy' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'JustWorksRepairing' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'Name' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'Class' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'DeviceID' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'ReverseServiceDiscovery' in group 'General'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'Cache' in group 'GATT'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'KeySize' in group 'GATT'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'ExchangeMTU' in group 'GATT'
+bluetoothd[1545]: src/main.c:parse_config() Key file does not have key 'Channels' in group 'GATT'
+bluetoothd[1545]: src/adapter.c:adapter_init() sending read version command
+bluetoothd[1545]: Starting SDP server
+bluetoothd[1545]: src/sdpd-service.c:register_device_id() Adding device id record for 0002:1d6b:0246:0536
+bluetoothd[1545]: src/plugin.c:plugin_init() Loading builtin plugins
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading hostname plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading wiimote plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading autopair plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading policy plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading a2dp plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading avrcp plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading network plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading input plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading hog plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading gap plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading scanparam plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading deviceinfo plugin
+bluetoothd[1545]: src/plugin.c:add_plugin() Loading battery plugin
+bluetoothd[1545]: src/plugin.c:plugin_init() Loading plugins /usr/lib/bluetooth/plugins
+bluetoothd[1545]: Failed to init battery plugin
+bluetoothd[1545]: profiles/input/suspend-none.c:suspend_init()
+bluetoothd[1545]: profiles/network/manager.c:read_config() /etc/bluetooth/network.conf: Key file does not have key 'DisableSecurity' in group 'General'
+bluetoothd[1545]: profiles/network/manager.c:read_config() Config options: Security=true
+bluetoothd[1545]: kernel lacks bnep-protocol support
+bluetoothd[1545]: System does not support network plugin
+bluetoothd[1545]: src/main.c:main() Entering main loop
+bluetoothd[1545]: src/rfkill.c:rfkill_event() RFKILL event idx 0 type 2 op 0 soft 0 hard 0
+bluetoothd[1545]: Bluetooth management interface 1.14 initialized
+bluetoothd[1545]: src/adapter.c:read_version_complete() sending read supported commands command
+bluetoothd[1545]: src/adapter.c:read_version_complete() sending read index list command
+bluetoothd[1545]: src/rfkill.c:rfkill_event() RFKILL event idx 1 type 1 op 0 soft 0 hard 0
+bluetoothd[1545]: src/rfkill.c:rfkill_event() RFKILL event idx 2 type 2 op 0 soft 0 hard 0
+bluetoothd[1545]: src/adapter.c:read_commands_complete() Number of commands: 65
+bluetoothd[1545]: src/adapter.c:read_commands_complete() Number of events: 35
+bluetoothd[1545]: src/adapter.c:read_commands_complete() enabling kernel-side connection control
+bluetoothd[1545]: src/adapter.c:read_index_list_complete() Number of controllers: 1
+bluetoothd[1545]: src/adapter.c:read_index_list_complete() Found index 0
+bluetoothd[1545]: src/adapter.c:index_added() index 0
+bluetoothd[1545]: src/adapter.c:btd_adapter_new() System name: BlueZ 5.54
+bluetoothd[1545]: src/adapter.c:btd_adapter_new() Major class: 0
+bluetoothd[1545]: src/adapter.c:btd_adapter_new() Minor class: 0
+bluetoothd[1545]: src/adapter.c:btd_adapter_new() Modalias: usb:v1D6Bp0246d0536
+bluetoothd[1545]: src/adapter.c:btd_adapter_new() Discoverable timeout: 180 seconds
+bluetoothd[1545]: src/adapter.c:btd_adapter_new() Pairable timeout: 0 seconds
+bluetoothd[1545]: src/adapter.c:index_added() sending read info command for index 0
+bluetoothd[1545]: src/adapter.c:read_info_complete() index 0 status 0x00
+bluetoothd[1545]: src/adapter.c:clear_uuids() sending clear uuids command for index 0
+bluetoothd[1545]: src/adapter.c:clear_devices() sending clear devices command for index 0
+bluetoothd[1545]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[1545]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[1545]: src/adapter.c:set_mode() sending set mode command for index 0
+bluetoothd[1545]: src/adapter.c:set_privacy() sending set privacy command for index 0
+bluetoothd[1545]: src/adapter.c:set_privacy() setting privacy mode 0x00 for index 0
+bluetoothd[1545]: src/advertising.c:btd_adv_manager_new() LE Advertising Manager created for adapter: /org/bluez/hci0
+bluetoothd[1545]: profiles/audio/a2dp.c:media_server_probe() path /org/bluez/hci0
+bluetoothd[1545]: plugins/hostname.c:hostname_probe()
+bluetoothd[1545]: profiles/audio/avrcp.c:avrcp_controller_server_probe() path /org/bluez/hci0
+bluetoothd[1545]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10001
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110f-0000-1000-8000-00805f9
+bluetoothd[1545]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[1545]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[1545]: profiles/audio/avrcp.c:avrcp_target_server_probe() path /org/bluez/hci0
+bluetoothd[1545]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10002
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110c-0000-1000-8000-00805f9
+bluetoothd[1545]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+bluetoothd[1545]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[1545]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[1545]: profiles/audio/a2dp.c:a2dp_sink_server_probe() path /org/bluez/hci0
+bluetoothd[1545]: profiles/audio/a2dp.c:a2dp_source_server_probe() path /org/bluez/hci0
+bluetoothd[1545]: src/adapter.c:btd_adapter_unblock_address() hci0 00:00:00:00:00:00
+bluetoothd[1545]: src/adapter.c:get_ltk_info() 40:26:19:94:25:B0
+bluetoothd[1545]: src/adapter.c:get_slave_ltk_info() 40:26:19:94:25:B0
+bluetoothd[1545]: src/device.c:device_create_from_storage() address 40:26:19:94:25:B0
+bluetoothd[1545]: src/device.c:device_new() address 40:26:19:94:25:B0
+bluetoothd[1545]: src/device.c:device_new() Creating device /org/bluez/hci0/dev_40_26_19_94_25_B0
+bluetoothd[1545]: src/device.c:btd_device_set_temporary() temporary 0
+bluetoothd[1545]: src/device.c:device_set_bonded()
+bluetoothd[1545]: src/adapter.c:load_link_keys() hci0 keys 1 debug_keys 0
+bluetoothd[1545]: src/adapter.c:load_ltks() hci0 keys 0
+bluetoothd[1545]: src/adapter.c:load_irks() hci0 irks 0
+bluetoothd[1545]: src/adapter.c:load_conn_params() hci0 conn params 0
+bluetoothd[1545]: src/device.c:device_probe_profiles() Probing profiles for device 40:26:19:94:25:B0
+bluetoothd[1545]: profiles/audio/avrcp.c:avrcp_controller_probe() path /org/bluez/hci0/dev_40_26_19_94_25_B0
+bluetoothd[1545]: profiles/audio/control.c:control_init() Registered interface org.bluez.MediaControl1 on path /org/bluez/hci0/dev_40_26_19_94_25_B0
+bluetoothd[1545]: src/service.c:btd_service_ref() 0x2fdabf00: ref=2
+bluetoothd[1545]: src/service.c:change_state() 0x2fdabf00: device 40:26:19:94:25:B0 profile avrcp-controller state changed: unavailable -> disconnected (0)
+bluetoothd[1545]: profiles/audio/avrcp.c:avrcp_target_probe() path /org/bluez/hci0/dev_40_26_19_94_25_B0
+bluetoothd[1545]: src/service.c:btd_service_ref() 0x2fd9df50: ref=2
+bluetoothd[1545]: src/service.c:change_state() 0x2fd9df50: device 40:26:19:94:25:B0 profile audio-avrcp-target state changed: unavailable -> disconnected (0)
+bluetoothd[1545]: profiles/audio/a2dp.c:a2dp_source_probe() path /org/bluez/hci0/dev_40_26_19_94_25_B0
+bluetoothd[1545]: profiles/audio/source.c:source_init() /org/bluez/hci0/dev_40_26_19_94_25_B0
+bluetoothd[1545]: src/service.c:btd_service_ref() 0x2fdacf70: ref=2
+bluetoothd[1545]: src/service.c:change_state() 0x2fdacf70: device 40:26:19:94:25:B0 profile a2dp-source state changed: unavailable -> disconnected (0)
+bluetoothd[1545]: src/adapter.c:load_connections() sending get connections command for index 0
+bluetoothd[1545]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+bluetoothd[1545]: src/adapter.c:add_uuid() sending add uuid command for index 0
+bluetoothd[1545]: src/adapter.c:set_did() hci0 source 2 vendor 1d6b product 246 version 536
+bluetoothd[1545]: src/adapter.c:adapter_register() Adapter /org/bluez/hci0 registered
+bluetoothd[1545]: src/adapter.c:set_dev_class() sending set device class command for index 0
+bluetoothd[1545]: src/adapter.c:set_name() sending set local name command for index 0
+bluetoothd[1545]: src/adapter.c:adapter_start() adapter /org/bluez/hci0 has been enabled
+[  160.984530] Bluetooth: hu ffffffc0049ae400 retransmitting 1 pkts
+bluetoothd[1545]: src/adapter.c:new_settings_callback() Settings: 0x000000c1
+bluetoothd[1545]: src/adapter.c:settings_changed() Changed settings: 0x00000040
+bluetoothd[1545]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1545]: src/adapter.c:new_settings_callback() Settings: 0x000002c1
+bluetoothd[1545]: src/adapter.c:settings_changed() Changed settings: 0x00000200
+bluetoothd[1545]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1545]: src/adapter.c:trigger_passive_scanning()
+bluetoothd[1545]: src/adapter.c:new_settings_callback() Settings: 0x00000ac1
+bluetoothd[1545]: src/adapter.c:settings_changed() Changed settings: 0x00000800
+bluetoothd[1545]: src/adapter.c:settings_changed() Pending settings: 0x00000000
+bluetoothd[1545]: Failed to set privacy: Rejected (0x0b)
+bluetoothd[1545]: src/adapter.c:add_whitelist_complete() 40:26:19:94:25:B0 added to kernel whitelist
+bluetoothd[1545]: src/adapter.c:load_link_keys_complete() link keys loaded for hci0
+bluetoothd[1545]: src/adapter.c:load_ltks_complete() LTKs loaded for hci0
+bluetoothd[1545]: src/adapter.c:load_irks_complete() IRKs loaded for hci0
+bluetoothd[1545]: src/adapter.c:load_conn_params_complete() Connection Parameters loaded for hci0
+bluetoothd[1545]: src/adapter.c:get_connections_complete() Connection count: 0
+bluetoothd[1545]: src/adapter.c:local_name_changed_callback() Name: aw-bt-test-50-65
+bluetoothd[1545]: src/adapter.c:local_name_changed_callback() Short name:
+bluetoothd[1545]: src/adapter.c:local_name_changed_callback() Current alias: aw-bt-test-50-65
+root@TinaLinux:/# hcitool -i hci0 scan         //扫描周围蓝牙设备
+Scanning ...
+[  349.828552] Bluetooth: hu ffffffc0049ae400 retransmitting 1 pkts
+        F0:62:5A:CE:60:1E       n/a
+        E0:DC:FF:E9:34:1E       flyBT
+        D8:6C:02:CA:DB:9E       meizu X8
+        58:85:E9:32:20:24       n/a.u X8
+root@TinaLinux:/# hcitool -i hci0 lescan       //扫描周围LE设备
+[  430.964495] Bluetooth: hu ffffffc0049ae400 retransmitting 1 pkts
+LE Scan ...
+6D:35:06:67:5F:E8 (unknown)
+60:C3:35:A1:72:64 (unknown)
+FC:E8:00:10:58:8E EDIFIER BLE
+60:46:00:54:48:54 (unknown)
+```
+
+
+(使用 demo 测试验证)=
+##### 使用 demo 测试验证
+
+测试之前要确认/etc/bluetooth/bt_init.sh脚本，里面使用RTL8723DS的相关指令。  
+
+使用下面的指令进入demo测试。
+
+```
+bt_test -i -p a2dp-sink -p gatt-server
+```
+
+用手机连接蓝牙，播放音乐验证BT是否正常。   
+
+用nRF手机APP连接蓝牙，通过connect、read、write特征值验证BLE是否正常。 
+
+如遇到异常问题，请开发者参考本文档**第7章 常见问题排查指南**。
+
+
+(7 常见问题排查指南)=
+## 7 常见问题排查指南
+
+
+(7.1 排查思路)=
+### 7.1 排查思路
+
+如果hci0无法启动或者异常，可以按照以下顺序依次进行确认排查。
+
+| 序号 | 说明                                | 检查思路                                           |
+| ---- | ----------------------------------- | -------------------------------------------------- |
+| 1    | 检查两路电源供电,VCC/VCCIO          | 万用表测量                                         |
+| 2    | 检查BT-RESETN是否拉高，符合时序要求 | 万用表测量                                         |
+| 3    | 检查BT-WAKE-BT是否拉高              | 万用表测量                                         |
+| 4    | 检查UART功能是否正常                | 单独测试自发自收，保证uart节点通信正常             |
+| 5    | 检查主时钟晶振是否正常              | 示波器测量                                         |
+| 6    | 检查次时钟晶振是否正常（可选）      | 示波器测量                                         |
+| 7    | 检查固件下载是否正常                | 检查文件路径，启动时序，uart配置（波特率，流控等） |
+
+
+(7.2 常见问题示例)=
+### 7.2 常见问题示例
+
+
+(7.2.1 播放音乐失败)=
+#### 7.2.1 播放音乐失败
+
+问题现象：手机可以连接成功设备蓝牙，但是播放音乐失败，出现如下异常log。（出现方案：R328+XR829）
+
+![异常log](figures/7.1-yichanglog.png)
+
+问题原因： 设备端没有设置default声卡，导致PCM打开失败。声卡配置一般由相应的技术负责人配置，配置后设备端有配置文件 /etc/asound.conf。  
+
+解决方案： 可以检查下设备端是否有配置文件 /etc/asound.conf，如果没有则选上下图的配置。
+
+![解决方案](figures/7.2-jiejuefangan.png)
+
+
+(7.2.2 蓝牙初始化超时)=
+#### 7.2.2 蓝牙初始化超时
+
+
+(首次uart通讯失败)=
+##### 首次uart通讯失败
+
+问题现象：该问题最常见，执行hciattach后，主控发送cmd后，没有收到模组的应答。
+
+![UART通讯失败log](figures/7.3-uarttongxunshibailog.png)
+
+排查1：检查RESET引脚，dts配置是否正确。可通过echo 1 > /sys/class/rfkill/rfkill0/state，电压表测量RESET引脚电平变化。
+
+排查2：检查AP_WAKE_BT引脚，dts配置是否正确。可通过echo 1 > /proc/bluetooth/sleep/btwake,电压表测量RESET引脚电平变化。如果没有这个目录，就是内核没有配置上。一般这个引脚的电平是在执行hciattach第一步就拉高了，aw869模组除外。
+
+排查3：检查UART引脚，dts配置是否正确，一般UART本身不会出问题，要检查引脚复用情况，检查dts是否被别的模块占用。如果还不行，回环测试UART。
+
+排查4：firmware的版本，有晶振区别的要注意。
+
+
+(R528+XR819s)=
+##### R528+XR819s
+
+执行hciattach -n ttyS1 xr819s & 失败，显示Initialization timed out. 如图所示。（出现方案：R528+XR819s）
+
+![蓝牙初始化失败log](figures/7.3-lanyachushihuashibailog.png)
+
+问题原因：未添加补丁011-add-xr819s-hciattach-support.patch，导致蓝牙初始化用了XR829的hciattach。
+
+解决方案：打上补丁011-add-xr819s-hciattach-support.patch，重新编译。
+
+
+(D1+AW869B)=
+##### D1+AW869B
+
+执行hciattach -s 1500000 /dev/ttyS1 aic & 失败，显示Initialization timed out. 如图所示。（出现方案：D1+AW869B）：
+
+![AW869蓝牙初始化失败](figures/7.4-AW869lanyachushihuashibai.png)
+
+问题原因: 一种原因可能是初始波特率不是1500000导致通信不上，另一种原因可能是AW869B里面的固件不对或者没有。
+
+解决方案：
+
+第一步：确定初始波特率是不是1500000；  
+
+第二步：打开m menuconfig --> firmware固件是否选对，而且要取消别的方案的固件；  
+
+第三步：看上电启动的log，里面找到加载蓝牙固件的路径是否正确，正常路径是/lib/fireware/xxx，如图所示。
+
+D1+AW869B）：
+
+![AW869B固件下载](figures/7.5-AW869Bgujianxiazai.png)
+
+
+(7.2.3 未发现hci0)=
+#### 7.2.3 未发现hci0
+
+问题现象：执行完初始化后，hciconfig -a没有发现hci0。 （出现方案：D1+AW869B）
+
+![问题现象](figures/7.6-wentixianxiang.png)
+
+问题原因：蓝牙初始化不完整导致，没有使能hci uart proc，前期hciattach.c有一端代码被人屏蔽导致。
+
+![使能hci0](figures/7.7-shinenghci0.png)
+
+解决办法：检查代码是否有Set TTY to N_HCI line discipline这个过程，这个过程就是使能hci uart proc，产生hci0。
+
+如上图所示。用户使用直接更新BlueZ的patch即可。
+
+
+(7.2.4 bluetoothd运行失败)=
+#### 7.2.4 bluetoothd运行失败
+
+问题现象：执行bluetoothd -n &时，提示Unable to get on D-Bus。
+
+![bluetoothd运行失败](figures/7.9-Bluetoothdyunxingshibai.png)
+
+解决办法：没开启dbus守护进程，ps | grep "dbus-daemon --system"，如果没有，需要配置上这个包，并在/etc/init.d/里面添加一个开机自启服务。
+
+
+(7.2.5 hci0 up失败)=
+#### 7.2.5 hci0 up失败
+
+问题现象：使用hciconfig hci0 up，提示Can’t init device hci0:Operation not possible due to RF-kill。（出现方案：a40i+AW869）
+
+![hci0_up失败](figures/7.10-hci0_upshibai.png)
+
+解决办法：需要手动开启hci0设备，echo 1 > /sys/class/bluetooth/hci0/rfkill2/state。

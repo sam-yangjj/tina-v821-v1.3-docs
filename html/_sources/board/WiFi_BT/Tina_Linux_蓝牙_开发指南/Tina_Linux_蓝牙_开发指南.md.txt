@@ -1,0 +1,2801 @@
+---
+title: Tina Linux 蓝牙
+subtitle: 开发指南
+author: AWA1423
+changelog:
+- ver: 1.0
+  date: 2019.03.03
+  author: AWA1423
+  desc: |
+        初始版本。
+
+- ver: 1.1
+  date: 2022.05.12
+  author: AWA1423
+  desc: |
+		完善整个开发文档。
+
+- ver: 1.2
+  date: 2022.03.15
+  author: AWA1427
+  desc: |
+		全文更新API到btmanager4.0版本。
+
+- ver: 2.0
+  date: 2022.06.05
+  author: AWA1887
+  desc: |
+		全文删除API接口具体介绍。
+
+- ver: 2.1
+  date: 2023.04.20
+  author: AWA1887
+  desc: |
+		增加BLE5拓展功能接口。
+
+- ver: 2.2
+  date: 2023.10.25
+  author: AWA1887
+  desc: |
+		修复文档里错误的内容描述与格式。
+
+- ver: 2.3
+  date: 2023.11.27
+  author: AWA1887
+  desc: |
+		增加文档适用buildroot构建方式。
+
+- ver: 2.4
+  date: 2024.08.27
+  author: KPA0568
+  desc: |
+		修复文档里错误的内容描述与格式。
+
+- ver: 2.5
+  date: 2024.10.09
+  author: AWA1887
+  desc: |
+		增加部分功能接口和整理文档目录结构。
+
+---
+
+# Tina_Linux_蓝牙_开发指南
+
+
+(1. 前言)=
+## 1. 前言
+
+
+(1.1 文档简介)=
+### 1.1 文档简介
+
+本文档介绍Tina Linux平台上Bluetooth开发，主要包括蓝牙协议栈介绍、蓝牙API接口介绍以及demo的使用方法。
+
+
+(1.2 目标读者)=
+### 1.2 目标读者
+
+- 技术支持工程师
+- 软件开发工程师
+
+
+(1.3 适用范围)=
+### 1.3 适用范围
+
+Allwinner软件平台Tina v3.5版本及以上，btmanager版本在4.0版本以上。
+Allwinner硬件平台R系列、V系列、T系列、F系列、MR系列等。
+
+
+(1.4 文档约定)=
+### 1.4 文档约定
+
+
+(1.4.1 标志说明)=
+#### 1.4.1 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(1.4.2 地址与数据描述方法约定)=
+#### 1.4.2 地址与数据描述方法约定
+
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+(1.5 相关术语介绍)=
+### 1.5 相关术语介绍
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+BR/EDR                  代表经典蓝牙。
+
+LE                      代表低功耗蓝牙。
+
+Controller              蓝牙协议栈的底层部分，一般运行在无线模组端。
+
+Host                    蓝牙协议栈的底层部分，一般运行在主控端。
+
+Bluez                   Tina平台所使用的一种开源的蓝牙协议栈。
+
+bt_manager              AW开发的蓝牙中间件，向下对接协议栈，向上提供API接口。
+
+bt_test                 AW基于btmanager API接口，编写的实际测试demo。
+
+-------------------------------------------------------------------------------------
+
+
+(2. 模块介绍)=
+## 2. 模块介绍
+
+
+(2.1 Bluetooth简介)=
+### 2.1 Bluetooth简介
+
+蓝牙技术发展至今已经迭代多个版本，截至目前SIG Bluetooth规范已经到V5.2。蓝牙主要分为两种不同的技术:经典蓝牙（Classic Bluetooth，简称BT）和蓝牙低功耗（Bluetooth Low Energy，简称BLE）。
+
+蓝牙的工作频率范围是2400MHz~2483.5MHz，在经典蓝牙中，将其分为79个频道（每个频道1MHz），而在蓝牙低功耗中，分为40个频道（每个频道2MHz）。
+
+蓝牙协议从结构上可以分为控制器(Controller)和主机(Host)两大部分，如下图：
+
+![协议结构图](figures/2.1-xieyijiegoutu.png)
+
+Controller和Host大部分情况下是运行在两个不同的芯片上，比如Controller运行在XR829，而Host运行在R328，两个芯片通过硬件通信接口（如UART、USB、SDIO）进行连接和通信，双方的通信协议称为HCI协议。
+
+
+(2.1.1 Controller介绍)=
+#### 2.1.1 Controller介绍
+
+Controller分为BR/EDR Controller和LE controller，两者的在PHY层的信道划分是不一样的，两部分可以认为是独立的。
+
+
+(2.1.1.1 BR/EDR Controller)=
+##### 2.1.1.1 BR/EDR Controller
+
+BR/EDR采用跳频技术，数据传输时，并不是固定的占用79个信道中的某一个，而是一定规律的跳动，这个跟Wi-Fi的固定信道传输不同。链路层包括下图几个状态：
+
+![BR/EDR链路状态](figures/2.2-BR-EDRlianluzhuangtai.png)
+
+其中synchronization train、synchronization scan基本不用。
+
+- STANDBY：一个设备的默认状态,可以认为是初始的状态。
+
+- CONNECTION：处于连接的状态,可以进行数据的交互。它代表正常工作的状态。
+
+- Page：这个子状态代表主动去连接、激活对应的Slave的状态。
+
+- Page Scan：这个子状态是和Page对应的，它就是Slave等待被Page的状态。
+
+- Inquiry：扫描状态，这个状态的设备就是去扫描周围的设备。
+
+- Inquiry Scan：可被周围设备发现的状态。
+
+
+(2.1.1.2 LE Controller)=
+##### 2.1.1.2 LE Controller
+
+  LE在40个信道中又可以分为两种信道：连接信道和广播信道。
+
+  连接信道用于处于连接状态的蓝牙设备直接通信，与BR/EDR一样，都是采用跳频，只不过是在37个信道上跳频。
+
+  广播信道是用于设备之间进行无连接的广播通信，这些广播通信可以用于蓝牙设备的发现、连接等操作。
+
+  LE状态可以分为五种，如下图。
+
+![LE链路状态](figures/2.3-LElianluzhuangtai.png)
+
+- Standby：链路层不收发报文。
+
+- Advertising：链路层发送广播信道报文，并可能监听以及响应有这些广播信道报文触发的回应报文。
+
+- Scanning：链路层监听广播者发送的广播信道报文。
+
+- Initiating：链路层监听并响应从特定设备发起的广播信道报文。
+
+- Connection：分为主从设备，有发起态进入连接态的设备为主设备，由广播态进入连接态的为从设备。
+
+###### LE Device address
+
+LE Device address可以分为两种类型：Public device address 和 Random device address。
+
+（1） Public device address
+
+在通信系统中，设备地址是用来唯一识别一个物理设备的，如TCP/IP网络中的MAC地址、传统蓝牙中的蓝牙地址等。对设备地址而言，一个重要的特性，就是唯一性（或者说一定范围内的唯一），否则很有可能造成很多问题。蓝牙通信系统也不例外。对经典蓝牙（BR/EDR）来说，其设备地址是一个48bits的数字，称作"48-bit universal LAN MAC addresses(和电脑的MAC地址一样)“。正常情况下，该地址需要向IEEE申请（其实是购买）。当然，这种地址分配方式，在BLE中也保留下来了，就是Public Device Address。Public Device Address由24-bit的company_id和24-bit的company_assigned组成，具体可参考蓝牙Spec中相关的说明（Core_v5.2.pdf：[Vol 2] Part B,Section 1.2）。
+
+（2） Random device address
+
+Random device address又分为Static Device Address和Private Device Address两类。在BLE时代，只有Public Device Address还不够，主要3个原因：首先Public Device Address需要向IEEE购买。虽然不贵，但在BLE时代，相比BLE IC的成本，还是不小的一笔开销；其次：Public Device Address的申请与管理是相当繁琐、复杂的一件事情，再加上BLE设备的数量众多（和传统蓝牙设备不是一个数量级的），导致维护成本增大；最后，安全因素。BLE很大一部分的应用场景是广播通信，这意味着只要知道设备的地址，就可以获取所有的信息，这是不安全的。因此固定的设备地址，加大了信息泄漏的风险。为了解决上述问题，BLE协议新增了一种地址：Random Device Address，即设备地址不是固定分配的，而是在设备设备启动后随机生成的。根据不同的目的，Random Device Address分为Static Device Address和Private Device Address两类。
+
+（2-1） Static Device Address
+
+![Format of static address](figures/2.4-Format-of-static-address.png)
+
+Static Device Address是设备在上电时随机生成的地址，格式如上。46bits的随机数，可以很好地解决“设备地址唯一性”的问题，因为两个地址相同的概率很小。地址随机生成，可以解决Public Device Address申请所带来的费用和维护问题。
+
+特征可以总结为：
+
+- 最高两个bit为“11”。
+
+- 剩余的46bits是一个随机数，不能全部为0，也不能全部为1。
+
+- 在一个上电周期内保持不变。
+
+- 下一次上电的时候可以改变，但不是强制的，因此也可以保持不变。如果改变，上次保存的连接等信息，将不再有效。
+
+（2-2） Private Device Address
+
+Static Device Address通过地址随机生成的方式，解决了部分问题，Private Device Address则更进一步，通过定时更新和地址加密两种方法，提高蓝牙地址的可靠性和安全性。根据地址是否加密，Private Device Address又分为两类，Non-resolvable private address和Resolvable private address。下面我们分别描述：
+
+（2-2-1）Non-resolvable private address
+
+![Format of non-resolvable private address](figures/2.5-Format-of-non-resolvable-privite-address.png)
+
+Non-resolvable private address和Static Device Address类似。其格式如上，不同之处在于，Non-resolvable private address会定时更新。更新的周期称是由GAP规定的，称作T_GAP(private_addr_int) ，建议值是15分钟。特征可以总结为：
+
+- 最高两个bit为“00”。
+
+- 剩余的46bits是一个随机数，不能全部为0，也不能全部为1。
+
+- 以T_GAP(private_addr_int)为周期，定时更新。
+
+（2-2-2）Resolvable private address
+
+![Format of resolvable private address](figures/2.6-Format-of-resolvable-private-address.png)
+
+Resolvable private address比较有用，格式如上，它通过一个随机数和一个称作identity resolving key (IRK) 的密码生成，因此只能被拥有相同IRK的设备扫描到，可以防止被未知设备扫描和追踪。
+
+- 由两部分组成： 高位24bits是随机数部分，其中最高两个bit为“10”，用于标识地址类型； 低位24bits是随机数和IRK经过hash运算得到的hash值，运算的公式为hash = ah(IRK, prand)。
+
+- 当对端BLE设备扫描到该类型的蓝牙地址后，会使用保存在本机的IRK，和该地址中的prand，进行同样的hash运算，并将运算结果和地址中的hash字段比较，相同的时候，才进行后续的操作。这个过程称作resolve（解析），这也是Non-resolvable private address/Resolvable private address命名的由来。
+
+- 以T_GAP(private_addr_int)为周期，定时更新。哪怕在广播、扫描、已连接等过程中，也可能改变。
+
+- Resolvable private address不能单独使用，因此需要使用该类型的地址的话，设备要同时具备Public Device Address或者Static Device Address中的一种。
+
+###### Physical channel
+
+BLE 的信道划分为 0~39，其中 channel 37、38、39 为广播信道，其它为数据信道。
+
+![Mapping of PHY channel to physical channel index and channel type](figures/2.7-Mapping-of-PHY-channel.png)
+
+###### LE广播通信
+
+LE链路有5个状态，其中Advertising和Scanning是LE非常重要的两个状态，它对蓝牙在未建立连接之前至关重要。(下面描述针对BLE4传统广播，BLE5拓展广播不作描述。)
+
+广播通信的数据格式如下：
+
+![Advertising physical channel PDU](figures/2.8-Advertising-physical-channel-PDU.png)
+
+根据PDU中的Type字段，分为以下几个类型：
+
+-------------------------------------------------------------------------------------
+**PDU类型**         **PDU格式**              **说明**
+------------------- ------------------------ ----------------------------------------
+ADV_IND             Adva(6 octets)\newline
+                    AdvData(0~31 octets)     可被连接，可被扫描。
+
+ADV_DRECT_IND       Adva(6 octets)\newline
+                    ArgetA(6 octets)         可被指定的设备连接，不可被扫描。
+
+ADV_NONCONN_IND     Adva(6 octets)\newline
+                    AdvData(0~31 octets)     不可被连接，不可被扫描。
+
+ADV_SCAN_IND        Adva(6 octets)\newline
+                    AdvData(0~31 octets)     不可被连接，可被扫描。
+
+SCAN_REQ            ScanA(6 octets)\newline
+                    Adva(6 octets)           当接收到ADV_IND或ADV_SCAN_IND类型的广播包时，可以通过该PDU，请求广播者广播更多的信息。
+
+SCAN_RSP            Adva(6 octets)\newline
+                    ScanData(0~31 octets)    广播者收到SCAN_REQ请求后，通过该PDU响应，把更多的数据传送给接收者。
+
+-------------------------------------------------------------------------------------
+
+上表中，重点关注AdvA、AdvData、ScanRspData。
+
+- AdvA字段是广播者的地址，可以是public address也可以是random address。
+- AdvData字段是广播者广播的数据内容，长度为31字节。
+- ScanRspData字段是广播者收到SCAN_REQ之后回复的广播数据内容。
+
+###### AdvData和ScanRspData格式
+
+![Advertising and Scan Response data format](figures/2.9-Advertising-and-Scan-Response-data-format.png)
+
+如上图所示，AdvData和ScanRspData格式内容由多个AD Structure组成，每个AD structure又细分为length、 AD Type 和 AD data。AD Type和 AD data有详细内容请参见https://www.Bluetooth.com/specifications/assigned-numbers/generic-access-profile/ 或《蓝牙核心规范》。
+
+![Permitted usages for data types](figures/2.10-Permitted-usages-for-data-types.png)
+
+
+(2.1.2 HOST介绍)=
+#### 2.1.2 HOST介绍
+
+一般情况下蓝牙协议栈的controller运行在无线模组上，而HOST运行在主控芯片上，所以从用户的角度我们着重关注HOST端。在我们日常生活中，会碰到非常多的使用场景，比如蓝牙播放音乐，蓝牙鼠标，蓝牙传输文件，蓝牙语音通话，蓝牙mesh灯，通过蓝牙定位等等。根据这些不同的场景需求，SIG定义了不同的规范（Profile）来支持这些场景下的需求。
+
+根据不同的场景需求定义了不同用户规范（Profile），而HOST与Controller直接的传输是只有一个接口线，同时对于controller只需要关心数据的收发，不需要关心用户的实际场景，所以在HOST端有了L2CAP规范，这样就能屏蔽上层不同用户的协议，达到协议复用的功能，类似TCP/IP协议中的传输层。
+
+L2CAP之上有很多profile，profile之间有些是相辅相成的，有些则是完全独立的。根据这些profile，我们将其分为3大类（参考图2-1 协议结构图）。
+
+- 经典蓝牙部分（黄色部分）
+
+- 蓝牙低功耗部分（紫色部分）
+
+- mesh部分（绿色部分）
+
+下面我们对常用的profile进行简单的介绍，分为经典蓝牙和低功耗蓝牙两部分。
+
+
+(2.1.2.1 经典蓝牙Profile介绍)=
+##### 2.1.2.1 经典蓝牙Profile介绍
+
+###### GAP
+
+通用访问规范（Generic Access Profile, GAP） 是一个基础的蓝牙profile，用于提供蓝牙设备的通用访问功能，包括设备的发现、连接、鉴权、服务发现等等。
+
+GAP是所有其它应用模型的基础，它定义了在 Bluetooth设备间建立基带链路的通用方法。还定义了一些通用的操作，这些操作可供引用GAP的应用模型以及实施多个应用模型的设备使用。GAP确保了两个蓝牙设备（不管制造商和应用程序）可以通过Bluetooth技术交换信息，以发现彼此支持的应用程序。
+
+###### A2DP
+
+为了利用蓝牙异步无连接链路传输高质量的音频数据，蓝牙SIG发布了高级音频分发规范（Advanced Audio Distribution Profile, A2DP）。A2DP典型的应用是音乐播放器将音频数据发送耳机或者音箱。当前A2DP仅仅定义了点对点的音频分发，没有定义广播式的音频分发。
+
+![A2DP传输结构](figures/2.11-A2DPchuanshujiegou.png)
+
+A2DP可以分为A2DP Source和A2DP Sink，发送音频数据那一端我们称为Source端（比如手机），接收音频的那一端我们称为Sink端（比如蓝牙音箱）。A2DP是建立在AVDTP之上的，AVDTP实现实体通过L2CAP分组进行audio数据流的传输和audio信令的交换，信令提供数据刘的发现、配置、建立和传输控制等功能，可以理解为AVDTP是A2DP更基础的协议。
+
+![A2DP传输例子](figures/2.12-A2DPchuanshulizi.png)
+
+###### AVRCP
+
+音视频远端控制协议（Audio/Video Remote Control Profile, AVRCP）是蓝牙音频实现蓝牙无线遥控功能的规范。
+
+![AVRCP框架](figures/2.13-AVRCPkuangjia.png)
+
+AVRCP中定义了两种设备角色：Controller（控制器，CT）、Target（目标机，TG）。CT是发起命令传输给到TG的宿主，比如个人电脑、PDA、手机等。TG是接收命令的宿主，比如蓝牙耳机、TV等。
+
+![AVRCP示例](figures/2.14-AVRCPshili.png)
+
+AVRCP中分为四种指令：	
+
+- Unit info：用来获取AV/C设备的整体信息。
+
+- Subunit info：用来获取AV/C设备的子设备信息。
+
+- Vendor Dependent：厂商自定义的AV/C指令。
+
+- Pass Through：音频设备使用最多的命令，如播放、暂停、快进、快退、下一曲、上一曲。
+
+###### HFP
+
+HFP全称Hands-free Profile，可以用做蓝牙语音通话。蓝牙语音通话实际上我们只需要重点关注两个方面：一个是语音通话的音频数据通路（over pcm、over sco）；另一个是语音通话的指令，称其为AT指令（比如电话的接听、挂断、拨号、获取手机信息等等）。
+
+![HFP框架](figures/2.15-HFPkuangjia.png)
+
+（1）蓝牙语音通话音频数据
+
+如上图所示，蓝牙语音通话的音频可以通过HCI（UART），也可以直接通过PCM（I2S）。
+
+蓝牙语音通话数据走HCI，数据流从模组端通过UART传输给主控，到Host端后通过蓝牙协议栈送到bluealsa，再对接到btmanager，类似a2dp sink通路。这样蓝牙语音通话将与其他profile同时占用HCI，这样对多个profile同时存在时对HCI带宽有较高要求。
+
+蓝牙语音通话走PCM，在模组端有单独的PCM接口，可以通过I2S与主控直接进行连接，蓝牙语音通话数据就不需要再通过HCI占用带宽。当前大多数厂商此种方式。
+
+###### SPP
+
+蓝牙串口协议（Serial Port Profile, SPP）定义了使用蓝牙进行 RS232 （或类似）串行电缆仿真的设备应使用的协议和过程。简单来说就是在蓝牙设备之间建立虚拟的串口进行数据通信。SPP底层基于RFCOMM协议，搭配SDP服务实现。
+
+![SPP示例](figures/2.16-SPPshili.png)
+
+
+(2.1.2.2 低功耗蓝牙Profile介绍)=
+##### 2.1.2.2 低功耗蓝牙Profile介绍
+
+蓝牙低功耗对应的profile是GATT（Generic Attribute profile），从第2章节图1中我们知道GATT规范是基于ATT协议（Attribute Protocol）实现的。ATT的通信模型遵循C/S模型，包括Server与Client。
+
+###### Attribute
+
+一台设备如果作为gatt server端，在server端可以有很多服务，比如心率服务、血压服务、电量服务等等，而服务的基本组成单元是Attribute（属性）。
+
+![Attribute](figures/2.17-Attribute.png)
+
+属性（Attribute）是服务的基石，Attribute的数据包类型如上图，包含了四种元素：
+
+- Attribute Handle
+- Attribute Type
+- Attribute Value
+- Attribute Permissions
+
+**（1）Attribute Type**
+
+Attribute Type 由UUID唯一标识，SIG蓝牙联盟规定一些UUID代表特定的类型，比如0x180D代表Heart Rate、0x1810代表Blood Pressure等等（可参考：https://www.Bluetooth.com/specifications/gatt/services/）。
+
+128位的UUID相当长，设备间为了识别数据类型需要发送长达16字节的数据，为了提高效率，SIG定义了“蓝牙UUID基数”的128位通用唯一标示码，结合一个较短的16位数使用，因此在实际传输的时候是16位的uuid，在收发后补上蓝牙UUID基数即可。
+
+蓝牙UUID基数如下：
+
+```
+00000000-0000-1000-8000-00805F9B34FB
+```
+
+需要发送的16位识别码为0x2A01，完整的128位UUID便是：
+
+```
+00002A01-0000-1000-8000-00805F9B34FB
+```
+
+UUID可以分为以下几组：
+
+- 0x1800 ~ 0x26FF 用作服务类型通用唯一识别码
+- 0x2700～0x27FF 用作标示计量单位
+- 0x2800 ~ 0x28FF 用于区分属性类型
+- 0x2900～0x29FF 用作特性描述
+- 0x2A00～0X7FFF 用于区分特性类型
+
+**（2）Attribute Handle**
+
+设备中有许多服务，而服务有许多属性组成，比如温度传感器服务包含温度属性、设备名称属性、电池电量属性等等，这些属性似乎可以通过Attribute Type来作于区分，但是如果温度属性有分为室内温度属性和室外温度属性，这样就没法通过Attribute Type来进行区分了，为了解决这个问题引入了Attribute Handle，属性句柄。有效的属性句柄取值范围0x0001~0xFFFF。
+
+**（3）Attribute Value**
+
+Attribute Value是实际属性的值，比如温度传感器服务中温度属性温度是多少度。
+
+**（4）Attribute Permissions**
+
+Attribute具有一组与之关联的权限值。权限值指定了关联属性是否具备读写、安全权限。一般有以下几种类型：
+
+- Readable
+- Writeable
+- Readable and writable
+- Encryption required
+- No encryption required
+- Authentication Required
+- No Authentication Required
+
+以上主要是关于属性四种元素的介绍，总结下GATT profile常见的属性定义，如下：
+
+![GATT Profile attribute types](figures/2-18-GATT-Profile-attribute-types.png)
+
+###### GATT
+
+GATT是基于ATT协议规范，所以GATT遵循C/S通信模型，包括GATT server和GATT client。双方数据的传输方式分为以下4类：
+
+- Client Request read
+- Client Request write
+- Server Notify
+- Server Indication
+
+![GATT通信模型](figures/2-19-gatttongxinmoxing.png)
+
+其中Server Notify和Server Indication的区别：
+
+- Notify：server发送数据给client端不需要client回复；
+
+- Indication ：server发送数据给client端需要client回复。
+
+###### GATT Server
+
+前面说了，一个设备中可能有很多个服务，而服务一般具备一定的格式，服务的内容由属性（Attribute）构成。
+
+一个设备的服务结构组成如下图：
+
+![GATT Server模型](figures/2-20-gatt-servermoxing.png)
+
+GATT profile的层次结构依次为 Profile->Service->Characteristic，"profile"是基于GATT所派生的真正profile,位于GATT profile hierarchy最顶层,有一个或者多个和某一应用的场景有关的service组成。
+
+GATT server是一系列数据和相关行为组成的集合，为了完成某个功能或特性。一个service包含一个或者多个Characteristic,也可以通过include的方式,包含其他service.所有一个server的属性类型可以分为以下几类：
+
+- Primary Service
+- Secondary Service
+- Include
+- Characteristic
+
+大部分情况下，我们只会用到Primary Service和Characteristic。Primary service是用于区分不同的service，比如上图中有两个service。一个service开头的uuid一般固定为0x2800，其value值将用于表征这是那一类service，同时将结束于下一个0x2800。
+
+Characteristic则是GATT profile最基本的数据单位,由一个properties、一个value、一个Description组成。
+
+- Characteristic Properties 定义了Characteristic的value如何被使用,以及Characteristic的descriptor如何被访问。
+- Characteristic value 是特征的实际值,例如一个温度特征,就是温度值。
+- Characteristic descriptor则保存了一些和Characteristic value相关的信息。比如温度的单位是什么表征的。
+
+注意：server中的每一个定义，service、Characteristic、Characteristic Properties、Characteristic value、Characteristic descriptor等等，都是通过Attribute来进行表征的。
+
+下图是实际一个service的例子：
+
+![weight service](figures/2-21-weight-service.png)
+
+
+(2.2 软件框架)=
+### 2.2 软件框架
+
+Tina系统当前使用的是开源的BlueZ协议栈，整个蓝牙协议栈的软件框架图如下：
+
+![Tina蓝牙协议栈结构图](figures/3-1-Tinalanyaxieyizhanjiegoutu.png)
+
+如上图所示，蓝牙规范的controller部分是在模组端实现，host部分是在主控端实现，模组与主控通过UART进行连接通信。主控芯片（如R328）主要实现包括hci uart驱动、L2CAP，以及L2CAP之上的各种profile，其中hci uart驱动、L2CAP、rfcomm等基本核心协议是在内核空间实现，其他基本的profile是在用户空间bluez里实现。开源的BlueZ协议栈主要是实现了基本的profile，提供了一些基于dbus通信的接口，但是让客户二次开发，有一定难度。如开发蓝牙音乐，BlueZ仅仅实现了profile部分，没有实现音频播放部分。由此Allwinner为了客户方便，开发了btmanager中间件，集成蓝牙绝大多数功能，向下对接bluez，向上提供客户API。
+
+目前SDK已经完全适配RTL系列、XR系列、AIC系列的模组，如用户需要再使用其他模组，可以重新适配模组相关的硬件驱动即可，如hci uart驱动。部分模组厂商提供有自己私有协议栈的另说。
+
+
+(2.3 源码结构)=
+### 2.3 源码结构
+
+蓝牙代码主要分为以下几个部分，从底层到上层依次展开介绍：
+
+
+(2.3.1 HCI驱动)=
+#### 2.3.1 HCI驱动
+
+```
+路径：linux-xxx/drivers/
+├── bluetooth
+    ├── btsdio.c
+    ├── btusb.c  //基于usb接口的hci驱动
+    ├── h4_recv.h
+    ├── hci_h4.c //基于uart接口的hci驱动，最常用
+    ├── hci_h5.c //基于uart接口的hci驱动
+    ├── hci_intel.c
+    ├── hci_ldisc.c //基于uart接口的hci驱动，配合hci_h4 hci_h5使用
+    ├── hci_ll.c
+    ├── hci_serdev.c
+    ├── hci_uart.h
+    ├── hci_vhci.c
+    ├── Kconfig
+    └── Makefile
+```
+
+
+(2.3.2 内核蓝牙协议栈)=
+#### 2.3.2 内核蓝牙协议栈
+
+```
+路径：linux-xxx/net/
+├── bluetooth
+    ├── 6lowpan.c
+    ├── a2mp.c
+    ├── a2mp.h
+    ├── af_bluetooth.c
+    ├── amp.c
+    ├── amp.h
+    ├── bnep
+    ├── cmtp
+    ├── ecdh_helper.c
+    ├── ecdh_helper.h
+    ├── hci_conn.c     //控制连接相关
+    ├── hci_core.c     //hci core文件，初始化和对接hci driver
+    ├── hci_debugfs.c  //调试节点
+    ├── hci_debugfs.h
+    ├── hci_event.c    //解析hci event
+    ├── hci_request.c  //发送hci cmd相关
+    ├── hci_request.h
+    ├── hci_sock.c     //hci socket服务端
+    ├── hci_sysfs.c
+    ├── hidp
+    ├── Kconfig
+    ├── l2cap_core.c   //l2cap协议核心
+    ├── l2cap_sock.c   //l2cap socket服务端
+    ├── leds.c
+    ├── leds.h
+    ├── lib.c
+    ├── Makefile
+    ├── mgmt.c         //mgmt组件，可与bluez通信
+    ├── mgmt_util.c
+    ├── mgmt_util.h
+    ├── rfcomm         //rfcomm协议核心
+    ├── sco.c
+    ├── selftest.c
+    ├── selftest.h
+    ├── smp.c
+    └── smp.h          //smp协议核心
+```
+
+
+
+
+(2.3.3 BlueZ协议栈)=
+#### 2.3.3 BlueZ协议栈
+
+```
+编译解压后路径：out/平台/板级/openwrt/build_dir/target/bluez-5.54/
+├── acinclude.m4
+├── aclocal.m4
+├── android   //旧版用于安卓平台的代码，已弃用
+├── attrib
+├── AUTHORS
+├── btio
+├── ChangeLog
+├── client    //bluetoothctl工具的源码
+├── doc
+├── ell
+├── emulator
+├── gdbus
+├── gobex
+├── lib       //编译生成libbluetooth.so库
+├── libtool
+├── ltmain.sh
+├── mesh
+├── missing
+├── monitor   //hcidump、btmon工具的源码
+├── NEWS
+├── obexd
+├── peripheral
+├── plugins
+├── profiles  //里面处理蓝牙具体的profiles
+	├── audio  //里面处理a2dp avrcp等协议，最常用
+    ├── battery
+    ├── cups
+    ├── deviceinfo
+    ├── gap
+    ├── health
+    ├── iap
+    ├── input  //hid hog协议
+    ├── midi
+├── README
+├── src
+    ├── adapter.c   //控制着本地蓝牙的状态
+    ├── adapter.h
+    ├── advertising.c
+    ├── advertising.h
+    ├── agent.c     //处理配对时的认证
+    ├── agent.h
+    ├── dbus-common.c
+    ├── dbus-common.h
+    ├── device.c    //维护已扫描、已连接的对端设备状态
+    ├── device.h
+    ├── gatt-client.c
+    ├── gatt-client.h
+    ├── gatt-database.c  //gatt database服务器的实现
+    ├── gatt-database.h
+    ├── log.c
+    ├── log.h
+    ├── main.c       //bluetoothd的主函数，协议栈的初始化和协议注册
+    ├── main.conf
+    ├── plugin.c
+    ├── plugin.h
+    ├── profile.c
+    ├── profile.h
+    ├── rfkill.c
+    ├── sdp-client.c     //作为sdp客户端用到的接口
+    ├── sdp-client.h
+    ├── sdpd-database.c
+    ├── sdpd.h
+    ├── sdpd-request.c
+    ├── sdpd-server.c
+    ├── sdpd-service.c     //维护着本地sdp服务端
+    ├── sdp-xml.c
+    ├── sdp-xml.h
+    ├── service.c
+    ├── service.h
+    ├── shared
+├── tools
+    ├── btmgmt.c
+    ├── hciattach_aic.c   //aic模组的启动逻辑
+    ├── hciattach.c       //hciattach工具的主函数，提供接口给第三方模组注册
+    ├── hciattach.h
+    ├── hciattach_intel.c
+    ├── hciattach_qualcomm.c
+    ├── hciattach_xradio.c   //XR模组的启动逻辑，涉及下载fimrware等
+    ├── hciconfig.c          //hciconfig工具的源码
+    ├── hcidump.c            //hcidump工具的源码
+    ├── hcitool.c            //hcitool工具的源码
+```
+
+
+
+
+(2.3.4 Btmanager中间件)=
+#### 2.3.4 Btmanager中间件
+
+Tina4.0的SDK，代码路径：
+
+```
+btmanager3.0：
+package/allwinner/btmanager
+```
+
+```
+btmanager4.0：
+package/allwinner/wireless/btmanager4.0
+```
+
+Tina5.0的SDK，代码路径：
+
+```
+btmanager4.0：
+openwrt/package/allwinner/wireless/btmanager
+platform/allwinner/wireless/btmanager
+```
+
+源码结构：
+
+```
+├── config
+│   ├── bluetooth.json          //配置不指定协议时，默认打开蓝牙使用的协议和其他协议的参数。
+│   └── bt_init.sh              //蓝牙的启动脚本，无需客户调用，btmanager里会调用。
+├── demo                        //bt_test工具，基于btmanger API接口实现的测试demo，供客户参考。 
+│   ├── bt_classic_demo.c       //经典蓝牙部分的源码
+│   ├── bt_gatt_client_demo.c   //做ble client 的源码
+│   ├── bt_gatt_server_demo.c   //做ble server 的源码
+│   ├── bt_test.c               //入口main函数，回调注册。
+│   ├── bt_test.h
+│   ├── Makefile
+│   └── mesh
+└── src                         //btmanager各个协议的源码
+    ├── a2dp
+    ├── avrcp
+    ├── bt_manager.c            //将各个协议的接口统一封装成API接口
+    ├── common
+    ├── device
+    ├── gatt
+    ├── hfp
+    ├── include                 //头文件汇总
+    ├── log
+    ├── Makefile
+    ├── platform
+    ├── shared
+    └── spp
+```
+
+
+
+
+(3. 模块配置)=
+## 3. 模块配置
+
+
+(3.1 配置说明)=
+### 3.1 配置说明
+
+蓝牙运行需要有以下几个工作条件：
+
+![主控与BT硬件连接简图](figures/3-2-zhukongyuBTyingjianlianjiejiantu.png)
+
+
+
+- 供电：蓝牙供电一般需要两路电源，一路为主电源，另一路用于IO上拉电源。
+
+- 复位：需要对BT-RESETN进行复位操作。aic芯片系列不需要。
+
+- AP-WAKE-BT：主要用于使BT进行休眠，当BT正常工作时，需要输出高电平。
+
+- 接口：主控与BT大部分数据通信都是通过UART接口，而部分模组蓝牙语音通话走PCM接口。
+
+- 24/40MHz时钟信号。
+
+- 32.768KHz信号：根据模组而定，有些模组内部通过输入的CLK进行分频得到，有些需要外部单独输入该信号。
+
+软件上，Bluetooth需要配置的是供电，AP-WAKE-BT拉高，BT-RESETN可进行复位，输出32khz信号。关于
+
+供电部分，大部分的模组都是Wi-Fi，BT一体，所以大部分操作同Wi-Fi一致。
+
+
+(3.2 Device Tree配置)=
+### 3.2 Device Tree配置
+
+以下是board.dts Bluetooth相关的配置：
+
+```
+uart1_pins_default: uart1_pins@0 {
+		pins = "PD7", "PD8", "PD9", "PD10";
+		function = "uart1";
+};
+
+uart1_pins_sleep: uart1_pins@1 {
+		pins = "PD7", "PD8", "PD9", "PD10";
+		function = "io_disabled";
+};
+
+&uart1 {
+        pinctrl-names = "default", "sleep";
+        pinctrl-0 = <&uart1_pins_default>;
+        pinctrl-1 = <&uart1_pins_sleep>;
+        status = "okay";
+};
+
+&uart1 {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&uart1_pins_active>;
+	pinctrl-1 = <&uart2_pins_sleep>;
+	uart-supply = <&reg_dcdc1>;
+	status = "okay";
+};
+
+bt: bt@0 {
+		compatible    = "allwinner,sunxi-bt";
+		/*clock-names = "32k-fanout1";*/
+		/*clocks = <&ccu CLK_FANOUT1_OUT>;*/
+		/*bt_power_num = <0x01>;*/
+		/*bt_power      = "axp803-dldo1";*/
+		/*bt_io_regulator = "axp803-dldo1";*/
+		/*bt_io_vol = <3300000>;*/
+		/*bt_power_vol = <330000>;*/
+		bt_rst_n      = <&pio PD 23 GPIO_ACTIVE_LOW>;
+		status        = "okay";
+};
+
+btlpm: btlpm@0 {
+		compatible  = "allwinner,sunxi-btlpm";
+		uart_index  = <0x1>;
+		bt_wake     = <&pio PD 22 GPIO_ACTIVE_HIGH>;
+		bt_hostwake = <&pio PD 16 GPIO_ACTIVE_HIGH>;
+		status      = "okay";
+};
+
+```
+
+```
+uart字段：主要配置UART的TX、RX、CTS、RTS所使用的GPIO PIN，必须四线。
+bt字段：主要是配置时钟、电源域、电压值、复位所使用的GPIO PIN。
+btlpm字段：主要是配置休眠唤醒用的PIN脚，bt_wake是AP_WAKE_BT,bt_hostwake是BT_WAKE_AP。
+```
+
+
+
+
+(3.3 menuconfig配置)=
+### 3.3 menuconfig配置
+
+下面将openwrt构建和buildroot构建分开，展示三款常用的模组配置，XR系列，RTL系列、AIC系列。
+
+
+(3.3.1 openwrt构建方式)=
+#### 3.3.1 openwrt构建方式
+
+以下列出各个模组kernel_menuconfig以及menuconfig的选项。
+
+
+(XR系列配置)=
+##### XR系列配置
+
+内核部分：make kernel_menuconfig
+
+```
+Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [*]   Bluetooth Classic (BR/EDR) features
+    <*>     RFCOMM protocol support      //如果需要支持hfp，需要选上RFCOMM两个选项
+    [*]       RFCOMM TTY support
+	[*]   Bluetooth Low Energy (LE) features
+    [ ]   Bluetooth self testing support
+	[*]   Export Bluetooth internals in debugfs
+	      Bluetooth device drivers  --->
+	      
+> Networking support > Bluetooth subsystem support > Bluetooth device drivers 
+	< > HCI USB driver
+	< > HCI SDIO driver
+	<*> HCI UART driver
+	[*]   UART (H4) protocol support
+	[ ]   BCSP protocol support
+	[ ]   Atheros AR300x serial support
+	
+> Networking support
+	 <*>   RF switch subsystem support  ---> 
+	 	--- RF switch subsystem support
+	 	[ ]   RF switch input support 
+	 	<*>   GPIO RFKILL driver
+	 	
+> Allwinner BSP > Device Drivers > Network Device Drivers > Wireless LAN
+	<M> XR819S WLAN support //根据实际模组修改
+	
+> Allwinner BSP > Device Drivers > Misc Devices Drivers 
+	<*> Allwinner rfkill driver
+	<*> Allwinner Network MAC Addess Manager
+	< > Enable aw bootevent debugger tool
+	
+ > Allwinner BSP > Device Drivers > Networking Drivers > Bluetooth Subsystem Support > Bluetooth Device Drivers
+	< > Realtek Bluesleep driver support
+	<*> Xradio Bluetooth sleep driver support //如果使用的tina4.0，这个选项位置在hci-h4驱动那栏
+```
+
+用户空间部分：make menuconfig 配置
+
+```
+> Allwinner > Wireless >
+	<*> btmanager-v4.0.................................... bluetooth manager core
+	[*]   Enable btmanager demo support 
+	[ ]   Enable xradio mesh support
+		select serial for Bluetooth (ttyS1)  ---> 
+	-*- wirelesscommon............................. Allwinner Wi-Fi/BT Public lib 
+	
+> Utilities 
+	-*- bluez-daemon............................................ Bluetooth daemon
+	[ ] Enable xr829 extra config
+	-*- bluez-utils.......................................... Bluetooth utilities
+	-*- bluez-utils-extra......................... Bluetooth additional utilities
+	
+> Multimedia 
+	-*- bluez-alsa.................................. Bluetooth Audio ALSA backend
+	
+> Kernel modules > Wireless Drivers
+	<*> kmod-net-xr819s................................. xr819s support (staging)
+	//如果原配置是其他模组，请先取消勾选
+	
+> Firmware 
+    (/lib/firmware/) Firmware's directory
+    [ ] xr829 with 40M sdd 
+    [*] xr819s with 40M sdd
+	-*- xr819s-firmware................................... Xradio xr819s firmware 
+	//如果原配置是其他模组，请先取消勾选
+	
+> Utilities
+	rf test tool  --->
+		-*- xr819s-rftest....................................... xr819s rf test tools 
+```
+
+
+(RTL87xx系列配置)=
+##### RTL87xx系列配置
+
+内核部分配置：make kernel_menuconfig
+
+```
+Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    [*]   Bluetooth Classic (BR/EDR) features
+    <*>     RFCOMM protocol support      //如果需要支持hfp，需要选上RFCOMM两个选项
+    [*]       RFCOMM TTY support
+	[*]   Bluetooth Low Energy (LE) features
+    [ ]   Bluetooth self testing support
+	[*]   Export Bluetooth internals in debugfs
+	      Bluetooth device drivers  --->
+
+Networking support  --->
+  <*>   Bluetooth subsystem support  --->
+    Bluetooth device drivers  --->
+      [*] Realtek Three-wire UART (H5) protocol support  //rtl不是用h4驱动，用自己的h5驱动
+```
+
+用户空间配置：make menuconfig
+
+```
+> Allwinner > Wireless >
+	<*> btmanager-v4.0.................................... bluetooth manager core
+	[*]   Enable btmanager demo support 
+	[ ]   Enable xradio mesh support
+		select serial for Bluetooth (ttyS1)  ---> 
+	-*- wirelesscommon............................. Allwinner Wi-Fi/BT Public lib 
+	
+> Utilities 
+	-*- bluez-daemon............................................ Bluetooth daemon
+	-*- bluez-utils.......................................... Bluetooth utilities
+	-*- bluez-utils-extra......................... Bluetooth additional utilities
+
+Kernel modules--->
+  Wireless Drivers--->
+    <*> kmod-net-rtl8723ds........................... RTL8723DS support (staging)
+
+Firmware--->
+  <*> r8723ds-firmware.............................. RealTek RTL8723DS firmware
+
+Utilities  --->
+  rtk_hciattach  --->
+    <*> rtk_hciattach................... Realtek BT HCI UART initialization tools
+```
+
+
+(AIC系列配置)=
+##### AIC系列配置
+
+内核部分配置：make kernel_menuconfig
+
+```
+> Networking support > Bluetooth subsystem support
+    --- Bluetooth subsystem support
+	[*]   Bluetooth Classic (BR/EDR) features
+	<*>     RFCOMM protocol support
+	[*]       RFCOMM TTY support
+	< >     BNEP protocol support
+	< >     HIDP protocol support
+	[*]     Bluetooth High Speed (HS) features
+	[*]   Bluetooth Low Energy (LE) features
+    [ ]   Bluetooth self testing support
+	[*]   Export Bluetooth internals in debugfs
+	      Bluetooth device drivers  --->
+	      
+> Networking support > Bluetooth subsystem support > Bluetooth device drivers 
+	< > HCI USB driver
+	< > HCI SDIO driver
+	<*> HCI UART driver
+	[*]   UART (H4) protocol support
+	[ ]   BCSP protocol support
+	[ ]   Atheros AR300x serial support
+
+> Networking support
+	 <*>   RF switch subsystem support  ---> 
+	 	--- RF switch subsystem support
+	 	[ ]   RF switch input support 
+	 	<*>   GPIO RFKILL driver
+
+> Allwinner BSP > Device Drivers > Network Device Drivers > Wireless LAN
+	[*] AIC wireless Support
+	      Enable Chip Interface (SDIO interface support)  --->
+	    Choice host wake IRQ type (UNSET IRQ type use default config)  ---> 
+	<M> AIC8800 wlan Support
+	<M> AIC8800 bluetooth Support (UART) 
+
+> Allwinner BSP > Device Drivers > Misc Devices Drivers 
+	<*> Allwinner rfkill driver
+	<*> Allwinner Network MAC Addess Manager
+	< > Enable aw bootevent debugger tool
+```
+
+用户空间配置：make menuconfig 
+
+```
+> Allwinner > Wireless >
+	<*> btmanager-v4.0.................................... bluetooth manager core
+	[*]   Enable btmanager demo support 
+	[ ]   Enable xradio mesh support
+		select serial for Bluetooth (ttyS1)  ---> 
+	-*- wirelesscommon............................. Allwinner Wi-Fi/BT Public lib 
+	
+> Utilities 
+	-*- bluez-daemon............................................ Bluetooth daemon
+	[ ] Enable xr829 extra config
+	-*- bluez-utils.......................................... Bluetooth utilities
+	-*- bluez-utils-extra......................... Bluetooth additional utilities
+	
+> Multimedia 
+	-*- bluez-alsa.................................. Bluetooth Audio ALSA backend
+	
+> Kernel modules > Wireless Drivers
+	<*> kmod-net-aic8800............................... aic8800 support (staging)
+	//如果原配置是其他模组，请先取消勾选
+	
+> Firmware 
+	-*- aic8800-firmware.................................... AIC aic8800 firmware 
+	//如果原配置是其他模组，请先取消勾选
+	
+> Utilities
+	rf test tool  --->
+		-*- aic8800-rftest..................................... aic8800 rf test tools 
+```
+
+
+(3.3.2 buildroot构建方式)=
+#### 3.3.2 buildroot构建方式
+
+1. 内核部分的配置项，与上面的openwrt方式配置项一样，执行：
+
+```
+./build.sh menuconfig
+```
+
+配置内容：
+
+```
+> Networking support
+	<*>   Bluetooth subsystem support  --->
+		[*]   Bluetooth Classic (BR/EDR) features
+		<*>     RFCOMM protocol support
+		[*]       RFCOMM TTY support
+		< >     BNEP protocol support
+		< >     HIDP protocol support
+		[*]     Bluetooth High Speed (HS) features
+		[*]   Bluetooth Low Energy (LE) features
+		[ ]   Bluetooth self testing support
+		[*]   Export Bluetooth internals in debugfs
+			Bluetooth device drivers  --->
+				<*> HCI UART driver
+				[*]   UART (H4) protocol support  //若使用rtk模组，这里改为h5驱动
+				<*> Xradio Bluetooth sleep driver support
+
+	<*>   RF switch subsystem support  --->
+		[ ]   RF switch input support
+		<*>   GPIO RFKILL driver
+```
+
+2. 用户空间的配置项，与上述的openwrt构建方式界面有差异，执行：
+
+```
+./build.sh buildroot_menuconfig
+```
+
+配置内容：
+
+```
+Target packages  --->
+	allwinner platform private package select  --->
+		wireless  --->
+			-*- wireless_common
+			[*] btmanager-core
+			[*]   Enable btmanager demo support
+			    firmware  --->
+			    	[*] wifi bt firmware
+			    	 [*]   xr829-firmware //根据实际使用的模组修改
+			    	 [*]     xr829_40M
+	Audio and video applications  --->
+		-*- bluez-alsa
+	Networking applications  --->
+		[ ] bluez-tools
+		[ ] bluez-utils
+		-*- bluez-utils
+			[ ]   build OBEX support
+			[*]   build CLI client
+			[*]   build monitor utility
+			[*]   build tools
+			[*]     install deprecated tools
+			[ ]   build experimental tools
+			-*-   build audio plugins (a2dp and avrcp)
+```
+
+
+(4. 模块接口说明)=
+## 4. 模块接口说明
+
+
+(4.1 通用API)=
+### 4.1 通用API
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_set_loglevel                  设置bt_manager内部打印等级，默认打印等级是BTMG_LOG_LEVEL_INFO。
+
+bt_manager_get_loglevel                  获取bt_manager内部当前使用的打印等级。
+
+bt_manager_set_ex_debug_mask             设置拓展调试标志位，用于打开特殊打印输出。
+
+bt_manager_get_ex_debug_mask             获取当前设置拓展调试标志位的值。
+
+bt_manager_get_error_info                通过错误码获取对应的错误提示信息。
+
+bt_manager_preinit                       用于对用户定义的回调函数结构体指针btmg_callback_t \*进行分配内存初始化，<br>用户也可自行显示地对指针进行初始化。<br>初始化的指针在用户程序exit之前必须调用。
+
+bt_manager_init                          bt_manager的初始化，为内部变量分配空间。
+
+bt_manager_deinit                        bt_manager反初始化。在bt_manager蓝牙应用程序退出前必要进行的调用。
+
+bt_manager_enable_profile                设置蓝牙的profile功能，在bt_manager_enable()之前设置有效，后续在用户调用bt_manager的进程未退出的情况下该设置一直有效。
+
+bt_manager_set_enable_default            是否使用bluetooth.json配置文件的默认配置。在bt_manager_enable()之前设置有效，后续在用户调用bt_manager的进程未退出的情况下该设置一直有效。
+
+bt_manager_enable                        开关蓝牙的作用,涉及profile配置文件、btmanager内部线程、hci设备、蓝牙协议栈等操作。
+
+bt_manager_set_scan_mode                 设置本地BT设备扫描模式（PSCAN,ISCAN），决定设备是否可连接，可发现。
+
+bt_manager_scan_filter                   扫描过滤设置，如指定经典蓝牙扫描，指定信号强度扫描。
+
+bt_manager_start_scan                    开始扫描周围的蓝牙设备。
+
+bt_manager_stop_scan                     停止BT扫描设备的动作。
+
+bt_manager_is_scanning                   获得当前BT扫描状态。
+
+bt_manager_pair                          配对蓝牙设备，配对状态请根据gap回调函数gap_bond_state_cb()判断。
+
+bt_manager_unpair                        取消配对，如果设备处于连接状态，会先断开后再取消配对；配对状态请根据gap回调函数gap_bond_state_cb()判断。
+
+bt_manager_get_paired_devices            获取已配对列表，获取完后，务必使用bt_manager_free_paired_devices(btmg_bt_device_t \*dev_list, int count)释放dev_list，避免内存泄漏。
+
+bt_manager_free_paired_devices           用于释放bt_manager_get_paired_devices() API获取已配对设备时已申请到的内存，避免内存泄漏。
+
+bt_manager_get_adapter_state             获取蓝牙开关状态。
+
+bt_manager_get_adapter_name              获取本地蓝牙设备名称。
+
+bt_manager_set_adapter_name              设置本地蓝牙设备名称。
+
+bt_manager_get_adapter_address           获取本地蓝牙设备地址。
+
+bt_manager_get_device_name               获取指定蓝牙设备的名称。
+
+bt_manager_connect                       蓝牙通用连接。
+
+bt_manager_disconnect                    蓝牙通用断开连接。
+
+bt_manager_device_is_connected           判断对端设备是否跟本地设备存在连接关系。
+
+bt_manager_remove_device                 移除指定缓存的蓝牙设备，移除扫描列表缓存。
+
+bt_manager_set_page_timeout              设置page timeout，即蓝牙链路建立的最大超时时间。
+
+bt_manager_set_link_\newline
+supervision_timeout                      设置Supervision超时时间；Supervision Timeout 作用: 判断设备断开的超时时间，ACL连接双方约定多长时间没有联系上算断开；如果要设置，一般在设备刚连接上的时候设置，断开后会失效，因此每次连接上都需要设置一次；例如：设备已经连上一个蓝牙音箱，此时主动将蓝牙音箱的电关闭，应用层可能会过一段时间才能收到断开的事件。如果设置了Supervision Timeout为1000ms，那么蓝牙音箱断电1000ms后，应用层就可以收到断开的事件了。
+
+----------------------------------------------------------------------------------------
+
+
+(4.2 BlueZ Agent API)=
+### 4.2 BlueZ Agent API
+
+BlueZ协议栈使用agent(代理)来实现配对，配对过程中的交互都由agent来完成，代理根据不同的配对方式有不同的行为。
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_agent_set_io_capability       设置本地蓝牙设备的输入、输出能力。
+
+bt_manager_agent_send_pincode            回复Pincode给对端设备。
+
+bt_manager_agent_send_passkey            回复passkey给对端设备。
+
+bt_manager_agent_pair_send_\newline
+empty_response                           发送一个空消息给对端设备。
+
+bt_manager_agent_send_pair_error         回复配对错误给对端设备。
+
+----------------------------------------------------------------------------------------
+
+
+(4.3 A2DP Sink API)=
+### 4.3 A2DP Sink API
+
+无
+
+
+(4.4 AVRCP-sink API)=
+### 4.4 AVRCP-sink API
+
+该部分AVRCP接口，是板子作为A2DP Sink时可使用。
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_avrcp_command                 发送命令控制A2DP Source设备的播放、暂停、上下一曲。
+
+bt_manager_a2dp_set_vol                  调节音量 [0~100]。
+
+bt_manager_a2dp_get_vol                  获取当前音量值。
+
+----------------------------------------------------------------------------------------
+
+
+(4.5 A2DP Source  API)=
+### 4.5 A2DP Source  API
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_a2dp_src_init                 A2DP Source初始化，根据传入的通道、采样率和位深进行初始化；初始化务必在“启动播放线程”和“发送音频数据”之前完成；后面发送的音频参数务必和初始化的参数保持一致，否则需要反初始化后再重新初始化相应的音频参数。
+
+bt_manager_a2dp_src_deinit               A2DP Source反初始化。
+
+bt_manager_a2dp_src_stream_start         启动内部播放线程。
+
+bt_manager_a2dp_src_stream_send          应用发送音频数据给蓝牙协议栈。
+
+bt_manager_a2dp_src_is_stream_start      判读当前是否处于发送状态。
+
+bt_manager_a2dp_src_stream_stop          停止内部播放线程，停止播放。
+
+----------------------------------------------------------------------------------------
+
+
+(4.6 AVRCP-source API)=
+### 4.6 AVRCP-source API
+
+该部分AVRCP接口，是板子作为A2DP Source时搭配使用。
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_a2dp_set_vol                  设置蓝牙音乐的音量大小，此种方式bluealsa直接对pcm数据调增益。
+
+bt_manager_a2dp_get_vol                  获取当前蓝牙音乐的音量大小。
+
+bt_manager_avrcp_set_abs_volume          设置蓝牙绝对音量的大小，此种方式是通知对方调节音量。
+
+bt_manager_avrcp_get_abs_volume          获取当前蓝牙绝对音量的大小。
+
+bt_manager_set_avrcp_status              设置A2DP蓝牙音乐的播放、暂停，上下曲。
+
+bt_manager_get_avrcp_status              获取A2DP蓝牙音乐的状态。
+
+----------------------------------------------------------------------------------------
+
+
+(4.7 HFP HF  API)=
+### 4.7 HFP HF  API
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_hfp_hf_send_at_ata            主动接听电话。
+
+bt_manager_hfp_hf_send_at_chup           主动拒接或挂断电话。
+
+bt_manager_hfp_hf_send_at_atd            指定电话号码拨号。
+
+bt_manager_hfp_hf_send_at_bldn           回拨最后一个通话的号码。
+
+bt_manager_hfp_hf_send_at_btrh           查询与报告通话的状态。
+
+bt_manager_hfp_hf_send_at_vts            拨打分机，发送AT+VTS=“分机号码”。
+
+bt_manager_hfp_hf_send_at_bcc            发送AT命令AT+BCC给AG，发起音频编解码连接。
+
+bt_manager_hfp_hf_send_at_cnum           获取本机号码，本机号码将通过回调函数返回。
+
+bt_manager_hfp_hf_send_at_vgs            调节手机端扬声器音量大小。
+
+bt_manager_hfp_hf_send_at_vgm            调节手机端麦克风音量大小。
+
+bt_manager_hfp_hf_send_at_cmd            用户可以根据实际情况构建自己需要的AT命令，命令格式必须是“AT+XXX”的格式。
+
+----------------------------------------------------------------------------------------
+
+
+(4.8 HFP AG API)=
+### 4.8 HFP AG API
+
+该功能需Btmanager Version:4.0.4.20231120后的版本才支持。
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_hfp_ag_sco_conn_cmd           发起sco连接。
+
+bt_manager_hfp_ag_sco_disconn_cmd        断开sco链路。
+
+----------------------------------------------------------------------------------------
+
+
+(4.9 SPP Client API)=
+### 4.9 SPP Client API
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_spp_client_connect            连接SPP Server设备，注意，如果目标设备是第一次连接，需要先通过bt_manager_pair()配对后再调用此接口连接。
+
+bt_manager_spp_client_send               发送数据给对端设备。
+
+bt_manager_spp_client_disconnect         断开与对端设备连接。
+
+----------------------------------------------------------------------------------------
+
+
+(4.10 SPP Server  API)=
+### 4.10 SPP Server  API
+
+----------------------------------------------------------------------------------------
+**API 接口**                             **说明**
+---------------------------------------- -----------------------------------------------
+bt_manager_spp_service_accept            初始化SPP Server并开设监听Client设备。
+
+bt_manager_spp_service_send              发送数据到对端设备。
+
+bt_manager_spp_service_disconnect        断开与对端设备连接。
+
+----------------------------------------------------------------------------------------
+
+
+
+
+(4.11 GATT Server API)=
+### 4.11 GATT Server API
+
+----------------------------------------------------------------------------------------
+**API 接口**                                  **说明**
+--------------------------------------------- ------------------------------------------
+bt_manager_le_set_random_address              设置BLE广播使用的随机地址。
+
+bt_manager_le_set_adv_param                   设置广播的参数，如广播的间隔、广播的信道，广播的类型等。
+
+bt_manager_le_set_adv_data                    设置广播携带的数据内容，如BLE设备名称、UUID等。
+
+bt_manager_le_enable_adv                      打开或者关闭广播；打开广播之前先设置广播的参数和数据内容。
+
+bt_manager_le_set_scan_rsp_data               设置扫描响应数据。
+
+bt_manager_le_disconnect_all                  断开当前所有的BLE连接。
+
+bt_manager_le_disconnect                      断开指定handle的BLE连接。
+
+bt_manager_le5_ext_adv_set_rand_addr          设置拓展广播使用的随机地址；多个广播用handle区分，需分别设置。
+
+bt_manager_le5_ext_adv_set_params             设置拓展广播的广播参数；多个广播用handle区分，需分别设置。
+
+bt_manager_le5_ext_adv_data_raw               设置拓展广播携带的数据；多个广播用handle区分，需分别设置；只有可连接类型的广播需设置。
+
+bt_manager_le5_ext_scan_rsp_data_raw          设置拓展广播的扫描回复的数据；多个广播用handle区分，需分别设置；只有可扫描类型的广播需设置。
+
+bt_manager_le5_ext_adv_enable                 打开或者关闭拓展广播。
+
+bt_manager_le5_ext_adv_set_remove             清除指定handle的广播信息。
+
+bt_manager_le5_ext_adv_set_clear_all          清除所有handle的广播信息。
+
+bt_manager_le5_periodic_adv_set_params        设置周期广播的广播参数。
+
+bt_manager_le5_periodic_adv_data_raw          设置周期广播携带的数据内容。
+
+bt_manager_le5_periodic_adv_enbale            设置周期广播的扫描回复的数据内容。
+
+bt_manager_le5_set_phy                        设置BLE要使用的phy类型。
+
+bt_manager_gatt_server_init                   gatt server初始化。
+
+bt_manager_gatt_server_deinit                 gatt server反初始化。
+
+bt_manager_gatt_server_create_service         创建一个service。
+
+bt_manager_gatt_server_add_characteristic     指定服务中添加characteristic。
+
+bt_manager_gatt_server_add_descriptor         指定服务中添加descriptor。
+
+bt_manager_gatt_server_start_service          启动指定的service；创建service后不需要调用该API，一般用于启动已经停止的service。
+
+bt_manager_gatt_server_stop_service           停止指定的service。
+
+bt_manager_gatt_server_remove_service         删除一个gatt service，删除后如果还要使用，需要重新创建。
+
+bt_manager_gatt_server_send_read_response     Client端读取server属性的时候，会激活对应的回调函数，server通过该函数回复读请求，以通知client读是否成功。
+
+bt_manager_gatt_server_send_write_response    Client端写server属性的时候，会激活对应的回调函数，server通过该函数回复写请求，以通知client写是否成功。
+
+bt_manager_gatt_server_send_notify            Server通过该函数通知client，client不需要回复。
+
+bt_manager_gatt_server_send_indication        Server通过该函数指示client，client需要回复。
+
+bt_manager_gatt_server_get_mtu                获取当前mtu。
+
+----------------------------------------------------------------------------------------
+
+
+(4.12 GATT Client  API)=
+### 4.12 GATT Client  API
+
+----------------------------------------------------------------------------------------
+**API 接口**                                 **说明**
+-------------------------------------------- -------------------------------------------
+bt_manager_gatt_client_init                          初始化GATT Client功能。
+
+bt_manager_gatt_client_deinit                        反初始化GATT Client功能。
+
+bt_manager_gatt_client_ecode_to_string               通过错误码获取相应的错误提示信息。
+
+bt_manager_uuid_to_uuid128                           把16位的UUID转换为128位的UUID。
+
+bt_manager_uuid_to_string                            把UUID转换为字符串。
+
+bt_manager_le_set_scan_parameters                    设置BLE扫描参数。
+
+bt_manager_le_scan_start                             开始扫描BLE设备，扫描结果通过gap_le_scan_report_cb回调函数返回。
+
+bt_manager_le_scan_stop                              停止扫描BLE设备。
+
+bt_manager_le_update_conn_params                     更新BLE连接参数。
+
+bt_manager_le_add_white_list                         添加指定设备到白名单。
+
+bt_manager_le_rm_white_list                          移除指定设备的白名单。
+
+bt_manager_le_read_white_list_size                   读取白名单的最大存储数。
+
+bt_manager_le_clear_white_list                       清空白名单。
+
+bt_manager_le5_set_ext_scan_params                   设置BLE拓展扫描参数。
+
+bt_manager_le5_start_ext_scan                        开始拓展扫描BLE设备，扫描结果通过gap_le5_ext_scan_report_cb回调函数返回。
+
+bt_manager_le5_stop_ext_scan                         停止拓展扫描BLE设备。
+
+bt_manager_gatt_client_connect                       连接GATT Server设备，设备最终连接状态请通过回调函数gattc_conn_cb判断，包含连接标识符。
+
+bt_manager_gatt_client_disconnect                    断开与GATT Server设备的连接，设备最终连接状态请通过回调函数gattc_conn_cb判断。
+
+bt_manager_gatt_client_get_conn_list                 获取已连接设备的列表，结果通过gattc_connected_list_cb返回，目前是每个设备会触发一次回调。
+
+bt_manager_gatt_client_get_mtu                       获取当前连接协商后使用的MTU大小。
+
+bt_manager_gatt_client_set_security                  设置GATT安全级别。
+
+bt_manager_gatt_client_get_security                  获取GATT安全级别。
+
+bt_manager_gatt_client_register_notify               注册notify或indicate，协议栈底层已经包含写CCC的操作，因此无需再写“Client Characteristic Configuration”，注册完成后，Server端才可以对Client通知或者指示。
+
+bt_manager_gatt_client_unregister_\newline
+notify_indicate                                      注销notify或indicate。
+
+bt_manager_gatt_client_write_request                 往GATT Server 设备写数据，Server需要response，最终的写入结果需要通过gattc_write_cb回调函数获取。
+
+bt_manager_gatt_client_write_long_\newline
+request                                              往GATT Server 设备写长数据，Server需要response；最终的写入结果需要通过gattc_write_long_cb回调函数获取。
+
+bt_manager_gatt_client_write_command                 往GATT Server 设备写命令，Server不需要response。
+
+bt_manager_gatt_client_read_request                  读取GATT Server 设备的数据；最终的读取结果需要通过gattc_read_cb回调函数获取。
+
+bt_manager_gatt_client_read_\newline
+long_request                                         读取GATT Server 设备的数据；最终的读取结果需要通过gattc_read_cb回调函数获取。
+
+bt_manager_gatt_client_discover_\newline
+all_services                                         从指定handle范围中发现所有的服务；发现的结果通过gattc_dis_service_cb回调函数返回。
+
+bt_manager_gatt_client_discover_\newline
+services_by_uuid                                     指定uuid从指定handle范围中发现所有符合条件的服务；发现的结果通过gattc_dis_service_cb回调函数返回。
+
+bt_manager_gatt_client_discover_\newline
+service_all_char                                     发现指定Service里面的所有Characteristic；发现的结果通过gattc_dis_char_cb回调函数返回。
+
+bt_manager_gatt_client_discover_\newline
+char_all_descriptor                                  发现指定Characteristic里面的所有descriptor；发现的结果通过gattc_dis_desc_cb回调函数返回。
+
+----------------------------------------------------------------------------------------
+
+
+(5. 功能开发)=
+## 5. 功能开发
+
+
+(5.1. 配置文件介绍)=
+### 5.1. 配置文件介绍
+
+btmanager依赖的配置文件有bt_init.sh和bluetooth.json两个文件。
+
+小机端路径：
+
+```
+/etc/bluetooth/
+```
+
+SDK源码路径：
+
+```
+tina4.0：
+tina/package/allwinner/wireless/btmanager4.0/config/
+tina5.0：
+tina/platform/allwinner/wireless/btmanager/config/
+```
+
+
+(5.1.1 bt_init.sh)=
+#### 5.1.1 bt_init.sh
+
+作用：开启或关闭蓝牙的操作集合，包括控制节点复位、执行hciattach模组初始化、加载协议栈bluetoothd进程等。
+
+执行时机：bt_manager_enable()接口里面会执行此脚本，用户不需要再单独执行。当然用户可以在其他位置调用，可重复执行。
+
+需要注意，SDK源码路径下的bt_init.sh不一定和小机端的内容相同。因为各模组的hciattach有差异，使用的UART口差异。所以在btmanager的Makefile里会根据配置的UART和模组使能情况，通过sed修改bt_init.sh，因此最终的bt_init.sh脚本需看小机端/etc/bluetooth/bt_init.sh文件。
+
+如搭配XR829模组，最终内容如下：
+
+```
+##!/bin/sh
+bt_hciattach="hciattach"
+
+//下电再上电，达到复位效果，需提前配置bt的pin脚。部分模组不需要。
+reset_bluetooth_power()
+{
+	echo 0 > /sys/class/rfkill/rfkill0/state;
+	sleep 1
+	echo 1 > /sys/class/rfkill/rfkill0/state;
+	sleep 1
+}
+
+//指定参数执行hciattach，生成hci0节点。
+start_hci_attach()
+{
+	h=`ps | grep "$bt_hciattach" | grep -v grep`
+	[ -n "$h" ] && {
+		killall "$bt_hciattach"
+	}
+
+	# reset_bluetooth_power
+	
+	//下载firmware，模组初始化
+	"$bt_hciattach" -n ttyS1 xradio >/dev/null 2>&1 &
+
+	wait_hci0_count=0
+	while true
+	do
+		[ -d /sys/class/bluetooth/hci0 ] && break
+		usleep 100000
+		let wait_hci0_count++
+		[ $wait_hci0_count -eq 70 ] && {
+			echo "bring up hci0 failed"
+			exit 1
+		}
+	done
+}
+
+start() {
+
+	if [ -d "/sys/class/bluetooth/hci0" ];then
+		echo "Bluetooth init has been completed!!"
+	else
+		start_hci_attach
+	fi
+
+    d=`ps | grep bluetoothd | grep -v grep`
+	[ -z "$d" ] && {
+		# bluetoothd -n &
+		
+		//启动BlueZ协议栈
+		/etc/bluetooth/bluetoothd start
+		sleep 1
+    }
+}
+
+ble_start() {
+	if [ -d "/sys/class/bluetooth/hci0" ];then
+		echo "Bluetooth init has been completed!!"
+	else
+		start_hci_attach
+	fi
+
+	hci_is_up=`hciconfig hci0 | grep UP`
+	[ -z "$hci_is_up" ] && {
+		hciconfig hci0 up
+	}
+}
+
+stop() {
+	d=`ps | grep bluetoothd | grep -v grep`
+	[ -n "$d" ] && {
+		killall bluetoothd
+		sleep 1
+	}
+
+	h=`ps | grep "$bt_hciattach" | grep -v grep`
+	[ -n "$h" ] && {
+		killall "$bt_hciattach"
+		sleep 1
+	}
+	echo 0 > /sys/class/rfkill/rfkill0/state;
+	sleep 1
+	echo "stop bluetoothd and hciattach"
+}
+
+case "$1" in
+  start|"")
+        start
+        ;;
+  stop)
+        stop
+        ;;
+  ble_start)
+	    ble_start
+		;;
+  *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+esac
+```
+
+- reset_bluetooth_power: 对蓝牙模组的reset引脚上下电，达到复位目的，部分模组才需要执行；
+
+- start_hci_attach: 调用hciattach，实现和蓝牙模组uart波特率同步，下载firmware，生成hci0节点；
+
+- start: 启动蓝牙，包括执行hciattach和bluetoothd，其被bt_manager_enable函数调用；
+
+- ble_start: 仅启动BLE，通过此方式不需要启动bluetoothd，适合只用ble场景，启动快；
+
+- stop: 关闭蓝牙，kill掉蓝牙相关进程，其被bt_manager_enable函数调用。
+
+
+(5.1.2 bluetooth.json)=
+#### 5.1.2 bluetooth.json
+
+作用：配置没指定协议时默认使能的协议，以及配置a2dp等协议的参数。
+
+使用时机：在开启蓝牙时，被bt_manager_enable函数解析。
+
+内容如下：
+
+```
+{
+        "profile":{
+                "a2dp_sink":1,
+                "a2dp_source":0,
+                "avrcp":1,
+                "hfp_hf":0,
+                "hfp_ag":0,
+                "spp":0,
+                "gatt_client":0,
+                "gatt_server":0
+                "smp":0
+        },
+        "a2dp_sink":{
+                "device":"default",
+                "buffer_time":400000,
+                "period_time":100000，
+                "cache_time_ms":200
+        },
+        "a2dp_source":{
+                "hci_index":0,
+                "DEV":"00:00:00:00:00:00",
+                "DELAY":20000
+        },
+        "hfp_pcm":{
+        		"interface_type":"uart",
+                "rate":8000,
+                "phone_to_dev_cap":"hw:snddaudio1",
+                "phone_to_dev_play":"default",
+                "dev_to_phone_cap":"CaptureMic",
+                "dev_to_phone_play":"hw:snddaudio1"
+        }
+}
+```
+
+- profile 指默认使能的profile；
+
+  如果用户没有主动调用bt_manager_set_default_profile()使能指定的profile时，将默认从这个条目读取配置作为默认使能的profile。
+
+- a2dp_sink 指a2dp sink播放音频相关的配置；
+
+  device：表示使用的硬件声卡；
+
+  buffer_size：alsa的buffer size参数；
+
+  period_size：alsa的period size参数。
+
+  cache_time_ms：设置缓存buff的大小。
+
+- a2dp_source：指a2dp_source的配置参数，当前尚未使用；
+
+- hfp_pcm ：指hfp over pcm的配置参数。
+
+  interface_type：接口类型，如XR829音频数据走PCM，AIC系列走UART。
+
+  rate：蓝牙pcm使用的采样率，跟具体蓝牙模组有关；
+
+  phone_to_dev_cap：主控端从蓝牙模组获取蓝牙通话音频的声卡（手机先传给蓝牙模组，蓝牙模组再通过i2s传给主控端，也就是对端手机讲话的声音);
+
+  phone_to_dev_play：对端手机讲话的声音在主控端进行播放的声卡；
+
+  dev_to_phone_cap：表示录制我方讲话声音的声卡；
+
+  dev_to_phone_play：表示我方声音写入蓝牙模组的声卡（传输到对端手机中)。
+
+
+
+
+(5.2 开发流程)=
+### 5.2 开发流程
+
+
+(5.2.1 A2DP Sink功能调用API实现)=
+#### 5.2.1 A2DP Sink功能调用API实现
+
+关于A2DP sink功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_classic_demo.c
+```
+
+打开蓝牙sink功能，手机连接，控制播放暂停，其整个过程api调用步骤：
+
+1. 调用_bt_init(BTMG_A2DP_SINK_ENABLE)，初始化回调、打开蓝牙和添加cmd table。
+
+2. 打开蓝牙成功会有回调到bt_test_adapter_status_cb。
+
+3. 调用bt_manager_set_adapter_name，设置蓝牙名称。
+
+4. 调用bt_manager_agent_set_io_capability，设置io_capability能力。
+
+5. 调用bt_manager_set_scan_mode，设置发现模式。
+
+6. 此时蓝牙协议栈都已经准备好，手机端可以发起连接，连接成功的回调是bt_test_a2dp_sink_connection_state_cb。
+
+7. 获取播放状态、歌曲进度、歌曲信息通过bt_callback->btmg_avrcp_cb回调得到。
+
+8. 主动控制播放、暂停、上下一曲，通过avrcp实现，api调用参考cmd_bt_avrcp。
+
+9. 获取、设置音量，api调用参考cmd_bt_a2dp_set_vol/cmd_bt_a2dp_get_vol。
+
+10. 主动断开连接，api调用参考cmd_bt_device_disconnect。
+
+11. 关闭蓝牙，api调用参考cmd_bt_enable。
+
+
+
+
+(5.2.2 A2DP Source功能调用API实现)=
+#### 5.2.2 A2DP Source功能调用API实现
+
+关于A2DP source功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_classic_demo.c
+```
+
+打开蓝牙source功能，连接上音箱播放音乐，其整个过程api调用步骤：
+
+1. 调用_bt_init(BTMG_A2DP_SOUCE_ENABLE)，初始化回调、打开蓝牙和添加cmd table。
+
+2. 打开蓝牙成功会有回调到bt_test_adapter_status_cb。
+
+3. 调用bt_manager_set_adapter_name，设置蓝牙名称。
+
+4. 调用bt_manager_agent_set_io_capability，设置io_capability能力。
+
+5. 调用bt_manager_set_scan_mode，设置发现模式。
+
+6. 此时蓝牙协议栈都已经准备好，可以扫描周围设备，发起连接，播放音频。
+
+7. 扫描周围设备，api调用参考cmd_bt_scan。
+
+8. 查看扫描到的设备列表，api调用参考cmd_bt_inquiry_list。
+
+9. 发起连接音箱等设备，api调用参考cmd_bt_device_connect。连接成功的回调是bt_test_a2dp_source_connection_state_cb。
+
+10. 播放音乐，api调用参考cmd_bt_a2dp_src_run。其具体实现如下：
+
+11. 先读取指定音频头部(wav格式)，获取该音频的采样率和通道数，然后调用bt_manager_a2dp_src_init进行source初始化。注意如果切换采样率，需要重新调用这个接口设置采样率。
+
+12. 开启source stream传输工作，调用bt_manager_a2dp_src_stream_start(A2DP_SRC_BUFF_SIZE)。
+
+13. 完成上面的工作，就可以一直发送音频数据，通过接口bt_manager_a2dp_src_stream_send，该接口会将数据送到蓝牙虚拟声卡"bluealsa:DEV=mac"。
+
+14. 停止播放调用bt_manager_a2dp_src_stream_stop，这个接口会有短暂的阻塞时间，因为将缓存buff数据播放完。
+
+15. 获取、设置音量，api调用参考cmd_bt_a2dp_set_vol/cmd_bt_a2dp_get_vol。
+
+16. 主动断开连接，api调用参考cmd_bt_device_disconnect。
+
+17. 关闭蓝牙，api调用参考cmd_bt_enable。
+
+
+
+
+(5.2.3 HFP HF功能调用API实现)=
+#### 5.2.3 HFP HF功能调用API实现
+
+关于HFP HF功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_classic_demo.c
+```
+
+打开蓝牙HFP HF功能，手机连接，拨打/接通电话，其整个过程api调用步骤：
+
+1. 调用_bt_init(BTMG_HFP_HF_ENABLE | BTMG_A2DP_SINK_ENABLE)，初始化回调、打开蓝牙和添加cmd table。
+
+2. 打开蓝牙成功会有回调到bt_test_adapter_status_cb。
+
+3. 调用bt_manager_set_adapter_name，设置蓝牙名称。
+
+4. 调用bt_manager_agent_set_io_capability，设置io_capability能力。
+
+5. 调用bt_manager_set_scan_mode，设置发现模式。
+
+6. 此时蓝牙协议栈都已经准备好，手机端可以发起连接，连接成功hfp的回调是bt_test_hfp_hf_connection_state_cb。
+
+7. 接收at命令，通过回调bt_test_hfp_event_cb。
+
+8. 主动发送at命令，如接听电话、拨打电话、查询电话号码等，api调用参考cmd_bt_hfp_answer_call、cmd_bt_hfp_hangup等。
+
+9. 主动断开连接，api调用参考cmd_bt_device_disconnect。
+
+10. 关闭蓝牙，api调用参考cmd_bt_enable。
+
+
+
+
+(5.2.4 HFP AG功能调用API实现)=
+#### 5.2.4 HFP AG功能调用API实现
+
+关于HFP AG功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_classic_demo.c
+```
+
+打开HFP AG功能，连接hfp-hf端通讯，其整个过程api调用步骤：
+
+1. 调用_bt_init(BTMG_HFP_AG_ENABLE)，初始化回调、打开蓝牙和添加cmd table。
+2. 打开蓝牙成功会有回调到bt_test_adapter_status_cb。
+3. 调用bt_manager_set_adapter_name，设置蓝牙名称。
+4. 调用bt_manager_agent_set_io_capability，设置io_capability能力。
+5. 调用bt_manager_set_scan_mode，设置发现模式。
+6. 此时蓝牙协议栈都已经准备好，扫描后发起连接bt_manager_connect，再发起bt_manager_hfp_ag_sco_conn_cmd创建sco链路。
+7. 连接成功的回调是hfp_ag_connection_state_cb。
+8. 主动断开连接，api调用参考bt_manager_hfp_ag_sco_disconn_cmd。
+9. 关闭蓝牙，api调用参考cmd_bt_enable。
+
+
+
+
+(5.2.5 SPP Client功能调用API实现)=
+#### 5.2.5 SPP Client功能调用API实现
+
+关于SPP Client功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_classic_demo.c
+```
+
+打开SPP Client功能，连接server端通讯，其整个过程api调用步骤：
+
+1. 调用_bt_init(BTMG_SPP_ENABLE)，初始化回调、打开蓝牙和添加cmd table。
+
+2. 打开蓝牙成功会有回调到bt_test_adapter_status_cb。
+
+3. 调用bt_manager_set_adapter_name，设置蓝牙名称。
+
+4. 调用bt_manager_agent_set_io_capability，设置io_capability能力。
+
+5. 调用bt_manager_set_scan_mode，设置发现模式。
+
+6. 此时蓝牙协议栈都已经准备好，扫描后发起配对bt_manager_pair，再发起bt_manager_spp_client_connect连接spp。
+
+7. 连接成功的回调是bt_test_spp_client_connection_state_cb。
+
+8. 发送数据，api调用参考cmd_bt_spp_client_send。
+
+9. 接收数据，通过回调bt_test_spp_client_recvdata_cb。
+
+10. 主动断开连接，api调用参考cmd_bt_spp_client_disconnect。
+
+11. 关闭蓝牙，api调用参考cmd_bt_enable。
+
+
+
+
+(5.2.6 SPP Server功能调用API实现)=
+#### 5.2.6 SPP Server功能调用API实现
+
+关于SPP Server功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_classic_demo.c
+```
+
+打开SPP Server功能，和client端建立连接进行通讯，其整个过程api调用步骤：
+
+1. 调用_bt_init(BTMG_SPP_ENABLE)，初始化回调、打开蓝牙和添加cmd table。
+
+2. 打开蓝牙成功会有回调到bt_test_adapter_status_cb。
+
+3. 调用bt_manager_set_adapter_name，设置蓝牙名称。
+
+4. 调用bt_manager_agent_set_io_capability，设置io_capability能力。
+
+5. 调用bt_manager_set_scan_mode，设置发现模式。
+
+6. 监控客户端发起的连接，api调用参考cmd_bt_spp_service_accept。
+
+7. 此时蓝牙协议栈都已经准备好，可被扫描被连接。
+
+8. 连接成功的回调是bt_test_spp_service_connection_state_cb。
+
+9. 发送数据，api调用参考cmd_bt_spp_service_send。
+
+10. 接收数据，通过回调bt_test_spp_service_accept_cb。
+
+11. 主动断开连接，api调用参考cmd_bt_spp_service_disconnect。
+
+12. 关闭蓝牙，api调用参考cmd_bt_enable。
+
+
+
+
+(5.2.7 GATT Server功能调用API实现)=
+#### 5.2.7 GATT Server功能调用API实现
+
+关于GATT Server功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_gatt_server_demo.c
+```
+
+打开GATT Server功能，和client端建立连接进行通讯，其整个过程api调用步骤：
+
+1. 调用bt_manager_preinit，预初始化，运行期间只需要调用一次。
+
+2. 调用bt_manager_enable_profile(BTMG_GATT_SERVER_ENABLE)，设置本次要使用的profile。
+
+3. 填充btmg_callback_t结构体，即回调函数。
+
+4. 调用bt_manager_init，蓝牙初始化。
+
+5. 调用system("/etc/bluetooth/bt_init.sh ble_start")，打开BLE。
+
+6. 调用add_cmd_table，如果使用cmd命令需添加gatt server的命令列表。
+
+7. 调用bt_manager_gatt_server_init，初始化gatt server，其功能主要是建立L2CAP socket。
+
+8. 构建一个server，主要包括创建一个service(bt_manager_gatt_server_create_service)，填充service中的内容特性内容和描述信息。可参考bt_gatt_server_register_bt_test_svc。
+
+9. 调用bt_manager_le_set_adv_param，设置广播参数。可参考set_adv_param。
+
+10. 调用bt_manager_le_set_adv_data，设置广播数据。可参考le_set_adv_data。
+11. 调用bt_manager_le_set_scan_rsp_data，设置扫描回复数据。可参考le_set_adv_data。
+
+12. 调用bt_manager_le_enable_adv，使能广播。
+
+13. 手机nrf扫描建立连接后，调用bt_manager_gatt_server_send_indication，对指定的handle发指示。
+
+14. 调用bt_manager_gatt_server_send_notify，对指定的handle发通知。与指示的区别在于通知不需对端应答。
+
+15. 对方发出读请求、写请求，会通过gatts_char_read_req_cb、gatts_char_write_req_cb回调通知应用层。
+
+
+
+
+(5.2.8 GATT Client功能调用API实现)=
+#### 5.2.8 GATT Client功能调用API实现
+
+关于GATT Client功能的实现，已编写了使用示例，供用户参考，代码路径如下：
+
+```
+btmanager/demo/bt_test.c
+btmanager/demo/bt_gatt_client_demo.c
+```
+
+打开GATT Client功能，和server端建立连接进行通讯，其整个过程api调用步骤：
+
+1. 调用bt_manager_preinit，预初始化，运行期间只需要调用一次。
+
+2. 调用bt_manager_enable_profile(BTMG_GATT_CLIENT_ENABLE)，设置本次要使用的profile。
+
+3. 填充btmg_callback_t结构体，即回调函数。
+
+4. 调用bt_manager_init，蓝牙初始化。
+
+5. 调用system("/etc/bluetooth/bt_init.sh ble_start");，打开BLE。
+
+6. 调用add_cmd_table，如果使用cmd命令需添加gatt client 的命令列表。
+
+7. 调用bt_manager_gatt_client_init，初始化gatt client ，其功能主要是建立L2CAP socket，注册EVENT事件回调。
+
+8. 调用bt_manager_le_scan_start，开启扫描。可参考cmd_ble_scan。
+
+9. 调用bt_manager_gatt_client_connect，发起连接。可参考cmd_gatt_client_connect。
+
+10. 连接成功后，调用bt_manager_gatt_client_discover_all_services，发现对端服务列表。
+
+11. 调用bt_manager_gatt_client_read_request，对指定的handle读操作。
+
+12. 调用bt_manager_gatt_client_write_request，对指定的handle写请求。
+
+13. 调用bt_manager_gatt_client_write_command，对指定的handle写命令。与写请求的区别是无需对方应答。
+
+14. 调用bt_manager_gatt_client_register_notify_indicate，对指定的handle注册接收通知或指示。
+
+
+
+
+(6. bt_test工具介绍)=
+## 6. bt_test工具介绍
+
+
+(6.1 bt_test简介)=
+### 6.1 bt_test简介
+
+bt_test，是全志基于btmanager接口编写的蓝牙demo，编译生成的可执行程序。其源码路径：
+
+```
+tina4.0：
+tina/package/allwinner/wireless/btmanager4.0/demo/
+tina5.0：
+tina/platform/allwinner/wireless/btmanager/demo/
+```
+
+
+
+该程序可以在前台或者后台运行。建议开发者先熟悉一下这套工具的使用，再结合demo源码开发自己的应用。
+
+
+(6.2 使用说明)=
+### 6.2 使用说明
+
+查看运行帮助：
+
+```
+
+(bt_test -h)=
+## bt_test -h
+Usage:
+  [OPTION]...
+
+Options:
+  -h, --help            print this help and exit
+  -v, --version         print btmanager version
+  -d, --debug    open debug :-d [0~5]
+  -s, --stop     stop bt_test
+  -i, --interaction      interaction
+  -p, --profile=NAME    enable BT profile
+  -e, --extend   support extend advertise
+  [supported profile name]:
+  - a2dp-source Advanced Audio Source
+  - a2dp-sink   Advanced Audio Sink
+  - hfp-hf      Hands-Free
+  - spp Serial Port Profile
+  - gatt-server BLE server
+  - gatt-client BLE client
+```
+
+参数说明：
+
+- -h：查看帮助；
+
+- -v：查看btmanger的当前版本；
+
+- -d：打印等级，如果不指定，打印等级默认为3(WARNG)，使用时加上打印等级，例如-d4；
+
+- -s：关闭bt_test，一般在后台模式使用；
+
+- -i：表示是否运行在交互模式；
+
+- -e：表示使用BLE5 extend拓展特性；
+
+- -p：指定profile，当前支持 a2dp-source/a2dp-sink/hfp-hf/spp/gatt-server/gatt-client。如果需要指定两个profile，通过-p profile1 -p profile2这种使用方法。
+
+例子：运行bt _test 在交互模式，同时指定a2dp-sink和gatt-server两个profile，打印等级设置为4(DEBUG):
+
+```
+bt_test -i -p a2dp-sink -p gatt-server -d4
+```
+
+**默认profile说明**
+
+如果运行bt_test不加-p指定profile，默认选择a2dp-sink和hfp-hf这两个profile。
+
+可以通过修改bluetooth.json文件配置默认profile。
+
+
+(6.2.1 后台模式)=
+#### 6.2.1 后台模式
+
+后台模式指的是运行bt_test程序时不加上-i参数，例如：
+
+```
+bt_test -p a2dp-sink
+```
+
+后台模式运行之后没有程序控制台，为了方便调试与测试，我们支持在后台模式下通过写节点的方式发送控制命令，控制节点为/tmp/bt_io，例如：
+
+```
+echo get_adapter_name >/tmp/bt_io
+```
+
+
+(6.2.2 交互模式)=
+#### 6.2.2 交互模式
+
+交互模式指指的是运行bt_test程序时加上了-i参数，运行后会有控制终端，可以输入命令，例如：
+
+```
+bt_test -p a2dp-sink -i
+```
+
+在交互模式下同样可以通过控制节点/tmp/bt_io进行控制。help命令可以列出所有命令，如下：
+
+```
+[BT]:help
+Available commands:
+        enable                          enable [0/1]: open bt or not
+        scan                            scan [0/1]: scan for devices
+        scan_list                       scan_list: list available devices
+        pair                            pair [mac]: pair with devices
+        unpair                          unpair [mac]: unpair with devices
+        paired_list                     paired_list: list paired devices
+        get_adapter_state               get_adapter_state: get bt adapter state
+        get_adapter_name                get_adapter_name: get bt adapter name
+        set_adapter_name                set_adapter_name [name]: set bt adapter name
+        get_adapter_addr                get_adapter_addr: get bt adapter address
+        get_device_name                 get_device_name[mac]: get remote device name
+        set_scan_mode                   set_scan_mode [0~2]:0-NONE,1-page scan,2-inquiry scan&page scan
+        set_page_to                     real timeout = slots * 0.625ms
+        set_io_cap                      set_io_cap [0~4]:0-keyboarddisplay,1-displayonly,2-displayyesno,3-keyboardonly,4-noinputnooutput
+        avrcp                           avrcp [play/pause/stop/fastforward/rewind/forward/backward]: avrcp control
+        connect                         connect [mac]:generic method to connect
+        disconnect                      disconnect [mac]:generic method to disconnect
+        remove                          remove [mac]:removes the remote device
+        a2dp_src_run                    a2dp_src_run -p [folderpath]  or  a2dp_src_run -f [firepath]
+        a2dp_src_status                 a2dp_src_status [status]:play pause forward backward
+        a2dp_src_stop                   a2dp_src_stop:stop a2dp source playing
+        a2dp_set_vol                    a2dp_set_vol: set a2dp device volme
+        a2dp_get_vol                    a2dp_src_get_vol: get a2dp device volme
+        hfp_answer                      hfp_answer: answer the phone
+        hfp_hangup                      hfp_hangup: hangup the phone
+        hfp_dial                        hfp_dial [num]: call to a phone number
+        hfp_cnum                        hfp_cum: Subscriber Number Information
+        hfp_last_num                   hfp_last_num: calling the last phone number dialed
+        hfp_vol                         hfp_vol [0~15]: update phone's volume.
+        sppc_connect                    sppc_connect[mac]:connect to spp server
+        sppc_send                       sppc_send xxx: send data
+        sppc_disconnect                 sppc_disconnect[mac]:disconnect spp server
+        spps_accept                     spps_accept the client
+        spps_send                       spps_send data 
+        spps_disconnect                 spps_disconnect dst
+        get_version                     get_version: get btmanager version
+        debug                           debug [0~5]: set debug level
+        ex_dbg                          ex_dbg [mask]: set ex debug mask
+```
+
+
+(通用命令说明)=
+##### 通用命令说明
+
+----------------------------------------------------------------------------------------
+**API 接口**                       **说明**
+--------------------------------   -----------------------------------------------------
+help                               打印目前模式下所有支持的命令和使用方法。
+
+quit                               退出bt_test程序。
+
+get_version                        获取btmanager版本信息。
+
+debug                              设置打印等级。取值范围【0-5】，对应btmg_log_level_t。
+
+----------------------------------------------------------------------------------------
+
+
+(经典蓝牙命令说明)=
+##### 经典蓝牙命令说明
+
+----------------------------------------------------------------------------------------
+**API 接口**                       **说明**
+--------------------------------   -----------------------------------------------------
+enable                             打开或关闭蓝牙。
+
+scan                               打开或关闭BT扫描。
+
+scan_list                          获取扫描设备缓存列表。
+
+pair                               配对指定Mac的设备。
+
+unpair                             取消与指定Mac设备的配对。
+
+paired_list                        获取已配对设备缓存列表。
+
+get_adapter_state                  获取BT状态。
+
+get_adapter_name                   获取本地BT名称。
+
+set_adapter_name                   设置本地BT名称。
+
+get_adapter_addr                   获取本地BT Mac地址。
+
+get_device_name                    根据Mac获取对端BT设备名称。
+
+set_scan_mode                      设置是否可发现、是否可连接状态。
+
+set_page_to                        设置page timeout。单位：0.625ms。
+
+set_io_cap                         设置设备输入输出能力。
+
+avrcp                              AVRCP CT 发送音频控制命令。
+
+avrcp_set_abs_volume               设置绝对音量。
+
+avrcp_get_abs_volume               获取绝对音量。
+
+connect                            连接指定设备，连接的设备务必是扫描列表或者已配对列表里面的。
+
+disconnect                         断开与指定设备的连接。
+
+remove                             移除扫描缓存中的指定设备。
+
+a2dp_src_run                       初始化a2dp_src并开始播放音频，当前仅支持播放wav格式。
+
+a2dp_src_set_status                用于控制播放、暂停以及文件夹播放时上一曲和下一曲操作。
+
+a2dp_src_stop                      停止a2dp_src播放。
+
+a2dp_set_vol                       设置A2DP设备播放的音量。设置作为A2DP Sink时，手机如果支持绝对音量，可以通过该命令调节手机的音量。设备作为A2DP Source时，通过该接口调节播放音量大小。
+
+a2dp_get_vol                       与a2dp_set_vol相反，获取A2DP设备的音量。
+
+hfp_answer                         接听电话。
+
+hfp_hangup                         拒接或挂断电话。
+
+hfp_dial                           指定号码拨号。
+
+hfp_cnum                           获取本机号码。
+
+hfp_last_num                       回拨最后一个通话。
+
+hfp_vol                            设置通话音量。
+
+hfp_at_cmd                         发送at指令。
+
+hfp_ag_call                        hfp ag建立sco链路。
+
+hfp_ag_hangup                      hfp ag断开sco链路。
+
+sppc_connect                       连接spp server设备，连接之前请确认设备已经使用pair命令配对过了。
+
+sppc_send                          发送数据给spp server。
+
+sppc_disconnect                    断开与spp server设备连接。
+
+spps_accept                        启动spp server并开始监听。
+
+spps_send                          发送数据给spp client。
+
+spps_disconnect                    断开与spp client设备连接。
+
+ex_dbg                             设置拓展调试标志位，用于打开特殊打印信息。
+
+----------------------------------------------------------------------------------------
+
+
+(BLE-GATT-Server命令说明)=
+##### BLE-GATT-Server命令说明
+
+----------------------------------------------------------------------------------------
+**API 接口**                       **说明**
+--------------------------------   -----------------------------------------------------
+gatts_init                         初始化GATT server，注意运行bt_test -i -p gatt-server之后不需要单独执行gatts_init了，除非执行了gatts_deinit又需要重新初始化。
+
+gatts_deinit                       反初始化GATT server。
+
+ble_name                           设置和获取BLE名字。
+
+ble_advertise                      打开或关闭BLE广播。
+
+set_adv_int                        调整广播间隔。
+
+ble_disconnect_all                 断开所有连接。
+
+gatt_indicate                      指定handle发出指示。
+
+gatt_notify                        指定handle发出通知。
+
+set_phy                            设置BLE使用的PHY
+
+----------------------------------------------------------------------------------------
+
+
+(BLE-GATT-Client命令说明)=
+##### BLE-GATT-Client命令说明
+
+----------------------------------------------------------------------------------------
+**API 接口**                       **说明**
+--------------------------------   -----------------------------------------------------
+gattc_init                         初始化GATT Client，注意运行bt_test -i -p gatt-client之后不需要单独执行gattc_init了，除非执行了gattc_deinit又需要重新初始化。
+
+gattc_deinit                       反初始化GATT Client。
+
+get_public_addr                    获取当前蓝牙的公共地址，即public地址。
+
+add_white_list                     将指定mac地址添加到白名单。例如： add_white_list 48:45:20:FE:F0:B9 random；public与random表示对端设备的mac地址类型。
+
+ble_scan                           打开或关闭BLE扫描。on和off是必选项，例如ble on；其他参数可选，参数含义如下：passive：被动扫描；int：扫描间隔；win：扫描窗口；wl：扫描过滤策略，对应filter_policy参数；dups/nodups：是否打开重复过滤；
+
+ble_connect                        GATT Client设备连接GATT Server设备。
+
+ble_disconnect                     GATT Client设备断开与GATT Server设备的连接。
+
+ble_conn_update                    更新连接参数。
+
+ble_connections                    获取当前连接列表，结果通过回调函数打印出来。
+
+ble_select                         在连接列表中选择要操作的设备。
+
+gatt_write                         写Gatt Server端特征值，Server需要response。handle：特征值handle；offset：固定位为0；data：数据内容，例如:123456aabb，如果后一个参数是string，可以任意内容；[strings] ：可选项 ，如果有string，会把<data>解析成字符串，否则是16进制数据。
+
+gatt_write_cmd                     写Gatt Server端特征值，Server不需要response。handle： 特征值handle；sign：是否需要添加认证签名；data：数据内容，例如:123456aabb，如果后一个参数是string，可以任意内容；[strings] ：可选项 ，如果有string，会把<data>解析成字符串，否则是16进制数据；repeat：重复写的次数。
+
+gatt_read                          读Gatt Server端特征值内容。
+
+gatt_read_long                     以数据方式读Gatt Server端特征值。
+
+gatt_discover                      发现当前连接的服务列表，通过回调函数打印出来。
+
+gatt_discover_uuid                 指定uuid发现服务。
+
+get_mtu                            获取当前BLE连接的MTU大小。
+
+register_notify_indicate           注册notify或者indicate，同时打开对方的notify或indicate开关，执行该命令之后，对端才能notify或者indicate给本机。
+
+unregister_notify_indicate         注销notify或者indicate。
+
+test_write_rate                    用来gatt两板对测ble传输速率，连续发送gatt write command。
+
+----------------------------------------------------------------------------------------
+
+
+(6.3 功能验证)=
+### 6.3 功能验证
+
+
+(6.3.1 A2DP Sink测试)=
+#### 6.3.1 A2DP Sink测试
+
+1. 指定a2dp-sink 运行bt_test：
+
+```
+bt_test -p a2dp-sink
+```
+
+或者进入交互模式（建议）：
+
+```
+bt_test -p a2dp-sink -i
+```
+
+2. 手机打开蓝牙，搜索"aw-bt-test-xxxx"的蓝牙设备，并发起连接；
+
+3. 连上之后，手机打开音乐播放器APP，播放音乐，设备端将同步输出声音。
+
+
+(6.3.2 AVRCP CT 测试)=
+#### 6.3.2 AVRCP CT 测试
+
+通过avrcp play/pause/stop/fastforward/rewind/forward/backward 命令可进行音乐播放，暂停，快进，快退，上下曲等操作，例如下一曲：
+
+```
+avrcp forward
+```
+
+
+(6.3.3 A2DP Souce测试)=
+#### 6.3.3 A2DP Souce测试
+
+1. 确认音频文件
+
+A2DP Souce测试需要播放音频，需要保证设备中有wav音频文件，否则请通过adb push进去，路径可以根据实际情况选择，一般建议/mnt或者/tmp路径，音频文件可以在SDK中获取，例如：
+
+```
+Tina/package/testtools/testdata/audio_wav/common/44100-stereo-s16_le-10s.wav
+```
+
+2. 指定a2dp-source 运行bt_test
+
+建议运行为交互模式
+
+```
+bt_test -i -p a2dp-source
+```
+
+3. 扫描蓝牙音箱/耳机设备
+
+如果需要连接的设备尚未配对（第一次连接或者已经取消配对），务必先扫描设备：
+
+```
+scan 1
+```
+
+通过观察打印或者通过命令查看是否扫描到：
+
+```
+scan_list
+```
+
+如果扫描到了，请停止扫描：
+
+```
+scan 0
+```
+
+4. 连接蓝牙音箱/耳机设备
+
+连接的蓝牙设备务必是扫描缓存列表或者已配对列表中的，否则连接失败：
+
+```
+connect [mac]，例如：connect 40:EF:4C:7B:77:ED
+```
+
+连接成功会有如下打印：
+
+```
+BTMG[bt_test_a2dp_source_connection_state_cb:228]:  A2DP source connected with device:....；
+```
+
+连接的过程中包含了配对的过程。
+
+5. 开始播放
+
+指定文件夹播放：
+
+```
+a2dp_src_run -p  /mnt
+```
+
+或者指定文件播放：
+
+```
+a2dp_src_run -p  /mnt/bt_test.wav
+```
+
+可以通过a2dp_src_set_status [status]进行播放控制，播放状态有play、pause、forward、backward；
+
+forward、backward在指定文件夹播放时才有用。例如播放暂停：
+
+```
+a2dp_src_set_status pause
+```
+
+6. 音量大小的设置和获取可以通过如下命令：
+
+```
+a2dp_set_vol [0~100]
+a2dp_get_vol
+```
+
+7. 结束播放
+
+停止播放的线程，结束播放：
+
+```
+a2dp_src_stop
+```
+
+
+(6.3.4 AVRCP TG测试)=
+#### 6.3.4 AVRCP TG测试
+
+连接上蓝牙音箱/耳机，点击蓝牙音箱/耳机的播放暂停、上下曲测试，设备端会收到对应的按键事件，并通过回调函数上报，同时会有如下打印：“BT palying music playing with device:xxx”。
+
+
+(6.3.5 SPP Client测试)=
+#### 6.3.5 SPP Client测试
+
+1. 指定spp运行bt_test：
+
+```
+bt_test -i -p spp
+```
+
+2. 扫描设备
+
+如果需要连接的设备尚未配对（第一次连接或者已经取消配对），务必先扫描设备：
+
+```
+scan 1
+```
+
+扫描设备之后停止扫描：
+
+```
+scan 0
+```
+
+3. 配对设备
+
+如果设备尚未配对过或者已经取消配对，在连接之前务必先配对：
+
+```
+pair [mac]
+```
+
+4. 连接设备
+
+连接已经配对的设备：
+
+```
+sppc_connect [mac]
+```
+
+5. 发送数据：
+
+```
+sppc_send xxxxx
+```
+
+6. 断开连接：
+
+```
+sppc_disconnect [mac]
+```
+
+
+(6.3.6 SPP Server测试)=
+#### 6.3.6 SPP Server测试
+
+1. 指定spp运行bt_test：
+
+```
+bt_test -i -p spp
+```
+
+2. 初始化spp server并开启线程监听client设备：
+
+```
+spps_accept
+```
+
+3. 连接成功后，发送数据：
+
+```
+spps_send xxxx
+```
+
+4. 断开连接
+
+主动断开对端设备：
+
+```
+spps_disconnect [mac]
+```
+
+
+(6.3.7 HFP HF测试)=
+#### 6.3.7 HFP HF测试
+
+1. 指定hfp-hf运行bt_test：
+
+```
+bt_test -i -p hfp-hf
+```
+
+2. 手机A搜索连接上样机，名字为“aw-bt-test-xxxx”
+
+3. 手机B播打手机A，手机A接听电话：
+
+```
+hfp_answer
+```
+
+4. 手机B播打手机A，手机A拒接电话：
+
+```
+hfp_hangup
+```
+
+5. 样机拨打电话：
+
+```
+hfp_dial 10086
+```
+
+6. 回拨最后一个通话：
+
+```
+hfp_last_num
+```
+
+7. 获取手机号码：
+
+```
+hfp_cnum
+```
+
+8. 设置通话的音量：
+
+```
+hfp_vol [0~15]
+```
+
+
+(6.3.7 HFP AG测试)=
+#### 6.3.7 HFP AG测试
+
+1. 指定hfp-ag运行bt_test：
+
+```
+bt_test -i -p hfp-ag
+```
+
+2. 扫描hfp-hf设备：
+
+```
+scan 1
+scan 0
+```
+
+3. 发起连接：
+
+```
+connect xxx(mac地址)
+```
+
+4. 创建sco链路：
+
+```
+hfp_ag_call xxx(mac地址)
+```
+
+此时会打开已配置好的声卡，能进行对话。
+
+
+(6.3.8 GATT Server测试)=
+#### 6.3.8 GATT Server测试
+
+1. 指定gatt-server运行bt_test，使用BLE5的模组需要加-e：
+
+```
+bt_test -i -p gatt-server
+```
+
+2. 手机搜索连接
+
+手机需要安装“nrf connect” APP，打开APP后扫描搜索到“aw-ble-test-007”名称的BLE设备，并连接上；
+
+手机APP可以发现样机上的服务信息，目前demo注册了两个Service：
+
+- test_svc：UUID为 “1112”；
+- uart_svc: UUID为“6e400001-b5a3-f393-e0a9-e50e24dcca9e”。
+
+3. 读写数据
+
+对uuid为“3344”的characteristic分别进行read和write操作：
+
+- read操作时手机APP会收到数值的累计增加；
+- write操作时手机APP发送的字符会打印在样机的终端上。
+
+4. notify通知测试
+
+在nrf connect里面设置CCC为通知，点击选中【三个下】箭头，然后样机端输入命令通知手机端：
+
+```
+gatt_notify [char_handle] [value]
+```
+
+5. indicate指示测试
+
+在nrf connect里面设置CCC为指示，点击选中【上下】箭头，然后样机端输入命令指示手机端：
+
+```
+gatt_indicate [char_handle] [value]
+```
+
+
+(6.3.9 GATT Client测试)=
+#### 6.3.9 GATT Client测试
+
+1. 指定gatt-client运行bt_test，使用BLE5的模组需要加-e：
+
+```
+bt_test -i -p gatt-client
+```
+
+2. 手机创建server端
+
+手机需要安装“nrf connect” APP，打开APP后创建一个device, 添加server，并打开广播。
+
+3. 板子搜索连接：
+
+```
+ble_scan 1   
+```
+
+4. 扫描到设备后停止扫描：
+
+```
+ble_scan 0
+```
+
+5. 连接设备：
+
+```
+ble_connect [mac]
+```
+
+6. 发现所有服务：
+
+```
+gatt_discover
+```
+
+7. read测试
+
+参数handle根据发现服务列表中获取：
+
+```
+gatt_read <handle>
+```
+
+读取到的值会显示在样机终端上。暂时不支持需配对才能读取的handle。
+
+
+(7. 常见问题和调试指南)=
+## 7. 常见问题和调试指南
+
+蓝牙开发使用中遇到问题请参考《Tina_Linux_蓝牙_常见问题与调试指南》文档或者参考全志客户服务平台的常见问题。

@@ -1,0 +1,717 @@
+---
+title: Linux SID
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.7.19
+  author: AWA1835
+  desc: |
+    初始版本
+
+- ver: 2.0
+  date: 2020.11.11
+  author: AWA1538
+  desc: |
+    适配linux-5.4平台。
+
+- ver: 2.1
+  date: 2022.03.04
+  author: AWA1832
+  desc: |
+    更新函数说明。
+
+- ver: 2.1
+  date: 2022.03.04
+  author: AWA1832
+  desc: |
+    此文档今后只支持内核版本为Linux-5.4及之后的平台。
+
+- ver: 2.2
+  date: 2022.03.08
+  author: AWA1768
+  desc: |
+    修改sid的源码路径。
+
+- ver: 2.3
+  date: 2023.11.25
+  author: XAA0248
+  desc: |
+    修改格式问题。
+
+- ver: 2.4
+  date: 2024.07.15
+  author: XAA0175
+  desc: |
+    修改部分格式问题，优化有歧义的内容，增加章节“动态调试接口”。
+
+- ver: 2.5
+  date: 2024.10.18
+  author: XAA0190
+  desc: |
+    1.增加第6章节 "FAQ"
+
+- ver: 2.6
+  date: 2024.12.09
+  author: XAA0190
+  desc: |
+    1.修改第6章节 "FAQ"格式
+
+- ver: 2.7
+  date: 2025.02.11
+  author: XAA0190
+  desc: |
+    1.修改2.3章节，模块device tree配置内容
+    2.修改第3章节，关键数据结构内容
+    3.修改第4章节内部函数接口
+
+- ver: 2.8
+  date: 2025.03.26
+  author: XAA0190
+  desc: |
+    1.修改2.3章节，模块device tree配置内容
+
+---
+
+# Linux_SID_开发指南
+
+
+(前言)=
+## 前言
+
+(编写目的)=
+### 编写目的
+介绍Linux内核中基于Sunxi硬件平台的SID模块驱动的详细设计，为软件编码和维护提供基础。
+
+
+(适用范围)=
+### 适用范围
+内核版本为Linux-5.4及之后的平台。
+
+
+(相关人员)=
+### 相关人员
+SID驱动、Efuse驱动、Sysinfo驱动的维护、应用开发人员等。
+
+
+(术语、定义、缩略语)=
+### 术语、定义、缩略语
+
+Table:术语表
+
++----------------+-------------------------------------------------------+
+| 术语或缩略     | 描述                                                  |
++================+=======================================================+
+| Efuse          | Electronic Fuse，电子熔丝                             |
++----------------+-------------------------------------------------------+
+| SID            | Security ID，特指AW SoC中的SID模块                    |
++----------------+-------------------------------------------------------+
+| Sysinfo        | 一个字符型设备驱动，用于方便用户空间获取、调试SID信息 |
++----------------+-------------------------------------------------------+
+| sunxi          | 指Allwinner的一系列SOC硬件平台。                      |
++----------------+-------------------------------------------------------+
+
+
+(模块描述)=
+## 模块描述
+
+(模块功能)=
+### 模块功能
+SID提供的功能可以分为四大部分：ChipID、SoC Version、Efuse功能，以及一些状态位。
+
+
+(Chip ID功能)=
+#### Chip ID功能
+对于全志的SoC来说，ChipID用于该SoC的唯一标识，如A83的ChipID用于标识任一颗A83 SoC在所有的A83中是唯一的（目前仅保证同一型号SoC中的ChipID唯一）。
+
+ChipID由4个word（16个byte）组成，共128bit，通常放在Efuse（见2.1.3节）的起始4个word。
+
+
+(SoC Version功能)=
+#### SoC Version功能
+严格讲SoC Version包含两部分信息：
+
+1. Bonding ID，表示不同封装。
+2. Version，表示改版编号。
+   :::note
+   这两个信息所在的寄存器不一定都在SID模块内部，且各平台位置不一，但软件上为了统一管理，都归属为SID模块。
+   :::
+   BSP会返回这两个信息的组合值，由应用去判断和做出相应的处理。
+
+
+
+(Efuse功能)=
+#### Efuse功能
+
+对软件来说，Efuse中提供了一个可编程的永久存储空间，特点是每一位只能写一次（从0写为1）。
+
+Efuse接口方式：Efuse容量大于512bit采用SRAM方式。带有SRAM的硬件结构示意图如下：
+
+![带有SRAM的SID模块硬件结构](figures/pic1.png)
+
+
+
+(一些状态位)=
+#### 一些状态位
+
+Secure Enable标志位。
+
+1. 标明当前系统的Security属性是否打开，即是否运行了SecureBoot和SecureOS。
+2. 芯片SecureEnable状态位通常保存在SID模块的`0xa0`寄存器（Secure Mode Status Register）。
+
+
+
+(模块位置)=
+### 模块位置
+
+SID是一个比较独立的模块，在Linux内核中没有依赖其他子系统，在Sunxi平台存放在`{SDK}/bsp/drivers/sid/`目录中。
+SID为其他模块提供API的调用方式。关系如下图：
+
+![SID与其他模块的关系](figures/pic2.png)
+
+- TV、Thermal、GMAC的校准参数保存在SID中
+
+- Nand、SMP、VE需要读取SoC Version
+- CE和HDMI会用到SID中的一些Key
+- Sysinfo比较特殊。它是为了方便用户空间获取、调试SID信息，而专门设计的一个字符型设备驱动
+
+
+(模块device tree配置说明)=
+### 模块device tree配置说明
+
+在soc级的**dtsi**文件中配置了寄存器基地址等共性信息。soc级的**dtsi**文件的路径为：`${SDK}/bsp/configs/{linux-ver}/{CHIP}.dtsi`。其中`{CHIP}`为研发代号，如`sun50iw10p1`。
+
+以`sun50iw10p1`为例，需要在`sun50iw10p1.dtsi`中包含如下配置：
+
+```c
+	sid@3006000 {
+		compatible = "allwinner,sun50iw10p1-sid", "allwinner,sunxi-sid";
+		reg = <0x0 0x03006000 0 0x1000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		non-secure-maxoffset = <0x80>;
+		non-secure-maxlen = <0x20>;
+
+		secure_status {
+			reg = <0x0 0>;
+			offset = <0xa0>;
+			size = <0x4>;
+		};
+		chipid {
+			reg = <0x0 0>;
+			offset = <0x200>;
+			size = <0x10>;
+		};
+		rotpk {
+			reg = <0x0 0>;
+			offset = <0x140>;
+			size = <0x20>;
+		};
+	};
+
+	sram_ctrl: sram_ctrl@3200000 {
+		compatible = "allwinner,sram_ctrl";
+		reg = <0x0 0x03200000 0 0x184>;
+		soc_ver {
+			offset = <0x24>;
+			mask = <0x7>;
+			shift = <0>;
+		};
+	};
+
+```
+
+在dts的sid节点下增加子节点`secure_status`, `chipid`, `rotpk`，就可以用sysfs节点`key_info`来访问：
+```shell
+console:/ # echo secure_status > /sys/class/sunxi_info/key_info; cat /sys/class/sunxi_info/key_info
+console:/ # 1
+```
+sram_ctrl节点用于soc_version功能的配置，直接使用即可，无需更改
+
+
+(模块源码结构)=
+### 模块源码结构
+
+SID驱动的源码如下：
+
+
+```shell
+${SDK}/bsp/
+├── include/
+│   └── sunxi-sid.h
+|── drivers/smc/
+|   └── sunxi-sysinfo.c
+└── drivers/sid/
+    ├── Kconfig
+    ├── Makefile
+    └── sunxi-sid.c
+```
+
+(内核配置)=
+### 内核配置
+
+
+(SID驱动)=
+#### SID驱动
+
+SID驱动的内核配置项为`CONFIG_AW_SID`。此配置项一般默认打开，不需要重新配置。
+
+若要配置，可在SDK根目录执行`./build.sh menuconfig`：
+
+```shell
+Allwinner BSP
+└─> Device Drivers
+	└─> SID Drivers
+		└─> Allwinner SID Support
+```
+
+(sysinfo驱动)=
+#### sysinfo驱动
+若要在用户空间通过sysfs访问efuse里的值，则需要打开sysinfo驱动。对应的配置项为`CONFIG_AW_SYS_INFO`，驱动代码为`drivers/smc/sunxi-sysinfo.c`。
+
+若要配置，可在SDK根目录执行`./build.sh menuconfig`：
+
+```
+Allwinner BSP
+└─> Device Drivers
+	└─> SMC Drivers
+		└─> Allwinner System Info Driver
+```
+
+(模块设计)=
+## 模块设计
+
+
+(结构框图)=
+### 结构框图
+
+SID驱动内部的功能划分如下图所示：
+
+![SID驱动的内部结构](figures/pic3.png)
+
+总体上，SID驱动内部可以分为两大部分：
+
+1. SID Register RW，封装了对寄存器按位读取的接口，以及获取指定compatible的模块基地址等。
+2. SID Api，以API的方式提供一些功能接口：获取Key、获取SoC Version、获取SecureEnable、获取ChipID等。
+
+
+(关键数据定义)=
+### 关键数据定义
+
+
+(常量及宏定义)=
+#### 常量及宏定义
+
+
+(key的名称定义)=
+##### key的名称定义
+
+在获取Key的时候，调用者需要知道Key的名称，以此作为索引的依据。Key名称详见`sunxi-sid.h`：
+
+```c
+##define EFUSE_CHIPID_NAME            "chipid"
+##define EFUSE_BROM_CONF_NAME         "brom_conf"
+##define EFUSE_BROM_TRY_NAME          "brom_try"
+##define EFUSE_THM_SENSOR_NAME        "thermal_sensor"
+##define EFUSE_FT_ZONE_NAME           "ft_zone"
+##define EFUSE_TV_OUT_NAME            "tvout"
+##define EFUSE_OEM_NAME               "oem"
+
+##define EFUSE_WR_PROTECT_NAME        "write_protect"
+##define EFUSE_RD_PROTECT_NAME        "read_protect"
+##define EFUSE_IN_NAME                "in"
+##define EFUSE_ID_NAME                "id"
+##define EFUSE_ROTPK_NAME             "rotpk"
+##define EFUSE_SSK_NAME               "ssk"
+##define EFUSE_RSSK_NAME              "rssk"
+##define EFUSE_HDCP_HASH_NAME         "hdcp_hash"
+##define EFUSE_HDCP_PKF_NAME          "hdcp_pkf"
+##define EFUSE_HDCP_DUK_NAME          "hdcp_duk"
+##define EFUSE_EK_HASH_NAME           "ek_hash"
+##define EFUSE_SN_NAME                "sn"
+##define EFUSE_NV1_NAME               "nv1"
+##define EFUSE_NV2_NAME               "nv2"
+##define EFUSE_BACKUP_KEY_NAME        "backup_key"
+##define EFUSE_RSAKEY_HASH_NAME       "rsakey_hash"
+##define EFUSE_RENEW_NAME             "renewability"
+##define EFUSE_OPT_ID_NAME            "operator_id"
+##define EFUSE_LIFE_CYCLE_NAME        "life_cycle"
+##define EFUSE_JTAG_SECU_NAME         "jtag_security"
+##define EFUSE_JTAG_ATTR_NAME         "jtag_attr"
+##define EFUSE_CHIP_CONF_NAME         "chip_config"
+##define EFUSE_RESERVED_NAME          "reserved"
+##define EFUSE_RESERVED2_NAME         "reserved2"
+/* For KeyLadder */
+##define EFUSE_KL_SCK0_NAME           "keyladder_sck0"
+##define EFUSE_KL_KEY0_NAME           "keyladder_master_key0"
+##define EFUSE_KL_SCK1_NAME           "keyladder_sck1"
+##define EFUSE_KL_KEY1_NAME           "keyladder_master_key1"
+```
+
+:::note
+并非`sunxi-sid.h`里的所有key都能访问。一般可以访问的已经在dts定义。
+:::
+
+
+(关键数据结构)=
+#### 关键数据结构
+
+
+(soc_ver_map)=
+##### soc_ver_map
+
+用于管理多个SoC的Version信息，方便用查表的方式实现SoC Version API。其中有两个分量：
+
+1. `id`，即BondingID；
+2. `rev[]`，用于保存BondingID和Version的各种组合值。
+
+```
+##define SUNXI_VER_MAX_NUM	8
+struct soc_ver_map {
+	u32 id;
+	u32 rev[SUNXI_VER_MAX_NUM];
+};
+```
+
+对于一个SoC定义一个`soc_ver_map`结构数组，使用`id`和不同Version在`rev[]`中查找对应的组合值。
+
+
+(soc_ver_reg)=
+##### soc_ver_reg
+
+SoC Version、BondingID、SecureEnable的存储位置因SoC而异，所以定义了一个结构来记录这类信息的位置，包括属于那个模块（基地址）、偏移、掩码、位移等。定义见`sunxi-sid.c`：
+
+```c
+##define SUNXI_SOC_ID_INDEX		1
+##define SUNXI_SECURITY_ENABLE_INDEX	2
+struct soc_ver_reg {
+	u32 offset;
+	u32 mask;
+	u32 shift;
+	struct soc_ver_map ver_map;
+};
+```
+
+每个SoC会定义一个`soc_ver_reg`数组，目前各元素的定义如下：
+
+1. SoC Version信息在寄存器中的位置。
+2. BondingID信息在寄存器中的位置。
+3. SecureEnable信息在寄存器中的位置。
+
+
+(全局变量)=
+#### 全局变量
+
+定义几个static全局变量，用于保存解析后的ChipID、SoC_Ver等信息。
+
+```c
+static unsigned int sunxi_soc_chipid[4];
+static unsigned int sunxi_serial[4];
+static int sunxi_soc_secure;
+static unsigned int sunxi_soc_bin;
+static unsigned int sunxi_soc_ver;
+```
+
+
+
+(模块流程设计)=
+### 模块流程设计
+
+
+(SoC信息读取流程)=
+#### SoC信息读取流程
+
+本节中，这里把SoC Ver、ChipID、SecureEnable信息统称为“SoC信息”，因为他们的读取过程非常相似。都是遵循以下流程：
+
+![SoC信息读取流程](figures/pic4.png)
+
+
+(Efuse Key读取流程)=
+#### Efuse Key读取流程
+
+在读取Efuse中Key的时候，需要判断是否存在、以及访问权限，过程稍微复杂些，用以下流程图进行简单说明。
+
+![Efuse Key的读取流程](figures/pic5.png)
+
+
+
+(接口设计)=
+## 接口设计
+
+
+(接口函数)=
+### 接口函数
+
+
+(`s32 sunxi_get_platform(s8 *buf, s32 size)`)=
+#### `s32 sunxi_get_platform(s8 *buf, s32 size)`
+
+* 作用：获取SoC平台的名称，实际上是一个BSP研发代号，如`sun8iw11`。
+* 参数：
+	- `buf`: 用于保存平台名称的缓冲区。
+	- `size`:  `buf`的大小。
+* 返回：
+	- 返回`buf`中平台名称的实际拷贝长度（如果`size`小于名称长度，返回`size`）。
+
+
+
+(`int sunxi_get_soc_chipid(u8 *chipid)`)=
+#### `int sunxi_get_soc_chipid(u8 *chipid)`
+
+* 作用：获取SoC的ChipID（从Efuse中读到的原始内容，包括数据内容和顺序）。
+* 参数：
+	- `chipid`：用于保存ChipID的缓冲区。
+* 返回：
+	- 会返回`0`，无实际意义。
+
+
+(`int sunxi_get_serial(u8 *serial)`)=
+#### `int sunxi_get_serial(u8 *serial)`
+
+* 作用：获取SoC的序列号（由ChipID加工而来)。
+* 参数：
+	- `serial`：用于保存序列号的缓冲区。
+* 返回：
+	- 会返回`0`，无实际意义。
+
+
+(`sunxi_get_soc_chipid_str(char *serial)`)=
+#### `sunxi_get_soc_chipid_str(char *serial)`
+
+* 作用：获取SoC的ChipID的第一个字节，要求转换为字符串格式。
+* 参数：
+	- `serial`：用于打印ChipID第一个字节的缓冲区。
+* 返回：
+	- 只会返回`8`（4个字节的十六进制打印长度），无实际意义。
+
+
+(`int sunxi_get_soc_ft_zone_str(char *serial)`)=
+#### `int sunxi_get_soc_ft_zone_str(char *serial)`
+
+* 作用：获取FZ ZONE的最后一个字节，要求转换为字符串格式。
+* 参数：
+	- `serial`：用于打印ChipID第一个字节的缓冲区。
+* 返回：
+	- 只会返回`8`（4个字节的十六进制打印长度），无实际意义。
+
+
+(`int sunxi_get_soc_rotpk_status_str(char *status)`)=
+#### `int sunxi_get_soc_rotpk_status_str(char *status)`
+
+* 作用：获取rotpk的状态，是否烧码。
+* 参数：
+	- `status`：用于记录是否烧码的缓冲区；`0`，未烧；`1`，已烧。
+* 返回：
+	- `%d`的长度，无实际意义。
+
+
+(`int sunxi_soc_is_secure(void)`)=
+#### `int sunxi_soc_is_secure(void)`
+
+* 作用：获取整个系统的Secure状态，即安全系统是否启用。
+* 参数：
+	- 无。
+* 返回：
+	- `0`，未启用安全系统；`1`，启用。
+
+
+(`unsigned int sunxi_get_soc_bin(void)`)=
+#### `unsigned int sunxi_get_soc_bin(void)`
+
+* 作用：用于芯片分bin，部分SoC平台才支持。
+* 参数：
+    - 无。
+* 返回：
+    - `0`: fail。
+	- `1`: normal。
+	- `2`: faster。
+	- `3`: fastest。
+
+
+(`unsigned int sunxi_get_soc_ver(void)`)=
+#### `unsigned int sunxi_get_soc_ver(void)`
+
+* 作用：获取SoC的版本信息。
+* 参数：
+	- 无。
+* 返回：
+	- 返回一个十六进制的编号，需要调用者去判断版本号然后做出相应的处理。详情参看dts的`sid`节点。
+
+
+
+(`s32 sunxi_efuse_readn(void *key_name, void *buf, u32 n)`)=
+#### `s32 sunxi_efuse_readn(void *key_name, void *buf, u32 n)`
+
+* 作用：读取Efuse中的一个key信息。
+* 参数：
+	- `key_name` - Key的名称，定义详见`sunxi-sid.h`。
+	- `buf` - 用于保存Key值的缓冲区。
+	- `size` - buf的大小。
+* 返回：
+	- `0`: success。
+	- other: fail。
+
+
+
+(内部函数)=
+### 内部函数
+
+
+(`static s32 sunxi_sid_get_base(struct device_node **pnode, void __iomem **base, s8 *compatible, u32 sec)`)=
+#### `static s32 sunxi_sid_get_base(struct device_node **pnode, void __iomem **base, s8 *compatible, u32 sec)`
+
+* 作用：从dts中获取指定模块的寄存器基地址。
+* 参数：
+	- `pnode` - 用于保存获取到的模块node信息。
+	- `base` - 用于保存获取到的寄存器基地址。
+	- `compatible` - 模块名称，用于匹配dts中的模块。
+* 返回：
+	- `0`: success。
+	- `other`: fail。
+
+
+
+(`static void sunxi_sid_put_base(struct device_node *pnode, void __iomem *base, u32 sec)`)=
+#### `static void sunxi_sid_put_base(struct device_node *pnode, void __iomem *base, u32 sec)`
+
+* 作用：释放一个模块的基地址。
+* 参数：
+	- `pnode` - 保存模块node信息。
+	- `base` - 该模块的寄存器基地址。
+* 返回：
+	- 无。
+
+
+(`static u32 sid_rd_bits(s8 *name, u32 offset, u32 shift, u32 mask, u32 sec)`)=
+#### `static u32 sid_rd_bits(s8 *name, u32 offset, u32 shift, u32 mask, u32 sec)`
+
+* 作用：从一个模块的寄存器中，读取指定位置的bit信息。
+* 参数：
+	- `name` - 模块名称，用于匹配DTS中的模块。
+	- `offset` - 寄存器相当于基地址的偏移。
+	- `shift` - 该bit在寄存器中的位移。
+	- `mask` - 该bit的掩码值。
+* 返回：
+	- `0`：fail。
+	- other：获取到的实际bit信息。
+
+
+
+(可测试性)=
+## 可测试性
+
+
+(sysfs调试接口)=
+### sysfs调试接口
+1. `/sys/class/sunxi_info/sys_info`
+此节点文件可以打印出一些SoC信息，包括版本信息、ChipID等。
+
+```shell
+
+(cat /sys/class/sunxi_info/sys_info)=
+## cat /sys/class/sunxi_info/sys_info
+sunxi_platform    : sun50iw10p1                        // 当前硬件平台信息
+sunxi_secure      : secure 			      // 当前系统是否安全固件
+sunxi_chipid      : 00000000000000000000000000000000  // 当前板卡对应的chipid
+```
+
+2. `/sys/class/sunxi_info/key_info`
+此节点用于获取指定名称的Key信息。方法是先写入一个Key名称，然后就可以读取到Key的内容。
+
+```shell
+
+(echo chipid > /sys/class/sunxi_info/key_info)=
+## echo chipid > /sys/class/sunxi_info/key_info
+
+(cat /sys/class/sunxi_info/key_info)=
+## cat /sys/class/sunxi_info/key_info
+0xf1c1b200: 0x00000400
+0xf1c1b204: 0x00000000
+0xf1c1b208: 0x00000000
+0xf1c1b20c: 0x00000000
+```
+
+
+(动态调试接口)=
+### 动态调试接口
+
+SID驱动使用动态调试接口（比如`pr_debug()`）来打印部分调试信息。若要查看这部分打印信息，请按如下步骤执行：
+1. 打开内核配置中的`CONFIG_DYNAMIC_DEBUG`宏。
+2. 在小机端，使能指定的debug信息：
+```shell
+
+(挂载debugfs：)=
+## 挂载debugfs：
+mount -t debugfs none /sys/kernel/debug/
+
+
+(打开指定文件的动态debug（+p表示打开，-p表示关闭）：)=
+## 打开指定文件的动态debug（+p表示打开，-p表示关闭）：
+echo "file sunxi-sid.c +p" > /sys/kernel/debug/dynamic_debug/control
+
+
+(打开指定行的动态debug：)=
+## 打开指定行的动态debug：
+echo "file sunxi-sid.c line 154 +p" > /sys/kernel/debug/dynamic_debug/control
+```
+
+
+(应用层调用示例)=
+### 应用层调用示例
+应用层可通过设备节点`/dev/sunxi_soc_info`读取efuse信息,具体使用可参考下述demo
+
+Table:ioctl命令含义表
+
++------------------------------------+-------------------------------------------------------+
+| cmd                                | 含义                                                  |
++====================================+=======================================================+
+| CHECK_SOC_SECURE_ATTR              | read soc secure attr informations                     |
++------------------------------------+-------------------------------------------------------+
+| CHECK_SOC_VERSION                  | read soc version informations                         |
++------------------------------------+-------------------------------------------------------+
+| CHECK_SOC_BONDING                  | read soc bonding informations                         |
++------------------------------------+-------------------------------------------------------+
+| CHECK_SOC_CHIPID                   | read chipid informations                              |
++------------------------------------+-------------------------------------------------------+
+| CHECK_SOC_CHIPID_ORIGIN            | read origin chipid informations                       |
++------------------------------------+-------------------------------------------------------+
+| CHECK_SOC_FT_ZONE                  | read ft_zone informations                             |
++------------------------------------+-------------------------------------------------------+
+
+```
+
+
+enum {
+        CHECK_SOC_SECURE_ATTR,
+        CHECK_SOC_VERSION,
+        CHECK_SOC_BONDING = 3,
+        CHECK_SOC_CHIPID,
+        CHECK_SOC_FT_ZONE,
+        CHECK_SOC_CHIPID_ORIGIN = 8,
+};
+	
+//打开设备节点
+
+fd = open("/dev/sunxi_soc_info",O_RDONLY);
+if (fd < 0){
+	printf("open /dev/sunxi_soc_info failed!");
+	return -1;
+}
+
+//通过ioctl读取efuse信息
+ret = ioctl(fd,cmd,buf);
+
+if (ret < 0) {
+	printf("ioctl err!\n");
+	close(fd);
+	return ret;
+}
+
+```
+
+
+(FAQ)=
+## FAQ
+1.若系统无法访问efuse信息,应如何处理？
+
+答案：针对部分产品，当启用安全系统后，Non-Secure空间将无法访问大部分的Efuse信息，这个时候需要通过SMC指令来读取这些Key信息。此时不能再使用普通的寄存器读接口，而需要调用SMC接口：`int sunxi_smc_readl(phys_addr_t addr)`。目前，`sunxi_smc_readl()`的实现在`bsp/drivers/smc/sunxi-smc.c`。

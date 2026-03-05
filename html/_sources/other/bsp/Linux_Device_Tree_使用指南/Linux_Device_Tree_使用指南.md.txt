@@ -1,0 +1,411 @@
+---
+title: Linux Device Tree
+subtitle: 使用指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.11.16
+  author: AWA1440
+  desc: |
+        初始版本。
+- ver: 1.1
+  date: 2022.05.16
+  author: AWA1538
+  desc: |
+        修改排版。
+- ver: 1.2
+  date: 2022.07.26
+  author: AWA1739
+  desc: |
+        更新Linux-5.10内核版本Device Tree说明。
+- ver: 1.3
+  date: 2022.07.26
+  author: XAA0193
+  desc: |
+        更新了使用范围：兼容linux-5.10及其高版本内核。
+- ver: 1.4
+  date: 2022.12.26
+  author: XAA0248
+  desc: |
+        修改dtsi文件位置，兼容longan和tina5.0。
+- ver: 1.5
+  date: 2023.11.15
+  author: AWA1727
+  desc: |
+       校对内容，修改错别字、语法错误等。
+---
+
+# Linux_Device_Tree_使用指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+介绍Device Tree配置、设备驱动如何获取Device Tree配置信息等内容，让用户明确掌握Device Tree配置与使用方法。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
+| 内核版本             | 驱动文件                     |
+| -------------------- | ---------------------------- |
+| Linux-5.10及以上版本 | bsp/configs/linux-* / *.dtsi |
+
+
+(相关人员)=
+### 相关人员
+
+Linux项目组同事，Linux内核和驱动开发人员。
+
+
+(相关术语)=
+### 相关术语
+
+| 术语 /缩略语 | 解释说明                                  |
+| ------------ | ----------------------------------------- |
+| DTS          | Device Tree Source File，设备树源码文件。 |
+| DTB          | Device Tree Blob File，设备树二进制文件。 |
+| DTC          | Device Tree Compiler，设备树编译工具。    |
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(Device Tree描述信息)=
+### Device Tree描述信息
+
+Device Tree 是一种描述硬件信息的数据结构，它表现为一棵由电路板上CPU、总线、设备组成的树，Device Tree由一系列被命名的结点(node)和属性(property)组成，而结点本身可以包含子结点。所谓属性，就是名字对，也就是成对出现的name和value。在Device Tree中，可以描述以下信息：
+
+1. CPU数量和类别。
+2. 内存基址和大小。
+3. 总线。
+4. 外设。
+5. 中断控制器。
+6. GPIO控制器。
+7. CLOCK控制器。
+
+Bootloader在启动内核之前，会将这棵树通过参数形式传递给内核，内核可以识别这棵树的信息，并根据这些信息展开成Linux内核中的platform device、i2c device、spi device等设备。而这些设备使用的内存、中断、寄存器、时钟等资源，也会通过DTB传递给Linux内核，Linux 内核会将这些资源绑定到展开的相应设备上。因此，对Device Tree的理解，可以按照以下步骤进行：
+
+1. 用于描述硬件设备信息的文本格式，如*.dts\*.dtsi文件。
+2. Linux内核如何根据DTB，获取硬件设备信息(对Device Tree的解析)。
+3. 设备驱动如何使用。
+
+
+(设备树源码文件及结构关系)=
+### 设备树源码文件及结构关系
+
+dts文件是ASCII文本格式文件的Device Tree描述，在ARM Linux中，一个dts文件对应一个ARM的machine。由于一个SoC可能对应多个machine，因此dts文件可能需要包含许多共同的部分，Linux内核为了简化，采用了C语言包含头文件的方式，将SoC公共部分或者多个machine共同的部分提炼到dtsi文件中，其他machine对应的dts文件就通过包含方式include这个dtsi文件即可。
+
+设备树文件的配置是该SoC所有方案的通用配置。
+
+对于Linux-5.10及其更高内核版本 + BSP独立方案来说，dts文件涉及如下两部分：
+
+- 对于ARM64 CPU而言，设备树的路径为：bsp/configs/{KERNEL}/{CHIP}.dtsi。
+- 板级设备树(board.dts)路径： /device/config/chips/{IC}/configs/{BOARD}/{KERNEL}/board.dts
+
+device tree的源码结构关系如下：
+
+```shell
+bsp
+├── configs
+│     ├── linux-*
+│     │     ├── sun*.dtsi
+
+
+device
+├── configs
+│     ├── chips
+│     │     ├── a133
+│     │     │     ├── config
+│     │     │     │     ├── p25
+│     │     │     │     │     ├── linux-*
+│     │     │     │     │     │     ├── board.dts
+```
+
+Device Tree是一种包含结点和属性的简单树状数据结构，属性就是键-值对(名字对)，而结点可以同时包含属性和子结点。下图就描述了一棵简单的树。
+
+![dts简单树示例](figures/sample_tree.png)
+
+这棵树显然没有什么作用，因为它没有描述任何硬件相关信息，但它确实体现了结点的一些属性，如下：
+
+1. 一个单独的根结点:"/"。
+2. 两个子结点:"node1"和"node2"。
+3. 两个node1结点的子结点:"child-node1"和"child-node2"。
+4. 一些分散在树里的属性。
+
+属性是简单的键-值对，属性的值可以为空或者包含一个任意字节流。虽然数据类型没有编码进数据结构，但在设备树源文件中仍有几个基本的数据类型，如下：
+
+1. 文本字符串，可以用""表示，如:a-string-property="hello world"；
+2. 数值使用<>表示，如:a-cell-property=<1 2 3 4>；
+3. 不同表示形式的数据可以使用","连在一起；
+4. ","可以用于创建字符串列表:a-string-list-property="first string","second string"。
+
+
+(Device Tree结构约定)=
+### Device Tree结构约定
+
+
+(结点名称)=
+#### 结点名称
+
+规范：Device Tree中，每个结点的命名遵守以下原则：
+
+```
+node-name@unit-address
+```
+
+1. node-name：结点名称，小于31字符长度的字符串，可以包含下表的字符。结点名称首字母必须是英文字母。通常结点名称应该体现设备的类型。
+
+2. @unit-address：如果该结点描述的设备有一个地址，则应该加上设备地址(unit-address)。通常，设备地址就是用来访问设备的主地址，并且该地址也要在reg属性中体现。
+
+3. 同级结点的命名必须是唯一的，但只要地址不一样，多个结点的名称也可以一样，如(cpu@0和cpu@1)。
+
+4. 根结点没有结点名称和设备地址，它是通过"/"来识别。
+
+Table:结点名称支持的字符
+
+| 字符  | 描述   |
+| --- | ---- |
+| 0-9 | 数字   |
+| A-Z | 大写字母 |
+| a-z | 小写字母 |
+| ,   | 逗号   |
+| .   | 句号   |
+| _   | 下划线  |
+| +   | 加号   |
+| -   | 减号   |
+
+Device Tree结点命名规范示例如下图所示:
+
+![dts结点命名规范示例](figures/standard_name.png)
+
+从例子中，可以看到一个根结点"/"下有三个子结点，存在两个名称都为cpu的结点，但这两个结点可以通过地址0和1来区分，两个结点名称为ethernet的结点，通过地址fe001000和fe002000来区分。
+
+
+(路径名称)=
+#### 路径名称
+
+在Device Tree中，唯一识别结点的另一个方法就是指定绝对路径，即给结点指定从根结点到该结点的完整路径。Device Tree中约定了完整路径的表达方式，如下：
+
+```c
+/node-name-1/node-name-2/.../node-name-N
+```
+
+如，在dts结点命名规范示例图中，cpu@1结点的完整路径如下:
+
+```c
+/cpus/cpu@1
+```
+
+:::note
+如果完整路径可以明确唯一确认一个结点时，结点之后的地址可以省略。
+:::
+
+
+(属性)=
+#### 属性
+
+在Device Tree中，结点可以用属性来描述该结点的特征，属性由两部分组成：名称和值。
+
+
+(属性名称)=
+##### 属性名称
+
+属性名称由长度小于31个字符的字符串组成，属性名称支持的字符如结点名称支持的字符表所示。属性名称可以分为标准属性名称和非标准属性名称。非标准属性名称一般需要指定一个唯一的前缀，用来识别是哪家公司或机构定义了该属性，示例如下：
+
+```c
+fsl,channel-fifo-len 29
+ibm,ppc-interrupt-server#s 30
+linux,network-index
+allwinner,pull = <1>
+```
+
+
+(属性值)=
+##### 属性值
+
+属性值是一个包含属性相关信息的数组，数组可能有0个或多个字节。当属性是为了传递真伪消息时，属性值可以为空值。这时属性名称的存在与否，就已经足够描述属性的相关信息了，属性值可以采用下表的形式来描述：
+
+Table:属性值表
+
+| 值          | 描述                |
+| ---------- | ----------------- |
+|            | 空值                |
+| u32        | 大端格式32bit整数       |
+| u64        | 大端格式64bit整数       |
+| string     | 一个描述string信息的数组   |
+| phandle    | 一个<u32>值，提供引用结点方法 |
+| stringlist | 字符串列表             |
+
+
+(Device Tree函数接口说明)=
+### Device Tree函数接口说明
+
+
+(of\_device\_is\_compatible)=
+#### of\_device\_is\_compatible
+
+* 作用：判断设备结点的compatible 属性是否包含compat指定的字符串
+* 参数：
+
+ 	- device：指向需要匹配的设备结点
+ 	- compat：指向需要匹配的字符串
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码
+
+
+(of\_device\_is\_available)=
+#### of\_device\_is\_available
+
+* 作用：判断设备是否存在
+* 参数：
+
+ 	- device：指向需要匹配的设备结点
+* 返回：
+
+ 	- 成功，返回1
+ 	- 失败，返回0
+
+
+(of\_find\_compatible\_node)=
+#### of\_find\_compatible\_node
+
+* 作用：根据参数compatible属性，获取设备结点
+* 参数：
+
+ 	- from：指向开始查找的结点
+ 	- type：指定查找的设备类型，一般为NULL
+ 	- compatible：指定匹配的属性
+* 返回：
+
+ 	- 成功，返回设备结点指针
+ 	- 失败，返回错误码
+
+
+(of\_property\_read\_u8\_array)=
+#### of\_property\_read\_u8\_array
+
+* 作用：读取指定设备结点的指定属性，存放到u8类型的数组
+* 参数：
+
+ 	- np：指向需要读取的设备结点
+ 	- propname：指向要读取的属性
+ 	- out_values：指向要存放数据的数组
+ 	- sz：读取数据的大小
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码
+
+
+(of\_property\_read\_u16\_array)=
+#### of\_property\_read\_u16\_array
+
+* 作用：读取指定设备结点的指定属性，存放到u16类型的数组
+* 参数：
+
+ 	- np：指向需要读取的设备结点
+ 	- propname：指向要读取的属性
+ 	- out_values：指向要存放数据的数组
+ 	- sz：读取数据的大小
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码
+
+
+(of\_property\_read\_u32\_array)=
+#### of\_property\_read\_u32\_array
+
+* 作用：读取指定设备结点的指定属性，存放到u32类型的数组
+* 参数：
+
+ 	- np：指向需要读取的设备结点
+ 	- propname：指向要读取的属性
+ 	- out_values：指向要存放数据的数组
+ 	- sz：读取数据的大小
+* 返回：
+
+ 	- 成功，返回0。
+ 	- 失败，返回错误码
+
+
+(of\_property\_read\_string)=
+#### of\_property\_read\_string
+
+* 作用：读取指定设备结点的指定属性中的字符串值
+* 参数：
+
+ 	- np：指向需要读取的设备结点
+ 	- propname：指向要读取的属性
+ 	- out_string：指向要存放字符串的地址
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码
+
+
+(of\_remove\_property)=
+#### of\_remove\_property
+
+* 作用：删除指定设备结点的指定属性
+* 参数：
+
+ 	- np：指向需要删除属性的设备结点
+ 	- prop：指向要删除的属性
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码
+
+
+(of\_get\_property)=
+#### of\_get\_property
+
+* 作用：获取指定设备结点的指定属性
+* 参数：
+
+ 	- np：指向需要获取属性的设备结点
+ 	- name：指向要获取的的属性名
+ 	- lenp：获取属性的大小
+* 返回：
+
+ 	- 成功，返回指向属性的指针
+ 	- 失败，返回错误码
+
+
+(of\_add\_property)=
+#### of\_add\_property
+
+* 作用：添加指定设备结点的指定属性
+* 参数：
+
+ 	- np：指向需要添加属性的设备结点
+ 	- prop：指向要添加的属性
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码
+
+
+(of\_update\_property)=
+#### of\_update\_property
+
+* 作用：更新指定设备结点的指定属性
+* 参数：
+
+ 	- np：指向需要更新属性的设备结点
+ 	- prop：指向要更新到设备结点的属性
+* 返回：
+
+ 	- 成功，返回0
+ 	- 失败，返回错误码

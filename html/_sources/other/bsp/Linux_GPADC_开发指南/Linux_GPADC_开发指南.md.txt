@@ -1,0 +1,759 @@
+---
+title: Linux GPADC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.7.27
+  author: XAA0248
+  desc: |
+        添加初版
+- ver: 1.1
+  date: 2023.02.16
+  author: XAA0312
+  desc: |
+     1.根据最新模块刷新文档
+     2.增加细节描述
+- ver: 1.2
+  date: 2023.3.15
+  author: XAA0312
+  desc: |
+        更新细节描述
+- ver: 1.3
+  date: 2023.12.19
+  author: XAA0311
+  desc: |
+        根据最新代码优化文档
+- ver: 1.4
+  date: 2024.8.22
+  author: AWA2215
+  desc: |
+        增加MR536平台dts配置说明
+- ver: 1.5
+  date: 2024.8.30
+  author: AWA2215
+  desc: |
+        增加T536平台dts配置说明
+- ver: 1.6
+  date: 2024.10.22
+  author: AWA2215
+  desc: |
+        1.增加Linux-5.4内核版本支持
+        2.优化文档结构
+- ver: 1.7
+  date: 2024.11.25
+  author: AWA2215
+  desc: |
+        1.增加Linux-6.6内核版本支持
+- ver: 1.8
+  date: 2025.2.20
+  author: XAA0331
+  desc: |
+        1.根据最新代码优化文档
+---
+
+# Linux_GPADC_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍GPADC模块的使用方法，方便开发人员使用。
+
+
+(目标读者)=
+### 目标读者
+
+GPADC模块的驱动开发/维护人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table: 适用产品列表
+
+------------------------------------------------------------------------
+**内核版本**            **驱动文件**
+----------------------- ------------------------------------------------
+Linux-5.10               {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c
+
+Linux-5.15               {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c    
+
+Linux-5.4                {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c
+
+Linux-6.6                {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c
+
+-------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+    
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+    
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+GPADC                   高精度模数转换
+
+-------------------------------------------------------------------------------------
+
+
+(软件术语)=
+#### 软件术语
+
+Table: 软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+Sunxi                   指Allwinner的一系列SOC硬件平台。
+
+分辨率                   分辨率越高，能够采集到更小的电压，是衡量ADC采样准确度的间接标准。
+
+采样率                   指每秒进行AD转换的次数，采样率越高，对信号的还原度越高。
+
+SDK                      指longan或tina的根目录
+
+-------------------------------------------------------------------------------------
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+GPADC是12bit分辨率，10位采集精度的模数转换模块，具体精度和通道数可以参考芯片手册，模拟输入范围0～1.8V，最高采样率1MHz，并且支持数据比较，自校验功能，同时工作于可配置以下工作模式：
+
+1. Single mode： 在指定的通道完成一次转换并将数据放在对应数据寄存器中；
+2. Single-cycle mode： 在指定的通道完成一个周期转换并将数据放在响应数据寄存器中(注：该模式在R528中没有)；
+3. Continuous mode： 在指定的通道持续转换并将数据放在响应数据寄存器中；
+4. Burst mode： 边采样边转换并将数据放入32字节的FIFO，支持中断控制。
+
+![GPADC0](figures/2.png)
+
+部分GPADC接口也开始慢慢用于KEY模块按键的读取，一般包括 VOL+、VOL-、HOME、MENU、ENTER 等等，GPADC0用于KEY的电路如上图。
+
+AVCC-AP为1.8V的供电，不同的按键按下，GPADC0口的电压不同，CPU通过对这个电压的采样来确定具体是那一个按键按下。如上图， VOL+、VOL-、MENU、ENTER、HOME/UBOOT 对应的电压分别为 0.21V、0.41V、0.59V、0.75V、0.88V。
+
+
+(软件框架介绍)=
+### 软件框架介绍
+
+![结构框图](figures/7.png)
+
+当GPADC模块中断触发之后，驱动会对数据进行采集。采集到的数据转换成相应的键值后通过input子系统将数据上传到/dev/input/event节点，应用程序可从相应的节点获取数据。
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(设备树配置)=
+#### 设备树配置
+
+在 soc 级的 dtsi 文件中提炼了内存基地址、中断控制、时钟等共性信息，是该类芯片所有平台的模块配置，
+soc 级的 dtsi 文件的路径为：sdk/bsp/configs/{linux‑ver}/{CHIP}.dtsi(CHIP 为研发代号,如 sun50iw10p1 等)
+下面为gpadc0配置：
+
+```
+gpadc0: gpadc0@2009000 {
+        compatible = "allwinner,sunxi-gpadc";
+        reg = <0x0 0x02009000 0x0 0x400>;
+        interrupts = <GIC_SPI 61 IRQ_TYPE_LEVEL_HIGH>;
+        clocks = <&ccu CLK_BUS_GPADC0>;
+        clock-names = "bus";
+        resets = <&ccu RST_BUS_GPADC0>;
+        status = "okay";
+};
+```
+
+
+(keypad配置)=
+#### keypad配置
+
+gpadc驱动支持多个keypad功能，支持最大keypad个数为channel_num数，具体配置哪几个
+通道为keypad功能如下gpadc0:gpadc节点所示， keypad配置多个按键功能见keyadc0和keyadc1配置
+
+若要配置GPADC为keypad功能，需要在sdk/device/config/chips/{IC}/config
+/{BOARD}/{linux-x}/board.dts里面配置相关参数，参考如下：
+
+```
+/*
+*channel_num:   Max number of channels supported on the platform.
+*channel_select:   channel enable slection. channel0:0x01  channel1:0x02 channel2:0x04 channel3:0x08
+*channel_data_select:  channel data enable.  channel0:0x01  channel1:0x02 channel2:0x04 channel3:0x08.
+*channel_compare_select:   compare function enable channel0:0x01
+*               channel1:0x02 channel2:0x04 channel3:0x08.
+*channel_cld_select:  compare function low data enable setection: channel0:0x01
+*               channel1:0x02 channel2:0x04 channel3:0x08.
+*channel_chd_select:  compare function hig data enable setection: channel0:0x01
+*               channel1:0x02 channel2:0x04 channel3:0x08.
+*/
+       gpadc0:gpadc{
+        channel_num = <10>;                    //最大通道数（即最大keypad数）
+        channel_select = <0x3>;                //通道选择 （选择0 1 通道）
+        channel_data_select = <0x3>;           //使能通道数据
+        channel_compare_select = <0x3>;        //使用通道比较功能
+        channel_cld_select = <0x3>;            //使用数据小于比较功能
+        channel_chd_select = <0x3>;            //使用数据大于比较功能
+        channel0_compare_lowdata = <1700000>;  //channel0数据小于该值触发中断
+        channel0_compare_higdata = <200000>;   //channel0数据大于该值触发中断
+        channel1_compare_lowdata = <1700000>;  //channel1数据小于该值触发中断
+        channel1_compare_higdata = <200000>;   //channel1数据大于该值触发中断
+        status = "okay";
+        //支持多个adc通道作按键，按键配置方式如下：
+        keyadc0 {
+                key_cnt = <5>; //按键个数
+                key0_vol = <115>; //按键按下时电压值，单位为毫伏
+                key0_val = <115>;
+                key1_vol = <240>;
+                key1_val = <114>;
+                key2_vol = <360>;
+                key2_val = <139>;
+                key3_vol = <480>;
+                key3_val = <28>;
+                key4_vol = <600>;
+                key4_val = <102>;
+        };
+        keyadc1 {
+                key_cnt = <5>;
+                key0_vol = <115>;
+                key0_val = <115>;
+                key1_vol = <240>;
+                key1_val = <114>;
+                key2_vol = <360>;
+                key2_val = <139>;
+                key3_vol = <480>;
+                key3_val = <28>;
+                key4_vol = <600>;
+                key4_val = <102>;
+        };
+        ................
+}；
+```
+
+注意： channel_compare_lowdata、channel_compare_higdata、keyadc中的数字编号必须和channel_select对应
+如 channel_select = 0x300 即选择通道8 9为keypad，相应上述编号必须对应为 channel8_compare_lowdata、channel8_compare_higdata、keyadc8、keyadc9
+
+
+(工作模式配置)=
+#### 工作模式配置
+
+GPADC支持不同工作模式的配置，支持模式如下：
+
+- **单次模式**：GPADC 在这种模式下只进行一次采样，然后停止。
+- **单周期模式**：GPADC 在每个采样周期内进行一次采样。
+- **连续模式**：GPADC 连续的进行采样。
+- **突发模式**：GPADC 在短时间内快速进行多次采样，然后停止。
+
+默认GPADC采用连续模式。
+
+若要配置GPADC为不同工作模式，需要在sdk/device/config/chips/{IC}/config/{BOARD}/{linux-x}/board.dts里面配置相关参数，参考如下：
+
+```
+ &gpadc0 {
+		gpadc_mode_select = <0x2>;
+   		status = "okay";
+};
+```
+
+gpadc_mode_select配置值参考如下:
+
+| **工作模式** | gpadc_mode_select值 |
+| :----------: | :-----------------: |
+|   单次模式   |         0x0         |
+|  单周期模式  |         0x1         |
+|   连续模式   |         0x2         |
+|   突发模式   |         0x3         |
+
+
+(pinmux配置)=
+#### pinmux配置
+
+**适用范围**
+
+Table:适用产品列表
+
+* MR536
+* T536
+
+若gpadc支持pinmux，则需要在dts中进行pinmux配置：
+
+```
+&pio {
+	................
+	gpadc0_pins_default: gpadc0@0 {
+		pins = "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9";
+		function = "gpadc0";
+	};
+
+	gpadc0_pins_sleep: gpadc0@1 {
+		pins = "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9";
+		function = "gpio_in";
+	};
+	................
+};
+
+&gpadc0 {
+	................
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&gpadc0_pins_default>;
+	pinctrl-1 = <&gpadc0_pins_sleep>;
+	................
+};
+```
+
+
+(only used for gpadc)=
+#### only used for gpadc
+
+**适用范围**
+
+Table:适用产品列表
+
+* MR536
+* T536
+
+部分平台存在gpadc和tpadc共用通道情况，例如MR536 gpadc1 channel0-3与tpadc channel0-3共用
+
+若需配置通道仅用作gpadc功能，则需在dts添加only_used_for_gpadc属性：
+
+```
+&gpadc1 {
+	channel_num = <10>; /* the value range is 4 to 10 */
+	only_used_for_gpadc; /* gapdc1 channel0~3 only used for gpadc, can't open is when tpadc used */
+	................
+};
+```
+
+添加only_used_for_gpadc属性后，需要禁用RTP功能，在dts中将rtp的status设置为disabled：
+
+```
+&rtp {
+	allwinner,tp-sensitive-adjust = <0x2>;
+	allwinner,filter-type = <0x3>;
+	status = "disabled";
+};
+```
+
+
+(kernel menuconfig 配置)=
+#### kernel menuconfig 配置
+
+在根目录中执行./build.sh menuconfig，选择Allwinner BSP选项进入下一级配置，如下图所示：
+
+![Allwinner BSP](figures/bsp1.png)
+
+选择Device Drivers选项进入下一级配置，如下图所示：
+
+![Device Drivers](figures/bsp2.png)
+
+选择General Purpose ADC Drivers选项，进入下一级配置，如下图所示：
+
+![General Purpose ADC Drivers](figures/bsp3.png)
+
+选择GPADC Support for Allwinner SoCs选项，可选择直接编译进内核，也可编译成模块。如下图所示：
+
+![GPADC Support for Allwinner SoCs](figures/bsp4.png)
+
+
+(源码结构)=
+### 源码结构
+
+GPADC驱动的源代码位于内核在drivers/gpadc目录下，具体的路径如下所示：
+```
+drivers/gpadc/
+    ├── sunxi_gpadc.c  // Sunxi平台的GPADC驱动代码
+```
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(内部接口)=
+### 内部接口
+
+GPADC模块在Linux内核中是作为字符设备使用，所以可以使用相关字符设备接口来对GPADC模块进行相应的读写和配置操作。相关定义在evdev.c文件里面。下面介绍几个比较有用的函数：
+
+
+(evdev_open)=
+#### evdev_open
+
+* 函数原型：static int evdev_open(struct inode \*inode, struct file \*file)；
+
+* 功能描述：程序（C语言等）使用open(file)时调用的函数。打开一个gpadc设备，可以像文件读写的方式往gpadc设备中读写数据;
+
+* 参数说明：
+
+    - inode：inode节点
+
+    - file：file结构体
+
+* 返回值：
+    - 文件描述符
+
+
+(evdev_read)=
+#### evdev_read
+
+* 函数原型：static ssize_t evdev_read(struct file *file, char __user *buffer, size_t count, loff_t *ppos)；
+
+* 功能描述：程序（C语言等）调用read()时调用的函数。像往文件里面读数据一样从gpadc设备中读数据。底层调用gpadc_xfer传输数据;
+
+* 参数说明：
+
+    - file: file结构体
+
+    - buf: 写数据buf
+
+    - ppos: 文件偏移
+
+* 返回值：
+    - 成功返回读取的字节数，失败返回负数
+
+
+(evdev_write)=
+#### evdev_write
+
+* 函数原型：static ssize_t evdev_write(struct file *file, const char __user *buffer, size_t count, loff_t *ppos)；
+
+* 功能描述：程序（C语言等）调用write()时调用的函数。像往文件里面写数据一样往gpadc设备中写数据。底层调用gpadc_xfer传输数据;
+
+* 参数说明：
+
+    - file: file结构体
+
+    - buf: 读数据buf
+
+    - ppos: 文件偏移
+
+* 返回值：
+    - 0: 成功
+    - 负数：失败
+
+
+(evdev_ioctl)=
+#### evdev_ioctl
+
+* 函数原型：static long evdev_ioctl(struct file *file, unsigned int cmd, unsigned long arg)；
+
+* 功能描述：程序（C语言等）调用ioctl()时调用的函数。像对文件管理i/o一样对gpadc设备管理。该功能比较强大，可以修改gpadc设备的地址，往i2设备里面读写数据，使用smbus等等，详细的可以查阅该函数;
+
+* 参数说明：
+
+    - file: file结构体
+
+    - cmd: 指令
+
+    - arg: 其他参数
+
+* 返回值：
+    - 0: 成功
+    - 负数：失败
+
+找到GPADC模块对应的eventX(如dev/input/event0)文件，就可以使用C语言的文件读写，控制函数来调用上述的接口。
+
+
+(外部接口)=
+### 外部接口
+
+* 函数原型：u32 sunxi_gpadc_read_channel_data(u32 controller_num, u8 channel)；
+
+* 功能描述：获取某个gpadc控制器具体通道的电压值
+
+* 参数说明：
+    - controller_num：具体的gpadc控制器
+
+    - channel：具体的gpadc控制器的通道
+
+* 返回值：
+    - 获取到的电压
+
+
+(GPADC功能开发)=
+## GPADC功能开发
+
+
+(功能概述)=
+### 功能概述
+
+GPADC功能主要用于获取输入的电压，可用于电压获取、按键等场景。
+
+
+(开发流程)=
+### 开发流程
+
+- 步骤1：调用open打开文件路径，获取文件描述符。
+
+```c
+gpadc_fd = open(/dev/input/event3, O_RDONLY);
+```
+
+* 步骤2：调用read读取gpadc数据。
+
+```c
+read(gpadc_fd, &data, sizeof(data));
+```
+
+* 步骤3：判断上报事件
+
+如果是按键，调用以下接口:
+
+```c
+if(data.type == EV_KEY && data.value == 1)
+{
+    printf("key %d pressed\n", data.code);
+}
+else if(data.type == EV_KEY && data.value == 0)
+{
+    printf("key %d releaseed\n", data.code);
+}
+```
+
+如果是adc，调用以下接口:
+
+```c
+if(data.type == EV_MSC)
+{
+    printf("adc data %d\n", data.value); //接收到的数据
+    printf("adc vol: %d mv\n", 18000 * data.value / 4096 ); //电压值，单位mv
+}
+```
+
+* 步骤4：使用完毕后，关闭设备。
+
+```c
+close(gpadc_fd);
+```
+
+
+(注意事项)=
+### 注意事项
+
+- 确保open的路径正确，确认event编号正确。
+- 进行电压换算时，确认参考电压，通常是1.8V。
+
+
+
+(编程示例)=
+### 编程示例
+
+下面是一个用来读取GPADC的按键输入的一个Demo。代码如下：
+```c
+##include <stdio.h>
+##include <linux/input.h>
+##include <stdlib.h>
+##include <sys/types.h>
+##include <sys/stat.h>
+##include <fcntl.h>
+##include <sys/time.h>
+##include <limits.h>
+##include <unistd.h>
+##include <signal.h>
+
+##define DEV_PATH "/dev/input/event3"   /* 查看devices节点下Handlers时间编号，不同gpadc修改event编号，如event1 */
+const int key_exit = 102;
+static int gpadc_fd = 0;
+
+unsigned int test_gpadc(const char * event_file)
+{
+    int code = 0, i;
+
+    struct input_event data;
+
+    gpadc_fd = open(event_file, O_RDONLY);
+
+    if(gpadc_fd <= 0)
+    {
+        printf("open %s error!\n", event_file);
+        return -1;
+    }
+
+    for(i = 0; i < 10; i++) /* 读10次 */
+    {
+        read(gpadc_fd, &data, sizeof(data));
+        /* 如果是按键，调用用以下接口 */
+        if(data.type == EV_KEY && data.value == 1) /* 按键按下判断 */
+        {
+            printf("key %d pressed\n", data.code);
+        }
+        else if(data.type == EV_KEY && data.value == 0) /* 按键释放判断 */
+        {
+            printf("key %d releaseed\n", data.code);
+        }
+        /* 如果是adc，调用以下接口 */
+        if(data.type == EV_MSC)
+        {
+            printf("adc data %d\n", data.value); /* 接收到的数据 */
+            printf("adc vol: %d mv\n", 18000 * data.value / 4096 ); /* 电压值，单位mv */
+        }
+    }
+
+    close(gpadc_fd);
+    return 0;
+}
+
+int main(int argc,const char *argv[])
+{
+    test_gpadc(DEV_PATH);
+    return 0;
+}
+```
+该 Demo 用来读取GPADC模块用于KEY的按键上报事件（其他类似）。其循环10次读取按键上报事件输入，并且显示出相应按键的值。
+
+
+(调试方法)=
+## 调试方法
+
+
+(EVENT接口)=
+### EVENT接口
+
+在内核中，查看 /proc/bus/input/devices，确认GPADC的数据上报节点。
+```
+/ # cat /proc/bus/input/devices
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="sunxi-gpadc0/channel1/input0"
+P: Phys=sunxi-gpadc0/channel1/input0
+S: Sysfs=/devices/platform/soc@3000000/2009000.gpadc0/input/input3
+U: Uniq=
+H: Handlers=event3
+B: PROP=0
+B: EV=11
+B: MSC=10
+```
+
+然后直接在内核中 hexdump 相应的 event 节点，当GPADC模块采集到数据的时候，可以看到GPADC模块上报的数据。
+
+注：不同的板子event 节点的顺序不同。
+```
+/ # hexdump /dev/input/event3
+0000000 bcc6 0000 3dbd 0009 0001 008b 0001 0000
+0000010 bcc6 0000 3dbd 0009 0000 0000 0000 0000
+0000020 bcc6 0000 0e1d 000b 0001 008b 0000 0000
+0000030 bcc6 0000 0e1d 000b 0000 0000 0000 0000
+```
+
+
+(调试节点)=
+### 调试节点
+
+gpadc_chipX代表的是某套控制器的资源,如查看gpadc的第一套资源gpadc_chip0,
+内核进入 /sys/class/gpadc/gpadc_chip0 目录下面，可调试GPADC的相关状态。
+
+![GPADC_CHIP资源](figures/gpadc_chipdeziyuan.jpg)
+
+
+(gpadc通道开关)=
+### gpadc通道开关
+```
+echo gpadc0,0 > status #关闭gpadc0，'，'后可以为0或1， 0表示关闭，1表示开启；
+cat status #查看gpadc各通道开关状态；
+```
+
+(gpadc采样率)=
+### gpadc采样率
+```
+echo 5000 > sr #设置gpadc采样率为10000，gpadc采样率范围为400~100000；
+cat sr #查看gpadc当前采样率。
+```
+
+(按键电压值)=
+### 按键电压值
+```
+echo vol0,125 > vol #设置gpad按键0的采样电压为125；
+cat vol #查看所有按键的采样电压值与按键索引映射；
+```
+
+(滤波阈值)=
+### 滤波阈值
+```
+echo 6 > filter #设置滤波阈值为6；
+cat filter #查看滤波阈值。
+```
+
+(FAQ)=
+## FAQ
+
+
+(按键出现误报问题)=
+### 按键出现误报问题
+
+常见的问题为按键出现误报问题，是由于硬件抖动过于频繁导致的，可以把滤波次数调大，调到一个可以接受的范围，然后到sunxi_gpadc.c下修改filter_cnt数值。
+

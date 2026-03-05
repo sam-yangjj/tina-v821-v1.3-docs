@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_外部RTC_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_安全_开发指南" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_USB2_开发指南" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_外部RTC_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1. 前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">1.1 文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">1.2 适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">1.3 相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">2 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">2.1 内核配置介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#dts">2.2 dts配置介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id14">2.3 驱动代码配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id16">2.3.1 驱动代码开发步骤</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id18">2.3.2 开发注意事项</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id20">3 模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id22">3.1 内核态接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sd2059-rtc-read-time">3.1.1 sd2059_rtc_read_time</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sd2059-rtc-set-time">3.1.2 sd2059_rtc_set_time</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sd2059-rtc-read-alarm">3.1.3 sd2059_rtc_read_alarm</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sd2059-rtc-set-alarm">3.1.4 sd2059_rtc_set_alarm</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id28">3.1.5  内核态开发示例</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">3.2 用户态接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id32">3.2.1 指令功能描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#rtc">3.2.2 打开/关闭<code class="docutils literal notranslate"><span class="pre">RTC</span></code>设备</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id35">3.2.3 设置和获取<code class="docutils literal notranslate"><span class="pre">RTC</span></code>时间</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id37">3.2.4 用户态开发示例</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id39">4 外挂RTC驱动调试验证</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#i2crtc">4.1 I2C读写RTC寄存器</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id42">4.2 节点测试</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">5. FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_外部RTC_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-rtc">
+<h1>Linux_外部RTC_开发指南<a class="headerlink" href="#linux-rtc" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1. 前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>1.1 文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>该文档用于介绍Linux内核中外挂RTC驱动的适配和调试方法，为RTC设备的使用者和维护者提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>1.2 适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>本文档以linux-5.15，SD2059型号RTC举例说明，所有内核版本和版型均可参考该文档进行外挂RTC配置。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>1.3 相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>RTC驱动及应用层的开发/维护人员。</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>2 模块介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<div class="note docutils">
+<p>外挂RTC驱动开发时：</p>
+<ul class="simple">
+<li><p>若RTC模块厂商已提供驱动代码，则直接适配使用即可；</p></li>
+<li><p>若无当前型号驱动代码，则可参考类似型号的RTC驱动代码，适配调试；</p></li>
+<li><p>若无任何现存或可参考驱动代码，则需开发新驱动并适配验证；</p></li>
+</ul>
+<p>为缩短开发时间，开发前尽量先确认上述现有驱动或可参考驱动是否已存在后，再着手开发，本文开发时参考SD3078型号驱动代码。</p>
+</div>
+<section id="id11">
+<span id="id12"></span><h3>2.1 内核配置介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>驱动文件位置： ${SDK}/bsp/drivers/rtc/sd2059.c</p>
+<p>${SDK}/bsp/drivers/rtc/Makefile修改如下：</p>
+<p><img alt="Makefile配置" src="../../../_images/Makefilepeizhi.png" /></p>
+<p>${SDK}/bsp/drivers/rtc/Kconfig修改如下：</p>
+<p><img alt="Kconfig配置" src="../../../_images/Kconfigpeizhi.png" /></p>
+<p>以上配置，保证驱动可以正常编译至内核。适配时为避免不必要的错误，可以将<strong>内部RTC关闭</strong>！</p>
+<p><strong>关闭内部RTC方法</strong>：在根目录下执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>打开配置选项，关闭 CONFIG_AW_RTC配置项即可</p>
+</section>
+<section id="dts">
+<span id="id13"></span><h3>2.2 dts配置介绍<a class="headerlink" href="#dts" title="此标题的永久链接"></a></h3>
+<p>外挂RTC通常是通过TWI完成数据交互，一般挂载在TWI总线上。在此次适配中，SD2059挂载在S_TWI2下（对应TWI8），对应TWI的dts节点中配置RTC信息如下</p>
+<p>修改${SDK}/device/config/chips/t527/configs/demo/board.dts文件，如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;twi8 {
+        clock-frequency = &lt;400000&gt;;
+        pinctrl-0 = &lt;&amp;s_twi2_pins_default&gt;;
+        pinctrl-1 = &lt;&amp;s_twi2_pins_sleep&gt;;
+        pinctrl-names = &quot;default&quot;, &quot;sleep&quot;;
+        /* For stability and backwards compatibility, we recommend setting ‘twi_drv_used’ to 1 */
+        twi_drv_used = &lt;1&gt;;
+        twi-supply = &lt;&amp;reg_aldo3&gt;;
+	    status = &quot;disabled&quot;;
+        status = &quot;okay&quot;;
+       /* sd2059配置内容 */
+        sd2059@32 {
+               compatible = &quot;whwave,sd2059&quot;;
+               reg = &lt;0x32&gt;;              /* 从设备地址（rtc spec中获取）*/
+               #clock-cells = &lt;0&gt;;
+               clock-frequency = &lt;32768&gt;;    /* 时钟频率 */
+               clock-output-name = &quot;xin32k&quot;; /* 时钟名 */
+               irq-gpios = &lt;&amp;r_pio PL 2 GPIO_ACTIVE_LOW&gt;;  /* 闹钟中断引脚配置 */
+               wakeup-source;            /* 表示RTC是具备休眠唤醒能力的中断唤醒源 */
+               status = &quot;okay&quot;;
+       };
+};
+</pre></div>
+</div>
+</section>
+<section id="id14">
+<span id="id15"></span><h3>2.3 驱动代码配置介绍<a class="headerlink" href="#id14" title="此标题的永久链接"></a></h3>
+<section id="id16">
+<span id="id17"></span><h4>2.3.1 驱动代码开发步骤<a class="headerlink" href="#id16" title="此标题的永久链接"></a></h4>
+<p>在驱动文件中，代码开发主要分为以下3个步骤：</p>
+<ol class="arabic simple">
+<li><p>驱动框架开发；</p></li>
+<li><p>读写时间、闹钟函数开发；</p></li>
+<li><p>闹钟中断函数开发。</p></li>
+</ol>
+<div class="note docutils">
+<p>驱动框架可借鉴厂家提供的sd3078型号RTC驱动代码</p>
+</div>
+</section>
+<section id="id18">
+<span id="id19"></span><h4>2.3.2 开发注意事项<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h4>
+<p>读写时间、读写闹钟函数适配时应先看spec熟悉IP原理，根据原理进行适配。如：</p>
+<p>（1）有的RTC hour寄存器只支持24进制，有的12进制与24进制均支持；</p>
+<p>（2）有的RTC 寄存器均以BCD码形式保存，有的week寄存器不支持BCD码形式；</p>
+<p>（3）有的RTC闹钟可设置为年月日，有的只支持设置时分秒或星期时分秒；</p>
+<p>（4）有的RTC闹钟可精确到秒，有的只支持到分种；</p>
+<p>（5）有的RTC闹钟来临时引脚输出电不需配置，有的需要配置；</p>
+<p>（6）有的RTC写操作会有安全保护操作，有的没有。</p>
+<p><strong>除以上内容适配时需要注意外，各厂家RTC还会有很多细微差别，请根据具体硬件设计进行适配。</strong></p>
+</section>
+</section>
+</section>
+<section id="id20">
+<span id="id21"></span><h2>3 模块接口说明<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h2>
+<section id="id22">
+<span id="id23"></span><h3>3.1 内核态接口<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h3>
+<section id="sd2059-rtc-read-time">
+<span id="id24"></span><h4>3.1.1 sd2059_rtc_read_time<a class="headerlink" href="#sd2059-rtc-read-time" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nt</span> <span class="n">sd2059_rtc_read_time</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_time</span> <span class="o">*</span><span class="n">tm</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：读取硬件时间</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:设备结构体</p></li>
+<li><p>参数2:存放时间结构体</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sd2059-rtc-set-time">
+<span id="id25"></span><h4>3.1.2 sd2059_rtc_set_time<a class="headerlink" href="#sd2059-rtc-set-time" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">int</span> <span class="n">sd2059_rtc_set_time</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_time</span> <span class="o">*</span><span class="n">tm</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：设置硬件时间</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:设备结构体</p></li>
+<li><p>参数2:存放时间结构体</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sd2059-rtc-read-alarm">
+<span id="id26"></span><h4>3.1.3 sd2059_rtc_read_alarm<a class="headerlink" href="#sd2059-rtc-read-alarm" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">int</span> <span class="n">sd2059_rtc_read_alarm</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_wkalrm</span> <span class="o">*</span><span class="n">alm</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：读取闹钟时间</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:设备结构体</p></li>
+<li><p>参数2:存放时间结构体</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sd2059-rtc-set-alarm">
+<span id="id27"></span><h4>3.1.4 sd2059_rtc_set_alarm<a class="headerlink" href="#sd2059-rtc-set-alarm" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">int</span> <span class="n">sd2059_rtc_set_alarm</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_wkalrm</span> <span class="o">*</span><span class="n">alm</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：设置闹钟时间</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:设备结构体</p></li>
+<li><p>参数2:存放时间结构体</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id28">
+<span id="id29"></span><h4>3.1.5  内核态开发示例<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="nb">int</span> <span class="n">sd2059_rtc_read_time</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_time</span> <span class="o">*</span><span class="n">tm</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="n">unsigned</span> <span class="n">char</span> <span class="n">hour</span><span class="p">;</span>
+
+  <span class="n">unsigned</span> <span class="n">char</span> <span class="n">rtc_data</span><span class="p">[</span><span class="n">NUM_TIME_REGS</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+
+  <span class="n">struct</span> <span class="n">i2c_client</span> <span class="o">*</span><span class="n">client</span> <span class="o">=</span> <span class="n">to_i2c_client</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+
+  <span class="n">struct</span> <span class="n">sd2059</span> <span class="o">*</span><span class="n">sd2059</span> <span class="o">=</span> <span class="n">i2c_get_clientdata</span><span class="p">(</span><span class="n">client</span><span class="p">);</span>
+
+  <span class="nb">int</span> <span class="n">ret</span><span class="p">;</span>
+
+  <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_read</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_SC</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span>
+
+          <span class="n">NUM_TIME_REGS</span><span class="p">);</span>
+
+  <span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+
+    <span class="n">dev_err</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="s2">&quot;use I2C reading time from RTC failed with err:</span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ret</span><span class="p">);</span>
+
+    <span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+
+  <span class="p">}</span>
+
+  <span class="o">/*</span> <span class="n">Date</span> <span class="ow">and</span> <span class="n">time</span> <span class="n">data</span> <span class="n">are</span> <span class="n">stored</span> <span class="ow">in</span> <span class="n">registers</span> <span class="ow">in</span> <span class="n">BCD</span> <span class="nb">format</span><span class="p">,</span> <span class="ow">and</span> <span class="n">conversion</span> <span class="ow">is</span> <span class="n">required</span> <span class="n">when</span> <span class="n">reading</span> <span class="n">them</span> <span class="o">*/</span>
+
+  <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_sec</span>  <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_SC</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">SEC_MASK</span><span class="p">);</span>
+
+  <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_min</span>  <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_MN</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">MIN_MASK</span><span class="p">);</span>
+
+  <span class="o">/*</span>
+
+   \<span class="o">*</span> <span class="n">The</span> <span class="n">sd2059</span> <span class="n">supports</span> <span class="mi">12</span><span class="o">/</span><span class="mi">24</span> <span class="n">hour</span> <span class="n">mode</span><span class="o">.</span>
+
+   \<span class="o">*</span> <span class="n">When</span> <span class="n">getting</span> <span class="n">time</span><span class="p">,</span>
+
+   \<span class="o">*</span> <span class="n">we</span> <span class="n">need</span> <span class="n">to</span> <span class="n">convert</span> <span class="n">the</span> <span class="mi">12</span> <span class="n">hour</span> <span class="n">mode</span> <span class="n">to</span> <span class="n">the</span> <span class="mi">24</span> <span class="n">hour</span> <span class="n">mode</span><span class="o">.</span>
+
+   <span class="o">*/</span>
+
+  <span class="n">hour</span> <span class="o">=</span> <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_HR</span><span class="p">];</span>
+
+  <span class="k">if</span> <span class="p">(</span><span class="n">hour</span> <span class="o">&amp;</span> <span class="mh">0x80</span><span class="p">)</span> <span class="o">/*</span> <span class="mi">24</span><span class="n">H</span> <span class="n">MODE</span> <span class="o">*/</span>
+
+    <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_hour</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_HR</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">HOUR_24H_MASK</span><span class="p">);</span>
+
+  <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">hour</span> <span class="o">&amp;</span> <span class="mh">0x20</span><span class="p">)</span> <span class="o">/*</span> <span class="mi">12</span><span class="n">H</span> <span class="n">MODE</span> <span class="n">PM</span> <span class="o">*/</span>
+
+    <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_hour</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_HR</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">HOUR_12H_MASK</span><span class="p">)</span> <span class="o">+</span> <span class="n">HOUR_12H_DEVIATION</span><span class="p">;</span>
+
+  <span class="k">else</span> <span class="o">/*</span> <span class="mi">12</span><span class="n">H</span> <span class="n">MODE</span> <span class="n">AM</span> <span class="o">*/</span>
+
+    <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_hour</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_HR</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">HOUR_12H_MASK</span><span class="p">);</span>
+
+  <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_wday</span> <span class="o">=</span> <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_DW</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">WEEK_MASK</span><span class="p">;</span>
+
+  <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_mday</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_DM</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">DAY_MASK</span><span class="p">);</span>
+
+  <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_mon</span>  <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_MO</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">MON_MASK</span><span class="p">)</span> <span class="o">-</span> <span class="n">MON_DEVIATION</span><span class="p">;</span>
+
+  <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_year</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_YR</span><span class="p">])</span> <span class="o">+</span> <span class="n">YEAR_DEVIATION</span><span class="p">;</span>
+
+  <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="p">}</span>
+
+<span class="n">static</span> <span class="nb">int</span> <span class="n">sd2059_rtc_set_time</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_time</span> <span class="o">*</span><span class="n">tm</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">unsigned</span> <span class="n">char</span> <span class="n">rtc_data</span><span class="p">[</span><span class="n">NUM_TIME_REGS</span><span class="p">];</span>
+    <span class="n">struct</span> <span class="n">i2c_client</span> <span class="o">*</span><span class="n">client</span> <span class="o">=</span> <span class="n">to_i2c_client</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+    <span class="n">struct</span> <span class="n">sd2059</span> <span class="o">*</span><span class="n">sd2059</span> <span class="o">=</span> <span class="n">i2c_get_clientdata</span><span class="p">(</span><span class="n">client</span><span class="p">);</span>
+    <span class="nb">int</span> <span class="n">ret</span><span class="p">;</span>
+
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_sec</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_MN</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_min</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_HR</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_hour</span><span class="p">)</span> <span class="o">|</span> <span class="mh">0x80</span><span class="p">;</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_DW</span><span class="p">]</span> <span class="o">=</span> <span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_wday</span> <span class="o">&amp;</span> <span class="n">WEEK_MASK</span><span class="p">;</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_DM</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_mday</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_MO</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_mon</span> <span class="o">+</span> <span class="n">MON_DEVIATION</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_YR</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">tm</span><span class="o">-&gt;</span><span class="n">tm_year</span> <span class="o">-</span> <span class="n">YEAR_DEVIATION</span><span class="p">);</span>
+
+<span class="c1">##if WRITE_PROTECT_EN</span>
+    <span class="n">sd2059_enable_reg_write</span><span class="p">(</span><span class="n">sd2059</span><span class="p">);</span>
+<span class="c1">##endif</span>
+
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_write</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_SC</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span>
+                <span class="n">NUM_TIME_REGS</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">dev_err</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="s2">&quot;use I2C writing to RTC failed with err:</span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ret</span><span class="p">);</span>
+        <span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="p">}</span>
+
+<span class="c1">##if WRITE_PROTECT_EN</span>
+    <span class="n">sd2059_disable_reg_write</span><span class="p">(</span><span class="n">sd2059</span><span class="p">);</span>
+<span class="c1">##endif</span>
+
+    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">static</span> <span class="nb">int</span> <span class="n">sd2059_rtc_read_alarm</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_wkalrm</span> <span class="o">*</span><span class="n">alm</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">unsigned</span> <span class="n">char</span> <span class="n">rtc_data</span><span class="p">[</span><span class="n">NUM_ALARM_REGS</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+    <span class="n">struct</span> <span class="n">i2c_client</span> <span class="o">*</span><span class="n">client</span> <span class="o">=</span> <span class="n">to_i2c_client</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+    <span class="n">struct</span> <span class="n">sd2059</span> <span class="o">*</span><span class="n">sd2059</span> <span class="o">=</span> <span class="n">i2c_get_clientdata</span><span class="p">(</span><span class="n">client</span><span class="p">);</span>
+    <span class="nb">int</span> <span class="n">ret</span><span class="p">;</span>
+
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_read</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span>
+                   <span class="n">NUM_ALARM_REGS</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">dev_err</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="s2">&quot;use I2C reading alarm from RTC failed with err:</span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ret</span><span class="p">);</span>
+        <span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_sec</span>  <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_SC</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_min</span>  <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_MN</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_hour</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_HR</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_mday</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_DW</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_wday</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_DM</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_mon</span>  <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_MO</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+    <span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_year</span> <span class="o">=</span> <span class="n">bcd2bin</span><span class="p">(</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_YR</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]);</span>
+
+    <span class="o">/*</span> <span class="n">check</span> <span class="n">whether</span> <span class="n">alarm</span> <span class="n">interruption</span> <span class="ow">is</span> <span class="n">allowed</span> <span class="o">*/</span>
+    <span class="k">if</span> <span class="p">((</span><span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_ALARM_ALLOED</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x7f</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>  <span class="o">/*</span> <span class="n">SD2059_ALARM_ALLOED</span> <span class="n">register</span> <span class="n">are</span> <span class="n">only</span> <span class="n">valid</span> <span class="k">for</span> <span class="n">the</span> <span class="n">lower</span> <span class="n">seven</span> <span class="n">bits</span> <span class="o">*/</span>
+        <span class="n">alm</span><span class="o">-&gt;</span><span class="n">enabled</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+
+    <span class="o">/*</span> <span class="n">check</span> <span class="k">if</span> <span class="n">there</span> <span class="ow">is</span> <span class="n">an</span> <span class="n">alarm</span> <span class="n">interrupt</span> <span class="o">*/</span>
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_read</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_CTRL1</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">dev_err</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="s2">&quot;use I2C reading SD2059_REG_CTRL1 from RTC failed with err:</span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ret</span><span class="p">);</span>
+        <span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="p">((</span><span class="n">rtc_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">SD2059_INT_AF</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">alm</span><span class="o">-&gt;</span><span class="n">pending</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="k">else</span>
+        <span class="n">alm</span><span class="o">-&gt;</span><span class="n">pending</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">static</span> <span class="nb">int</span> <span class="n">sd2059_rtc_set_alarm</span><span class="p">(</span><span class="n">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="n">struct</span> <span class="n">rtc_wkalrm</span> <span class="o">*</span><span class="n">alm</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">unsigned</span> <span class="n">char</span> <span class="n">rtc_data</span><span class="p">[</span><span class="n">NUM_ALARM_REGS</span><span class="p">];</span>
+    <span class="n">struct</span> <span class="n">i2c_client</span> <span class="o">*</span><span class="n">client</span> <span class="o">=</span> <span class="n">to_i2c_client</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+    <span class="n">struct</span> <span class="n">sd2059</span> <span class="o">*</span><span class="n">sd2059</span> <span class="o">=</span> <span class="n">i2c_get_clientdata</span><span class="p">(</span><span class="n">client</span><span class="p">);</span>
+    <span class="nb">int</span> <span class="n">ret</span><span class="p">;</span>
+
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_SC</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_sec</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_MN</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_min</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_HR</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_hour</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_DW</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_wday</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_DM</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_mday</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_MO</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_mon</span> <span class="o">+</span> <span class="n">MON_DEVIATION</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_REG_ALARM_YR</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="n">bin2bcd</span><span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">time</span><span class="o">.</span><span class="n">tm_year</span> <span class="o">-</span> <span class="n">YEAR_DEVIATION</span><span class="p">);</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">alm</span><span class="o">-&gt;</span><span class="n">enabled</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_ALARM_ALLOED</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="mh">0x7f</span><span class="p">;</span> <span class="o">/*</span> <span class="n">SD2059_ALARM_ALLOED</span> <span class="n">register</span> <span class="n">are</span> <span class="n">only</span> <span class="n">valid</span> <span class="k">for</span> <span class="n">the</span> <span class="n">lower</span> <span class="n">seven</span> <span class="n">bits</span> <span class="o">*/</span>
+    <span class="k">else</span>
+        <span class="n">rtc_data</span><span class="p">[</span><span class="n">SD2059_ALARM_ALLOED</span> <span class="o">-</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="c1">##if WRITE_PROTECT_EN</span>
+    <span class="n">sd2059_enable_reg_write</span><span class="p">(</span><span class="n">sd2059</span><span class="p">);</span>
+<span class="c1">##endif</span>
+
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_write</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_ALARM_SC</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span>
+                <span class="n">NUM_ALARM_REGS</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">dev_err</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="s2">&quot;writing alarm from RTC failed with err:</span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ret</span><span class="p">);</span>
+        <span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_read</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_CTRL2</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">SD2059_INTS1</span><span class="p">;</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">|=</span> <span class="n">SD2059_INTS0</span><span class="p">;</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">|=</span> <span class="n">SD2059_INTAE</span><span class="p">;</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">SD2059_IM</span><span class="p">;</span>
+
+    <span class="o">/*</span> <span class="nb">set</span> <span class="n">enable</span> <span class="n">interrupt</span><span class="p">,</span> <span class="nb">set</span> <span class="n">alarm</span> <span class="n">interrupt</span> <span class="n">output</span><span class="p">,</span> <span class="nb">set</span> <span class="n">single</span> <span class="n">event</span> <span class="n">alarm</span> <span class="o">*/</span>
+    <span class="n">ret</span> <span class="o">=</span> <span class="n">regmap_bulk_write</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_CTRL2</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">dev_err</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="s2">&quot;writing alarm from RTC failed with err:</span><span class="si">%d</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ret</span><span class="p">);</span>
+        <span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="p">}</span>
+
+<span class="c1">##if WRITE_PROTECT_EN</span>
+    <span class="n">sd2059_disable_reg_write</span><span class="p">(</span><span class="n">sd2059</span><span class="p">);</span>
+<span class="c1">##endif</span>
+
+    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">static</span> <span class="n">irqreturn_t</span> <span class="n">rtc_handle_irq</span><span class="p">(</span><span class="nb">int</span> <span class="n">irq</span><span class="p">,</span> <span class="n">void</span> <span class="o">*</span><span class="n">dev_id</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">struct</span> <span class="n">i2c_client</span> <span class="o">*</span><span class="n">client</span> <span class="o">=</span> <span class="n">dev_id</span><span class="p">;</span>
+    <span class="n">struct</span> <span class="n">sd2059</span> <span class="o">*</span><span class="n">sd2059</span> <span class="o">=</span> <span class="n">i2c_get_clientdata</span><span class="p">(</span><span class="n">client</span><span class="p">);</span>
+    <span class="n">unsigned</span> <span class="n">char</span> <span class="n">rtc_data</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span>
+
+    <span class="o">/*</span> <span class="n">clear</span> <span class="n">rtc</span> <span class="n">interrupt</span> <span class="n">flag</span> <span class="n">bit</span> <span class="o">*/</span>
+    <span class="n">regmap_bulk_read</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_CTRL1</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="n">rtc_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;=</span> <span class="o">~</span><span class="n">SD2059_INT_AF</span><span class="p">;</span>
+    <span class="n">regmap_bulk_write</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">regmap</span><span class="p">,</span> <span class="n">SD2059_REG_CTRL1</span><span class="p">,</span> <span class="n">rtc_data</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+
+    <span class="n">rtc_update_irq</span><span class="p">(</span><span class="n">sd2059</span><span class="o">-&gt;</span><span class="n">rtc</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">RTC_IRQF</span> <span class="o">|</span> <span class="n">RTC_AF</span><span class="p">);</span>
+
+    <span class="k">return</span> <span class="n">IRQ_HANDLED</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">static</span> <span class="n">const</span> <span class="n">struct</span> <span class="n">rtc_class_ops</span> <span class="n">sd2059_rtc_ops</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">.</span><span class="n">read_time</span>  <span class="o">=</span> <span class="n">sd2059_rtc_read_time</span><span class="p">,</span>
+    <span class="o">.</span><span class="n">set_time</span>   <span class="o">=</span> <span class="n">sd2059_rtc_set_time</span><span class="p">,</span>
+    <span class="o">.</span><span class="n">read_alarm</span>     <span class="o">=</span> <span class="n">sd2059_rtc_read_alarm</span><span class="p">,</span>
+    <span class="o">.</span><span class="n">set_alarm</span>      <span class="o">=</span> <span class="n">sd2059_rtc_set_alarm</span><span class="p">,</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>3.2 用户态接口<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<section id="id32">
+<span id="id33"></span><h4>3.2.1 指令功能描述<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h4>
+<p>Table:RTC驱动ioctl指令功能描述</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>指令</th>
+<th>功能描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTC_ALM_READ</td>
+<td>读取闹钟时间</td>
+</tr>
+<tr>
+<td>RTC_ALM_SET</td>
+<td>设置闹钟时间</td>
+</tr>
+<tr>
+<td>RTC_SET_TIME</td>
+<td>设置时间与日期</td>
+</tr>
+<tr>
+<td>RTC_PIE_ON</td>
+<td>开RTC 全局中断</td>
+</tr>
+<tr>
+<td>RTC_PIE_OFF</td>
+<td>关RTC 全局中断</td>
+</tr>
+<tr>
+<td>RTC_AIE_ON</td>
+<td>使能RTC闹钟中断</td>
+</tr>
+<tr>
+<td>RTC_AIE_OFF</td>
+<td>禁止RTC闹钟中断</td>
+</tr>
+<tr>
+<td>RTC_UIE_ON</td>
+<td>使能RTC更新中断</td>
+</tr>
+<tr>
+<td>RTC_UIE_OFF</td>
+<td>禁止RTC更新中断</td>
+</tr>
+<tr>
+<td>RTC_IRQP_SET</td>
+<td>设置中断的频率</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rtc">
+<span id="id34"></span><h4>3.2.2 打开/关闭<code class="docutils literal notranslate"><span class="pre">RTC</span></code>设备<a class="headerlink" href="#rtc" title="此标题的永久链接"></a></h4>
+<p>使用标准的文件打开函数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">pathname</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">flags</span><span class="p">);</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>需要引用头文件：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;sys/types.h&gt;</span>
+<span class="cp">##include &lt;sys/stat.h&gt;</span>
+<span class="cp">##include &lt;fcntl.h&gt;</span>
+<span class="cp">##include &lt;unistd.h&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="id35">
+<span id="id36"></span><h4>3.2.3 设置和获取<code class="docutils literal notranslate"><span class="pre">RTC</span></code>时间<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<p>同样使用标准的<code class="docutils literal notranslate"><span class="pre">ioctl</span></code>函数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">ioctl</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>需要引用头文件：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;sys/ioctl.h&gt;</span>
+<span class="cp">##include &lt;linux/rtc.h&gt;</span>
+</pre></div>
+</div>
+<p>设置RTC时间：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_SET_TIME</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rtc_tm</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p>获取RTC时间：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_RD_TIME</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rtc_tm</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id37">
+<span id="id38"></span><h4>3.2.4 用户态开发示例<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h4>
+<p>此<code class="docutils literal notranslate"><span class="pre">demo</span></code>程序是打开一个<code class="docutils literal notranslate"><span class="pre">RTC</span></code>设备，然后设置和获取<code class="docutils literal notranslate"><span class="pre">RTC</span></code>时间以及设置闹钟功能。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;stdio.h&gt;      </span><span class="cm">/*标准输入输出定义*/</span><span class="cp"></span>
+<span class="cp">##include &lt;stdlib.h&gt;     </span><span class="cm">/*标准函数库定义*/</span><span class="cp"></span>
+<span class="cp">##include &lt;unistd.h&gt;     </span><span class="cm">/*Unix 标准函数定义*/</span><span class="cp"></span>
+<span class="cp">##include &lt;sys/types.h&gt;</span>
+<span class="cp">##include &lt;sys/stat.h&gt;</span>
+<span class="cp">##include &lt;fcntl.h&gt;      </span><span class="cm">/*文件控制定义*/</span><span class="cp"></span>
+<span class="cp">##include &lt;linux/rtc.h&gt;  </span><span class="cm">/*RTC支持的CMD*/</span><span class="cp"></span>
+<span class="cp">##include &lt;errno.h&gt;      </span><span class="cm">/*错误号定义*/</span><span class="cp"></span>
+<span class="cp">##include &lt;string.h&gt;</span>
+
+<span class="cp">##define RTC_DEVICE_NAME   &quot;/dev/rtc0&quot;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">set_rtc_timer</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">rtc_time</span><span class="w"> </span><span class="n">rtc_tm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w"></span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">rtc_time</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w"></span>
+
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2020</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1900</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 需要设置的年份，需要减1900 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_mon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">         </span><span class="cm">/* 需要设置的月份,需要确保在0-11范围 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_mday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">21</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 需要设置的日期 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_hour</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 需要设置的时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span><span class="w">       </span><span class="cm">/* 需要设置的分钟时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_sec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span><span class="w">       </span><span class="cm">/* 需要设置的秒数 */</span><span class="w"></span>
+
+<span class="w">  </span><span class="cm">/* 设置RTC时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_SET_TIME</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rtc_tm</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_SET_TIME failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="cm">/* 获取RTC时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_RD_TIME</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rtc_tm_temp</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_RD_TIME failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+<span class="w">  </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_RD_TIME return %04d-%02d-%02d %02d:%02d:%02d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">          </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_year</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1900</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_mon</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_mday</span><span class="p">,</span><span class="w"></span>
+<span class="w">          </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_hour</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_min</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_sec</span><span class="p">);</span><span class="w"></span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">set_rtc_alarm</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">rtc_time</span><span class="w"> </span><span class="n">rtc_tm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w"></span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">rtc_time</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w"></span>
+
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 闹钟忽略年设置 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_mon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">    </span><span class="cm">/* 闹钟忽略月设置 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_mday</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 闹钟忽略日期设置 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_hour</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w">  </span><span class="cm">/* 需要设置的时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 需要设置的分钟时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">rtc_tm</span><span class="p">.</span><span class="n">tm_sec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 需要设置的秒数 */</span><span class="w"></span>
+
+<span class="w">  </span><span class="cm">/* set alarm time */</span><span class="w"></span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_ALM_SET</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rtc_tm</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_ALM_SET failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_AIE_ON</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_AIE_ON failed!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_ALM_READ</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rtc_tm_temp</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_ALM_READ failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;RTC_ALM_READ return %04d-%02d-%02d %02d:%02d:%02d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">              </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_year</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1900</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_mon</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_mday</span><span class="p">,</span><span class="w"></span>
+<span class="w">              </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_hour</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_min</span><span class="p">,</span><span class="w"> </span><span class="n">rtc_tm_temp</span><span class="p">.</span><span class="n">tm_sec</span><span class="p">);</span><span class="w"></span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">argv</span><span class="p">[])</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="cm">/* open rtc device */</span><span class="w"></span>
+<span class="w">    </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">RTC_DEVICE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fd</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">      </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;open rtc device %s failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">RTC_DEVICE_NAME</span><span class="p">);</span><span class="w"></span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">ENODEV</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="cm">/* 设置RTC时间 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">set_rtc_timer</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;set rtc timer error</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="cm">/* 设置闹钟 */</span><span class="w"></span>
+<span class="w">  </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">set_rtc_alarm</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;set rtc alarm error</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">  </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h2>4 外挂RTC驱动调试验证<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h2>
+<p>RTC模块主要涉及4个功能：读时间、写时间、读闹钟、写闹钟，这4个功能使用4个函数实现。以下调试方法可以结合使用，达到目的即可。</p>
+<section id="i2crtc">
+<span id="id41"></span><h3>4.1 I2C读写RTC寄存器<a class="headerlink" href="#i2crtc" title="此标题的永久链接"></a></h3>
+<p>外挂RTC（sd2059）通常使用I2C通信协议与主处理器进行通信，在调试过程中可以使用TWI提供指令直接读写RTC寄存器定位问题，其指令如下：</p>
+<ul>
+<li><p>读取一个寄存器指令：i2cget -f -y 8 0x32 0x00；</p>
+<p>8代表TWI8下挂载的从设备，0x32代表从设备地址，0x00表示读取设备寄存器地址；</p>
+</li>
+<li><p>写入一个寄存器指令：i2cset -f -y 8 0x32 0x01 0x03；</p>
+<p>8代表TWI8下挂载的从设备，0x32代表从设备地址，0x01表示写入设备寄存器地址；0x03代表写入寄存器值；</p>
+</li>
+</ul>
+<p>使用上述指令可以观测外挂RTC寄存器状态，实现调试功能。</p>
+</section>
+<section id="id42">
+<span id="id43"></span><h3>4.2 节点测试<a class="headerlink" href="#id42" title="此标题的永久链接"></a></h3>
+<p>小机端执行命令:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ls /dev/rtc*
+</pre></div>
+</div>
+<p>能够查询到RTC设备，表明内核RTC驱动正确加载。</p>
+<p>内核框架为RTC设备提供了sysfs节点，方便使用与调试。外挂RTC注册进内核后，可通过操作节点调用rtc内部读写时间以及读写闹钟的函数。</p>
+<ul>
+<li><p>设置当前时间：<code class="docutils literal notranslate"><span class="pre">date</span> <span class="pre">-s</span> <span class="pre">&quot;2008-05-12</span> <span class="pre">14:28:04&quot;</span></code></p>
+<p>将当前时间写入硬件时钟：<code class="docutils literal notranslate"><span class="pre">hwclock -w；</span></code></p>
+<p>一般前两条指令连续使用将设置时间写入rtc；</p>
+</li>
+<li><p>查看时间：<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/sys/class/rtc/rtc0/time</span></code>；即可显示当前时间（时分秒）；</p></li>
+<li><p>查看日期：<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/sys/class/rtc/rtc0/date</span></code>；即可显示当前日期（年月日）；</p></li>
+<li><p>设置闹钟：<code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">&quot;+10&quot;</span> <span class="pre">&gt;</span> <span class="pre">sys/class/rtc/rtc0/wakealarm</span></code>；表示设置当前时间10秒后产生闹钟；此句指令是读取当前rtc时间加上延迟时间后写入rtc闹钟时间实现功能。</p></li>
+<li><p>查看闹钟：<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/sys/class/rtc/rtc0/wakealarm</span></code>；表示查看当前闹钟时间，其结果是一个时间戳，表示从1970年1月1日开始的秒数,转换为真正的时间使用date ‑d命令即可;</p>
+<p>如：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="c1"># cat sys/class/rtc/rtc0/wakealarm </span>
+<span class="o">/</span><span class="c1"># 950594921</span>
+<span class="o">/</span><span class="c1"># date ‑d @950594921 </span>
+<span class="o">/</span><span class="c1"># Tue Feb 15 06:08:41 UTC 2000</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+</section>
+<section id="faq">
+<span id="id44"></span><h2>5. FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<ul>
+<li><p>BCD码是二进制编码的一种形式，用于表示十进制数，它将每个十进制数表示为4位二进制数。例如：54可表示为01010100。BCD码一般用于RTC芯片。</p></li>
+<li><p>RTC类似型号驱动可能有差别，比如SD3078型号RTC的alarm寄存器读写是不需要进行BCD码转化的，而SD2059型号RTC的alarm寄存器需要进行BCD码转化。一般读写时间以及读写闹钟是否需要BCD码转化要看data sheet介绍（大部分都需要）。</p></li>
+<li><p>如下图是内核中月份与年份的定义：月份的范围是0-11；年份的起始范围是1900。</p>
+<p>这表示：在通过节点向RTC写入时间时，月份变量tm_mon需要进行加1操作，才能真正表示当前月份。如果设置时间为2002年，那么tm_year等于102；若RTC年份也是从1900年开始便可直接写入102；sd2059是从2000年开始，则需要减100后写入。在调试时需要根据具体情况具体分析！</p>
+<p><img alt="内核日期定义差异" src="../../../_images/neiheriqidingyichayi.png" /></p>
+</li>
+<li><p>内核中，rtc_time结构体有两个day相关变量：tm_mday以及tm_yday。其中tm_mday表示正常日期，tm_yday表示一年中第多少天。在读写时间以及读写闹钟时需要注意。</p></li>
+<li><p>RTC核心功能就是实现四个函数，但是开发调试过程中要注意每个IP的硬件设计是如何实现的（尤其是闹钟产生中断的流程及配置）。在调试时推荐先根据ip设计裸写寄存器验证功能，再根据逻辑书写代码。</p></li>
+<li><p>闹钟中断中出现panic：RTC闹钟中断会将引脚GPIO电平拉低进入中断函数，中断函数中需要通过TWI将RTC寄存器中中断标志位清0，而：</p>
+<p>（1）TWI完成读写操作依靠中断完成，Linux不支持中断嵌套。</p>
+<p>（2）TWI传输过程中会睡眠，等待信号量。中断中不能睡眠。</p>
+<p>解决办法是使用devm_request_threaded_irq()函数注册中断函数，将中断线程化。</p>
+</li>
+</ul>
+<p>参考代码路径：${SDK}/bsp/drivers/rtc/sd2059.c</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_USB2_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_安全_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

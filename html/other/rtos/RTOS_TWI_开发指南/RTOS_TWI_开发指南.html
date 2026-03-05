@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_TWI_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="RTOS_UART_开发指南" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="RTOS_RTC_开发指南" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_TWI_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1. 前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">2. 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sys-config-fex">sys_config.fex 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id31">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id33">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id35">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id37">数据结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#twitwi-port-t">TWI端口号twi_port_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#twitwi-msg-t">TWI消息结构体twi_msg_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#twi-hal-twi-transfer-cmd-t">TWI 控制结构体hal_twi_transfer_cmd_t</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#twi">TWI初始化接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#twi-freq">TWI初始化接口（带freq）</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id44">TWI反初始化接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id46">TWI配置从机模式接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id48">TWI配置从机模式回调函数</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id50">TWI反配置从机模式接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id52">TWI从机模式重置接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#twiv1">TWI数据发送接口v1</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#twiv2">TWI数据发送接口v2</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id56">TWI数据接收接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id58">TWI数据控制接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id60">twi传输接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id62">TWI获取工作模式接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id64">TWI设置工作模式接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#twiscl">TWI获取scl时钟接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id67">TWI设置scl时钟接口</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id69">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id71">TWI做为主机读写流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id73">开发流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id75">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id77">TWI做为从机读写流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id79">开发流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id81">编程示例</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id83">日志分析</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id85">调试信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id87">调试工具</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id90">常见问题排查</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#start">无法发送start信号</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id93">问题表现</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id95">可能原因和排查方法</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#ack">无ack应答</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id98">问题表现</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id100">可能原因和排查方法</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#stop">无法发送stop信号</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id103">问题表现</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id105">可能原因和排查方法</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id107">总线处于非空闲状态</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id109">问题表现</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id111">可能原因和排查方法</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id113">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_UART_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_TWI_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-twi">
+<h1>RTOS_TWI_开发指南<a class="headerlink" href="#rtos-twi" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1. 前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍RTOS中TWI驱动的接口及使用方法，为TWI使用者提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>TWI驱动的开发/维护工程师。</p></li>
+<li><p>TWI驱动的测试工程师。</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+—————-+———————+————————+
+| 产品名称       |     内核版本        |     驱动文件           |
++================+=====================+========================+
+| V459           | Melis               | hal_twi.c              |
++—————-+———————+————————+
+| R328           | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| R128           | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| XR875          | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| MR527          | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| AI985          | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| T113_S3P/S4/S4P| FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| MR536          | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| T536           | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+
+| V821           | FreeRTOS            | hal_twi.c              |
++—————-+———————+————————+</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunxi</td>
+<td>指Allwinner的一系列SOC硬件平台。</td>
+</tr>
+<tr>
+<td>TWI</td>
+<td>Normal Two Wire Interface，兼容I2C协议。</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<p>Table:软件术语</p>
+<p>+—————-+————————————————————-+
+| 术语           |    解释说明                                                 |
++================+=============================================================+
+| HAL            | Hardware Abstraction Layer，硬件抽象层                      |
++—————-+————————————————————-+
+| RTOS           | Real Time Operatiing System，实时操作系统                   |
++—————-+————————————————————-+
+| GPIO           | General Purpose Input/Output，通用输入输出                  |
++—————-+————————————————————-+</p>
+</section>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>2. 模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块功能<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p><img alt="TWI硬件框图" src="../../../_images/113.png" /></p>
+<p>TWI控制器的框图如上所示，该控制器支持的标准通信速率为100Kbps，最高通信速率可以达到400Kbps。其中CPUX域的TWI控制器时钟源来自于APB2，CPUS域的S-TWI时钟源来自于APBS。</p>
+<p>TWI传输数据的方式包括CPU传输和DMA运输。</p>
+<p>TWI传输数据有两种模式：drv和engine。其中drv是不需要经过cpu host组包和conctrller通信的。而engine则需要经过cpu host组包和conctrller通信。<strong>drv模式只支持做主机。</strong></p>
+<p><img alt="drv和eng区别" src="../../../_images/drvheengqubie.png" /></p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>模块配置<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="sys-config-fex">
+<span id="id29"></span><h4>sys_config.fex 配置说明<a class="headerlink" href="#sys-config-fex" title="此标题的永久链接"></a></h4>
+<p>twi的io配置如下。比如想配置twi0，则配置主键为【twi0】，接着配置sck和sda的io。</p>
+<p>路径：rtos/board/{IC}/{BOARD}/configs/</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>twi0<span class="o">]</span>
+<span class="nv">twi_sck</span>  <span class="o">=</span> port:PA03&lt;<span class="m">4</span>&gt;&lt;<span class="m">1</span>&gt;&lt;default&gt;&lt;default&gt;
+<span class="nv">twi_sda</span>  <span class="o">=</span> port:PA04&lt;<span class="m">4</span>&gt;&lt;<span class="m">1</span>&gt;&lt;default&gt;&lt;default&gt;
+</pre></div>
+</div>
+</section>
+<section id="menuconfig">
+<span id="id30"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+        TWI Devices  ---&gt;
+             <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> twi driver    <span class="c1">#使能TWI驱动</span>
+             <span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> twi hal APIs <span class="nb">test</span> <span class="nb">command</span>   <span class="c1">#TWI驱动测试代码</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id31">
+<span id="id32"></span><h3>源码结构<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<p>TWI模块源码结构如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rtos</span><span class="o">-</span><span class="n">hal</span><span class="o">/</span>
+<span class="o">|--</span><span class="n">hal</span><span class="o">/</span><span class="n">source</span><span class="o">/</span><span class="n">twi</span><span class="o">/</span><span class="n">hal_twi</span><span class="o">.</span><span class="n">c</span>       <span class="c1"># hal层接口代码</span>
+<span class="o">|--</span><span class="n">hal</span><span class="o">/</span><span class="n">source</span><span class="o">/</span><span class="n">twi</span><span class="o">/</span><span class="n">common_twi</span><span class="o">.</span><span class="n">h</span>
+<span class="o">|--</span><span class="n">hal</span><span class="o">/</span><span class="n">source</span><span class="o">/</span><span class="n">twi</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span>       <span class="c1"># 不同版型的配置文件</span>
+<span class="o">|--</span><span class="n">hal</span><span class="o">/</span><span class="n">source</span><span class="o">/</span><span class="n">twi</span><span class="o">/</span><span class="n">platform_twi</span><span class="o">.</span><span class="n">h</span>
+<span class="o">|--</span><span class="n">include</span><span class="o">/</span><span class="n">hal</span><span class="o">/</span><span class="n">sunxi_hal_twi</span><span class="o">.</span><span class="n">h</span>    <span class="c1"># 头文件</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>hal_twi.c</p></li>
+</ul>
+<p>这是twi的驱动源码</p>
+<ul class="simple">
+<li><p>hal/source/twi/platform/</p></li>
+</ul>
+<p>这里是不同版型的TWI 模块寄存器的基本配置。包含寄存器和中断号等。已MR527为例。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##if defined(CONFIG_ARCH_RISCV)	</span><span class="cm">/* twi irq of RV */</span><span class="cp"></span>
+<span class="cp">##define SUNXI_IRQ_TWI0		MAKE_IRQn(91, 3)</span>
+<span class="cp">##define SUNXI_IRQ_TWI1		MAKE_IRQn(91, 4)</span>
+<span class="cp">##define SUNXI_IRQ_TWI2		MAKE_IRQn(91, 5)</span>
+<span class="cp">##define SUNXI_IRQ_TWI3		MAKE_IRQn(91, 6)</span>
+<span class="cp">##define SUNXI_IRQ_TWI4		MAKE_IRQn(91, 7)</span>
+<span class="cp">##define SUNXI_IRQ_TWI5		MAKE_IRQn(91, 8)</span>
+<span class="cp">##define SUNXI_IRQ_S_TWI0	MAKE_IRQn(68, 0)</span>
+<span class="cp">##define SUNXI_IRQ_S_TWI1	MAKE_IRQn(69, 0)</span>
+<span class="cp">##define SUNXI_IRQ_S_TWI2	MAKE_IRQn(60, 0)</span>
+<span class="c1">// ....</span>
+
+<span class="cm">/** the base address of TWI*/</span><span class="w"></span>
+<span class="cp">##define SUNXI_TWI0_PBASE	0x02502000</span>
+<span class="cp">##define SUNXI_TWI1_PBASE	0x02502400</span>
+<span class="cp">##define SUNXI_TWI2_PBASE	0x02502800</span>
+<span class="cp">##define SUNXI_TWI3_PBASE	0x02502c00</span>
+<span class="cp">##define SUNXI_TWI4_PBASE	0x02503000</span>
+<span class="cp">##define SUNXI_TWI5_PBASE	0x02503400</span>
+<span class="cp">##define SUNXI_S_TWI0_PBASE	0x07081400</span>
+<span class="cp">##define SUNXI_S_TWI1_PBASE	0x07081800</span>
+<span class="cp">##define SUNXI_S_TWI2_PBASE	0x07081c00</span>
+
+</pre></div>
+</div>
+</section>
+<section id="id33">
+<span id="id34"></span><h3>软件框架<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h3>
+<p><img alt="RTOS RTC框架" src="../../../_images/212.png" /></p>
+<p>主要软件框架如上图所示。用户层调用sunxi_hal_twi.h可以使用twi接口进行开发。hal_twi.c文件实现了twi的驱动。向下对硬件层进行适配，向上提供api。</p>
+</section>
+</section>
+<section id="id35">
+<span id="id36"></span><h2>模块接口说明<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h2>
+<p>Table:模块接口列表</p>
+<p>+————————————+—————————————–+
+| API                                |    解释说明                              |
++====================================+=========================================+
+| hal_twi_init                       | twi 模块初始化（freq默认400K）            |
++————————————+—————————————–+
+| hal_twi_init_with_freq             | twi 模块初始化（freq可配置）              |
++————————————+—————————————–+
+| hal_twi_uninit                     | twi 反初始化                             |
++————————————+—————————————–+
+| hal_twi_reg_slave                  | 配置从机模式，注册从机回调函数             |
++————————————+—————————————–+
+| hal_twi_unreg_slave                | 反注册从机回调函数                        |
++————————————+—————————————–+
+| hal_twi_slave_reset                | reset twi从机                            |
++————————————+—————————————–+
+| hal_twi_write                      | twi写接口，需要配置好twi_msg，在传进来     |
++————————————+—————————————–+
+| hal_twi_write_data                 | twi写数据接口，不需要配置twi_msg          |
++————————————+—————————————–+
+| hal_twi_read                       | twi读接口                                |
++————————————+—————————————–+
+| hal_twi_control                    | twi控制接口                              |
++————————————+—————————————–+
+| hal_twi_xfer                       | twi传输接口（读写接口底层调用这个实现的）   |
++————————————+—————————————–+
+| hal_twi_get_mode                   | 获取工作模式（drv/eng）                   |
++————————————+—————————————–+
+| hal_twi_set_mode                   | 设置工作模式（drv/eng）                   |
++————————————+—————————————–+
+| hal_twi_get_freq                   | 获取scl时钟（100k、200k、400k）           |
++————————————+—————————————–+
+| hal_twi_set_freq                   | 设置scl时钟（100k、200k、400k）           |
++————————————+—————————————–+</p>
+<section id="id37">
+<span id="id38"></span><h3>数据结构<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h3>
+<p>TWI模块提供给用户配置的主要包括TWI的端口号，TWI模块的一些控制用法以及发送的消息，所以重点讲解这几个数据结构，想要了解更多的数据结构可以查看sunxi_hal_twi.h 文件。</p>
+<section id="twitwi-port-t">
+<span id="id39"></span><h4>TWI端口号twi_port_t<a class="headerlink" href="#twitwi-port-t" title="此标题的永久链接"></a></h4>
+<p>该数据结构主要用来表明TWI 的编号，用户可以用来调用TWI 的控制器。具体定义如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_0</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; TWI master 0. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_1</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; TWI master 1. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_2</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; TWI master 0. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_3</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; TWI master 1. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_4</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; TWI master 4. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_5</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; TWI master 5. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">S_TWI_MASTER_0</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; S_TWI master 0. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">S_TWI_MASTER_1</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; S_TWI master 1. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">S_TWI_MASTER_2</span><span class="p">,</span><span class="w">			</span><span class="cm">/**&lt; S_TWI master 2. */</span><span class="w"></span>
+<span class="w">	</span><span class="n">TWI_MASTER_MAX</span><span class="w">			</span><span class="cm">/**&lt; max TWI master number, \&lt;invalid\&gt; */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">twi_port_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="twitwi-msg-t">
+<span id="id40"></span><h4>TWI消息结构体twi_msg_t<a class="headerlink" href="#twitwi-msg-t" title="此标题的永久链接"></a></h4>
+<p>该数据结构是TWI 通信时的消息结构，定义每个通信数据的格式：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">twi_msg</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">addr</span><span class="p">;</span><span class="w">    </span><span class="cm">/* 从设备地址 */</span><span class="w"></span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">flags</span><span class="p">;</span><span class="w">    </span><span class="cm">/* flag，可以定义的看下面两个宏 */</span><span class="w"></span>
+<span class="w">    </span><span class="cp">#define TWI_M_RD 0x0001    </span><span class="cm">/* read data, from slave to master（读）</span>
+<span class="cm">                                * TWI_M_RD is guaranteed to be 0x0001!（写）</span>
+<span class="cm">                                */</span><span class="cp"></span>
+<span class="w">    </span><span class="cp">#define TWI_M_TEN 0x0010    </span><span class="cm">/* this is a ten bit chip address （10位地址）*/</span><span class="cp"></span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">len</span><span class="p">;</span><span class="w">    </span><span class="cm">/* msg length */</span><span class="w"></span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">;</span><span class="w">    </span><span class="cm">/* pointer to msg data */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">twi_msg_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="twi-hal-twi-transfer-cmd-t">
+<span id="id41"></span><h4>TWI 控制结构体hal_twi_transfer_cmd_t<a class="headerlink" href="#twi-hal-twi-transfer-cmd-t" title="此标题的永久链接"></a></h4>
+<p>该数据接口储存了一些用户在调用twi_control 的时候可以用到的一些参数，具体如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">TWI_SLAVE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="cm">/* 设置从机地址 */</span><span class="w"></span>
+<span class="w">    </span><span class="n">TWI_SLAVE_FORCE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">    </span><span class="cm">/* 强制设置从机地址 */</span><span class="w"></span>
+<span class="w">    </span><span class="n">TWI_TENBIT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">    </span><span class="cm">/* 支持10位地址 */</span><span class="w"></span>
+<span class="w">    </span><span class="n">TWI_RDWR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w">    </span><span class="cm">/* 读写支持 */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">hal_twi_transfer_cmd_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="twi">
+<span id="id42"></span><h3>TWI初始化接口<a class="headerlink" href="#twi" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_init(twi_port_t port)</p></li>
+<li><p>功能：TWI模块初始化，主要初始化时钟，中断以及引脚配置等</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="twi-freq">
+<span id="id43"></span><h3>TWI初始化接口（带freq）<a class="headerlink" href="#twi-freq" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_init_with_freq(twi_port_t port, twi_frequency_t freq)</p></li>
+<li><p>功能：TWI模块初始化，主要初始化时钟，中断以及引脚配置等,可以配置freq</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+<li><p>freq：配置scl频率</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>hal_twi_init和hal_twi_init_with_freq主要区别在于：前者默认时钟是400k，后者可以配置时钟</p>
+</div>
+</section>
+<section id="id44">
+<span id="id45"></span><h3>TWI反初始化接口<a class="headerlink" href="#id44" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_uninit(twi_port_t port);</p></li>
+<li><p>功能：TWI模块反初始化，主要关闭中断，时钟，还原引脚等</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id46">
+<span id="id47"></span><h3>TWI配置从机模式接口<a class="headerlink" href="#id46" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_reg_slave(twi_port_t port, uint16_t addr, uint8_t ten_bit_en, twi_frequency_t freq, i2c_slave_cb_t slave_cb);</p></li>
+<li><p>功能：配置TWI成从机模式，调用这个接口，接着调用TWI初始化接口即可。可以注册回调函数。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+<li><p>addr：作为从机时的从机地址</p></li>
+<li><p>ten_bit_en：1：10bit模式地址；0：7bit模式地址</p></li>
+<li><p>freq：scl时钟</p></li>
+<li><p>slave_cb：回调函数</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id48">
+<span id="id49"></span><h3>TWI配置从机模式回调函数<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：typedef int (*i2c_slave_cb_t)(uint8_t port, enum i2c_slave_event event, u8 *val);</p></li>
+<li><p>功能：从机模式下和主机通信时读写数据，ack等流程会触发回调函数。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+<li><p>event：twi模块上报的事件，读写数据，ack等。</p></li>
+<li><p>val：交互时的数据</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id50">
+<span id="id51"></span><h3>TWI反配置从机模式接口<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_unreg_slave(twi_port_t port);</p></li>
+<li><p>功能：TWI配置从机模式接口反函数。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id52">
+<span id="id53"></span><h3>TWI从机模式重置接口<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_unreg_slave(twi_port_t port);</p></li>
+<li><p>功能：TWI从机模式的reset接口。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="twiv1">
+<span id="id54"></span><h3>TWI数据发送接口v1<a class="headerlink" href="#twiv1" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_write(twi_port_t port, twi_msg_t *msg, uint32_t msg_num)</p></li>
+<li><p>功能：用于发送数据</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：通道号</p></li>
+<li><p>msg：封装好的twi_msg_t消息结构体指针</p></li>
+<li><p>msg_num：twi_msg_t消息结构体数量</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="twiv2">
+<span id="id55"></span><h3>TWI数据发送接口v2<a class="headerlink" href="#twiv2" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_write_data(twi_port_t port, uint8_t read_addr, const void *buf, uint32_t size)</p></li>
+<li><p>功能：用于发送数据</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：通道号</p></li>
+<li><p>read_addr:从机寄存器地址</p></li>
+<li><p>buf：要传输的数据buf</p></li>
+<li><p>size：传输的数据长度</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>TWI数据发送接口v1和v2的区别：</p>
+<p>hal_twi_write接口需要封装twi_msg_t消息结构体；</p>
+<p>hal_twi_write_data不需要封装twi_msg_t消息结构体，直接传入寄存器地址和buf就可以。</p>
+</div>
+</section>
+<section id="id56">
+<span id="id57"></span><h3>TWI数据接收接口<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_read(twi_port_t port, hal_twi_transfer_cmd_t cmd, uint16_t slave_addr, uint8_t reg_addr, void *buf, uint32_t size)</p></li>
+<li><p>功能：用于接收数据</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：通道号</p></li>
+<li><p>cmd：控制参数</p></li>
+<li><p>slave_addr：从设备地址</p></li>
+<li><p>reg_addr：寄存器地址</p></li>
+<li><p>buf：接收的数据</p></li>
+<li><p>size：接收数据大小，不包括偏移量</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id58">
+<span id="id59"></span><h3>TWI数据控制接口<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_control(twi_port_t port, hal_twi_transfer_cmd_t cmd, void *args)</p></li>
+<li><p>功能：可控制读写，配置地址模式，地址等</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：通道号</p></li>
+<li><p>cmd:指令，参考hal_twi_transfer_cmd_t结构体</p></li>
+<li><p>args：指令配置参数</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id60">
+<span id="id61"></span><h3>twi传输接口<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：twi_status_t hal_twi_xfer(twi_port_t port, twi_msg_t *msgs, int32_t num);</p></li>
+<li><p>功能：读写接口都是调用这个函数实现的，用户层可以用这个函数自己实现读写函数。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：通道号</p></li>
+<li><p>msg：封装好的twi_msg_t消息结构体指针</p></li>
+<li><p>msg_num：twi_msg_t消息结构体数量</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>开发过程中可以直接调用读写接口，api提供的twi传输接口是为了支持用户层可以diy读写接口。</p>
+</div>
+</section>
+<section id="id62">
+<span id="id63"></span><h3>TWI获取工作模式接口<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：uint32_t hal_twi_get_mode(twi_port_t port)</p></li>
+<li><p>功能：获取twi工作模式（drv、enginer）</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+</ul>
+</li>
+<li><p>返回值：twi工作模式（drv、enginer）</p></li>
+</ul>
+</section>
+<section id="id64">
+<span id="id65"></span><h3>TWI设置工作模式接口<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： twi_status_t hal_twi_set_mode(twi_port_t port, uint32_t mode);</p></li>
+<li><p>功能：设置twi工作模式（drv、enginer）</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+<li><p>mode：1：drv；0：engine</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="twiscl">
+<span id="id66"></span><h3>TWI获取scl时钟接口<a class="headerlink" href="#twiscl" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： uint32_t hal_twi_get_freq(twi_port_t port)</p></li>
+<li><p>功能：获取twi时钟</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+</ul>
+</li>
+<li><p>返回值：twi scl时钟（100k、200k、400k）</p></li>
+</ul>
+</section>
+<section id="id67">
+<span id="id68"></span><h3>TWI设置scl时钟接口<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型： twi_status_t hal_twi_set_freq(twi_port_t port, twi_frequency_t freq);</p></li>
+<li><p>功能：设置twi时钟</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>port：TWI端口号</p></li>
+<li><p>freq：设置scl时钟</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0代表成功</p></li>
+<li><p>负数代表失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id69">
+<span id="id70"></span><h2>功能开发<a class="headerlink" href="#id69" title="此标题的永久链接"></a></h2>
+<p>TWI 驱动提供了以下常用功能：</p>
+<ul class="simple">
+<li><p>twi做为主机读写功能</p></li>
+<li><p>twi做为从机读写功能</p></li>
+</ul>
+<section id="id71">
+<span id="id72"></span><h3>TWI做为主机读写流程<a class="headerlink" href="#id71" title="此标题的永久链接"></a></h3>
+<section id="id73">
+<span id="id74"></span><h4>开发流程<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  初始化twi</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">hal_twi_init</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>步骤2</strong> 读写twi数据</p>
+<p>1.读</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* 申请一段buf来装twi返回的数据 */</span><span class="w"></span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">;</span><span class="w"></span>
+<span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="n">reg_val</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">));</span><span class="w"></span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">g_addr_len</span><span class="p">)</span><span class="w"> </span><span class="c1">//设置成10bit模式的地址</span>
+<span class="w">    </span><span class="n">twi_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_twi_read</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">I2C_TENBIT</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">reg_addr</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">reg_val</span><span class="p">);</span><span class="w"></span>
+<span class="k">else</span><span class="w">            </span><span class="c1">//设置成7bit模式的地址</span>
+<span class="w">    </span><span class="n">twi_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_twi_read</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">I2C_SLAVE</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">reg_addr</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">reg_val</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>2.写</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">((</span><span class="n">w_len</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">));</span><span class="c1">//申请一段内存来发送数据</span>
+<span class="n">buf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reg_addr</span><span class="p">;</span><span class="w">  </span><span class="c1">//这段内存第一个字节要放从机寄存器地址</span>
+<span class="n">memset</span><span class="p">(</span><span class="n">buf</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">reg_val</span><span class="p">,</span><span class="w"> </span><span class="n">w_len</span><span class="p">);</span><span class="w"> </span><span class="c1">//w_len是要发送的数据长度，所以申请的时候要w_len+1</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">g_addr_len</span><span class="p">)</span><span class="w">  </span><span class="c1">//10bit模式</span>
+<span class="w">    </span><span class="n">msg</span><span class="p">.</span><span class="n">flags</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">TWI_M_TEN</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="k">else</span><span class="w">             </span><span class="c1">//7bit模式</span>
+<span class="w">    </span><span class="n">msg</span><span class="p">.</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="n">TWI_M_TEN</span><span class="p">;</span><span class="w"></span>
+<span class="w">  </span><span class="n">msg</span><span class="p">.</span><span class="n">addr</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">addr</span><span class="p">;</span><span class="w">  </span><span class="c1">//从机地址</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w_len</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">  </span><span class="c1">//msg的长度</span>
+<span class="w">  </span><span class="n">msg</span><span class="p">.</span><span class="n">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">buf</span><span class="p">;</span><span class="w">        </span><span class="c1">//要写的数据buf</span>
+
+<span class="w">  </span><span class="n">twi_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_twi_write</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="c1">//写数据接口</span>
+</pre></div>
+</div>
+<p><strong>步骤3</strong> 反初始化</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">hal_twi_uninit</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id75">
+<span id="id76"></span><h4>编程示例<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h4>
+<p>参考路径：hal/test/twi/test_twi.c</p>
+</section>
+</section>
+<section id="id77">
+<span id="id78"></span><h3>TWI做为从机读写流程<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h3>
+<section id="id79">
+<span id="id80"></span><h4>开发流程<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  初始化twi</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">hal_twi_init</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="c1">//初始化twi模块</span>
+<span class="n">hal_twi_reg_slave</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">ten_bit_en</span><span class="p">,</span><span class="w"> </span><span class="n">freq</span><span class="p">,</span><span class="w"> </span><span class="n">i2c_slave_eeprom_slave_cb</span><span class="p">);</span><span class="c1">//配置成从机模式，注册回调函数</span>
+</pre></div>
+</div>
+<p><strong>步骤2</strong>  中断回调处理</p>
+<p>做为从机的时候是被动被主机触发，主机发出一些读写指令还有ack响应，都会触发回调。在回调里做数据交互处理。接下来的例子以eeprom来模拟。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">twi_slave_eeprom_data</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span><span class="w"></span>
+<span class="p">};</span><span class="w"> </span><span class="c1">//申请一段内存模拟rom</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">i2c_slave_eeprom_slave_cb</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="n">i2c_slave_event</span><span class="w"> </span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="o">*</span><span class="n">val</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">twi_slave_eeprom_data</span><span class="w"> </span><span class="o">*</span><span class="n">eeprom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">twi_slave_eeprom</span><span class="p">[</span><span class="n">port</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">I2C_SLAVE_WRITE_RECEIVED</span><span class="p">:</span><span class="w"></span>
+<span class="w">        </span><span class="c1">// 收到主机写过来的数据，将数据保存到buf中</span>
+<span class="w">        </span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">buffer</span><span class="p">[</span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">buffer_idx</span><span class="o">++</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">address_mask</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">val</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">I2C_SLAVE_READ_PROCESSED</span><span class="p">:</span><span class="w"></span>
+<span class="w">        </span><span class="c1">//主机已经读取数据了，buf的地址相对移动，为主机要读取下一byte做准备</span>
+<span class="w">        </span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">buffer_idx</span><span class="o">++</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">I2C_SLAVE_READ_REQUESTED</span><span class="p">:</span><span class="w"></span>
+<span class="w">        </span><span class="c1">//主机正在请求读数据，将buf中的数据写道val中。</span>
+<span class="w">        </span><span class="o">*</span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">buffer</span><span class="p">[</span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">buffer_idx</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">address_mask</span><span class="p">];</span><span class="w"></span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">I2C_SLAVE_STOP</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">I2C_SLAVE_WRITE_REQUESTED</span><span class="p">:</span><span class="w"></span>
+<span class="w">        </span><span class="c1">// 停止传输，或者主机刚开始请求写，将写计数清零</span>
+<span class="w">        </span><span class="n">eeprom</span><span class="o">-&gt;</span><span class="n">idx_write_cnt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">default</span><span class="o">:</span><span class="w"></span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p><strong>步骤3</strong>  反初始化</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="n">hal_twi_unreg_slave</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">hal_twi_uninit</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id81">
+<span id="id82"></span><h4>编程示例<a class="headerlink" href="#id81" title="此标题的永久链接"></a></h4>
+<p>参考路径：hal/test/twi/test_twi_slave_eeprom.c</p>
+</section>
+</section>
+</section>
+<section id="id83">
+<span id="id84"></span><h2>日志分析<a class="headerlink" href="#id83" title="此标题的永久链接"></a></h2>
+<section id="id85">
+<span id="id86"></span><h3>调试信息<a class="headerlink" href="#id85" title="此标题的永久链接"></a></h3>
+<p>twi调试接口如下</p>
+<p>路径：lichee/rtos/drivers/rtos-hal/include/hal/sunxi_hal_twi.h</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define CONFIG_DRIVERS_RTC_DEBUG</span>
+<span class="cp">##ifdef CONFIG_DRIVERS_RTC_DEBUG</span>
+<span class="cp">##define RTC_INFO(fmt, arg...) hal_log_info(fmt, ##arg)</span>
+<span class="cp">##else</span>
+<span class="cp">##define RTC_INFO(fmt, arg...) do {}while(0)</span>
+<span class="cp">##endif</span>
+</pre></div>
+</div>
+</section>
+<section id="id87">
+<span id="id88"></span><h3>调试工具<a class="headerlink" href="#id87" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>配置CONFIG_HAL_TEST_TWI后，可以使用下面命令验证twi模块是否能正常工作。</p></li>
+</ul>
+<p>1，配置twi模式（可配置频率，配置10/7bit地址模式）：</p>
+<hr class="docutils" />
+<p>命令                                               解释说明</p>
+<hr class="docutils" />
+<p>hal_twi_para -m 0                                      0：engine模式；1：drv模式</p>
+<p>hal_twi_para -f [val]                                  配置频率：val: 1:100khz; 2:200khz; 4:400khz</p>
+<p>hal_twi_para -b [val]                                  配置地址格式：val: 1:10BIT； 0:7bit</p>
+<hr class="docutils" />
+<p>2，twi读写测试命令：</p>
+<hr class="docutils" />
+<p>验证命令                                               解释说明</p>
+<hr class="docutils" />
+<p>hal_twi [p1] [p2] [p3] -r [p4]                         读指令：p1:端口号；P2：从设备地址；P3：寄存器地址；P4：读数据长度</p>
+<p>hal_twi [p1] [p2] [p3] -w [p4] [p5]                    写指令：p1:端口号；P2：从设备地址；P3：寄存器地址；p4:写的值；p5：发送数据长度</p>
+<hr class="docutils" />
+<p>3，twi 从机 模拟eeprom命令</p>
+<hr class="docutils" />
+<p>验证命令                                               解释说明</p>
+<hr class="docutils" />
+<p>hal_twi_slave_driver probe 1 100000 0x50 1             初始化twi从机模式，选择twi1端口，设置100khz，设置地址0x50，使能10bit模式</p>
+<p>hal_twi_slave_driver dump 1 0x00 5                     把twi1端口收到的数据，从0x00地址，dump出5个数据</p>
+<p>hal_twi_slave_driver remove 1                          反初始化twi1端口</p>
+<hr class="docutils" />
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_twi_para ‑b <span class="m">0</span>
+twi slave addr len: <span class="m">7</span>‑Bit
+hal_twi <span class="m">0</span> 0x50 0x00 ‑w <span class="m">6</span>
+uart&gt;hal_twi_slave_driver probe <span class="m">1</span> <span class="m">100000</span> 0x50 <span class="m">1</span>
+
+<span class="o">(</span>这里开始测试10bit的读写<span class="o">)=</span>
+<span class="c1">## 这里开始测试10bit的读写</span>
+uart&gt;hal_twi_para ‑b <span class="m">1</span>
+twi slave addr len: <span class="m">10</span>‑Bit
+
+<span class="o">(</span>写入5byte的0x33<span class="o">)=</span>
+<span class="c1">## 写入5byte的0x33</span>
+hal_twi <span class="m">0</span> 0x50 0x00 ‑w 0x33 <span class="m">5</span>
+loop0: write: 0x33
+Twi <span class="nb">test</span> finish
+Twi test1 finish
+
+<span class="o">(</span>读到5byte的0x33<span class="o">)=</span>
+<span class="c1">## 读到5byte的0x33</span>
+uart&gt;hal_twi <span class="m">0</span> 0x50 0x00 ‑r <span class="m">5</span>
+Run twi <span class="nb">test</span>
+twi <span class="nb">read</span> <span class="nb">test</span>
+loop0:
+<span class="m">33</span> <span class="m">33</span> <span class="m">33</span> <span class="m">33</span> <span class="m">33</span>
+Twi <span class="nb">test</span> finish
+Twi test1 finish
+
+<span class="o">(</span>从机也能读到5byte的0x33<span class="o">)=</span>
+<span class="c1">## 从机也能读到5byte的0x33</span>
+hal_twi_slave_driver dump <span class="m">1</span> 0x00 <span class="m">5</span>
+<span class="m">00000000</span>: <span class="m">33</span> <span class="m">33</span> <span class="m">33</span> <span class="m">33</span> <span class="m">33</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id89"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id90">
+<span id="id91"></span><h3>常见问题排查<a class="headerlink" href="#id90" title="此标题的永久链接"></a></h3>
+<p>在twi驱动异常的时候，会有一些log，以及返回一些状态码。twi内部有个寄存器返回状态码，这个寄存器可以查看一号通上的芯片手册上的twi章节的“TWI Status Register”寄存器。</p>
+<p><img alt="状态码寄存器" src="../../../_images/zhuangtaimajicunqi.png" /></p>
+<p>接下来我们根据状态码和关键log来排查这些问题。</p>
+<section id="start">
+<span id="id92"></span><h4>无法发送start信号<a class="headerlink" href="#start" title="此标题的永久链接"></a></h4>
+<section id="id93">
+<span id="id94"></span><h5>问题表现<a class="headerlink" href="#id93" title="此标题的永久链接"></a></h5>
+<p>log中有关键字：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>START can&#39;t sendout
+</pre></div>
+</div>
+</section>
+<section id="id95">
+<span id="id96"></span><h5>可能原因和排查方法<a class="headerlink" href="#id95" title="此标题的永久链接"></a></h5>
+<p>1，原因1：总线上有设备未处于正常工作状态，拉低sck和sda</p>
+<p>排查方法：用示波器或万用表测量SCL和SDA是否一直被拉低。排查一下硬件电路，有没有上拉电阻，上拉电源稳不稳定，更换外设排查外设是否有问题。</p>
+<p>2，原因2：总线上有高电平，可能配置有问题</p>
+<p>排查方法：dump出控制寄存器（0xc）的BIT[6]，排查BUS_EN是否使能了。排查引脚配置，是否有其他引脚复用了twi引脚。排查boot0，uboot阶段是否使用了twi的这组引脚没有释放，可以在kernel起来时读一下twi这组引脚的mapping。</p>
+</section>
+</section>
+<section id="ack">
+<span id="id97"></span><h4>无ack应答<a class="headerlink" href="#ack" title="此标题的永久链接"></a></h4>
+<section id="id98">
+<span id="id99"></span><h5>问题表现<a class="headerlink" href="#id98" title="此标题的永久链接"></a></h5>
+<p>log中有关键字：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ACK not received
+</pre></div>
+</div>
+<p>异常状态码</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>0x20/0x30/0x48/0x58/0xd8
+</pre></div>
+</div>
+</section>
+<section id="id100">
+<span id="id101"></span><h5>可能原因和排查方法<a class="headerlink" href="#id100" title="此标题的永久链接"></a></h5>
+<p>1，原因1：总线上无与此slave address 匹配的设备</p>
+<p>排查方法：检查开发板上是否有从设备连接</p>
+<p>2,原因2：	总线上有匹配的设备但该设备损坏或排线连接异常而无ACK 响应</p>
+<p>排查方法：可以反复重新插拔该从设备进行测试，更换排线和从设备进行测试</p>
+<p>3,原因3：	总线上与之匹配的设备在错误的时钟沿（时钟毛刺造成）已发送ACK，而master在正确的时钟沿未收到ACK.</p>
+<p>排查方法：可以隔一段时间进行测试，看该问题是否是必现的；使用逻辑分析仪或者示波器抓取通信时的波形进行具体分析</p>
+</section>
+</section>
+<section id="stop">
+<span id="id102"></span><h4>无法发送stop信号<a class="headerlink" href="#stop" title="此标题的永久链接"></a></h4>
+<section id="id103">
+<span id="id104"></span><h5>问题表现<a class="headerlink" href="#id103" title="此标题的永久链接"></a></h5>
+<p>log中有关键字：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>STOP can&#39;t sendout!
+</pre></div>
+</div>
+</section>
+<section id="id105">
+<span id="id106"></span><h5>可能原因和排查方法<a class="headerlink" href="#id105" title="此标题的永久链接"></a></h5>
+<p>1，原因1：上拉电阻未贴片</p>
+<p>排查方法：检查开发板对应位置是否有上拉电阻</p>
+</section>
+</section>
+<section id="id107">
+<span id="id108"></span><h4>总线处于非空闲状态<a class="headerlink" href="#id107" title="此标题的永久链接"></a></h4>
+<section id="id109">
+<span id="id110"></span><h5>问题表现<a class="headerlink" href="#id109" title="此标题的永久链接"></a></h5>
+<p>log中有关键字：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>i2c state isn’t idle
+</pre></div>
+</div>
+</section>
+<section id="id111">
+<span id="id112"></span><h5>可能原因和排查方法<a class="headerlink" href="#id111" title="此标题的永久链接"></a></h5>
+<p>1，原因1：twi引脚配置出错：io耐压值、引脚驱动能力、引脚上下拉等配置出错</p>
+<p>排查方法：用万用表量SDA与SCL电压，检查SDA和SCL的电压是否正常，波动情况是否正常。检查sysconfig文件中引脚名、驱动能力、上下拉等是否正确配置</p>
+</section>
+</section>
+</section>
+<section id="id113">
+<span id="id114"></span><h3>一号通FAQ列表<a class="headerlink" href="#id113" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>FAQ1887</p></li>
+<li><p>FAQ2817</p></li>
+<li><p>FAQ2640</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="RTOS_RTC_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="RTOS_UART_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

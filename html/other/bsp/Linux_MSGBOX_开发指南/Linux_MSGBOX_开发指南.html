@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_MSGBOX_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_PMIC_开发指南" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_LCD_开发指南" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_MSGBOX_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">相关术语介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">硬件术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id13">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id15">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id21">源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">驱动框架介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id25">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#mbox-send-message">发送接口 mbox_send_message</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#mbox-chan-received-data">接收接口  mbox_chan_received_data</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id29">模块使用范例</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id31">驱动示例</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id33">设备树示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id35">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id37">调试工具</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">调试节点</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_MSGBOX_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-msgbox">
+<h1>Linux_MSGBOX_开发指南<a class="headerlink" href="#linux-msgbox" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍MSGBOX模块配置及使用方法，为MSGBOX模块开发提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Table:驱动适用范围表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: center;"><strong>产品名称</strong></th>
+<th>内核版本</th>
+<th><strong>驱动文件</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">R528</td>
+<td>Linux-5.4</td>
+<td>SDK/bsp/drivers/msgbox/sunxi-msgbox.c</td>
+</tr>
+<tr>
+<td style="text-align: center;">A523</td>
+<td>Linux-5.15</td>
+<td>SDK/bsp/drivers/msgbox/sunxi-msgbox.c</td>
+</tr>
+<tr>
+<td style="text-align: center;">AI985</td>
+<td>Linux-5.15</td>
+<td>SDK/bsp/drivers/msgbox/sunxi-msgbox.c</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>MSGBOX模块开发/维护人员</p></li>
+<li><p>异构方案开发中欲使用MSGBOX进行数据传输的开发者</p></li>
+</ul>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>硬件术语<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>Table:软硬件术语表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSGBOX/msgbox</td>
+<td>多核异构系统中，硬件中断通信机制。</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id13">
+<span id="id14"></span><h2>模块介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h2>
+<section id="id15">
+<span id="id16"></span><h3>模块功能介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>MSGBOX用来实现多CPU之间通讯，在一些IC内部可能同时存在多种核心用来实现多种不同功能，这些不同核心跑不同系统，通过MSGBOX用来实现这些不同系统间通讯；</p></li>
+<li><p>MSGBOX为一个双端FIFO结构，CPU0从一端写，CPU1从一端读；</p></li>
+<li><p>每个CPU的MSGBOX都是对当前只读，其他CPU只写；</p></li>
+<li><p>MSGBOX为片上处理器之间提供了中断通讯机制：信道非空即可产生读中断，信道非满即可产生写中断。对于每个CPU来讲，每个信道的读中断只生成一位中断信号，即只要有一个信道非空就产生中断，具体哪个信号需要查询中断寄存器状态获得。</p></li>
+</ul>
+<p>以R528这种3核SOC（ARM+ DSP + RISCV）平台为例，DSP和RISV只能往CPU的MSGBOX里写，CPU只能从自己的MSGBOX里面读，他们之间使用中断提醒功能。具体的硬件结构如下所示：</p>
+<p><img alt="msgbox硬件结构" src="../../../_images/msgboxyingjianjiegou.png" /></p>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>模块配置介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="device-tree">
+<span id="id19"></span><h4>Device Tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>打开msgbox模块的使能状态，也就是将其status 至为 okay。以A523为例，msgbox的dts配置如下：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>msgbox: msgbox@3003000 {
+	compatible = &quot;allwinner,sun8iw20-msgbox&quot;;
+	#mbox-cells = &lt;1&gt;;
+	reg = &lt;0x0 0x03003000 0x0 0x1000&gt;,
+		&lt;0x0 0x01701000 0x0 0x1000&gt;,
+		&lt;0x0 0x0601f000 0x0 0x1000&gt;;
+	interrupts = &lt;GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH&gt;,
+			&lt;GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH&gt;,
+			&lt;GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH&gt;;
+	clocks = &lt;&amp;ccu CLK_BUS_MSGBOX0&gt;;
+	resets = &lt;&amp;ccu RST_BUS_MSGBOX0&gt;;
+	reset-names = &quot;rst&quot;;
+	local_id = &lt;0&gt;;
+	status = &quot;okay&quot;;
+};
+</pre></div>
+</div>
+<p><strong>注意</strong>：上述配置使用过程中无需修改，直接采用默认配置即可</p>
+<ol class="arabic simple" start="2">
+<li><p>在欲使用msgbox进行跨核间通讯的模块dts节点下添加如下节点：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">test_modules</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">mboxes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="n">msgbox</span><span class="w"> </span><span class="n">x</span><span class="o">&gt;</span><span class="p">;</span><span class="w">		</span><span class="c1">// 表示欲使用的通道号</span>
+<span class="w">	</span><span class="n">mbox</span><span class="o">-</span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;msgbox-name&quot;</span><span class="p">;</span><span class="w">	</span><span class="c1">// 表示msgbox名字，需要和后文中介绍的驱动中的通道名一致才可以申请成功</span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="kernel-menuconfig">
+<span id="id20"></span><h4>kernel menuconfig配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>在SDK根目录下执行：<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code> 以进入进入menuconfig配置界面。</p></li>
+<li><p>按下“/”键进入搜索界面，输入<code class="docutils literal notranslate"><span class="pre">CONFIG_AW_MSGBOX</span></code>，并将其配置为y或m:</p></li>
+</ol>
+<ul class="simple">
+<li><p>y ：选择将此模块build-in 编译进内核镜像；</p></li>
+<li><p>m：选择将此模块编译成ko。</p></li>
+</ul>
+</section>
+</section>
+<section id="id21">
+<span id="id22"></span><h3>源码结构介绍<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>核心层源码介绍：</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>SDK/kernel/linux-x/drivers/mailbox$ tree
+├── mailbox.h	<span class="c1"># mailbox核心层 头文件</span>
+├── mailbox.c	<span class="c1"># mailbox核心层源码，负责mailbox框架的实现，msgbox的驱动基于mailbox框架实现</span>
+├── mailbox-test.c <span class="c1"># mailbox核心层维护的测试驱动，可创建出文件节点供用户层进行通讯测试</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>AW私有驱动介绍：</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>SDK/bsp/drivers/msgbox$
+├── Kconfig			<span class="c1"># Kconfig配置文件</span>
+├── Makefile		<span class="c1"># Makefile配置文件</span>
+└── sunxi-msgbox.c	<span class="c1"># 全志maibox框架msgbox驱动代码，负责管理所有的magbox通道</span>
+</pre></div>
+</div>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>驱动框架介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>驱动的框架三种不同版本的驱动代码中保持一致，均遵循如下的框架设计原则：</p>
+<p>MSGBOX驱动主要对接的是内核MAILBOX框架，总共分为四层：</p>
+<ul class="simple">
+<li><p>CLIENT：其他使用MSGBOX控制器的驱动。</p></li>
+<li><p>maibox核心层 负责实现mailbox的核心框架</p></li>
+<li><p>CONTROLLER：MSGBOX驱动。</p></li>
+<li><p>HARDWARE: MSGBOX硬件。</p></li>
+</ul>
+<p><img alt="msgbox软件驱动框架" src="../../../_images/msgboxruanjianqudongkuangjia.png" /></p>
+</section>
+</section>
+<section id="id25">
+<span id="id26"></span><h2>模块接口说明<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h2>
+<p>msgbbox作为一个提供异构系统下核间通讯方式的IP，最关键的作用就是为client 提供收发数据的功能。在软件接口方面体现为发送接口 和 接收接口两个接口，具体如下所示。</p>
+<section id="mbox-send-message">
+<span id="id27"></span><h3>发送接口 mbox_send_message<a class="headerlink" href="#mbox-send-message" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>接口函数原型：</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">mbox_send_message</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_chan</span><span class="w"> </span><span class="o">*</span><span class="n">chan</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">mssg</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>作用：客户端驱动调用<code class="docutils literal notranslate"><span class="pre">mbox_send_message</span></code>接口 完成数据发送</p></li>
+<li><p>参数 &#64;chan：mailbox通道结构体。</p></li>
+<li><p>参数 &#64;data：客户端驱动发送的数据。</p></li>
+<li><p>返回值：（1）0：成功；（2）非0：失败。</p></li>
+<li><p>扩展：<code class="docutils literal notranslate"><span class="pre">mbox_send_message</span></code> 函数最终会调用到 msgbox驱动中的 <code class="docutils literal notranslate"><span class="pre">sunxi_msgbox_send_data</span> </code>  利用 msgbox硬件发送数据给目标process。</p></li>
+</ul>
+</section>
+<section id="mbox-chan-received-data">
+<span id="id28"></span><h3>接收接口  mbox_chan_received_data<a class="headerlink" href="#mbox-chan-received-data" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>接口函数原型：</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">mbox_chan_received_data</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_chan</span><span class="w"> </span><span class="o">*</span><span class="n">chan</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">mssg</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>作用：接收msgbox通道的数据，并调用client 注册的rx_callback回调，将数据交由client进行处理</p></li>
+<li><p>参数 &#64;chan：msgbox通道结构体指针</p></li>
+<li><p>参数 &#64;mssd：数据data</p></li>
+<li><p>返回值：void</p></li>
+<li><p>扩展：<code class="docutils literal notranslate"><span class="pre">mbox_chan_received_data</span></code> 被 msgbox驱动中的中断处理函数所调用，传入中断处理函数中读到的对端发送来的数据，</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi_msgbox_handler</span><span class="w"></span>
+<span class="w">	</span><span class="nf">sunxi_msgbox_read_handler</span><span class="p">(</span><span class="n">chip</span><span class="p">,</span><span class="w"> </span><span class="n">chan</span><span class="p">,</span><span class="w"> </span><span class="n">read_reg_base</span><span class="p">,</span><span class="w"> </span><span class="n">local_n</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="n">mbox_chan_received_data</span><span class="p">(</span><span class="n">chan</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">msg</span><span class="p">);</span><span class="w"></span>
+<span class="w">			</span><span class="n">chan</span><span class="o">-&gt;</span><span class="n">cl</span><span class="o">-&gt;</span><span class="n">rx_callback</span><span class="p">(</span><span class="n">chan</span><span class="o">-&gt;</span><span class="n">cl</span><span class="p">,</span><span class="w"> </span><span class="n">mssg</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id29">
+<span id="id30"></span><h2>模块使用范例<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h2>
+<section id="id31">
+<span id="id32"></span><h3>驱动示例<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<p>AW的msgbox基于mailbox框架实现，在Linux内核源码中已经实现了mailbox的测试用例，所以开发者可直接参照这份测试驱动进行开发。具体的路径如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">SDK</span><span class="o">/</span><span class="n">linux</span><span class="o">-</span><span class="n">x</span><span class="o">/</span><span class="n">drivers</span><span class="o">/</span><span class="n">mailbox</span><span class="o">/</span><span class="n">mailbox</span><span class="o">-</span><span class="n">test</span><span class="p">.</span><span class="n">c</span><span class="w"></span>
+</pre></div>
+</div>
+<p>下面将对测试驱动中与框架无关，而与开发者实际需求相关的部分进行重点介绍，当然这也就是开发者需要重新实现的部分。</p>
+<ol class="arabic simple">
+<li><p>驱动的核心是：填充client驱动的一些回调，并且利用<code class="docutils literal notranslate"><span class="pre">mbox_request_channel_byname</span></code>接口注册进mailbox内核框架</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">mb_rx_callback</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_client</span><span class="w"> </span><span class="o">*</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">message</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_test_device</span><span class="w"> </span><span class="o">*</span><span class="n">tdev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dev_get_drvdata</span><span class="p">(</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">flags</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">print_hex_dump_bytes</span><span class="p">(</span><span class="s">&quot;Client: Received [API]: &quot;</span><span class="p">,</span><span class="w"> </span><span class="n">DUMP_PREFIX_ADDRESS</span><span class="p">,</span><span class="w"> </span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="n">MBOX_MAX_MSG_LEN</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="n">memcpy</span><span class="p">(</span><span class="n">tdev</span><span class="o">-&gt;</span><span class="n">rx_buffer</span><span class="p">,</span><span class="w"> </span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="n">MBOX_MAX_MSG_LEN</span><span class="p">);</span><span class="w"> </span><span class="cm">/* do you want to do */</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">mb_tx_done</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_client</span><span class="w"> </span><span class="o">*</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"></span>
+<span class="w">		</span><span class="n">dev_warn</span><span class="p">(</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">,</span><span class="w"></span>
+<span class="w">			 </span><span class="s">&quot;Client: Message could not be sent: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">else</span><span class="w"></span>
+<span class="w">		</span><span class="n">dev_info</span><span class="p">(</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">,</span><span class="w"></span>
+<span class="w">			 </span><span class="s">&quot;Client: Message sent</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_chan</span><span class="w"> </span><span class="o">*</span><span class="n">mbox_test_request_channel</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">platform_device</span><span class="w"> </span><span class="o">*</span><span class="n">pdev</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_client</span><span class="w"> </span><span class="o">*</span><span class="n">client</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="k">struct</span><span class="w"> </span><span class="nc">mbox_chan</span><span class="w"> </span><span class="o">*</span><span class="n">channel</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devm_kzalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pdev</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">client</span><span class="p">),</span><span class="w"> </span><span class="n">GFP_KERNEL</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">client</span><span class="p">)</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="n">ERR_PTR</span><span class="p">(</span><span class="o">-</span><span class="n">ENOMEM</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">dev</span><span class="w">		</span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">pdev</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">rx_callback</span><span class="w">	</span><span class="o">=</span><span class="w"> </span><span class="n">mb_rx_callback</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">tx_done</span><span class="w">		</span><span class="o">=</span><span class="w"> </span><span class="n">mb_tx_done</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">tx_block</span><span class="w">	</span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">knows_txdone</span><span class="w">	</span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">client</span><span class="o">-&gt;</span><span class="n">tx_tout</span><span class="w">		</span><span class="o">=</span><span class="w"> </span><span class="mi">500</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mbox_request_channel_byname</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">IS_ERR</span><span class="p">(</span><span class="n">channel</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">dev_warn</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pdev</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Failed to request %s channel</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">channel</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">mbox_test_probe</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">platform_device</span><span class="w"> </span><span class="o">*</span><span class="n">pdev</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="p">.......................................................</span><span class="w"></span>
+<span class="w">    </span><span class="n">tdev</span><span class="o">-&gt;</span><span class="n">tx_channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mbox_test_request_channel</span><span class="p">(</span><span class="n">pdev</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;msgbox-test&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">.......................................................</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>在probe函数中调用自己封装的通道申请函数（mbox_test_request_channel），完成通道申请</p></li>
+<li><p>在通道申请函数（mbox_test_request_channel）中负责填充回调函数的实现，其中最重要的两个函数介绍如下</p></li>
+<li><p>rx_callback 回调函数 在msgbox通道收到对端的数据之后被调用，在具体的实现中可根据实际的业务场景，将收到的数据进行处理，例如：拷贝保存进而使用等</p></li>
+<li><p>tx_done 回调函数 在msgbox通道发送完数据之后被调用，在具体的实现中可根据实际的业务场景，在数据发送完成后进行一些个性化操作，例如阻塞通知后续的代码逻辑、调试打印等。</p></li>
+</ol>
+</section>
+<section id="id33">
+<span id="id34"></span><h3>设备树示例<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h3>
+<p>dts的配置需要和驱动相结合使用，其中最关键的是 通道号和通道名，这部分详见 “Device Tree配置说明”章节。</p>
+<p>与上述测试用驱动相对应，申请使用mailbox通道2作为发送/接收通道，dts配置如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>mailbox_test: mailbox_test@0 {
+	compatible = &quot;mailbox-test&quot;;
+	mboxes = &lt;&amp;msgbox 2&gt;;
+	mbox-names = &quot;msgbox-test;
+	status = &quot;okay&quot;;
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id35">
+<span id="id36"></span><h2>调试方法<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h2>
+<section id="id37">
+<span id="id38"></span><h3>调试工具<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>无专用调试工具。msgbox作为一个主要为AMP架构下异构通讯提供保证的IP，其应用场景和比较单一，驱动的复杂度也不是太高，故在调试方面，未提供额外的专用调试工具。</p></li>
+<li><p>通用调试工具和其他模块调试、系统调试一样支持。</p></li>
+</ul>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>调试节点<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>驱动内无额外的调试节点供开发者使用。</p></li>
+<li><p>驱动中大量运用了 dev_xx 类的打印宏来实现分级打印，故可以通过如下两种方式获得更多、更详细的通信过程调试信息：</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>放开驱动的#define DEBUG 注释：在驱动头文件定义的最开始部分，打开 DEBUG 注释 或者重新定义该宏如下所示：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// nomal mode :</span>
+<span class="c1">//#define DEBUG</span>
+<span class="cp">##include &lt;linux/kernel.h&gt;</span>
+
+<span class="c1">// debug mode:</span>
+<span class="cp">##define DEBUG</span>
+<span class="cp">##include &lt;linux/kernel.h&gt;</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>动态调试打开：打开内核中的 <code class="docutils literal notranslate"><span class="pre">CONFIG_DEBUG_FS=y</span></code>  和 <code class="docutils literal notranslate"><span class="pre">CONFIG_DYNAMIC_DEBUG=y</span></code></p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mount -t debugfs none /sys/kernel/debug <span class="c1"># mount调试节点 路径也可以自己选择，这里用系统默认路径</span>
+<span class="nb">echo</span> -n <span class="s1">&#39;file xxx.c +p&#39;</span> &gt; /data/debugfs/dynamic_debug/control <span class="c1"># 增加xxx.c文件dynamic debug的输出</span>
+<span class="nb">echo</span> -n <span class="s1">&#39;file xxx.c -p&#39;</span> &gt; /data/debugfs/dynamic_debug/control <span class="c1"># 去掉xxx.c文件dynamic debug的输出</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id41"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<p>暂无</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_LCD_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_PMIC_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

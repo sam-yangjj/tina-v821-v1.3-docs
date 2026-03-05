@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_UART_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="tina" href="../../tina/index.html" />
+    <link rel="prev" title="RTOS_TWI_开发指南" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_TWI_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_UART_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#xr875-freertos-hal-uart-c">XR875        FreeRTOS                hal_uart.c</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#uart-universal-asynchronous-receiver-transmitter">UART                     Universal Asynchronous Receiver/Transmitter</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#baudrate-uart">BaudRate                 波特率，UART通信中每秒钟传输符号的数量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id28">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id32">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-get-version">hal_uart_get_version</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-init">hal_uart_init</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-init-for-amp-cli">hal_uart_init_for_amp_cli</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-deinit">hal_uart_deinit</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-send">hal_uart_send</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-receive">hal_uart_receive</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-receive-no-block">hal_uart_receive_no_block</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-control">hal_uart_control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-receive-polling">hal_uart_receive_polling</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-check-poll-state">hal_uart_check_poll_state</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-poll-wakeup">hal_uart_poll_wakeup</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-register-poll-wakeup">hal_uart_register_poll_wakeup</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-set-hardware-flowcontrol">hal_uart_set_hardware_flowcontrol</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-disable-flowcontrol">hal_uart_disable_flowcontrol</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-set-loopback">hal_uart_set_loopback</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-enable-rx">hal_uart_enable_rx</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-disable-rx">hal_uart_disable_rx</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-callback-install">hal_callback_install</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-uart-set-mailbox-size">hal_uart_set_mailbox_size</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id53">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id55">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id57">开发流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#uart-port">初始化某个uart port</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id60">反初始化某个uart port</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id62">发送接收数据</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id64">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id66">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id68">调试工具</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#hal-uart">hal_uart</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-uart-stress">hal_uart_stress</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-uart-dma">hal_uart_dma</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#debug">如何修改DEBUG串口的默认波特率</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id75">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_UART_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-uart">
+<h1>RTOS_UART_开发指南<a class="headerlink" href="#rtos-uart" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档介绍RTOS平台UART驱动的接口及使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>RTOS UART驱动开发工程师</p></li>
+<li><p>RTOS UART驱动使用工程师</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<hr class="docutils" />
+<p><strong>产品名称</strong> <strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>AI985        FreeRTOS                hal_uart.c</p>
+<p>F133         Melis                   hal_uart.c</p>
+<p>MR153        FreeRTOS                hal_uart.c</p>
+<p>MR527        FreeRTOS                hal_uart.c</p>
+<p>R328         FreeRTOS                hal_uart.c</p>
+<p>R329-DSP     FreeRTOS                hal_uart.c</p>
+<p>R128         FreeRTOS                hal_uart.c</p>
+<p>V833         Melis                   hal_uart.c</p>
+<p>V821         FreeRTOS                hal_uart.c</p>
+</section>
+</section>
+<section id="xr875-freertos-hal-uart-c">
+<h2>XR875        FreeRTOS                hal_uart.c<a class="headerlink" href="#xr875-freertos-hal-uart-c" title="此标题的永久链接"></a></h2>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+</section>
+</section>
+</section>
+<hr class="docutils" />
+<section id="uart-universal-asynchronous-receiver-transmitter">
+<h2>UART                     Universal Asynchronous Receiver/Transmitter<a class="headerlink" href="#uart-universal-asynchronous-receiver-transmitter" title="此标题的永久链接"></a></h2>
+<section id="id21">
+<span id="id22"></span><h3>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>HAL                      Hardware Abstraction Layer，硬件抽象层</p>
+</section>
+</section>
+<section id="baudrate-uart">
+<h2>BaudRate                 波特率，UART通信中每秒钟传输符号的数量<a class="headerlink" href="#baudrate-uart" title="此标题的永久链接"></a></h2>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块配置<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<section id="menuconfig">
+<span id="id27"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> uart driver
+         <span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> uart hal APIs <span class="nb">test</span> <span class="nb">command</span>
+         <span class="o">[</span> <span class="o">]</span>   support poll APIs
+         <span class="o">[</span> <span class="o">]</span>   support uart0 device
+         <span class="o">[</span> <span class="o">]</span>   support uart1 device
+         <span class="o">[</span> <span class="o">]</span>   support uart2 device
+         ....
+         <span class="o">(</span><span class="m">2</span><span class="o">)</span>   cli uart port number
+         <span class="o">[</span> <span class="o">]</span>   support transfer uart data through dma
+</pre></div>
+</div>
+<div class="note docutils">
+<p>cli uart port number 填入的序号是串口控制台使用的UART口</p>
+</div>
+</section>
+</section>
+<section id="id28">
+<span id="id29"></span><h3>源码结构<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>驱动源码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/source/uart/
+├── hal_uart.c
+├── Kconfig
+├── Makefile
+├── platform  <span class="c1"># 平台相关的寄存器配置信息</span>
+│   ├── uart-sun20iw2p1.h
+│   ├── uart-sun300iw1.h
+│   ├── uart-sun50iw11.h
+│   ├── uart-sun55iw3.h
+│   ├── uart-sun55iw6.h
+│   ├── uart-sun60iw1.h
+│   ├── uart-sun8iw18.h
+│   ├── uart-sun8iw19.h
+│   ├── uart-sun8iw20.h
+│   └── uart-sun8iw21.h
+<span class="p">|</span>       ...
+├── platform-uart.h
+└── uart.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>驱动APIs声明头文件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>include/hal/
+└── hal_uart.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>驱动APIs测试代码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/test/uart/
+├── Makefile
+└── test_uart.c
+</pre></div>
+</div>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>软件框架<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<p><img alt="RTOS UART驱动框架" src="../../../_images/1_uart.jpg" /></p>
+</section>
+</section>
+<section id="id32">
+<span id="id33"></span><h2>模块接口说明<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h2>
+<p>Table:模块接口列表</p>
+<p>+————————————+—————————————–+
+| API                                |    解释说明                       |
++====================================+========================================+
+| hal_uart_get_version               | 获取uart驱动版本号               |
++————————————+—————————————–+
+| hal_uart_init                      | 初始化uart驱动    |
++————————————+—————————————–+
+| hal_uart_init_for_amp_cli          | 作为控制台初始化uart驱动              |
++————————————+—————————————–+
+| hal_uart_deinit                    | 卸载uart驱动              |
++————————————+—————————————–+
+| hal_uart_send                      | 发送数据              |
++————————————+—————————————–+
+| hal_uart_receive                   | 接收数据    |
++————————————+—————————————–+
+| hal_uart_receive_no_block          | 非阻塞接收       |
++————————————+—————————————–+
+| hal_uart_control                   | 设置uart工作参数          |
++————————————+—————————————–+
+| hal_uart_receive_polling           | 轮询接收             |
++————————————+—————————————–+
+| hal_uart_check_poll_state          | 查看轮询接收状态              |
++————————————+—————————————–+
+| hal_uart_poll_wakeup               | 唤醒接收              |
++————————————+—————————————–+
+| hal_uart_set_hardware_flowcontrol  | 设置硬件流控              |
++————————————+—————————————–+
+| hal_uart_disable_flowcontrol       | 禁止硬件流控             |
++————————————+—————————————–+
+| hal_uart_check_poll_state          | 查看轮询接收状态              |
++————————————+—————————————–+
+| hal_uart_set_loopback              | 设置回环模式              |
++————————————+—————————————–+
+| hal_uart_enable_rx                 | 使能接收              |
++————————————+—————————————–+
+| hal_uart_disable_rx                | 关闭接收             |
++————————————+—————————————–+
+| hal_callback_install               | 注册中断回调函数(部分平台支持)   |
++————————————+—————————————–+
+| hal_uart_set_mailbox_size          | 设置mailbox大小(部分平台支持)    |
++————————————+—————————————–+</p>
+<section id="hal-uart-get-version">
+<span id="id34"></span><h3>hal_uart_get_version<a class="headerlink" href="#hal-uart-get-version" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取UART驱动的版本号</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非空:UART驱动版本号</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-init">
+<span id="id35"></span><h3>hal_uart_init<a class="headerlink" href="#hal-uart-init" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：初始化UART驱动</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>SUNXI_HAL_OK:成功</p></li>
+<li><p>HAL_UART_STATUS_ERROR:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-init-for-amp-cli">
+<span id="id36"></span><h3>hal_uart_init_for_amp_cli<a class="headerlink" href="#hal-uart-init-for-amp-cli" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：初始化UART驱动作为控制台</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>SUNXI_HAL_OK:成功</p></li>
+<li><p>HAL_UART_STATUS_ERROR:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-deinit">
+<span id="id37"></span><h3>hal_uart_deinit<a class="headerlink" href="#hal-uart-deinit" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：卸载UART驱动</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>SUNXI_HAL_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-send">
+<span id="id38"></span><h3>hal_uart_send<a class="headerlink" href="#hal-uart-send" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：发送数据</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:UART端口号</p></li>
+<li><p>data:发送数据缓冲区</p></li>
+<li><p>num:发送数据长度</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>size:成功发送的字节数</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-receive">
+<span id="id39"></span><h3>hal_uart_receive<a class="headerlink" href="#hal-uart-receive" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：接收数据</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:UART端口号</p></li>
+<li><p>data:接收数据缓冲区</p></li>
+<li><p>num:接收数据长度</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>size:成功接收的字节数</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-receive-no-block">
+<span id="id40"></span><h3>hal_uart_receive_no_block<a class="headerlink" href="#hal-uart-receive-no-block" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：非阻塞接收</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:UART端口号</p></li>
+<li><p>data:接收数据缓冲区</p></li>
+<li><p>num:接收数据长度</p></li>
+<li><p>timeout:等待超时时长</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>size:成功接收的字节数</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-control">
+<span id="id41"></span><h3>hal_uart_control<a class="headerlink" href="#hal-uart-control" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置uart工作参数</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+<li><p>cmd:保留</p></li>
+<li><p>args:指向_uart_config_t类型的结构体</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>SUNXI_HAL_OK:成功设置</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-receive-polling">
+<span id="id42"></span><h3>hal_uart_receive_polling<a class="headerlink" href="#hal-uart-receive-polling" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：轮询接收</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:UART端口号</p></li>
+<li><p>data:接收数据缓冲区</p></li>
+<li><p>num:接收数据长度</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>size:成功接收的字节数</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-check-poll-state">
+<span id="id43"></span><h3>hal_uart_check_poll_state<a class="headerlink" href="#hal-uart-check-poll-state" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：查看轮询接收状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev_id:UART端口号</p></li>
+<li><p>key:标志位，取值POLLIN、POLLOUT、POLLERR</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>mask:uart当前接收状态</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-poll-wakeup">
+<span id="id44"></span><h3>hal_uart_poll_wakeup<a class="headerlink" href="#hal-uart-poll-wakeup" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：执行唤醒处理函数</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev_id:UART端口号</p></li>
+<li><p>key:标志位，取值POLLIN、POLLOUT、POLLERR</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>mask:回调函数执行返回值</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-register-poll-wakeup">
+<span id="id45"></span><h3>hal_uart_register_poll_wakeup<a class="headerlink" href="#hal-uart-register-poll-wakeup" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：注册唤醒处理函数</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>poll_wakeup:回调函数</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-set-hardware-flowcontrol">
+<span id="id46"></span><h3>hal_uart_set_hardware_flowcontrol<a class="headerlink" href="#hal-uart-set-hardware-flowcontrol" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置硬件流控</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-disable-flowcontrol">
+<span id="id47"></span><h3>hal_uart_disable_flowcontrol<a class="headerlink" href="#hal-uart-disable-flowcontrol" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：禁止硬件流控</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-set-loopback">
+<span id="id48"></span><h3>hal_uart_set_loopback<a class="headerlink" href="#hal-uart-set-loopback" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置uart回环</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+<li><p>enable:是否开启</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-enable-rx">
+<span id="id49"></span><h3>hal_uart_enable_rx<a class="headerlink" href="#hal-uart-enable-rx" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：使能rx中断</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-disable-rx">
+<span id="id50"></span><h3>hal_uart_disable_rx<a class="headerlink" href="#hal-uart-disable-rx" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：关闭rx中断</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-callback-install">
+<span id="id51"></span><h3>hal_callback_install<a class="headerlink" href="#hal-callback-install" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：注册中断回调函数(部分平台支持)</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+<li><p>callback:回调函数</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_UART_STATUS_OK:成功</p></li>
+<li><p>HAL_UART_STATUS_ERROR:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-uart-set-mailbox-size">
+<span id="id52"></span><h3>hal_uart_set_mailbox_size<a class="headerlink" href="#hal-uart-set-mailbox-size" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置mailbox大小(部分平台支持)</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>uart_port:UART端口号</p></li>
+<li><p>size:设置mailbox大小</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id53">
+<span id="id54"></span><h2>功能开发<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h2>
+<section id="id55">
+<span id="id56"></span><h3>功能概述<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h3>
+<p>UART 驱动提供了以下核心功能：</p>
+<ul class="simple">
+<li><p>UART硬件初始化;</p></li>
+<li><p>数据发送和接收;</p></li>
+<li><p>波特率设置;</p></li>
+<li><p>数据位、停止位和校验位配置;</p></li>
+<li><p>发送、接收缓冲区管理;</p></li>
+</ul>
+</section>
+<section id="id57">
+<span id="id58"></span><h3>开发流程<a class="headerlink" href="#id57" title="此标题的永久链接"></a></h3>
+<section id="uart-port">
+<span id="id59"></span><h4>初始化某个uart port<a class="headerlink" href="#uart-port" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  定义_uart_config_t类型uart参数变量，并配置波特率、停止位等信息。</p>
+<p><strong>步骤2</strong>  调用hal_uart_init 初始化指定uart port。</p>
+<p><strong>步骤3</strong>  调用hal_uart_control 设置uart参数。</p>
+<p><strong>步骤4</strong>  调用hal_uart_set_hardware_flowcontrol或hal_uart_disable_flowcontrol 设置流控。</p>
+</section>
+<section id="id60">
+<span id="id61"></span><h4>反初始化某个uart port<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  调用hal_uart_deinit 反初始化</p>
+</section>
+<section id="id62">
+<span id="id63"></span><h4>发送接收数据<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  调用hal_uart_send 发送数据。</p>
+<p><strong>步骤2</strong>  调用 hal_uart_receive 或 hal_uart_receive_no_block 接收数据。</p>
+<div class="note docutils">
+<p>默认未使用DMA，若需要请打开CONFIG_DRIVERS_UART配置。</p>
+</div>
+</section>
+</section>
+<section id="id64">
+<span id="id65"></span><h3>编程示例<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h3>
+<p>参考代码：rtos-hal/hal/test/uart/test_uart.c</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">cmd_test_uart</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">tbuf</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">&quot;hello&quot;</span><span class="p">};</span><span class="w"></span>
+<span class="w">        </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">rbuf</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span><span class="w"></span>
+<span class="w">        </span><span class="n">uart_port_t</span><span class="w"> </span><span class="n">port</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">baudrate</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">_uart_config_t</span><span class="w"> </span><span class="n">uart_config</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">hal_log_info</span><span class="p">(</span><span class="s">&quot;Testing UART in loopback mode&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">argc</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">cmd_usage</span><span class="p">();</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strtol</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strtol</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">CONFIG_CLI_UART_PORT</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">port</span><span class="p">){</span><span class="w"></span>
+<span class="w">                </span><span class="n">hal_log_info</span><span class="p">(</span><span class="s">&quot;uart0 can&#39;t test, please use other port!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="n">memset</span><span class="p">(</span><span class="n">rbuf</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">uint8_t</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">baudrate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">4800</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_4800</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">9600</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_9600</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">38400</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_38400</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">115200</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_115200</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">230400</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_230400</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">460800</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_460800</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">921600</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_921600</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">1500000</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_1500000</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">                </span><span class="k">case</span><span class="w"> </span><span class="mi">4000000</span><span class="p">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_4000000</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+<span class="w">                </span><span class="k">default</span><span class="o">:</span><span class="w"></span>
+<span class="w">                        </span><span class="n">hal_log_info</span><span class="p">(</span><span class="s">&quot;Using default baudrate: 115200&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">                        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">baudrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_115200</span><span class="p">;</span><span class="w"></span>
+<span class="w">                        </span><span class="k">break</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">word_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_WORD_LENGTH_8</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">stop_bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_STOP_BIT_1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">uart_config</span><span class="p">.</span><span class="n">parity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_PARITY_NONE</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">        </span><span class="cm">/* 初始化uart */</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_init</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="cm">/* 设置各项配置（波特率、数据位、停止位等）*/</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_control</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">uart_config</span><span class="p">);</span><span class="w"></span>
+<span class="w">       </span><span class="cm">/* 关闭流控 */</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_disable_flowcontrol</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="cm">/* 设置软件回环，若硬件回环省略此步骤 */</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_set_loopback</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="cm">/* send */</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_send</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">tbuf</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="cm">/* loopback receive */</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_receive_no_block</span><span class="p">(</span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">rbuf</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">MS_TO_OSTICK</span><span class="p">(</span><span class="mi">1000</span><span class="p">));</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Sending:&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;%c&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">tbuf</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Receiving:&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;%c&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">rbuf</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="p">....</span><span class="w"></span>
+<span class="w">        </span><span class="p">....</span><span class="w"></span>
+
+<span class="w">        </span><span class="cm">/* 反初始化uart */</span><span class="w"></span>
+<span class="w">        </span><span class="n">hal_uart_deinit</span><span class="p">(</span><span class="n">port</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id66">
+<span id="id67"></span><h2>调试方法<a class="headerlink" href="#id66" title="此标题的永久链接"></a></h2>
+<section id="id68">
+<span id="id69"></span><h3>调试工具<a class="headerlink" href="#id68" title="此标题的永久链接"></a></h3>
+<p>配置CONFIG_HAL_TEST_UART，可使用一些测试命令</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> nable uart hal APIs <span class="nb">test</span> <span class="nb">command</span>
+</pre></div>
+</div>
+<section id="hal-uart">
+<span id="id70"></span><h4>hal_uart<a class="headerlink" href="#hal-uart" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_uart port baudrate</p></li>
+<li><p>用途：测试uart的基础功能，包含自发自收。</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>cpu0&gt;hal_uart <span class="m">2</span> <span class="m">115200</span>
+Testing UART <span class="k">in</span> loopback mode
+Sending:hello
+Receiving:hello
+Test hal_uart_init API success!
+Test hal_uart_control API success!
+Test hal_uart_disable_flowcontrol API success!
+Test hal_uart_set_loopback API success!
+Test hal_uart_send API success!
+Test hal_uart_receive API success!
+Test hal_uart_deinit API success!
+Test uart hal APIs success!
+</pre></div>
+</div>
+</section>
+<section id="hal-uart-stress">
+<span id="id71"></span><h4>hal_uart_stress<a class="headerlink" href="#hal-uart-stress" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_uart_stress port baudrate flowctrl loopback len</p></li>
+<li><p>用途：测试UART的数据收发</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_uart_stress <span class="m">2</span> <span class="m">115200</span> <span class="m">0</span> <span class="m">1</span> <span class="m">128</span>
+Testing UART <span class="k">in</span> loopback mode with stress
+<span class="o">[</span>E<span class="o">(</span>pm<span class="o">)]</span> syscore:  sunxi_uart<span class="o">(</span><span class="m">81129488</span><span class="o">)</span> has already registered
+flow:0, loopback:1 len:128
+send
+send <span class="k">done</span>
+recv
+recv <span class="k">done</span>
+Sending:
+0x61 0x62 0x63 0x64 0x65 0x66 0x67 0x68 0x69 0x6a 0x6b 0x6c 0x6d 0x6e 0x6f 0x70 
+0x71 0x72 0x73 0x74 0x75 0x76 0x77 0x78 0x79 0x7a 0x7b 0x7c 0x7d 0x7e 0x7f 0x80 
+0x81 0x82 0x83 0x84 0x85 0x86 0x87 0x88 0x89 0x8a 0x8b 0x8c 0x8d 0x8e 0x8f 0x90 
+0x91 0x92 0x93 0x94 0x95 0x96 0x97 0x98 0x99 0x9a 0x9b 0x9c 0x9d 0x9e 0x9f 0xa0 
+0xa1 0xa2 0xa3 0xa4 0xa5 0xa6 0xa7 0xa8 0xa9 0xaa 0xab 0xac 0xad 0xae 0xaf 0xb0 
+0xb1 0xb2 0xb3 0xb4 0xb5 0xb6 0xb7 0xb8 0xb9 0xba 0xbb 0xbc 0xbd 0xbe 0xbf 0xc0 
+0xc1 0xc2 0xc3 0xc4 0xc5 0xc6 0xc7 0xc8 0xc9 0xca 0xcb 0xcc 0xcd 0xce 0xcf 0xd0 
+0xd1 0xd2 0xd3 0xd4 0xd5 0xd6 0xd7 0xd8 0xd9 0xda 0xdb 0xdc 0xdd 0xde 0xdf 0xe0 
+Receiving:
+0x61 0x62 0x63 0x64 0x65 0x66 0x67 0x68 0x69 0x6a 0x6b 0x6c 0x6d 0x6e 0x6f 0x70 
+0x71 0x72 0x73 0x74 0x75 0x76 0x77 0x78 0x79 0x7a 0x7b 0x7c 0x7d 0x7e 0x7f 0x80 
+0x81 0x82 0x83 0x84 0x85 0x86 0x87 0x88 0x89 0x8a 0x8b 0x8c 0x8d 0x8e 0x8f 0x90 
+0x91 0x92 0x93 0x94 0x95 0x96 0x97 0x98 0x99 0x9a 0x9b 0x9c 0x9d 0x9e 0x9f 0xa0 
+0xa1 0xa2 0xa3 0xa4 0xa5 0xa6 0xa7 0xa8 0xa9 0xaa 0xab 0xac 0xad 0xae 0xaf 0xb0 
+0xb1 0xb2 0xb3 0xb4 0xb5 0xb6 0xb7 0xb8 0xb9 0xba 0xbb 0xbc 0xbd 0xbe 0xbf 0xc0 
+0xc1 0xc2 0xc3 0xc4 0xc5 0xc6 0xc7 0xc8 0xc9 0xca 0xcb 0xcc 0xcd 0xce 0xcf 0xd0 
+0xd1 0xd2 0xd3 0xd4 0xd5 0xd6 0xd7 0xd8 0xd9 0xda 0xdb 0xdc 0xdd 0xde 0xdf 0xe0 
+</pre></div>
+</div>
+</section>
+<section id="hal-uart-dma">
+<span id="id72"></span><h4>hal_uart_dma<a class="headerlink" href="#hal-uart-dma" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_uart_dma port baudrate date_len num</p></li>
+<li><p>用途：测试UART DMA 数据收发</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal_uart_dma <span class="m">2</span> <span class="m">115200</span> <span class="m">128</span> <span class="m">1</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id73"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="debug">
+<span id="id74"></span><h3>如何修改DEBUG串口的默认波特率<a class="headerlink" href="#debug" title="此标题的永久链接"></a></h3>
+<p>路径：lichee/rtos-hal/hal/source/uart/hal_uart.c</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* default uart config */</span><span class="w"></span>
+<span class="n">_uart_config_t</span><span class="w"> </span><span class="n">uart_defconfig</span><span class="w"> </span><span class="o">=</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">baudrate</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">UART_BAUDRATE_115200</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">word_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UART_WORD_LENGTH_8</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">stop_bit</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">UART_STOP_BIT_1</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">parity</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">UART_PARITY_NONE</span><span class="p">,</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>修改.baudrate值即可, 如修改为UART_BAUDRATE_921600</p>
+</section>
+<section id="id75">
+<span id="id76"></span><h3>一号通FAQ列表<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>FAQ92	如何设置1.5M 速率打印</p></li>
+<li><p>FAQ2436	 melis访问B盘设备节点访问部分UART设备失败问题解决</p></li>
+<li><p>FAQ2590	DSP的串口功能在关闭UART引脚后仍能使用问题解决</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="RTOS_TWI_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../../tina/index.html" class="btn btn-neutral float-right" title="tina" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

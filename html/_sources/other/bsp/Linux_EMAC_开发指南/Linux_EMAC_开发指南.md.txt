@@ -1,0 +1,1434 @@
+---
+title: Linux EMAC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.6.20
+  author: AWA1637
+  desc: |
+        建立初版
+- ver: 1.1
+  date: 2021.5.10
+  author: AWA1637
+  desc: |
+        添加R528说明
+- ver: 1.2
+  date: 2021.8.16
+  author: AWA1730
+  desc: |
+        添加AC200 AC300说明
+- ver: 1.3
+  date: 2022.5.16
+  author: AWA1730
+  desc: |
+        增加驱动适用范围
+- ver: 1.4
+  date: 2022.10.28
+  author: XAA0250
+  desc: |
+        1.增加BSP独立仓库相关说明  
+		2.增加emac相关说明  
+- ver: 1.41
+  date: 2022.11.28
+  author: XAA0250
+  desc: |
+        适用产品列表新增t113-i
+- ver: 1.5
+  date: 2023.2.7
+  author: XAA0250
+  desc: |
+        新增常用调试工具章节
+- ver: 1.6
+  date: 2023.10.24
+  author: XAA0250
+  desc: |
+        更新jumbo帧测试方法
+- ver: 1.7
+  date: 2023.11.07
+  author: AWA2088
+  desc: |
+        增加gmac-200 驱动使用说明
+- ver: 1.8
+  date: 2023.11.28
+  author: XAA0250
+  desc: |
+         1.整理常见FAQ  
+         2.增加千兆带宽标准测试步骤章节  
+         3.补充以太网常用调试工具  
+- ver: 1.9
+  date: 2023.12.22
+  author: XAA0250
+  desc: |
+         1.新增以太网PHY硬件排查方法  
+         2.补充内核打印Link is Up的条件  
+         3.按照文档checklist，刷新一版文档  
+- ver: 2.0
+  date: 2024.2.23
+  author: XAA0250
+  desc: |
+         1.完善文档结构  
+         2.补充以太网硬件排查方法细节  
+         3.新增章节跳转  
+- ver: 2.1
+  date: 2024.07.19
+  author: AWA1979
+  desc: |
+        1.新增MR536支持  
+		2.根据驱动更新迭代文档使用方法  
+- ver: 2.2
+  date: 2024.08.29
+  author: AWA1979
+  desc: |
+        新增T536支持  
+- ver: 2.3
+  date: 2024.10.23
+  author: XAA0191
+  desc: |
+        新增V821支持
+- ver: 2.4
+  date: 2024.11.08
+  author: AWA1979
+  desc: |
+        新增H136支持
+- ver: 2.5
+  date: 2024.11.13
+  author: AWA1979
+  desc: |
+        新增A733支持
+- ver: 2.6
+  date: 2025.2.25
+  author: XAA0249
+  desc: |
+        新增A537、F136、TV323支持
+- ver: 2.7
+  date: 2025.03.15
+  author: AWA1979
+  desc: |
+        新增T736支持
+---
+
+
+# Linux_EMAC_开发指南
+
+
+(1. 概述)=
+## 1. 概述
+
+
+(1.1 编写目的)=
+### 1.1 编写目的
+
+介绍以太网模块配置及调试方法，为以太网模块开发提供参考。
+
+
+(1.2 适用范围)=
+### 1.2 适用范围
+
+Table:产品、内核版本及驱动文件
+
+| 产品名称 | 内核版本    | 驱动文件                     |
+| -------- | ---------- | --------------------------- |
+| T507     | Linux-5.10 | sunxi-gmac.c                |
+| A40I     | Linux-5.10 | sunxi-gmac.c、sunxi-emac.c  |
+| A523     | Linux-5.15 | sunxi-gmac.c                |
+| T527     | Linux-5.15 | sunxi-gmac.c、dwmac-sunxi.c |
+| MR527    | Linux-5.15 | dwmac-sunxi.c               |
+| A527     | Linux-5.15 | sunxi-gmac.c、dwmac-sunxi.c |
+| H728     | Linux-5.15 | dwmac-sunxi.c               |
+| T113-i   | Linux-5.15 | sunxi-gmac.c                |
+| H618     | Linux-5.15 | sunxi-gmac.c                |
+| MR536    | Linux-5.15 | dwmac-sunxi.c               |
+| T536     | Linux-5.10 | dwmac-sunxi.c               |
+| V821     | Linux-5.4  | sunxi-gmac.c、sunxi-ephy.c  |
+| H136     | Linux-6.6  | sunxi-gmac.c                |
+| A733     | Linux-6.6  | dwmac-sunxi.c               |
+| A537     | Linux-5.15 | dwmac-sunxi.c               |
+| F136     | Linux-6.6  | sunxi-gmac.c                |
+| TV323    | Linux-5.15 | sunxi-gmac.c、sunxi-ephy.c  |
+| T736     | Linux-5.15 | dwmac-sunxi.c               |
+
+Table:产品、接口及PHY
+
+| 产品名称 | MAC0    | PHY0接口类型 | PHY0类型  | MAC1    | PHY1接口类型 | PHY1类型 |
+| -------- | ------- | ------------ | --------- | ------- | ------------ | -------- |
+| T507     | GMAC    | RGMII        | 外置      | GMAC    | RMII         | 外置     |
+| A40I     | GMAC    | MII/RGMII    | 外置      | EMAC    | MII          | 外置     |
+| A523     | GMAC    | RMII/RGMII   | 外置      | /       | /            | /        |
+| T527     | GMAC    | RMII/RGMII   | 外置      | GMAC2XX | RMII/RGMII   | 外置     |
+| MR527    | GMAC2XX | RMII/RGMII   | 外置      | /       | /            | /        |
+| A527     | GMAC    | RMII/RGMII   | 外置      | GMAC2XX | RMII/RGMII   | 外置     |
+| H728     | GMAC2XX | RMII/RGMII   | 外置      | /       | /            | /        |
+| T113-i   | GMAC    | RMII/RGMII   | 外置      | /       | /            | /        |
+| H618     | GMAC    | RGMII        | 外置      | GMAC    | RMII         | 内置     |
+| MR536    | /       | /            | /         | GMAC2XX | RMII/RGMII   | 外置     |
+| T536     | GMAC2XX | RMII/RGMII   | 外置      | GMAC2XX | RMII/RGMII   | 外置     |
+| V821     | GMAC    | RMII         | 外置/内置 | /       | /            | /        |
+| H136     | GMAC    | RMII/RGMII   | 外置      | GMAC    | RMII         | 外置     |
+| A733     | GMAC2XX | RMII/RGMII   | 外置      | /       | /            | /        |
+| A537     | GMAC2XX | RMII/RGMII   | 外置      | /       | /            | /        |
+| F136     | GMAC    | RMII/RGMII   | 外置      | GMAC    | RMII/RGMII   | 外置     |
+| TV323    | GMAC    | RMII/RGMII   | 内置      | /       | /            | /        |
+| T736     | GMAC2XX | RMII/RGMII   | 外置      | GMAC2XX | RMII/RGMII   | 外置     |
+
+注：
+
+- dwmac-sunxi.c对应GMAC-2XX模块，sunxi-gmac.c对应GMAC模块，sunxi-emac.c对应EMAC模块
+- 百兆对应RMII/MII，向下兼容10Mbps，千兆对应RGMII，向下兼容100Mbps/10Mbps
+
+
+(1.3 相关人员)=
+### 1.3 相关人员
+
+以太网模块开发/维护人员。
+
+
+(2. 相关术语介绍)=
+## 2. 相关术语介绍
+Table: 以太网相关术语介绍
+
+| 术语 | 解释说明 |
+|  -  | - |
+| SUNXI | Allwinner一系列SOC硬件平台 |
+| MAC | Media Access Control，媒体访问控制协议 |
+| GMAC/GMAC-2XX | 千兆以太网控制器 |
+| EMAC | 以太网控制器 |
+| PHY | 物理收发器 |
+| MII | Media Independent Interface，媒体独立接口，是MAC与PHY之间的接口 |
+| RMII | 简化媒体独立接口|
+| RGMII | 简化千兆媒体独立接口 |
+
+
+(3. 以太网介绍)=
+## 3. 以太网介绍
+
+
+(3.1 功能介绍)=
+### 3.1 功能介绍
+
+
+(3.1.1 以太网简介)=
+#### 3.1.1 以太网简介
+以太网是一种局域网通信技术，遵循IEEE802.3协议规范，包括10 Mbps、100 Mbps、1000 Mbps和10 Gbps等多种速率的以太网。以太网在TCP/IP协议族中的位置如下图所示。
+
+![以太网在TCP/IP协议族中的位置](figures/1.png)
+
+以太网与TCP/IP协议族的物理层（L1）和数据链路层（L2）相关，其中数据链路层包括逻辑链路控制（LLC）和媒体访问控制（MAC）子层。
+
+
+(3.1.2 网络设备框架)=
+#### 3.1.2 网络设备框架
+Linux内核中网络设备框架如下图所示。
+
+![网络设备框架](figures/2.png)
+
+从上至下分为4层：
+
+（1）网络协议接口层：向网络协议层提供统一的数据包收发接口，通过dev_queue_xmit()发送数据，并通过netif_rx()接收数据。
+
+（2）网络设备接口层：向协议接口层提供统一的用于描述网络设备属性和操作的结构体net_device，该结构体是设备驱动层中各函数的容器。
+
+（3）网络设备驱动层：实现net_device中定义的操作函数指针（通常不是全部），驱动硬件完成相应动作。
+
+（4）网络设备媒介层：完成数据包发送和接收的物理实体，包括网络适配器和具体的传输媒介。
+
+
+(header_id3)=
+### 3.2 以太网配置说明
+
+
+(3.2.1 协议栈配置说明)=
+#### 3.2.1 协议栈配置说明
+
+对于longan，可以直接在longan的根目录执行./build.sh menuconfig；
+
+对于Tina的环境，可以在根目录执行make kernel_menuconfig进入menuconfig配置界面。
+
+（1）配置网络协议栈
+
+```shell
+CONFIG_PACKET
+CONFIG_UNIX
+CONFIG_UNIX_DIAG
+CONFIG_NET_KEY
+CONFIG_INET
+CONFIG_IP_MULTICAST
+CONFIG_IP_ADVANCED_ROUTER
+CONFIG_IP_FIB_TRIE_STATS
+CONFIG_IP_MULTIPLE_TABLES
+```
+
+
+(3.2.2 驱动配置说明)=
+#### 3.2.2 驱动配置说明
+
+对于longan，可以直接在longan的根目录执行./build.sh menuconfig；
+
+对于Tina的环境，可以在根目录执行make kernel_menuconfig进入menuconfig配置界面。
+
+
+(3.2.2.1 GMAC配置说明)=
+##### 3.2.2.1 GMAC配置说明
+
+勾选GMAC和GMAC对应的MDIO驱动
+
+```shell
+CONFIG_AW_GMAC
+CONFIG_AW_GMAC_MDIO
+```
+
+
+(3.2.2.2 EMAC配置说明)=
+##### 3.2.2.2 EMAC配置说明
+
+勾选EMAC和EMAC对应的MDIO驱动
+
+```shell
+CONFIG_AW_EMAC
+CONFIG_AW_EMAC_MDIO
+```
+
+
+(3.2.2.3 GMAC2XX配置说明)=
+##### 3.2.2.3 GMAC2XX配置说明
+
+```shell
+CONFIG_AW_STMMAC_ETH
+```
+
+
+(3.2.3 设备树配置说明)=
+#### 3.2.3 设备树配置说明
+
+
+(3.2.3.1 GMAC配置说明)=
+##### 3.2.3.1 GMAC配置说明
+
+**soc设备树配置**
+
+```c
+mdio0: mdio0@4500048 {
+	compatible = "allwinner,sunxi-mdio";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	reg = <0x0 0x04500048 0x0 0x8>;
+	status = "disabled";
+	gmac0_phy0: ethernet-phy@1 {
+		/* RTL8211F (0x001cc916) */
+		reg = <1>;
+		max-speed = <1000>;  /* Max speed capability */
+		reset-gpios = <&pio PH 19 GPIO_ACTIVE_LOW>;
+		/* PHY datasheet rst time */
+		reset-assert-us = <10000>;
+		reset-deassert-us = <150000>;
+	};
+};
+
+gmac0: gmac0@4500000 {
+	compatible = "allwinner,sunxi-gmac";
+	reg = <0x0 0x04500000 0x0 0x10000>,
+	      <0x0 0x03000030 0x0 0x4>;
+	interrupts = <GIC_SPI 46 IRQ_TYPE_LEVEL_HIGH>;
+	interrupt-names = "gmacirq";
+	clocks = <&ccu CLK_GMAC0>, <&ccu CLK_GMAC0_25M>;
+	clock-names = "gmac", "phy25m";
+	resets = <&ccu RST_BUS_GMAC0>;
+	phy-handle = <&gmac0_phy0>;
+	status = "disabled";
+};
+```
+
+（1）“compatible”表征具体的设备,用于驱动和设备的绑定；（**注：客户无需关注**）
+
+（2）“reg”设备使用的地址；（**注：客户无需关注**）
+
+（3）“interrupts”设备使用的中断；（**注：客户无需关注**）
+
+（4）“clocks”设备使用的时钟；（**注：客户无需关注**）
+
+（5）“status”是否使能该设备节点；（**注：客户需关注，使能接口需要修改status = "okay"**）
+
+（6）“phy-handle”phy器件句柄；（**注：客户无需关注**）
+
+（7）phy子节点配置（**注：客户需关注，更换PHY器件需要更改此属性**）：“reg”表征phy地址，“max-speed”表征phy的最大速率，“reset-gpios”表征phy硬件复位的引脚，“reset-assert-us”硬件复位拉低时间，“reset-deassert-us”硬件复位拉高时间。
+
+phy地址：根据PHY器件的PHYAD[x]实际高低电平配置
+
+max-speed：千兆配置1000、百兆配置100
+
+reset-gpios：根据板级实际使用的gpio配置`<&pio Px xx GPIO_ACTIVE_LOW>`
+
+reset-assert-us：根据phy手册中介绍的上电时序中phyrst拉低时间配置，默认属性为通用配置，一般无需更改
+
+reset-deassert-us：根据phy手册中介绍的上电时序中phyrst拉高时间配置，默认属性为通用配置，一般无需更改
+
+注：更换PHY器件的其他问题请查看[PHY适配指导](#header_id1)
+
+**板级设备树配置**
+
+板级设备树文件路径为`SDK/device/config/chips/{IC}/configs/{BOARD}/board.dts`。
+
+配置内容如下：
+
+```c
+&gmac0 {
+	phy-mode = "rgmii";
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&gmac0_pins_default>;
+	pinctrl-1 = <&gmac0_pins_sleep>;
+	sunxi,phy-clk-type = <0>;
+	tx-delay = <3>;
+	rx-delay = <4>;
+
+	gmac3v3-supply = <&reg_cldo3>;
+	status = "okay";
+};
+```
+
+（1）“phy-mode”GMAC与PHY之间的物理接口，如MII、RMII、RGMII等；（**注：更换PHY器件需要更改此属性**）：百兆一般为RMII，千兆为RGMII
+
+（2）“pinctrl-0”设备使用状态下的GPIO配置，“pinctrl-1”设备休眠状态下的GPIO配置；（**注：客户无需关注**）
+
+（3）“sunxi,phy-clk-type”配置phy使用的时钟，0表示使用soc内置的25 M 时钟；（**注：客户需关注**）：为外挂phy器件的时钟，由方案决定，若实际使用外挂25M晶振给phy供时钟，则该属性为1，若使用soc的25M时钟给phy供时钟，则该属性为0；关于时钟配置方式的硬件原理图，请参考[时钟检查](#header_id2)
+
+（3）“tx-delay”tx时钟延迟，tx-delay取值0-7，一档约536 ps（皮秒）；（**注：客户需关注，具体配置方法请查看[delay参数配置](#header_id5)**）
+
+（4）“rx-delay”rx时钟延迟，rx-delay取值0-31，一档约186 ps（皮秒）；（**注：客户需关注，具体配置方法请查看[delay参数配置](#header_id5)**）
+
+（5）“gmac3v3-supply”gmac电源脚；（**注：客户需关注**）根据原理图实际使用的电源进行配置，若使用的是VCC-IO，则不需要配置；
+
+（6）“status”是否使能该设备节点。
+
+
+(3.2.3.2 EMAC配置说明)=
+##### 3.2.3.2 EMAC配置说明
+
+```c
+mdio1: mdio1@1c0b080 {
+	compatible = "allwinner,sun4i-mdio";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	reg = <0x0 0x01c0b080 0x0 0x14>;
+	status = "okay";
+	phy1: ethernet-phy@1 {
+		reg = <1>;
+	};
+};
+
+emac0: emac0@1c0b000 {
+	compatible = "allwinner,sunxi-emac";
+	reg = <0x0 0x01c0b000 0x0 0x0c000>;
+	interrupts      = <GIC_SPI 55 IRQ_TYPE_LEVEL_HIGH>;
+    interrupt-names = "emacirq";
+	clocks   = <&ccu CLK_BUS_EMAC>;
+	clock-names = "emac";
+	resets = <&ccu RST_BUS_EMAC>;
+    pinctrl-names = "default";
+	pinctrl-0     = <&emac_pins_a>;
+	phy-rst = <&pio PH 27 1 1 1 0>;
+	status = "okay";
+	phy-handle = <&phy1>;
+	status = "disabled";
+};
+```
+
+（1） \"compatible\" 表征具体的设备,用于驱动和设备的绑定；（**注：客户无需关注**）
+
+（2） \"reg\" 设备使用的地址；（**注：客户无需关注**）
+
+（3） \"interrupts\" 设备使用的中断；（**注：客户无需关注**）
+
+（4） \"clocks\" 设备使用的时钟；（**注：客户无需关注**）
+
+（5） \"pinctrl-0\" 设备active状态下的GPIO配置；（**注：客户无需关注**）
+
+（6） \"phy-rst\"（**注：客户需关注，更换PHY器件需要更改此属性**） PHY复位脚，根据板级实际使用的gpio配置`<&pio Px xx 1 1 1 0>`
+
+（7）"phy-handle"phy器件句柄；（**注：客户无需关注**）
+
+（8）phy子节点配置（**注：客户需关注，更换PHY器件需要更改此属性**）：“reg”表征phy地址。根据PHY器件的PHYAD[x]实际高低电平配置
+
+注：更换PHY器件的其他问题请查看[PHY适配指导](#header_id1)
+
+
+(3.2.3.3 GMAC2XX配置说明)=
+##### 3.2.3.3 GMAC2XX配置说明
+
+**soc设备树配置**
+
+```c
+gmac_stmmac_axi_setup: stmmac-axi-config {
+	snps,lpi_en;
+	snps,wr_osr_lmt = <0xf>;
+	snps,rd_osr_lmt = <0xf>;
+	snps,blen = <256 128 64 32 16 8 4>;
+};
+
+gmac_mtl_rx_setup: rx-queues-config {
+	snps,rx-queues-to-use = <1>;
+	queue0 {};
+};
+
+gmac_mtl_tx_setup: tx_queues-config {
+	snps,tx-queues-to-use = <1>;
+	queue0 {};
+};
+
+gmac0: ethernet@4500000 {
+	compatible = "allwinner,sunxi-gmac-220", "snps,dwmac-5.10a";
+	reg = <0x0 0x04500000 0x0 0x8000>,
+			<0x0 0x04508000 0x0 0x8000>;
+	interrupts = <GIC_SPI 46 IRQ_TYPE_LEVEL_HIGH>, <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>,
+					<GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>, <GIC_SPI 94 IRQ_TYPE_LEVEL_HIGH>,
+					<GIC_SPI 224 IRQ_TYPE_LEVEL_HIGH>;
+	interrupt-names = "macirq", "eth_lpi", "tx0_irq", "rx0_irq", "mac_eccirq";
+	clocks = <&ccu CLK_GMAC0>, <&ccu CLK_MBUS_GMAC0_GATE>, <&ccu CLK_GMAC0_PHY>,
+			<&ccu CLK_GMAC0_PTP>, <&ccu CLK_GMAC_NSI>;
+	clock-names = "stmmaceth", "pclk", "phy", "ptp_ref", "nsi";
+	assigned-clocks = <&ccu CLK_GMAC_NSI>, <&ccu CLK_GMAC0_PHY>;
+	assigned-clock-parents = <&ccu CLK_PLL_PERI0_480M>;
+	assigned-clock-rates = <480000000>, <25000000>;
+	resets = <&ccu RST_BUS_GMAC0_AXI>, <&ccu RST_BUS_GMAC0>;
+	reset-names = "stmmaceth", "ahb";
+	phy-handle = <&gmac0_phy0>;
+	status = "disabled";
+
+	aw,rgmii-clk-ext;
+	snps,fixed-burst;
+	snps,en-tx-lpi-clockgating;
+	snps,axi-config = <&gmac_stmmac_axi_setup>;
+	snps,mtl-rx-config = <&gmac_mtl_rx_setup>;
+	snps,mtl-tx-config = <&gmac_mtl_tx_setup>;
+
+	mdio0: mdio0@0 {
+		compatible = "snps,dwmac-mdio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		gmac0_phy0: ethernet-phy@1 {
+			compatible = "ethernet-phy-ieee802.3-c22";
+			reg = <0x1>;
+			max-speed = <1000>;  /* Max speed capability */
+			reset-gpios = <&pio PJ 27 GPIO_ACTIVE_LOW>;
+			/* PHY datasheet rst time */
+			reset-assert-us = <10000>;
+			reset-deassert-us = <150000>;
+		};
+	};
+};
+```
+
+（1）“compatible”表征具体的设备,用于驱动和设备的绑定；（**注：客户无需关注**）
+
+（2）“reg”设备使用的地址；（**注：客户无需关注**）
+
+（3）“interrupts”设备使用的中断；（**注：客户无需关注**）
+
+（4）“clocks”设备使用的时钟；（**注：客户无需关注**）
+
+（5）“status”是否使能该设备节点；（**注：客户需关注，使能接口需要修改status = "okay"**）
+
+（6）“phy-handle”phy器件句柄；（**注：客户无需关注**）
+
+（7）phy子节点配置（**注：客户需关注，更换PHY器件需要更改此属性**）：“reg”表征phy地址，“max-speed”表征phy的最大速率，“reset-gpios”表征phy硬件复位的引脚，“reset-assert-us”硬件复位拉低时间，“reset-deassert-us”硬件复位拉高时间；
+
+phy地址：根据PHY器件的PHYAD[x]实际高低电平配置
+
+max-speed：千兆配置1000、百兆配置100
+
+reset-gpios：根据板级实际使用的gpio配置`<&pio Px xx GPIO_ACTIVE_LOW>`
+
+reset-assert-us：根据phy手册中介绍的上电时序中phyrst拉低时间配置，默认属性为通用配置，一般无需更改
+
+reset-deassert-us：根据phy手册中介绍的上电时序中phyrst拉高时间配置，默认属性为通用配置，一般无需更改
+
+注：更换PHY器件的其他问题请查看[PHY适配指导](#header_id1)
+
+（8）“snps,axi-config”AXI总线模式参数；（**注：客户无需关注**）
+
+（9）“snps,mtl-rx-config”rx队列参数；（**注：客户无需关注**）
+
+（10）“snps,mtl-tx-config”tx队列参数。（**注：客户无需关注**）
+
+**板级设备树配置**
+
+```c
+&gmac0_phy0 {
+	// compatible = "ethernet-phy-id001c.c916";
+	// reset-gpios = <&pio PI 5 GPIO_ACTIVE_LOW>;
+};
+
+&gmac0 {
+	phy-mode = "rgmii";
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&gmac0_pins_default>;
+	pinctrl-1 = <&gmac0_pins_sleep>;
+	aw,soc-phy25m;
+	tx-delay = <3>;
+	rx-delay = <4>;
+	dwmac3v3-supply = <&reg_cldo3>;
+	phy3v3-supply = <&reg_cldo4>;
+	status = "okay";
+};
+
+```
+
+（1）“phy-mode”GMAC与PHY之间的物理接口，如MII、RMII、RGMII等；（**注：客户需关注，更换PHY器件需要更改此属性**）：百兆一般为RMII/MII，千兆为RGMII
+
+（2）“pinctrl-0”设备使用状态下的GPIO配置，“pinctrl-1”设备休眠状态下的GPIO配置；（**注：客户无需关注**）
+
+（3）“aw,soc-phy25m”属性表示使用SOC供的25M时钟给PHY；（**注：客户需关注**）：为外挂phy器件的时钟，由方案决定，若实际使用外挂25M晶振给phy供时钟，则不配置该属性，若使用soc的25M时钟给phy供时钟，则配置该属性；关于时钟配置方式的硬件原理图，请参考6.3时钟检查章节
+
+（3）“tx-delay”tx时钟延迟，tx-delay取值0-7，一档约536 ps（皮秒）；（**注：客户需关注，具体配置方法请查[delay参数配置](#header_id5)**）
+
+（4）“rx-delay”rx时钟延迟，rx-delay取值0-31，一档约186 ps（皮秒）；（**注：客户需关注，具体配置方法请查看[delay参数配置](#header_id5)**）
+
+（5）“dwmac3v3-supply”gmac控制器电源脚；（**注：客户需关注**）根据原理图实际使用的电源进行配置，若使用的是VCC-IO，则不需要配置；
+
+（6）“phy3v3-supply”外挂phy电源脚；（**注：客户需关注**）根据原理图实际使用的电源进行配置，若使用的是VCC-IO，则不需要配置；
+
+（7）“status”是否使能该设备节点。
+
+（8）“compatible”外挂phy设备树匹配名字；（**注：客户需关注**）若需固定phyid配置，则在dts中写死相关信息；
+
+（9）“reset-gpios”外挂phy复位gpio引脚（**注：客户需关注**）若修改了phyrst引脚，则在板级dts中覆盖dtsi的默认配置；
+
+
+(3.2.4 AW定制PHY)=
+#### 3.2.4 AW定制PHY
+
+AW部分SOC集成了AC200和AC300，而AC200和AC300内部又集成了EPHY。
+
+
+(3.2.5.1 AC200)=
+##### 3.2.5.1 AC200
+
+ARM通过TWI与AC200进行通讯, 把EPHY初始化，然后MAC通过MDIO总线是访问EPHY，PWM模块提供一个内部25M时钟给EPHY。
+
+AC200 整体框图如下。
+
+![AC200框图](figures/7.png)
+
+
+(3.2.5.2 AC300)=
+##### 3.2.5.2 AC300
+
+ARM通过MDIO总线与AC300进行通讯, 把EPHY初始化，然后MAC通过MDIO总线是访问EPHY，PWM模块提供一个内部25M时钟给EPHY。
+
+AC300 整体框图如下。
+
+![AC300框图](figures/8.png)
+
+::: note
+  有些 SOC内部AC200封装了EPHY，通过TWI与AC200进行通讯, 把EPHY初始化，然后MAC通过MDIO总线是访问EPHY。
+  有些 SOC内部AC300封装了EPHY，通过MAC控制器MIDO总线与AC300进行通信，把EPHY初始化，然后MAC同样利用MDIO总线去访问EPHY。
+  V821中，内部PHY时钟不再由PWM给出，而是芯片内部PLL分频提供。
+:::
+
+
+(3.3 源码结构)=
+### 3.3 源码结构
+
+GMAC驱动源码位于`bsp/drivers/gmac`目录下：
+
+```c
+├── Kconfig
+├── Makefile
+├── sunxi-gmac.c	//GMAC驱动代码
+└── sunxi-mdio.c	//GMAC对应MDIO驱动代码
+```
+
+EMAC驱动源码位于`bsp/drivers/emac`目录下：
+
+```c
+├── Kconfig
+├── Makefile
+├── sun4i-emac.c	//EMAC驱动代码
+└── sun4i-mdio.c	//EMAC对应MDIO驱动代码
+```
+
+GMAC-2XX驱动源码位于`bsp/drivers/stmmac`目录下：
+
+```c
+├── Kconfig
+├── Makefile
+├── dwmac-sunxi.c		/* AW GMAC平台配置 */
+├── dwmac-sunxi.h
+├── dwmac-sunxi-sysfs.c	/* sysfs调试节点 */
+└── dwmac-sunxi-sysfs.h
+```
+
+
+(4. FAQ)=
+## 4. FAQ
+
+
+(4.1 以太网常用调试命令)=
+### 4.1 以太网常用调试命令
+（1）查看网络设备信息；
+```
+查看网口状态：ifconfig eth0
+查看收发包统计：cat /proc/net/dev
+查看当前速率：cat /sys/class/net/eth0/speed
+```
+
+（2）打开/关闭网络设备；
+```
+打开网络设备：ifconfig eth0 up
+关闭网络设备：ifconfig eth0 down
+```
+
+打开节点，正常log如下：
+
+```
+GMAC log：
+sunxi-gmac 4500000.gmac0 eth0: eth0: Type(9) PHY ID 001cc916 at 1 IRQ poll (4500048.mdio0-mii:01)
+
+GMAC-2XX log:
+dwmac-sunxi 4510000.ethernet eth1: PHY [stmmac-0:01] driver [Generic PHY] (irq=POLL)
+dwmac-sunxi 4510000.ethernet eth1: Register MEM_TYPE_PAGE_POOL RxQ-0
+dwmac4: Master AXI performs fixed burst length
+dwmac-sunxi 4510000.ethernet eth1: No Safety Features support found
+dwmac-sunxi 4510000.ethernet eth1: IEEE 1588-2008 Advanced Timestamp supported
+dwmac-sunxi 4510000.ethernet eth1: configuring for phy/rgmii link mode
+```
+
+插上网线以后，正常log如下：
+
+```
+sunxi-gmac 4500000.gmac0 eth0: Link is Up - 1000Mbps/Full - flow control off
+```
+
+关闭节点，正常log如下：
+
+```
+sunxi-gmac 4500000.gmac0 eth0: Link is Down
+```
+
+（3）配置网络设备；
+
+```
+配置静态IP地址：ifconfig eth0 192.168.1.110
+配置MAC地址：ifconfig eth0 hw ether 00:11:22:aa:bb:cc
+动态获取IP地址：udhcpc -i eth0
+PHY强制模式：ethtool -s eth0 speed 1000 duplex full autoneg on（设置1000 Mbps速率、全双工、开启自协商）
+```
+
+（4）常用测试命令；
+```
+测试设备连通性：
+ping对端ip地址，本机ip和对端ip的前三个网段需相同才能ping通。
+ping 192.168.1.100
+
+TCP吞吐测试：
+Server端：iperf -s -i 1
+Client端：iperf -c 192.168.1.100 -i 1 -t 60
+
+UDP吞吐测试：
+Server端：iperf -s -u -i 1
+Client端：iperf -c 192.168.1.100 -u -b 1000M -i 1 -t 60
+```
+
+
+(4.2 以太网常见问题排查流程)=
+### 4.2 以太网常见问题排查流程
+
+
+(4.2.1 ifconfig命令无eth0节点)=
+#### 4.2.1 ifconfig命令无eth0节点
+问题现象：
+
+执行ifconfig eth0无相关log信息。
+
+问题分析：
+
+以太网模块配置未打开或存在GPIO冲突。
+
+排查步骤：
+
+（1）抓取内核启动log，检查驱动probe是否成功；
+
+（2）如果无驱动相关打印，请参考[以太网配置说明](#header_id3)确认以太网基本配置是否打开；
+
+（3）如果驱动probe失败，请log定位具体原因，常见原因是GPIO冲突导致。
+
+
+(4.2.2 网络不通或网络丢包)=
+#### 4.2.2 网络不通或网络丢包
+问题现象：
+
+ping不通对端设备、无法动态获取ip地址或有丢包现象。
+
+问题分析：
+
+一般原因是tx/rx通路不通，硬件问题请参考[以太网PHY硬件排查方法](#header_id4)
+
+排查步骤：
+
+（1）检查ifconfig eth0 up是否正常；
+
+（2）检查eth0能否动态获取ip地址；
+
+（3）若步骤1正常，但步骤2异常，需首先确认tx/rx哪条通路不通；
+
+（4）若无法动态获取ip地址，可配置静态IP，和对端设备互相ping，如果和电脑对测，确保防火墙不会影响测试；
+
+（5）检查对端设备能否收到数据包，若能收到，则说明tx通路正常，否则tx通路异常；
+
+（6）检查本地设备能否收到数据包，若能收到，则说明rx通路正常，否则rx通路异常；
+
+（7）若tx通路异常，可调整tx-delay参数或对照原理图检查tx通路是否异常，如漏焊关键器件；
+
+（8）若rx通路异常，可调整rx-delay参数或对照原理图检查rx通路是否异常，如漏焊关键器件；
+
+（9）若经过上述排查步骤问题仍未解决，需检查phy供电与GPIO耐压是否匹配。
+
+
+(4.2.3 网卡up失败)=
+#### 4.2.3 网卡up失败
+
+网卡无法up的现象与[PHY适配指导](#header_id1)出错的日志是一致的，一般是找不到PHY或者DMA复位失败，表现：
+
+```shell
+
+(GMAC)=
+## GMAC
+[ 25.506200] sunxi-gmac gmac0 eth0: Error：Could not connect to phy
+
+
+(GMAC-2XX)=
+## GMAC-2XX
+[ 25.116200] dwmac-sunxi 45000000.ethernet eth0: stmmac_open: Cannot attach to PHY
+```
+
+```shell
+
+(GMAC)=
+## GMAC
+[ 11.315214] sunxi-gmac gmac1 eth0: Error: Mac reset failed, please check phy and mac clk
+
+
+(GMAC-2XX)=
+## GMAC-2XX
+[ 22.601790] dwmac-sunxi 45000000.ethernet eth0: stmmac_hw_setup: DMA engine initialization failed
+[ 22.611644] dwmac-sunxi 45000000.ethernet eth0: stmmac_open: Hw setup failed
+```
+
+请按照[PHY适配指导](#header_id1)、[以太网PHY硬件排查方法](#header_id4)排查顺序进行排查（先排查软件配置，再排查硬件）
+
+
+(4.3 jumbo帧测试方法)=
+### 4.3 jumbo帧测试方法
+
+前提：
+
+准备两台均支持jumbo帧的板卡直连对测。
+
+步骤：
+
+以千兆网卡为例；
+
+（1）板卡A：ifconfig eth0 mtu 8100，板卡B：ifconfig eth0 mtu 8100（设置eth0的mtu大小为8100）；
+
+（2）板卡A：ifconfig eth0 192.168.200.10，板卡B：ifconfig eth0 192.168.200.9；
+
+（3）板卡A：ping 192.168.200.9 -s 8000（传输8000长度的数据）。
+
+注：
+
+（1）百兆网卡不存在带宽不足情况，一般不需要使用jumbo帧；
+
+（2）百兆网卡支持的jumbo帧范围为1500至4000，千兆网卡支持的jumbo帧范围为1500至8100；
+
+（3）测试时两端mtu无需设置成相同大小；
+
+（4）ping通即表明测试通过；
+
+（5）ping传输8000长度的原因：mtu为整个以太网帧的长度，ping工具指定的长度8000为纯数据长度，不包括ICMP及以太网报头的长度。
+
+
+(4.4 以太网回环测试方法)=
+### 4.4 以太网回环测试方法
+
+问题背景：
+
+重新设计PCB板，或者更换PHY器件后，导致以太网能正常up，但是ping不通。
+
+复现步骤：
+
+ping对端设备，例如`ping 192.168.200.9。`
+
+问题分析：
+
+- PHY被设置成回环模式后，从MAC经过RMII/RGMII发送过来的数据不会再被发送到MDI上，而是在PHY内部PCS层进行回环，被回环到RGMII/RMII的接收通道，如下图所示；
+
+![PHY的PCS层](figures/18.png)
+
+- 当设置了PHY的回环模式后，往外发包，如果小机端的rx能正常接收到数据，说明需要检查PHY到对端的硬件电路有无异常，反之需要检查RMII/RGMII接口的硬件电路有无异常；
+
+测试办法：
+
+- 通过GMAC驱动提供的节点，设置PHY的回环模式；
+
+```shell
+cd sys/devices/platform/soc/gmac/ #注：此处为大致路径，不同平台路径有轻微差异
+echo 2 > loopback_test; cat loopback_test
+```
+
+- 往外ping包，观察tx和rx的增长数量是否一致，如下图所示；
+
+![回环测试](figures/19.png)
+
+- 若tx和rx的增长数量一致，则需要重点排查PHY到对端的硬件电路有无异常；若不一致（例如rx收不到包或数量少于tx），则需要重点排查RMII/RGMII接口的硬件电路有无异常。
+
+
+(4.5 内核打印Link is Up的条件)=
+### 4.5 内核打印Link is Up的条件
+
+- 保持网线插入网口，并连接以太网功能正常的对端设备；
+- ifconfig up网卡后，软件会起一个1s的轮询机制；
+- 轮询查询phy的02寄存器的Link status标志位，若为1，则根据phy的速率/双工 更改mac的速率/双工，并打印Link is up - xxxMbps/Full ，若为0，则打印Link is Down；
+- 只有Link status发生改变时才会打印，比如0->1 1->0；
+- phy的Link status标志位是只读的，根据两端phy的自协商情况完成置1/清0，若遇到频繁Up/Down的情况，请参考[以太网PHY硬件排查方法](#header_id4)。
+
+
+(header_id1)=
+## 5. PHY适配指导
+
+问题背景：
+
+重新设计PCB板，或者更换PHY器件后，导致以太网无法正常工作，硬件问题请参考[以太网PHY硬件排查方法](#header_id4)。
+
+复现步骤：
+
+up网卡
+
+```shell
+ifconfig eth0 up
+```
+
+具体表现：
+
+（1）找不到PHY；
+
+```shell
+
+(GMAC)=
+## GMAC
+[ 25.506200] sunxi-gmac gmac0 eth0: Error：Could not connect to phy
+
+
+(GMAC-2XX)=
+## GMAC-2XX
+[ 25.116200] dwmac-sunxi 45000000.ethernet eth0: stmmac_open: Cannot attach to PHY
+```
+
+（2）识别到PHY但MAC复位失败；
+
+```shell
+
+(GMAC)=
+## GMAC
+[ 11.315214] sunxi-gmac gmac1 eth0: Error: Mac reset failed, please check phy and mac clk
+
+
+(GMAC-2XX)=
+## GMAC-2XX
+[ 22.601790] dwmac-sunxi 45000000.ethernet eth0: stmmac_hw_setup: DMA engine initialization failed
+[ 22.611644] dwmac-sunxi 45000000.ethernet eth0: stmmac_open: Hw setup failed
+```
+
+问题分析：
+
+找不到PHY的原因有如下几点：
+
+- PHY没有被正确初始化：没有给PHY供25M时钟、PINMUX选择不对/PIN BANK电压没开（概率较低）、UP网卡之前没有给PHY做复位操作、PHY供电异常，请参考[以太网PHY硬件排查方法](#header_id4)；
+- 平台更换PHY之后，PHY地址出现变更。
+
+识别到PHY但MAC复位失败的原因有如下几点：
+
+- 时钟引脚I/O方向不正确：RMII接口：MAC的TXCK引脚是输入，由PHY输出该信号；RGMII接口：MAC的RGMII_CLKIN是输入，由PHY输出该信号；
+- 时钟引脚I/O方向正确，供给PHY的25M时钟偏差较大（合理范围一般是25Mhz -+ 0.02Mhz，具体请参考PHY的datasheet），导致PHY输出给MAC的时钟频率不稳定；
+- 时钟引脚I/O方向正确，供给PHY的25M时钟在合理范围内，但回给MAC的时钟信号频率不稳定：RMII: 5Mhz（10M）/50Mhz（100M），RGMII：25Mhz(100M)/125Mhz（1000M）。
+
+解决方法：
+
+1、找不到PHY的解决方法：
+
+- 示波器检查PHY25M时钟是否正常，万用表检查PHY供电（如AVDD33、DVDDIO、ADVDD10OUT、DVDD10OUT等）是否正常；
+- 是否在dts中配置PHY的复位引脚：请结合原理图并参考[以太网配置说明](#header_id3)，配置复位引脚到设备树的phy子节点的`reset-gpios`属性中；
+- PHY地址出现变更：请结合原理图上PHYADD相关引脚的电平，并参考[以太网配置说明](#header_id3)，配置PHY地址到设备树的phy子节点的`reg`属性中，若无法确定PHY地址，如下两种方法可以获取到PHY地址；
+  - 请使用7.3章节的mii_reg工具手动读取下对应地址的PHY寄存器，若能正确读到寄存器（比如phyid寄存器），则表示phy的地址为当前地址；
+  - 打开mdio驱动（GMAC对应`sunxi-mdio.c`）开头的DEBUG宏，启动日志会打印PHY地址，log如下，PHYADDR即为PHY地址，将这个值写到设备树phy子节点的`reg`属性中属性中。
+
+```shell
+[    2.814160] sunxi-mdio 5020048.mdio0: PHYADDR = 1, PHYID = 0x1cc916
+```
+
+- 检查设备树中phy节点的phyid是否做修改：
+
+```shell
+gmac1_phy0: ethernet-phy@1 {
+			compatible = "ethernet-phy-ieee802.3-c22";
+			...
+}
+```
+
+修改为实际的phyid：
+
+```shell
+gmac1_phy0: ethernet-phy@1 {
+			compatible = "ethernet-phy-id001c.c916";
+			...
+}
+```
+
+修改原因：内核读取流程不同导致使用`compatible = "ethernet-phy-ieee802.3-c22";`属性要求phyrst必须接上拉电阻，而`compatible = "ethernet-phy-id001c.c916";`则不需要
+
+2、识别到PHY但MAC复位失败解决办法：
+
+硬件问题，请与一名硬件同事协同排查；
+
+- 时钟引脚I/O方向不正确：MAC这边对时钟引脚的要求均是输入，请更改硬件让相应RMII的TXCK，RGMII的CLKIN引脚变成PHY输出，MAC输入；
+- 时钟引脚I/O方向正确，PHY25Mhz不稳定或者回给MAC的时钟信号偏差较大：请检查PCB走线/电容电阻等器件是否符合PHY手册里的PCB设计要求；
+
+- 复位信号及上电时序。
+
+注：
+
+一般情况下PHY不需要PHY驱动，走内核的通用驱动，但某些厂商的PHY需要特殊的PHY驱动支持，如果按照通用PHY的调试方法仍无法调通，请联系PHY厂介入。
+
+
+(header_id4)=
+## 6. 以太网PHY硬件排查方法
+
+本章介绍硬件通用排查方法，具体请以实际使用的PHY器件规格书为准。
+
+
+(6.1 检查供电电压)=
+### 6.1 检查供电电压
+
+- 电压检查：用万用表测试电压，需满足规格书要求。
+
+对于PHY，需要检查PHY的电源电压和IO供电，以RTL8211，为例，VDD与IO供电要求如下：
+
+![电压范围](figures/30.png)
+
+- PHY IO电压与SOC IO电压要适配
+
+如RTL8211，IO电压可以配置为3.3V、2.5V、1.8V、1.5V等，需要通过外围电路配置，若配置错误，可能引起工作异常；
+
+![电压外围电路配置](figures/45.png)
+
+![SOC端IO供电](figures/46.png)
+
+
+(header_id2)=
+### 6.2 检查时钟源/晶振
+
+要求满足PHY时钟频率的范围的要求。
+
+![时钟选择](figures/image-20240308161648245.png)
+
+Tips：PHY的基准时钟可以选择 晶振输入 或 SOC 25M输入；若使用SOC 25M时钟输入，XTAL-IN引脚需要接GND，且软件上要在设备树中配置相应参数
+
+```shell
+##GMAC
+sunxi,phy-clk-type = <0>;
+##GMAC2XX
+aw,soc-phy-clk-en; # 原 aw,soc-phy25m
+```
+
+如RTL8211为例，检查SOC 25M时钟输入
+
+![25M时钟输入](figures/image-20240308161935094.png)
+
+![时钟波形](figures/image-20240308161947601.png)
+
+注意：示波器测试会受探头等效电容的影响，导致测试频率略有偏差；在要求高的情况下，确认晶振频率建议使用频谱仪器测试。
+
+每款 PHY 对晶振的精确度要求不一致， PHY的datasheet上会有相关说明
+
+
+(6.3 检查上电时序)=
+### 6.3 检查上电时序
+
+要求：满足规格书的时序要求；
+
+如RTL8211，样机PHY IO使用外部供电，应满足规格书（如下图）的时序要求；
+
+![上电时序规格书](figures/33.png)
+
+上电时序检查：根据规格书，确定PHY的上电时序是否正常；
+
+![上电时序](figures/31.png)
+
+如上图，实测波形电源供电（黄色波形）和IO供电（蓝色波形）同时上电，满足Rt6 0~5ms的时序要求；
+
+注意：不同PHY的要求不同，具体以PHY规格书要求为准。
+
+
+(6.4 检查PHYRST)=
+### 6.4 检查PHYRST
+
+要求：满足规格书Reset时序
+
+如RTL8211，要求PHY启动时，PHYRSTB下拉10ms以上；。
+
+![复位时序](figures/image-20240308162144946.png)
+
+![phyrst原理图](figures/35.png)
+
+示波器测量实际波形如下，实测PHYRSTB低电平为20.1ms，满足时序要求：
+
+![phyrst波形图](figures/36.png)
+
+
+(6.5 检查PHY地址配置)=
+### 6.5 检查PHY地址配置
+
+确认硬件配置的PHY地址是否与软件设置的地址相匹配；
+
+![PHY地址](figures/image-20240308162414745.png)
+
+
+(6.6 检查MDIO总线)=
+### 6.6 检查MDIO总线
+
+要求：MDC频率要满足规格要求，MDC、MDIO信号正常
+
+异常案例：
+
+异常板卡使用百兆PHY RTL8201，启动网卡后，不断link down，link up； 
+
+![异常link](figures/47.png)
+
+原因：PHY规格书要求MDC频率2.5M，实测GMAC MDC频率是12.5M，导致PHY工作异常，在不接网线的情况下，不断打印出协商10M或1GM的速率；
+
+GMAC默认MDC频率配置低，该问题会在GMAC2XX上出现，请检查设备树中是否有如下配置：
+
+```shell
+csr_clk = <4>; # 不再需要，驱动代码里写死了
+```
+
+
+(6.7 其他PHY配置)=
+### 6.7 其他PHY配置
+
+注意：不同PHY的配置和功能设置不同，需要按照具体PHY的规格书和参考电路设置外围电路；
+
+模式配置：
+
+如RTL8201 可以配置RMII 或 MII两个2模式，RXDV拉高，则配置为RMII模式；
+
+![模式设置](figures/image-20240308162854233.png)
+
+
+(7. 以太网带宽测试)=
+## 7. 以太网带宽测试
+
+平台性能可参考文档《{IC}_Ethernet_benchmark_CN》
+
+
+(7.1 测试步骤)=
+### 7.1 测试步骤
+
+在带宽测试时，请按照如下步骤测试：
+
+- 对端准备一块经过验证的千兆带宽达标（>=900Mbps）或百兆带宽达标的（>=90Mbps）板子/PC；
+- 保持测试板卡系统处于低负载状态，关闭无关DEBUG选项及不跑非原生应用；
+- 将对端与测试板卡用网线直连；
+- 指定双方IP地址为同一网段，例如：测试板卡 ifconfig eth0 192.168.200.10，对端：ifconfig eth0 192.168.200.9，PC的IP地址修改请参考7.2章节；
+- 发送测试：对端输入iperf -s -i 1，测试板卡输入iperf -c 192.168.200.9 -i 1 -t 60；
+- 接收测试：测试板卡输入iperf -s -i 1，对端输入iperf -c 192.168.200.10 -i 1 -t 60。
+
+若按照上述步骤测试后，千兆带宽不达标，如下是千兆带宽的影响因素：
+
+- 单核CPU算力：其中DDR频率、CPU自身算力、CPU频率、CPU的访存能力都会影响到CPU算力；
+- IP差异：GMAC使用AHB总线比GMAC-2XX的AXI总线带宽少10~40M左右；
+- 系统负载：以太网性能测试属于CPU消耗型任务，测试时系统需要保持在低负载的状态下，并且关闭无关的内核DEBUG选项；
+- 硬件信号：硬件信号时序（保证建立保持时间最优，请使用8.4章节节点调试），硬件信号质量；
+- 对端的发送与接收能力：以太网测试时确保对端是经过验证的千兆带宽达标的平台；
+- 总线抢占：其他模块抢占GMAC的AHB总线及新GMAC的AXI总线带宽；
+- 中断抢占及调度抢占：Android固件建议在测试时把GMAC中断放在单独的核上（比如大核，命令例如：`echo f0 > /proc/irq/498/smp_affinity`，注：498是指GMAC的中断号，具体请以实际平台为准），Linux固件由于场景简单，一般无此需求。
+
+注：
+
+- 为什么要使用一块经过验证千兆带宽达标的板子直连对测；
+  - 千兆达标的板子：对端的带宽吞吐能力会直接影响到测试板卡的吞吐；
+  - 直连对测：避免引入无关因素，比如路由器的吞吐能力；
+- 若测试千兆请使用**千兆网线；**
+- 如果对端使用PC进行测试，则参考7.2配置正确的PC环境。
+
+测试环境示意图：
+
+![测试拓扑图](figures/21.png)
+
+
+(7.2 PC环境配置流程)=
+### 7.2 PC环境配置流程
+
+
+(7.2.1 PC如何关闭防火墙)=
+#### 7.2.1 PC如何关闭防火墙
+
+右击状态栏网络图标，打开“网络和`Internet`”设置：
+
+![网络和Internet](figures/22.png)
+
+点击`Windows` 防火墙，关闭网络防火墙，如下：
+
+![防火墙](figures/23.png)
+
+
+(7.2.2 设置PC的IP地址)=
+#### 7.2.2 设置PC的IP地址
+
+右击状态栏网络图标，打开“网络和`Internet`”设置：
+
+![网络和Internet](figures/22.png)
+
+找到并选择更改适配器选项，会出现如下显示：
+
+![更改适配器选项](figures/24.png)
+
+右击属性，选择配置网络`IP`，如下：
+
+![配置IP](figures/25.png)
+
+使用`Win + R`组合键，输入`cmd`，进行`Dos`命令行；
+
+输入`ipconfig`查看当前PC机IP，如下图：
+
+![查看当前PC机IP](figures/26.png)
+
+
+(7.2.3 PC如何禁用其他网卡)=
+#### 7.2.3 PC如何禁用其他网卡
+
+当`PC`机有多个网卡时，需要关闭其他网卡，只保留测试网卡。关闭网卡可参考如下步骤：
+
+右击状态栏网络图标，打开“网络和`Internet`”设置，找到并选择更改适配器选项，会出现如下显示：
+
+![更改适配器选项](figures/24.png)
+
+右击，选择禁用选项：
+
+![选择禁用选项](figures/27.png)
+
+
+(8. 以太网常用调试工具)=
+## 8. 以太网常用调试工具
+
+
+(8.1 ifconfig)=
+### 8.1 ifconfig
+
+使用`ifconfig -h`查看支持的参数，如下所示：
+
+```shell
+/ # ifconfig -h
+Usage:
+  ifconfig [-a] [-v] [-s] <interface> [[<AF>] <address>]
+  [add <address>[/<prefixlen>]]
+  [del <address>[/<prefixlen>]]
+  [[-]broadcast [<address>]]  [[-]pointopoint [<address>]]
+  [netmask <address>]  [dstaddr <address>]  [tunnel <address>]
+  [outfill <NN>] [keepalive <NN>]
+  [hw <HW> <address>]  [mtu <NN>]
+  [[-]trailers]  [[-]arp]  [[-]allmulti]
+  [multicast]  [[-]promisc]
+  [mem_start <NN>]  [io_addr <NN>]  [irq <NN>]  [media <type>]
+  [txqueuelen <NN>]
+  [[-]dynamic]
+  [up|down] ...
+
+  <HW>=Hardware Type.
+  List of possible hardware types:
+    loop (Local Loopback) slip (Serial Line IP) cslip (VJ Serial Line IP)
+    slip6 (6-bit Serial Line IP) cslip6 (VJ 6-bit Serial Line IP) adaptive (Adaptive Serial Line IP)
+    ash (Ash) ether (Ethernet) ax25 (AMPR AX.25)
+    netrom (AMPR NET/ROM) rose (AMPR ROSE) tunnel (IPIP Tunnel)
+    ppp (Point-to-Point Protocol) hdlc ((Cisco)-HDLC) lapb (LAPB)
+    arcnet (ARCnet) dlci (Frame Relay DLCI) frad (Frame Relay Access Device)
+    sit (IPv6-in-IPv4) fddi (Fiber Distributed Data Interface) hippi (HIPPI)
+    irda (IrLAP) x25 (generic X.25) infiniband (InfiniBand)
+    eui64 (Generic EUI-64)
+  <AF>=Address family. Default: inet
+  List of possible address families:
+    unix (UNIX Domain) inet (DARPA Internet) inet6 (IPv6)
+    ax25 (AMPR AX.25) netrom (AMPR NET/ROM) rose (AMPR ROSE)
+    ipx (Novell IPX) ddp (Appletalk DDP) ash (Ash)
+    x25 (CCITT X.25)
+```
+
+- -a：显示全部接口信息；
+- -s：显示摘要信息；
+
+![显示摘要信息](figures/12.png)
+
+- add/del：添加对应网口的ipv6地址；
+
+![添加ipv6地址](figures/13.png)
+
+- netmask：设置子网掩码；
+
+![设置子网掩码](figures/14.png)
+
+- hw：设置mac地址；
+
+![设置mac地址](figures/15.png)
+
+- arp：打开或者关闭对应网口是否支持arp功能，如下图所示，关闭arp协议，ping不通，打开之后就可以ping通；
+
+![关闭arp](figures/16.png)
+
+
+(8.2 route)=
+### 8.2 route
+
+设置和查看路由表都可以用 route 命令，设置内核路由表的命令格式是：
+
+```shell
+
+(route  [add|del] [-net|-host] target [netmask Nm] [gw Gw] [[dev] If])=
+## route  [add|del] [-net|-host] target [netmask Nm] [gw Gw] [[dev] If]
+```
+
+其中：
+
+- add：添加一条路由规则；
+- del：删除一条路由规则；
+- -net：目的地址是一个网络；
+- -host：目的地址是一个主机；
+- target：目的网络或主机；
+- netmask：目的地址的网络掩码；
+- gw：路由数据包通过的网关；
+- dev：为路由指定的网络接口。
+
+示例：
+
+![添加路由表](figures/11.png)
+
+```shell
+route add -host 192.168.200.9 dev eth0 #添加eth0的目的地址为192.168.200.9
+route add -host 192.168.200.9 gw 192.168.200.1 #添加到目的地址192.168.200.9经过网关192.168.200.1
+```
+
+
+(8.3 mii_reg)=
+### 8.3 mii_reg
+
+mii_reg工具是GMAC驱动中提供的调试节点，其主要作用是对外部PHY寄存器地址进行读写操作。
+
+启动网卡：
+
+```shell
+ifconfig eth0 up
+```
+
+进入操作目录：
+
+```shell
+cd sys/devices/platform/soc@3000000/450000.eth
+```
+
+注：不同的目录可能会因板卡不同有差异，此处为大致路径。
+
+读取对应的phy寄存器：
+
+```shell
+addr: PHY地址
+reg: PHY寄存器
+val: 数据
+```
+
+写操作：
+
+```shell
+echo addr reg val > mii_write; cat mii_write
+eg:
+echo 0x00 0x1f 0xa43 > mii_write; cat mii_write
+```
+
+读操作：
+
+```shell
+echo addr reg > mii_read; cat mii_read
+eg:
+echo 0x10 0x06 > mii_read; cat mii_read
+```
+
+一次读多位寄存器操作: 0x01~0x0a
+
+```shell
+cat mii_reg
+```
+
+
+(header_id5)=
+### 8.4 delay参数配置
+
+delay参数在板级硬件发生变动时，有可能出现千兆时序不匹配的情况，请按照如下步骤进行测试修改：
+
+（1）delay参数调试节点是GMAC驱动中提供的调整千兆RGMII接口时序的节点
+
+进入操作目录：
+
+```shell
+cd /sys/devices/platform/soc/gmac/
+```
+
+注：不同的目录可能会因板卡不同有差异，此处为大致路径。
+
+调整rxdelay时序：
+
+```shell
+##rx_delay：val - rxdelay参数，0~31共32挡，每档将采样时间推迟约130ps
+echo val > rx_delay; cat rx_delay
+```
+
+调整txdelay时序：
+
+```shell
+##tx_delay：val - txdelay参数，0~7共8档，每档将采样时间推迟约536ps
+echo val > tx_delay; cat tx_delay
+```
+
+（2）如何获取最优参数 - GMAC
+
+一般通过窗口法获取最佳参数，窗口代表网络可以ping通时，delay参数的值
+
+1. 固定txdelay参数，调整rxdelay参数（通过（1）的节点）
+2. 找到rxdelay参数的两端窗口，比如delay参数为9时无法ping通，为10时可以ping通；delay参数为20时可以ping通，为21时无法ping通，则窗口值为[10，20]，最优delay参数为窗口的中间值15
+3. 按照相同方法调整txdelay参数时序
+
+（3）如何获取最优参数 - GMAC2XX
+
+集成了自动校准工具，可自动扫描并选择最佳延时窗口，此方法需要连接千兆对端并处于linkup状态。
+
+```shell
+echo > /sys/devices/platform/*soc*/*ethernet*/calirate
+[15082.594537] TX(0x00): XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[15083.278500] TX(0x01): ------------XXXXXXXXXXXXXXXXXXXX
+[15083.958496] TX(0x02): ------------XXXXXXXXXXXXXXXXXXXX
+[15084.634495] TX(0x03): ------------XXXXXXXXXXXXXXXXXXXX
+[15085.314494] TX(0x04): ------------XXXXXXXXXXXXXXXXXXXX
+[15086.002497] TX(0x05): ------------XXXXXXXXXXXXXXXXXXXX
+[15086.782494] TX(0x06): XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[15087.562497] TX(0x07): XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[15087.569250] sunxi:sunxi_stmmac-4510000.ethernet:[INFO]: Calibrate suitable delay tx:3 rx:5
+```
+
+（4）固定最优参数
+
+当找到最优delay参数时，配置到设备树中，例如：
+
+```shell
+    gmac0: eth@05020000 {
+			...
+            tx-delay = <5>;
+            rx-delay = <15>;
+			...
+        };
+```
+

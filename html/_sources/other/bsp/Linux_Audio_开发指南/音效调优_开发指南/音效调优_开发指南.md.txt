@@ -1,0 +1,3387 @@
+---
+title: 音效调优
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2023.10.07
+  author: AWA1692
+  desc: |
+	初始版本
+- ver: 1.1
+  date: 2023.11.21
+  author: AWA1692
+  desc: |
+	**第一章\ 前言**
+
+	1.3小节，调整适用范围
+
+	1.4小节，调整相关术语
+
+	**第二章\ 音效管理介绍**
+
+	2.2小节，更新"音效支持列表"并删除历史版本音效支持列表
+
+	2.4.1小节，更新"音效管理目录"
+
+	**第三章\ 模块接口说明**
+
+	3.1小节，更新"源文件列表"
+
+	3.5.3小节，更新"实时调参接口"
+
+	3.6.1小节，更新"音效插件接口"
+
+	3.7.1小节，细化"保存指定音效处理后pcm数据"
+
+	3.7.2小节，新增"指定音效设备耗时统计"
+
+	**第四章\ 应用使用方法**
+
+	4.1小节，新增"应用使用概述"
+
+	4.2.1小节，更新"音效设备描述文件"
+- ver: 2.0
+  date: 2024.09.3
+  author: AWA1692 KPA0532
+  desc: |
+	**第二章\ 音效管理介绍**
+
+	2.2小节，更新"音效支持列表"
+
+	**第六章\ 调试工具**
+
+	6.4小节，更新"上位机实时调参"
+
+	**第七章\ 音效算法参数说明及验证**
+
+	新增章节
+- ver: 2.1
+  date: 2024.09.26
+  author: AWA1458
+  desc: |
+	**第六章\ 调试工具**
+
+	6.3小节，更新"API调参使用"
+- ver: 2.2
+  date: 2024.10.16
+  author: AWA1692
+  desc: |
+	**第一章\ 前言**
+
+	1.3小节，更新适用范围
+
+	**第三章\ 模块接口说明**
+
+	原 3.1源文件列表 章节，删除
+
+	原 3.3软件流程 章节，删除
+
+	原 3.4关键数据结构 章节，删除
+
+	现 3.3 章节，内部接口更改为插件接口
+---
+
+# 音效调优_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档为音效调优平台(包含sunxi平台音效算法及其管理架构)开发指南文档，该音效调优平台结合TigerAudio上位机可为使用者提供针对音效算法的快捷使用和管理。其中该音效调优平台可为不同使用场景配置不同音效，从而按需优化各场景声音，同时该音效架构可采用硬件音效算法、多核异构处理算法，进一步节省cpu资源消耗。主要作用示例如下。
+
+**主要作用1：** 通过配置文件对不同音频应用场景嵌入不同的音效组合，且支持不同音效参数。
+
+如系统声音通过扬声器播放场景，使用 EQ + DRC 的音效组合，其中EQ参数设置为补偿功放芯片的频响曲线为直线，DRC 参数设置为压缩高峰值音量为扬声器可接受振幅范围内。整体达到还原真实声音和延长扬声器寿命的效果。
+
+再如语音通话通过麦克风录音场景，使用 AGC + EQ + ANS 的音效组合，其中AGC参数设置为加大小音量幅值，压缩大音量幅值，使录音声音大小保持平缓，EQ参数设置为增强人声频段幅值，在背景音中提高人声，ANS参数设置为降低环境音噪声，整体达到语音通话时保证我方录音的人声清晰，无嘈杂背景音的效果。
+
+在此基础上，若soc支持硬件DRC算法，或有DSP等异构核，则可将上述中的DRC算法替换为硬件DRC，EQ算法放置于DSP核处理，减少音效算法大量计算对cpu资源的消耗。
+
+**主要作用2：** 结合TigerAudio上位机针对指定音频应用场景的音效组合、指定音效算法进行实时调参。
+
+该作用用于提高调参效率。当确认好某个音频应用场景的音效组合后，可使用上位机工具选择具体的音效算法，并进行图形化调参，确认参数后可实时将参数下发至板卡实时生效，从而快速确认最优参数。
+
+
+(目标读者)=
+### 目标读者
+
+音频系统相关人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table: 适用产品列表
+
+|  产品名称   |       系统版本       |
+| :---------: | :------------------: |
+|    A523     |      Android13       |
+| T527, T527V |   Android13, Linux   |
+|  T113-s3p   |        Linux         |
+|    A733     | Android14, Android15 |
+|    A133     |      Android13       |
+|    A537     |      Android15       |
+
+**cedarse版本: v2.26.0-later**
+
+
+(相关术语)=
+### 相关术语
+
+Table: 相关术语
+
+| 相关术语   | 解释说明           |
+| ---------- | ------------------ |
+| cedarSE    | 音效调优平台       |
+| TigerAudio | 音频调试上位机工具 |
+
+**音效设备**
+
+在音效调优平台中，音效设备特指某个**音频使用场景**和某个**音频硬件设备**的结合或单独一个，其中音频使用场景如系统声音播放、语音通话场景等，音频硬件设备如扬声器、耳机、麦克风等。
+
+如 "Speaker" 表示音频硬件设备扬声器，"MIC_PHONE_AEC" 表示带回声消除的语音通话场景。
+
+
+(音效管理介绍)=
+## 音效管理介绍
+
+
+(功能说明)=
+### 功能说明
+
+音效调优平台，可对软件类、硬件类、远程处理(多核异构)类音效进行实时管理，具体如下。
+
+* 支持根据不同音效设备及应用场景使用不同音效组合及音效参数；
+* 支持软件类音效、硬件类音效、远程处理类音效使用；
+* 支持以描述文件形式配置所需音效算法组合；
+* 支持以描述文件形式配置音效算法参数；
+* 支持某个音效设备的某个音效参数实时调参；
+* 支持上位机图形化实时调参、离线实时调参；
+* 支持同步调参、定时调参、淡出淡入等调参方式；
+* 支持指定一个或多个非硬件类音效处理后数据保存；
+* 支持音效算法耗时测试、架构耗时测试。
+
+
+(音效支持表)=
+### 音效支持表
+
+版本号：**sfxmgmt-v2.26.0-later & sfxmgmt_rp-v2.6.0-later**
+
+Table: 音效算法支持列表
+
+| 算法类型 | 算法名称    | 算法版本 | 功能             |
+| -------- | ----------- | -------- | ---------------- |
+| 硬件类   | HW_DRC      | 1.0.0    | 音量动态范围控制 |
+|          | HW_HPF      | 1.0.0    | 高通滤波器       |
+| 软件类   | EQ          | 2.0.0    | 均衡器           |
+|          | RTC_AGC     | NULL     | 自动增益控制     |
+|          | RTC_ANS     | NULL     | 降噪             |
+|          | RTC_AEC     | NULL     | 回声消除         |
+|          | PASS_FILTER | 1.0.0    | 高/低通滤波器    |
+|          | SURROUND    | 1.0.0    | 环绕音           |
+|          | ROUTE       | 1.0.0    | 通道映射         |
+|          | DELAY       | 1.0.0    | 通道时延调节     |
+|          | VOLUME      | 1.0.0    | 通道音量调节     |
+|          | INVERTER    | 1.0.0    | 通道反相调节     |
+| 远程类   | EQ          | 2.0.0    | 均衡器           |
+|          | RTC_AGC     | NULL     | 自动增益控制     |
+|          | RTC_ANS     | NULL     | 降噪             |
+|          | RTC_AEC     | NULL     | 回声消除         |
+|          | PASS_FILTER | 1.0.0    | 高/低通滤波器    |
+|          | SURROUND    | 1.0.0    | 环绕音           |
+
+
+(组件关系)=
+### 组件关系
+
+![cedarSE 组件关系](figures/cedarSE-zujianguanxi.png)
+
+音效调优平台在音频系统中的组件关系如图所示，介绍如下。
+
+1、**音效管理：** 包含音效描述文件、音效参数配置文件集、软件类音效、硬件类音效、远程处理音效、音效参数实时调节服务，为音频平台提供方便快捷的音效集成和调试服务；
+
+2、**TigerAudio上位机：** Allwinnertech SoC 的音频调试工具，提供音效图形化调参，结合音效调优平台可在上位机实时调整音效参数，提高音效调优效率；
+
+3、**audio app：** 音频应用层，如音乐播放器等，在Android系统中调用audiohal进行实际播放录音；
+
+4、**audio hal：** 音频硬件抽象层，使用alsa相关库，管理声卡，音效调优平台集成在此处；
+
+5、**audio driver：** 音频驱动层，提供声卡播录的具体实现。
+
+
+(目录结构)=
+### 目录结构
+
+
+(音效管理目录)=
+#### 音效管理目录
+
+> Android
+
+```bash
+
+(代码目录: 两种集成方式，在以下两个目录分别查看)=
+## 代码目录: 两种集成方式，在以下两个目录分别查看
+dir1: hardware/aw/audio/cedarSE
+dir2: product/linux/external/libcedarse
+.
+├── Android.bp
+├── adjust
+│   └── sfx_parm_adjust.c
+├── demo
+│   └── sfx_mgmt_demo.c
+└── lib
+    ├── include
+    │   ├── sfx_list.h
+    │   ├── sfx_log.h
+    │   ├── sfx_mgmt.h
+    │   ├── sfx_param.h
+    │   └── sfx_plugin.h
+    ├── lib32
+    │   └── libcedarse.a
+    ├── lib64
+    │   └── libcedarse.a
+    └── plugin
+        ├── rp_sfx
+        │   ├── rpsfx_adapter.c
+        │   ├── rpsfx.c
+        │   ├── rpsfx.h
+        │   ├── rpsfx_parser.c
+        │   └── rpsfx_parser.h
+        └── sw_sfx
+            ├── sfx_adapter.c
+            ├── sfx.c
+            ├── sfx.h
+            ├── sfx_parser.c
+            └── sfx_parser.h
+
+device/softwinner/{chip code}/{board}/media/audio/cedarSE
+.
+├── audio_device_desc.xml
+├── audio_{sfx1}_param.xml
+├── audio_{sfx2}_param.xml
+└── ...
+
+device/softwinner/{chip code}/{board}/media/config.mk
+device/softwinner/{chip code}/{board}/system/init.{sunxi}.rc
+device/softwinner/{chip code}/{board}/system/init.secondmodules.rc
+device/softwinner/{chip code}/{board}/system/ueventd.{sunxi}.rc
+vendor/aw/system/rpbuf/*
+longan/device/chips/{chip}/configs/{board}/bin/amp_dsp0.bin
+```
+
+> Buildroot & Openwrt
+
+```bash
+platform/allwinner/multimedia/libcedarse
+.
+├── Makefile
+├── config
+|   ├── config-{chip1}
+│   |   ├── audio_device_desc.xml
+│   |   ├── audio_{sfx1}_param.xml
+│   |   ├── audio_{sfx2}_param.xml
+|   |   └── ...
+│   └── config-{chip...}
+├── adjust
+│   └── sfx_parm_adjust.c
+├── demo
+│   └── sfx_mgmt_demo.c
+└── lib
+    ├── include
+    │   ├── sfx_list.h
+    │   ├── sfx_log.h
+    │   ├── sfx_mgmt.h
+    │   ├── sfx_param.h
+    │   └── sfx_plugin.h
+    ├── lib-{chip1}
+    │   └── libcedarse.a
+    ├── lib-{chip...}
+    └── plugin
+        ├── rp_sfx
+        │   ├── rpsfx_adapter.c
+        │   ├── rpsfx.c
+        │   ├── rpsfx.h
+        │   ├── rpsfx_parser.c
+        │   └── rpsfx_parser.h
+        └── sw_sfx
+            ├── sfx_adapter.c
+            ├── sfx.c
+            ├── sfx.h
+            ├── sfx_parser.c
+            └── sfx_parser.h
+```
+
+1. libcedarse.a      : 音效调优平台库；
+2. sfx_parm_adjust.c : 音效调优平台库调参源码示例；
+3. sfx_mgmt_demo.c   : 音效调优平台库使用源码示例；
+4. plugin            : 插件开发源码示例；
+5. rpbuf             : 多核异构的一种通信方式；
+6. amp_dsp0.bin      : dsp核固件；
+
+* {chip code}: 芯片代号，如 saturn；
+* {board}    : 具体板型，如 common；
+* {sfx}      : 音效算法，如"hw_drc"、"hw_hpf"、"eq"、"rtc_agc"。
+
+**audio_device_desc.xml**
+
+音效设备描述文件，描述各个音效设备使用的音效组合。
+
+**audio_{sfx}_param.xml**
+
+音效参数配置文件，描述所使用音效算法的参数集。
+
+
+(远程音效目录)=
+#### 远程音效目录
+
+> Rtos
+
+```bash
+rtos-components/aw/cedarSE
+.
+├── include
+│   ├── sfx_list.h
+│   ├── sfx_log.h
+│   ├── sfx_mgmt.h
+│   ├── sfx_plugin.h
+│   └── sfx_reg_plugin_ext.h
+├── libcedarse_hifi4.a
+├── Kconfig
+└── Makefile
+
+rtos-components/thirdparty/cedarSE
+.
+├── demo_plugin
+│   └── sfx_demo_reg_plugin_adapter.c
+├── Kconfig
+├── Makefile
+└── sfx_reg_plugin_ext.c
+```
+
+1. libcedarse_hifi4.a   : 远程音效管理库(含算法)，运行在DSP核；
+2. sfx_reg_plugin_ext.c : 用于在DSP端添加第三方算法插件；
+3. sfx_demo_reg_plugin_adapter.c : DSP端算法插件示例。
+
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(软件框图)=
+### 软件框图
+
+![cedarSE 框图](figures/cedarSE-kuangtu.png)
+
+软件框架由以下7部分组成。
+
+1. **外部接口：** 包含pcm流接口、参数实时调参接口、音效设备描述文件、音效参数配置文件。提供统一、透明的应用层接口，同时可通过配置文件实现根据不同音效设备及应用场景使用不同音效组合及音效参数的灵活配置需求；
+2. **音效管理：** 包含音效插件链、音效实时调参服务。用于调用音效和调节音效参数，是整个架构的核心；
+3. **配置解析：** 包含音效设备描述文件、音效参数配置文件解析。负责解析相关配置文件，并把解析结果向音效管理层上报；
+4. **音效插件：** 包含音效插件适配和注册。负责提供统一的音效算法抽象接口，以及向音效管理注册音效插件；
+5. **音效：** 包含软件类、硬件类、远程处理类音效。提供音效的具体实现，并抽象适配至音效插件；
+6. **音效IO：** 包含硬件音效、远程处理音效的IO接口。提供硬件音效寄存器读写和多核异构通信读写功能；
+7. **支持库：** 包含配置文件解析库、多核异构通信库。提供配置文件解析和多核异构通信接口，供配置解析和远程处理音效使用。
+
+
+(外部接口)=
+### 外部接口
+
+
+(音效管理接口)=
+#### 音效管理接口
+
+
+(sfxmgmt_init)=
+##### sfxmgmt_init
+
+* 函数原型：
+
+```c
+int sfxmgmt_init(sfxmgmt_t **sfxmgmt, char *desc_file)
+```
+
+* 功能描述：音效管理创建
+* 参数说明：
+	* sfxmgmt  : 音效管理信息
+	* desc_file: 音效设备描述文件路径
+* 返回值：0-成功，其它-失败
+
+
+(sfxmgmt_exit)=
+##### sfxmgmt_exit
+
+* 函数原型：
+
+```c
+void sfxmgmt_exit(sfxmgmt_t *sfxmgmt)
+```
+
+* 功能描述：音效管理销毁
+* 参数说明：
+	* sfxmgmt: 音效管理信息
+* 返回值：无
+
+
+(数据流接口)=
+#### 数据流接口
+
+
+(sfxmgmt_ap_open)=
+##### sfxmgmt_ap_open
+
+* 函数原型：
+
+```c
+sfxdev_t *sfxmgmt_ap_open(sfxmgmt_t *sfxmgmt, const char *dev_name, sfx_pcm_cfg_t *pcm_cfg)
+```
+
+* 功能描述：音效设备启动
+* 参数说明：
+	* sfxmgmt   : 音效管理信息
+	* dev_name  : 音效设备名称
+	* pcm_config: pcm数据格式
+* 返回值：sfxdev_t-成功，NULL-失败
+
+
+(sfxmgmt_ap_close)=
+##### sfxmgmt_ap_close
+
+* 函数原型：
+
+```c
+int sfxmgmt_ap_close(sfxdev_t *sfxdev)
+```
+
+* 功能描述：音效设备关闭
+* 参数说明：
+	* sfxdev: 音效设备信息
+* 返回值：0-成功，其它-失败
+
+
+(sfxmgmt_ap_do)=
+##### sfxmgmt_ap_do
+
+* 函数原型：
+
+```c
+int sfxmgmt_ap_do(sfxdev_t *sfxdev,
+                  void *in, uint32_t in_size,
+                  void **out, uint32_t *out_size)
+```
+
+* 功能描述：音效设备数据处理
+* 参数说明：
+	* sfxdev  : 音效设备信息
+	* in      : 待处理pcm数据
+	* in_size : 待处理pcm数据大小
+	* out     : 处理后pcm数据
+	* out_size: 处理后pcm数据大小
+* 返回值：0-成功，其它-失败
+
+
+(实时调参接口)=
+#### 实时调参接口
+
+
+(sfxmgmt_parm_adjust_server)=
+##### sfxmgmt_parm_adjust_server
+
+* 函数原型：
+
+```c
+int sfxmgmt_parm_adjust_server(sfxmgmt_t *sfxmgmt)
+```
+
+* 功能描述：实时调参服务，和实时调参应用结合使用
+* 参数说明：
+	* sfxmgmt: 音效管理信息
+* 返回值：0-成功，其它-失败
+
+
+(sfxmgmt_parm_adjust_destroy)=
+##### sfxmgmt_parm_adjust_destroy
+
+* 函数原型：
+
+```c
+int sfxmgmt_parm_adjust_destroy(sfxmgmt_t *sfxmgmt)
+```
+
+* 功能描述：实时调参服务销毁
+* 参数说明：
+	* sfxmgmt: 音效管理信息
+
+
+(sfxmgmt_parm_setup_byfile)=
+##### sfxmgmt_parm_setup_byfile
+
+* 函数原型：
+
+```c
+int sfxmgmt_parm_setup_byfile(sfxmgmt_t *sfxmgmt, char *dev_name,
+                              char *ap_name, char *ap_sub_id, char *parm_file_path)
+```
+
+* 功能描述：实时调参接口，通过配置文件指定某个音效插件更新参数
+* 参数说明：
+	* sfxmgmt       : 音效管理信息
+	* dev_name      : 音效设备名称
+	* ap_name       : 插件名称
+	* ap_sub_id     : 插件子id
+	* parm_file_path:参数文件路径
+* 返回值：0-成功，其它-失败
+
+
+(sfxmgmt_parm_setup)=
+##### sfxmgmt_parm_setup
+* 函数原型：
+
+```c
+int sfxmgmt_parm_setup(sfxmgmt_t *sfxmgmt, char *val)
+```
+* 功能描述：实时调参接口，更新字符串指定的音效插件参数，结合字符串指定的设参模式选择参数生效时机。
+* 参数说明：
+  * sfxmgmt: 音效管理信息
+  * val    : 音效参数字符串
+* 返回值：0-成功，其它-失败
+
+
+
+(sfxmgmt_parm_setup_cache)=
+##### sfxmgmt_parm_setup_cache
+
+* 函数原型：
+
+```c
+int sfxmgmt_parm_setup_cache(sfxmgmt_t *sfxmgmt, char *val)
+```
+
+* 功能描述：实时调参接口，通过字符串指定某个音效插件更新参数，非立即生效
+* 参数说明：
+	* sfxmgmt: 音效管理信息
+	* val    : 音效参数字符串
+* 返回值：0-成功，其它-失败
+
+
+(sfxmgmt_parm_setup_done)=
+##### sfxmgmt_parm_setup_done
+
+* 函数原型：
+
+```c
+int sfxmgmt_parm_setup_done(sfxmgmt_t *sfxmgmt, char *val)
+```
+
+* 功能描述：实时调参接口，更新指定音效设备调参，即sfxmgmt_parm_setup函数的调参
+* 参数说明：
+	* sfxmgmt: 音效管理信息
+	* val    : 音效参数字符串
+* 返回值：0-成功，其它-失败
+
+
+(sfxmgmt_parm_setup_sync)=
+##### sfxmgmt_parm_setup_sync
+
+* 函数原型：
+
+```c
+int sfxmgmt_parm_setup_sync(sfxmgmt_t *sfxmgmt, char *val)
+```
+
+* 功能描述：实时调参接口，通过字符串指定某个音效插件更新参数，立即生效
+* 参数说明：
+	* sfxmgmt: 音效管理信息
+	* val    : 音效参数字符串
+* 返回值：0-成功，其它-失败
+
+::: note
+
+1. sfxmgmt_parm_setup 函数是将设参模式加入字符串，通过设参模式决定参数生效时机。该函数是设参模式、sfxmgmt_parm_setup_cache、sfxmgmt_parm_setup_done 和 sfxmgmt_parm_setup_sync 的封装。
+2. sfxmgmt_parm_setup_cache 函数并非将参数直接生效，而是进行缓存，结合 sfxmgmt_parm_setup_done 函数使用，该函数可将缓存的参数实际设置到音效链中，适用于多个音效算法参数需同时修改的情况；
+3. sfxmgmt_parm_setup_sync 函数可将参数直接设置到音效链中，适用于设参不影响其它音效算法的情况。
+
+:::
+
+
+(插件接口)=
+### 插件接口
+
+
+(音效插件接口(主机-linux))=
+#### 音效插件接口(主机-linux)
+
+
+(sfx_plugin adapter)=
+##### sfx_plugin adapter
+
+* 函数原型：
+
+```c
+/* omit sfx_plugin parameter element */
+struct sfx_plugin {
+    int (*ap_init)(struct sfx_plugin *ap);
+    int (*ap_exit)(struct sfx_plugin *ap);
+    int (*ap_process)(struct sfx_plugin *ap,
+                      void *in_data, uint32_t in_size,
+                      void **out_data, uint32_t *out_size);
+    int (*ap_setup)(struct sfx_plugin *ap, void *param);
+    int (*ap_updata_mode)(struct sfx_plugin *ap, enum AP_MODE mode);
+
+    int (*ap_param_parser_all)(struct sfx_list_head *param_list, char *params_file);
+    void (*ap_param_free_all)(struct sfx_list_head *param_list);
+    int (*ap_param_parser_unit)(void **param, char *params_file, struct sfx_param_id *param_id);
+    void (*ap_param_free_unit)(void *param);
+    int (*ap_param_parser_cmd)(struct sfx_plugin *ap, void **param, char *key, void *ap_param);
+    void (*ap_param_free_cmd)(struct sfx_plugin *ap, void *param);
+
+    char *(*ap_get_version)(void);
+};
+```
+
+* ap_init : 音效插件初始化(必须实现的接口)
+* ap_exit : 音效插件退出(必须实现的接口)
+* ap_process : 音效插件数据处理(必须实现的接口)
+* ap_setup : 音效插件参数设置
+* ap_updata_mode : 音效插件模式更新
+* ap_param_parser_all : 音效插件全部参数解析
+* ap_param_free_all : 音效插件全部参数释放
+* ap_param_parser_unit : 音效插件指定 param_id 参数解析
+* ap_param_free_unit : 音效插件指定 param_id 参数释放
+* ap_param_parser_cmd : 音效插件解析指定参数字符串
+* ap_param_free_cmd : 音效插件指定参数字符串释放
+* ap_get_version : 查看音效管理库版本
+
+
+(sfx_plugin register)=
+##### sfx_plugin register
+
+* 函数原型：
+
+```c
+##define REGISTER_SFX_MGMT_AP(ap) \
+        const audio_plugin_t sfx_mgmt_ap_##ap SECTION("sfx_mgmt_ap") = &(ap)
+```
+
+* 功能描述：音效插件注册
+* 参数说明：
+	* ap: 音效插件结构体
+* 返回值：无
+
+
+(音效插件接口(远程-rtos))=
+#### 音效插件接口(远程-rtos)
+
+
+(sfx_plugin adapter)=
+##### sfx_plugin adapter
+
+* 函数原型：
+
+```c
+/* omit sfx_plugin parameter element */
+struct sfx_plugin {
+    int (*ap_init)(struct sfx_plugin *ap, void *param);
+    int (*ap_exit)(struct sfx_plugin *ap);
+    int (*ap_process)(struct sfx_plugin *ap,
+                      void *in_data, uint32_t in_size,
+                      void **out_data, uint32_t *out_size);
+    void (*ap_setup)(struct sfx_plugin *ap, void *param);
+};
+```
+
+* ap_init : 音效插件初始化
+* ap_exit : 音效插件退出
+* ap_process : 音效插件数据处理
+* ap_setup : 音效插件参数设置
+
+
+(硬件音效IO接口)=
+#### 硬件音效IO接口
+
+::: note
+
+硬件音效IO需驱动将硬件音效寄存器域映射至用户态才可使用。
+
+:::
+
+函数原型
+
+```c
+int hw_sfx_read(struct hw_sfx_io *hw_sfx_io, unsigned int reg, unsigned int *val)
+int hw_sfx_write(struct hw_sfx_io *hw_sfx_io, unsigned int reg, unsigned int val)
+int hw_sfx_update_bits(struct hw_sfx_io *hw_sfx_io, unsigned int reg,
+                       unsigned int mask, unsigned int val)
+```
+
+* hw_sfx_read : 硬件音效寄存器读
+* hw_sfx_write : 硬件音效寄存器写
+* hw_sfx_update_bits : 硬件音效寄存器写(带掩码)
+
+
+(远程音效IO接口)=
+#### 远程音效IO接口
+
+函数原型
+
+```c
+int sfxmgmt_rpio_send(rpsfx_io_t *rp, struct rpsfx_data *data);
+int sfxmgmt_rpio_recv(rpsfx_io_t *rp, struct rpsfx_data *data);
+void sfxmgmt_rpio_get_attr(rpsfx_io_t *rp, struct rpio_attr *attr);
+```
+
+* sfxmgmt_rpio_send : 远程音效IO数据发送
+* sfxmgmt_rpio_recv : 远程音效IO数据接收
+* sfxmgmt_rpio_get_attr : 获取rpio属性
+
+
+(调试接口)=
+### 调试接口
+
+
+(保存指定音效处理后pcm数据)=
+#### 保存指定音效处理后pcm数据
+
+1. audio_device_desc.xml 的 platform_info 节点添加 dump 节点；
+2. dump 节点添加 dirpath 属性，用于指定文件保存目录；
+3. audio_device_desc.xml 的 {xx}_effect 节点添加 dump_pcm_cnt 属性；
+4. dump_pcm_cnt 为1时，指定该音效插件保存处理后的pcm数据；
+5. dump_pcm_cnt 大于1时，指定该音效插件循环保存处理后的pcm数据，循环最大个数为dump_pcm_cnt；
+6. 文件名称格式为 {dirpath}{audiodev name}-{effect name}_{ap sub id}-{dump num}.pcm。
+
+e.g.1
+
+```
+<platform_info>
+    <dump dirpath="out/"/>
+</platform_info>
+<play_device type="Speaker">
+    <sw_effect sw="EQ" dump_pcm_cnt="1"/>
+</play_device>
+```
+
+每次 sfxmgmt_ap_open，保存一份 out/Speaker-EQ_0-0.pcm 文件，上一次 sfxmgmt_ap_open 所保存的文件，将被覆盖。
+
+e.g.2
+
+```
+<platform_info>
+    <dump dirpath="out/"/>
+</platform_info>
+<play_device type="Speaker">
+    <sw_effect sw="EQ" sub_id="1" dump_pcm_cnt="3"/>
+</play_device>
+```
+
+第1次 sfxmgmt_ap_open，保存一份 out/Speaker-EQ_1-0.pcm 文件，第2次 sfxmgmt_ap_open，保存一份 out/Speaker-EQ_1-1.pcm 文件，直到第4次 sfxmgmt_ap_open，保存 out/Speaker-EQ_1-0.pcm，覆盖第一次 sfxmgmt_ap_open 所保存的文件。
+
+
+(指定音效设备耗时统计)=
+#### 指定音效设备耗时统计
+
+1. audio_device_desc.xml 的 platform_info 节点添加 dump 节点；
+2. dump 节点添加 dirpath 属性，用于指定文件保存目录；
+3. audio_device_desc.xml 的 {xx}_device 节点添加 dump_time 属性，值设为1；
+4. 耗时统计文件名称格式为 {dirpath}{audiodev name}-time.txt
+
+e.g.
+
+```
+<platform_info>
+    <dump dirpath="out/"/>
+</platform_info>
+<play_device type="Speaker" dump_time="1">
+    <sw_effect sw="EQ"/>
+    <sw_effect sw="RTC_AGC"/>
+</play_device>
+```
+
+生成耗时统计文件为 out/Speaker-time.txt，内存如下。
+
+```
+dump time start->Speaker
+in  pcm config->ch[2], rate[48000], bit[16]
+out pcm config->ch[2], rate[48000], bit[16]
+********************** Init Time **********************
+ap name                 begin/us     init/us
+EQ                33665422769341        1109
+RTC_AGC           33665422770450          16
+Total Init Time : 1125us
+********************** Process Time **********************
+ap name                 begin/us     proc/us      size/B
+EQ                33665422770476          42        3840
+RTC_AGC           33665422770518          36        3840
+EQ                33665422770568          41        3840
+RTC_AGC           33665422770609          39        3840
+EQ                33665422770692          42        3840
+RTC_AGC           33665422770734          32        3840
+...
+EQ                33665422793584          42        3840
+RTC_AGC           33665422793626          32        3840
+********************** Exit Time **********************
+ap name                 begin/us     exit/us
+EQ                33665422793673           1
+RTC_AGC           33665422793674           1
+Total Exit Time : 2us
+dump time end
+```
+
+
+(应用使用方法)=
+## 应用使用方法
+
+
+(应用使用概述)=
+### 应用使用概述
+
+cedarSE 提供至应用层使用的接口有配置文件和函数API，分别如下。
+
+**配置文件**
+
+1. audio_device_desc.xml: 音效设备描述文件，描述各个音效设备使用的音效组合；
+2. audio_{sfx}_param.xml: 音效参数配置文件，描述所使用音效算法的参数集。
+
+**函数API**
+
+共两类接口，一类为pcm流处理接口，一类为实时调参接口，其中pcm流处理接口对所使用音效算法透明处理，使用者无需关注内部算法细节。
+
+
+(配置文件使用)=
+### 配置文件使用
+
+
+(音效设备描述文件)=
+#### 音效设备描述文件
+
+**文件命名**
+
+```
+audio_device_desc.xml
+```
+
+
+(文件格式说明)=
+##### 文件格式说明
+
+Table: 音效设备描述文件格式参数
+
+| key-val                                   | 解释说明                           |
+| ----------------------------------------- | ---------------------------------- |
+| audio_device_desc->version                | 该音效设备描述文件版本             |
+| platform_info                             | 板型平台说明                       |
+| platform_info->platform                   | 芯片名称、板型、内核版本           |
+| platform_info->hwsfx                      | 硬件音效可设置偏移及范围           |
+| platform_info->dump                       | 音效处理后文件保存路径             |
+| platform_devices                          | 平台设备                           |
+| platform_devices->play_device             | 播放流音效设备                     |
+| platform_devices->play_device->type       | 播放流音效设备类型                 |
+| platform_devices->play_device->audiocodec | 该播放流音效设备所使用声卡         |
+| platform_devices->play_device->sw_effect  | 该播放流音效设备所要支持的软件音效 |
+| platform_devices->play_device->hw_effect  | 该播放流音效设备所要支持的硬件音效 |
+| platform_devices->play_device->rp_effect  | 该播放流音效设备所要支持的远程音效 |
+| platform_devices->cap_device              | 录音流音效设备                     |
+| platform_devices->cap_device->type        | 录音流音效类型                     |
+| platform_devices->cap_device->audiocodec  | 该录音流音效所使用声卡             |
+| platform_devices->cap_device->sw_effect   | 该录音流音效所要支持的软件音效     |
+| platform_devices->cap_device->hw_effect   | 该录音流音效所要支持的硬件音效     |
+| platform_devices->cap_device->rp_effect   | 该录音流音效设备所要支持的远程音效 |
+| effect_pool                               | 更新指定音效属性                   |
+| effect_pool->effect_unit->effect_name     | 指定音效名称                       |
+| effect_pool->effect_unit->param->name     | 指定音效属性名称                   |
+| effect_pool->effect_unit->param->value    | 指定音效属性值                     |
+| dump_pcm_cnt                              | 保存指定音效处理后pcm数据          |
+| dump_time                                 | 指定音效设备耗时统计               |
+
+
+(文件示例)=
+##### 文件示例
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <!-- test: audio device desc -->
+    <platform_info>
+        <platform name="A523" board="pro3" kernel_version="linux5.15"/>
+        <hwsfx base="0xF0" size="0x2BC"/>
+        <dump dirpath="./out/"/>
+    </platform_info>
+    <platform_devices>
+        <play_device type="Speaker">
+            <sw_effect sw="AGC" dump_cnt="2"/>
+            <sw_effect sw="EQ" sub_id="0" dump_cnt="3"/>
+            <sw_effect sw="EQ" sub_id="1"/>
+            <sw_effect sw="ROUTE"/>
+            <hw_effect hw="HW-DRC"/>
+        </play_device>
+        <cap_device type="MIC">
+            <hw_effect hw="HW-HPF"/>
+            <sw_effect sw="AGC"/>
+            <sw_effect sw="EQ"/>
+        </cap_device>
+        <cap_device type="MIC_PHONE_AEC">
+            <!-- hw_effect hw="xxx" -->
+            <!-- sw_effect sw="xxx" -->
+        </cap_device>
+    </platform_devices>
+</audio_device_desc>
+
+```
+
+该示例表示有1个播放流音效设备和2个录音流音效设备，如下。
+
+**播放流音效设备1：**
+
+* 设备类型：Speaker
+* 软件类算法：AGC, EQ 0, EQ 1, ROUTE (处理顺序为 AGC->EQ 0->EQ 1->ROUTE)
+* 硬件类算法：HW-DRC
+* 处理后文件保存：AGC处理后文件循环保存，最多存在2个文件
+* 处理后文件保存：EQ 0处理后文件循环保存，最多存在3个文件
+
+**录音流音效设备1：**
+
+* 设备类型：MIC
+* 硬件类算法：HW-HPF
+* 软件类算法：EQ，AGC (处理顺序为 EQ->AGC)
+
+**录音流音效设备2：**
+
+* 设备类型：MIC_PHONE_AEC
+* 硬件类算法：不使用
+* 软件类算法：不使用
+
+
+(文件修改示例)=
+##### 文件修改示例
+
+修改前：
+
+```
+<play_device type="Speaker" card_name="audiocodec">
+    <sw_effect sw="EQ"/>
+    <hw_effect hw="HW-DRC"/>
+</play_device>
+```
+
+修改后：
+
+```
+<play_device type="Speaker" card_name="audiocodec">
+    <sw_effect sw="EQ"/>
+    <sw_effect sw="AGC"/>
+    <hw_effect hw="HW-DRC"/>
+</play_device>
+```
+
+表示为"Speaker"播放流音效设备新增AGC软件音效算法，音效执行顺序在EQ软件音效算法后。
+
+::: warning
+
+音效描述文件的修改涉及到音效管理对音效设备的创建，若更改该文件，需重启音频服务，或重启机器后生效。
+
+:::
+
+
+(音效参数配置文件)=
+#### 音效参数配置文件
+
+音效参数配置文件使用xml格式，有以下要求，分别为文件命名、文件版本、参数树、参数单元记录(仅用于硬件算法)、参数单元池。
+
+**文件命名**
+
+```
+audio_{sfx}_param.xml
+
+e.g.
+audio_hw_drc_param.xml
+audio_hw_hpf_param.xml
+audio_sw_eq_param.xml
+```
+
+
+(文件格式说明)=
+##### 文件格式说明
+
+**文件内容格式(硬件类音效算法)**
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_hw_drc_param version="2.26.0-later">
+  <param_tree>
+    <param path="Speaker" param_id="0" enable="1" />
+    <param path="Hpout" param_id="1" enable="1" />
+    <.../>
+  </param_tree>
+  <param_unit_record>
+    <param_unit param_id="0">
+      <.../>
+      <.../>
+    </param_unit>
+    <param_unit param_id="1">
+      <.../>
+      <.../>
+    </param_unit>
+  </param_unit_record>
+  <param_unit_pool>
+    <param_unit param_id="0">
+      <.../>
+      <.../>
+    </param_unit>
+    <param_unit param_id="1">
+      <.../>
+      <.../>
+    </param_unit>
+    <.../>
+  </param_unit_pool>
+</audio_hw_drc_param>
+```
+
+**文件内容格式(软件类&远程处理类音效算法)**
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_eq_param version="2.26.0-later">
+  <param_tree>
+    <param path="Speaker"            param_id="0" enable="1" />
+    <param path="Hpout"   sub_id="0" param_id="1" enable="1" />
+    <param path="Hpout"   sub_id="1" param_id="2" enable="1" />
+    <param path="MIC"                param_id="3" enable="1" />
+    <.../>
+  </param_tree>
+  <param_unit_pool>
+    <param_unit param_id="0">
+      <.../>
+      <.../>
+    </param_unit>
+    <param_unit param_id="1">
+      <.../>
+      <.../>
+    </param_unit>
+    <param_unit param_id="2">
+      <.../>
+      <.../>
+    </param_unit>
+    <param_unit param_id="3">
+      <.../>
+      <.../>
+    </param_unit>
+    <.../>
+  </param_unit_pool>
+</audio_sw_eq_param>
+```
+
+**根节点**
+
+以文件名为根节点。
+
+**参数树 param_tree**
+
+参数树包括path、sub_id、param_id，以及是否enable。
+
+1. path: 对应音效设备描述文件的播放设备类型或录音设备类型；
+2. sub_id: 音效插件子id，区分在同一个path中多次使用同一个音效的参数，缺省值为0；
+3. param_id: 和下方的参数单元池param_id对应，表示该path使用该参数；
+4. enable: 开关该音效。
+
+**参数单元记录 param_unit_record(仅用于硬件算法)**
+
+由于硬件算法参数基本是寄存器，由算法参数意义计算推到而出，故增加参数单元记录，便于查看算法参数意义，而不用从寄存器反推算法参数意义。
+
+**参数单元池 param_unit_pool**
+
+描述该算法的对应的播放设备类型或录音设备类型的参数。
+
+
+(文件示例)=
+##### 文件示例
+
+> 以软件EQ音效算法为例，即audio_sw_eq_param.xml文件。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_eq_param version="0.1">
+  <!-- test: sw_effect eq -->
+  <param_tree>
+    <param path="Speaker" param_id="0" enable="1" />
+    <param path="Hpout" param_id="1" enable="1" />
+  </param_tree>
+  <param_unit_pool>
+    <param_unit param_id="0">
+      <param name="channels" value="2" />
+      <param name="samplerate" value="48000" />
+      <param name="bin_num" value="2" />
+      <!-- filtertype fc gain quailty enable -->
+      <param name="BQ1" value="1,242,1,0.6,1" />
+      <param name="BQ2" value="1,1876,1,0.6,1" />
+    </param_unit>
+    <param_unit param_id="1">
+      <param name="channels" value="2" />
+      <param name="samplerate" value="48000" />
+      <param name="bin_num" value="2" />
+      <!-- filtertype fc gain quailty enable -->
+      <param name="BQ1" value="1,242,1,0.6,1" />
+      <param name="BQ2" value="1,1876,1,0.6,1" />
+    </param_unit>
+  </param_unit_pool>
+</audio_sw_eq_param>
+```
+
+该示例表示有2个音效设备的EQ参数，如下。
+
+**软件EQ音效算法参数1：**
+
+* 对应音效设备：Speaker (扬声器)
+* 对应参数池ID：0
+* 音效开关：开
+* 参数池：<param_unit param_id="0">
+
+**软件EQ音效算法参数2：**
+
+* 对应音效设备：Hpout (耳机)
+* 对应参数池ID：1
+* 音效开关：开
+* 参数池：<param_unit param_id="1">
+
+::: note
+
+修改上述配置文件后的固件位置为 **"/vendor/etc/cedarSE"**。
+
+:::
+
+
+(依赖环境配置)=
+### 依赖环境配置
+
+**仅使用软件算法**
+
+1. 获取音效管理库；
+2. audio_device_desc.xml文件中不可配置hw_effect和rp_effect。
+
+**需使用硬件算法，不使用远程算法**
+
+1. 获取音效管理库；
+2. audio_device_desc.xml文件中不可配置rp_effect；
+3. 内核menuconfig配置勾选SND_SOC_SUNXI_SFX，并确认生成/dev/sfx_mgmt节点。
+
+**需使用远程算法(rpbuf通信方式)，不使用硬件算法**
+
+1. 获取音效管理库；
+2. audio_device_desc.xml文件中不可配置hw_effect；
+3. 内核menuconfig配置选择rpmsg、rpbuf相关配置，具体查看《RPBuf使用指南》；
+4. dsp核正常启动，且dsp固件中包含远程音效管理库。
+
+**需同时使用硬件算法和远程算法(rpbuf通信方式)**
+
+1. 获取音效管理库；
+2. 内核menuconfig配置勾选SND_SOC_SUNXI_SFX，并确认生成/dev/sfx_mgmt节点；
+3. 内核menuconfig配置选择rpmsg、rpbuf相关配置，具体查看《RPBuf使用指南》；
+4. dsp核正常启动，且dsp固件中包含远程音效管理库。
+
+
+(外部接口使用示例)=
+### 外部接口使用示例
+
+```c
+/* sfx mgmt init */
+sfxmgmt_t *sfxmgmt = NULL;
+sfxmgmt_init(&sfxmgmt, SFX_MGMT_AUDIO_DEVICE_DESC);
+
+/* 创建调参服务，可接收跨进程的调参通知 */
+sfxmgmt_parm_adjust_server(sfxmgmt);
+
+/* 参数更新线程，可以和调参服务并存，用于进程内调参需求 */
+void demo_func_setup()
+{
+    /* 详细使用方法查看测试demo */
+    sfxmgmt_parm_setup_byfile(xxx);
+    sfxmgmt_parm_setup(xxx);
+    sfxmgmt_parm_setup_done(xxx);
+    sfxmgmt_parm_setup_sync(xxx);
+}
+
+/* pcm数据处理线程 */
+void demo_func_play()
+{
+    /* open sound card */
+    pcm = pcm_open(card, device, PCM_OUT, &pcm_config);
+
+    /* sfx dev open */
+    sfx_pcm_config.channels = pcm_config.channels;
+    sfx_pcm_config.rate = pcm_config.rate;
+    sfx_pcm_config.format = SFX_PCM_FORMAT_S16_LE;
+    sfx_pcm_config.period_size = pcm_config.period_size;
+    sfx_pcm_config.period_count = pcm_config.period_count;
+    ap_dev = sfxmgmt_ap_open(sfxmgmt, dev_name, &sfx_pcm_config);
+
+    /* sfx dev process */
+    do {
+        sfxmgmt_ap_do(ap_dev, in, in_size, &out_data, &out_size);
+        pcm_write(pcm, out_data, out_size);
+    } while (!close);
+
+    /* sfx dev close */
+    sfxmgmt_ap_close(ap_dev);
+
+    /* close sound card */
+    pcm_close(pcm);
+}
+
+sfxmgmt_parm_adjust_destroy(sfxmgmt);
+/* sfx mgmt exit */
+sfxmgmt_exit(sfxmgmt);
+```
+
+::: note
+
+1. sfxmgmt_init 函数在整个进程中调用一次即可，sfxmgmt_ap_open 按需调用；
+2. 对于播放流，先执行 sfxmgmt_ap_do ，再执行 pcm_write；
+3. 对于录音流，先执行 pcm_read ，再执行 sfxmgmt_ap_do。
+
+:::
+
+
+(插件开发(第三方算法集成))=
+## 插件开发(第三方算法集成)
+
+
+(软件类音效插件开发)=
+### 软件类音效插件开发
+
+
+(步骤1：音效管理库获取)=
+#### 步骤1：音效管理库获取
+
+准备音效管理库及其头文件，如下。
+
+```bash
+lib
+└── libcedarse.a
+include
+├── sfx_log.h       #非必须项
+├── sfx_list.h      #非必须项
+├── sfx_mgmt.h
+└── sfx_plugin.h
+```
+
+其中sfx_list.h提供双链表实现，可使用系统自带双链表实现，非必须使用。sfx_log.h提供音效管理库统一的打印格式，可使用该文件中的log接口，便利于log筛查，非必须使用。音效管理库有动态库和静态库两种，按需选择一种即可。
+
+
+(步骤2：算法源码说明)=
+#### 步骤2：算法源码说明
+
+获取所需音效算法源码，正常情况下音效算法源码有init、exit、process三类api接口，另外音效算法参数设置可能为独立接口，也可能集成在init接口中。
+
+
+(算法源码demo示例)=
+##### 算法源码demo示例
+
+```c
+##ifndef __SFX_H
+##define __SFX_H
+
+##define SFX_VERSION        "1.0.0"
+
+/*
+ * 算法参数，由于该 demo 是一个简单示例，故算法参数随便定义了两个无符号数 tmp1，tmp2
+ */
+struct sfx_param {
+    unsigned int tmp1;
+    unsigned int tmp2;
+};
+
+/**
+ * 算法初始化接口
+ * @param param 算法自定义参数
+ */
+int sfx_init(struct sfx_param *param);
+
+/**
+ * 算法处理函数
+ * @param param 算法自定义参数
+ * @param in_data 待处理的数据
+ * @param in_size 待处理数据的长度
+ * @param out_data 处理后的数据
+ * @param out_size 处理后的数据长度
+ */
+int sfx_process(struct sfx_param *param, void *in_data, unsigned int in_size, void **out_data, unsigned int *out_size);
+
+/**
+ * 算法注销接口，用于回收算法占用的资源
+ */
+void sfx_exit(struct sfx_param *param);
+```
+
+
+(算法配置文件解析demo示例)=
+##### 算法配置文件解析demo示例
+
+```c
+// sfx_parser.h
+/*
+ * SFX_MGMT_AUDIO_SFX_PARAM 字段定义了算法参数文件
+ * 该文件指向的是 CedarSE 框架定义的参数文件，如果算法本身没有需要配置的参数，
+ * 可以参考如下配置文件，仅提供一个“使能”参数
+ * <?xml version="1.0" encoding="UTF-8"?>
+ * <audio_demo_param version="2.26.0-later">
+ *    <param_tree>
+ *        <param path="Speaker" param_id="0" enable="1"/>
+ *    </param_tree>
+ *    <param_unit_pool>
+ *        <param_unit param_id="0" />
+ *    </param_unit_pool>
+ * </audio_demo_param>
+ *
+ * 虽然这里定义了 xml 格式，但实际上并不限定配置格式，用户可以自行使用熟悉的格式
+ * 进行数据定义，把必要的参数解析出来，填充到 sfx_params 即可。
+ */
+##ifdef CONFIG_SFX_TARGET_ANDROID
+##define SFX_MGMT_AUDIO_SFX_PARAM        "/vendor/etc/cedarSE/audio_demo_param.xml"
+##elif CONFIG_SFX_TARGET_BUILDROOT
+##define SFX_MGMT_AUDIO_SFX_PARAM        "/etc/cedarSE/audio_demo_param.xml"
+##else
+##define SFX_MGMT_AUDIO_SFX_PARAM        "./config/audio_demo_param.xml"
+##endif
+
+/*
+ * CedarSE 框架的算法参数
+ */
+struct sfx_params {
+    // 在 CedarSE 框架中，所有的算法参数都会通过该字段链接起来
+    struct sfx_list_head list;
+
+    /*
+     * 代指 “Speaker” 这类虚拟场景的参数索引
+     * struct sfx_param_id {
+     *    int dev_id;
+     *    unsigned int ap_sub_id;
+     * };
+     */
+    struct sfx_param_id id;
+
+    /*
+     * 指向配置文件中定义的参数池列表索引
+     * <param_unit_pool>
+     *    <param_unit param_id="0" />
+     * </param_unit_pool>
+     */
+    uint8_t param_id;
+
+    // 算法是否使能
+    bool dev_enable;
+
+    // 具体的算法参数
+    struct sfx_param param;
+};
+
+/**
+ * 打印算法参数，非必须，调试时可用
+ * @param params CedarSE 框架的算法参数
+ * @param params_cnt 算法参数个数
+ */
+void sfx_param_show(struct sfx_params *params, uint32_t params_cnt);
+
+/**
+ * 从配置文件中解析参数
+ * @param params 算法参数，需要在该函数中申请内存，并由 sfx_param_free 函数进行释放
+ * @param params_cnt 算法参数个数
+ * @param params_file 算法配置文件，指向 SFX_MGMT_AUDIO_SFX_PARAM
+ */
+int sfx_param_parser(struct sfx_params **params, uint32_t *params_cnt, char *params_file);
+
+/**
+ * 释放 params 占用的资源
+ * @param params 待释放的资源
+ * @param params_cnt 待释放资源的个数
+ */
+int sfx_param_free(struct sfx_params *params, uint32_t params_cnt);
+
+```
+
+```c
+// sfx_parser.c
+
+void sfx_param_show(struct sfx_params *params, unsigned int params_cnt)
+{
+    struct sfx_param *param;
+    uint8_t i;
+
+    if (!params || params_cnt == 0) {
+        sfx_log_err("params info is null, or params cnt is 0\n");
+        return;
+    }
+
+    // 打印每个参数，由于只有调试时需要关注参数，故打印时配置为 debug 等级
+    for (i = 0; i < params_cnt; i++) {
+        param = &params[i].param;
+        sfx_log_debug("path(devid)[%u], param_id [%u], dev_enable [%u]\n",
+                      params[i].id.dev_id, params[i].param_id, params[i].dev_enable);
+
+        sfx_log_debug("tmp1: %u, tmp2: %u\n", param->tmp1, param->tmp2);
+    }
+}
+
+int sfx_param_parser(struct sfx_params **params, uint32_t *params_cnt, char *params_file)
+{
+    struct sfx_params *params_delta = NULL;
+    unsigned int params_cnt_delta = 0;
+
+    if (!params_file) {
+        sfx_log_err("params file is invalid\n");
+        return -1;
+    }
+
+    // 1.从配置文件 params_file 解析参数
+    // 2. 申请内存，并赋值
+    params_cnt_delta = 1;
+    params_delta = calloc(params_cnt_delta, sizeof(*params_delta));
+    params_delta->param_id = 0;
+    params_delta->dev_enable = 1;
+    params_delta->param.tmp1 = 0
+    params_delta->param.tmp2 = 0
+
+    // 3.将解析出来的参数传递给 CedarSE 框架
+    *params = params_delta;
+    *params_cnt = params_cnt_delta;
+    return 0;
+}
+
+int sfx_param_free(struct sfx_params *params, uint32_t params_cnt)
+{
+    struct sfx_param *param;
+    uint8_t i;
+
+    if (!params || params_cnt == 0) {
+        sfx_log_err("params info is null, or params cnt is 0\n");
+        return -1;
+    }
+
+    // 释放由 sfx_param_parser 函数申请的内存
+    for (i = 0; i < params_cnt; i++) {
+        param = &params[i].param;
+        free(param);
+    }
+    params = NULL;
+    params_cnt = 0;
+
+    return 0;
+}
+```
+
+
+(步骤3：插件适配)=
+#### 步骤3：插件适配
+
+创建{sw_sfx}_adapter.c文件，在该文件中填充实现sfx_plugin接口，如下。
+
+```c
+struct sfx_plugin ap_sw_sfx = {
+    .ap_name        = "SW_SFX_DEMO",
+    .ap_init        = ap_sfx_init,
+    .ap_exit        = ap_sfx_exit,
+    .ap_process     = ap_sfx_process,
+
+    .ap_setup               = ap_sfx_setup,                 /* 非必须项 */
+    .ap_updata_mode         = ap_sfx_updata_mode,           /* 非必须项 */
+    .ap_param_parser_all    = ap_sfx_param_parser_all,      /* 非必须项 */
+    .ap_param_free_all      = ap_sfx_param_free_all,        /* 非必须项 */
+    .ap_param_parser_uint   = ap_sfx_param_parser_uint,     /* 非必须项 */
+    .ap_param_free_uint     = ap_sfx_param_free_uint,       /* 非必须项 */
+    .ap_param_parser_cmd    = ap_sfx_param_parser_cmd,      /* 非必须项 */
+    .ap_param_free_cmd      = ap_sfx_param_free_cmd,        /* 非必须项 */
+
+    .ap_get_version         = ap_sfx_version,               /* 非必须项 */
+
+    .type           = AP_TYPE_SW,
+    .domain         = AP_DOMAIN_SYS,
+    .param_list     = &sfx_params_list,                     /* 非必须项 */
+    .param_file     = SFX_MGMT_AUDIO_SFX_PARAM,             /* 非必须项 */
+};
+REGISTER_SFX_MGMT_AP(ap_sw_sfx);
+```
+
+1、必须实现的接口如下
+
+* ap_name: 该值为字符串，描述音效算法插件名称，用于audio_device_desc.xml文件描述某个音效设备所使用的音效名称；
+* ap_init: 封装所使用音效算法初始化相关内容；
+* ap_exit: 封装所使用音效算法销毁相关内容；
+* ap_process: 封装所使用音效算法数据处理相关内容；
+* type: 值为AP_TYPE_SW，指定该算法为软件类音效；
+* domain: 值为AP_DOMAIN_SYS，指定该算法在系统域运行，即非远程类音效。
+
+2、非必须实现的接口如下。
+
+* ap_setup: 封装所使用音效算法调参相关内容；
+* ap_sfx_param_parser_all: 解析全部音效算法参数，为所有音效设备所使用的参数；
+* ap_param_parser_uint: 解析指定音效参数id的参数；
+* param_list: 参数链表，将ap_sfx_param_parser_all解析的所有参数保存在该链表中；
+* param_file: 算法参数文件名称；
+* ap_updata_mode: 更新模式，是否使用该算法的子开关，即audio_device_desc.xml文件指定使用后，可通过该接口将其关闭；
+* ap_get_version: 获取所使用算法版本号。
+
+::: warning
+
+若所使用算法的api接口不支持重入，如算法内部使用全局变量，多次init将影响其它已init的情况，则无法同时给多个音效设备使用，可通过优化算法本身解决，或通过拷贝多份算法规避解决。
+
+:::
+
+::: note
+
+非必须接口主要提供参数解析、参数设置相关内容，按需实现即可，如参数解析接口并非一定解析param_file文件，也可将所需参数固化在解析接口中。
+
+:::
+
+3、插件注册
+
+使用该宏 **REGISTER_SFX_MGMT_AP** 将所实现的sfx_plugin结构体输入即可。
+
+
+(插件适配demo示例)=
+##### 插件适配demo示例
+
+```c
+// sfx_adapter.c
+
+int ap_sfx_param_parser_all(struct sfx_list_head *param_list, char *params_file)
+{
+    // 1. 从配置文件解析参数集
+    ret = sfx_param_parser(&params, &params_cnt, params_file);
+    if (ret) {
+        sfx_log_err("sfx_param_parser failed\n");
+        return -1;
+    }
+    if (!params || params_cnt == 0) {
+        sfx_log_err("params is invalid, or params is 0\n");
+        return -1;
+    }
+
+    for (i = 0; i < params_cnt; i++) {
+        params_tmp = &params[i];
+        if (!params_tmp) {
+            sfx_log_err("params is invaild\n");
+            goto err;
+        }
+
+        params_add = calloc(1, sizeof(*params_add));
+        if (!params_add) {
+            sfx_log_err("no memory\n");
+            goto err;
+        }
+        memcpy(params_add, params_tmp, sizeof(*params_add));
+        // 2. 将每个参数 加入到 CedarSE 框架链表
+        sfx_list_add_tail(&params_add->list, param_list);
+    }
+
+    // 3. 释放 sfx_param_parser 申请的资源
+    ret = sfx_param_free(params, params_cnt);
+    if (ret) {
+        sfx_log_err("sfx_param_free failed\n");
+        goto err;
+    }
+
+    return 0;
+
+err:
+    if (params_add)
+        free(params_add);
+    if (params && params_cnt) {
+        ret = sfx_param_free(params, params_cnt);
+        if (ret) {
+            sfx_log_err("sfx_param_free failed\n");
+        }
+    }
+    return -1;
+}
+
+void ap_sfx_param_free_all(struct sfx_list_head *param_list)
+{
+    struct sfx_params *params_del, *c;
+
+    // 释放由 ap_sfx_param_parser_all 申请的资源
+    sfx_list_for_each_entry_safe(params_del, c, param_list, list) {
+        sfx_list_del(&params_del->list);
+        if (params_del) {
+            free(params_del);
+            params_del = NULL;
+        }
+    }
+}
+
+static int ap_sfx_init(struct sfx_plugin *ap)
+{
+    struct sfx_params *params, *c;
+    bool params_find = false;
+    int ret;
+
+    if (!ap) {
+        sfx_log_err("sfx_plugin is invaild\n");
+        return -1;
+    }
+
+    // 1. 命中对应算法参数
+    sfx_list_for_each_entry_safe(params, c, ap->param_list, list) {
+        if (sfxmgmt_param_match_ap(ap, &params->id)) {
+            params_find = true;
+            break;
+        }
+    }
+    if (!params_find) {
+        sfx_log_err("params_find mismatch, ap dev id %u\n", ap->dev_id);
+        return -1;
+    }
+    if (!params) {
+        sfx_log_err("params is invaild\n");
+        return -1;
+    }
+
+    // 初始化算法
+    ret = sfx_init(&params->param);
+    if (ret) {
+        sfx_log_err("sfx init failed\n");
+        return -1;
+    }
+
+    // 使能算法
+    if (params->dev_enable) {
+        ap->ap_updata_mode(ap, AP_MODE_WORK);
+    } else {
+        ap->ap_updata_mode(ap, AP_MODE_BYPASS);
+    }
+
+    ap->priv = params;
+
+    return 0;
+}
+
+static int ap_sfx_exit(struct sfx_plugin *ap)
+{
+    struct sfx_params *params;
+
+    if (!ap) {
+        sfx_log_err("sfx_plugin is invaild\n");
+        return -1;
+    }
+
+    params = (struct sfx_params *)ap->priv;
+    if (!params) {
+        sfx_log_err("sfx is invaild\n");
+        return -1;
+    }
+
+    // 退出算法，回收资源
+    sfx_exit(&params->param);
+
+    return 0;
+}
+
+static int ap_sfx_process(struct sfx_plugin *ap,
+                          void *in_data, uint32_t in_size,
+                          void **out_data, uint32_t *out_size)
+{
+    struct sfx_params *params;
+    int ret;
+
+    if (!ap) {
+        sfx_log_err("sfx_plugin is invaild\n");
+        return -1;
+    }
+
+    params = (struct sfx_params *)ap->priv;
+    if (!params) {
+        sfx_log_err("params is invaild\n");
+        return -1;
+    }
+
+    // 进行算法处理
+    ret = sfx_process(&params->param, in_data, in_size, out_data, out_size);
+    if (ret) {
+        sfx_log_err("sfx_process failed\n");
+        return -1;
+    }
+
+    return 0;
+}
+
+static char *ap_sfx_version(void)
+{
+    return SFX_VERSION;
+}
+
+struct sfx_plugin ap_sfx = {
+    // 算法名称
+    .ap_name                = "SW_SFX_DEMO",
+    // 算法初始化
+    .ap_init                = ap_sfx_init,
+    // 算法销毁
+    .ap_exit                = ap_sfx_exit,
+    // 算法处理
+    .ap_process             = ap_sfx_process,
+
+    // 非必须
+    .ap_setup               = ap_sfx_setup,
+    // 非必须，更新模式，是否使用该算法的子开关
+    .ap_updata_mode         = ap_sfx_updata_mode,
+    // 非必须，解析全部音效算法参数，为所有音效设备所使用的参数
+    .ap_param_parser_all    = ap_sfx_param_parser_all,
+    .ap_param_free_all      = ap_sfx_param_free_all,
+    // 非必须，解析指定音效参数 id 的参数
+    .ap_param_parser_unit   = ap_sfx_param_parser_unit,
+    .ap_param_free_unit     = ap_sfx_param_free_uint,
+    // 非必须，定义算法适配器版本号
+    .ap_get_version         = ap_sfx_version,
+
+    // 指软件类算法，相对于 hw_effect
+    .type                   = AP_TYPE_SW,
+    // 指算法部署在 ARM 核
+    .domain                 = AP_DOMAIN_SYS,
+    // 算法参数文件
+    .param_file             = SFX_MGMT_AUDIO_SFX_PARAM,
+};
+
+// 注册算法
+REGISTER_SFX_MGMT_AP(ap_sfx);
+```
+
+
+(步骤4：编译)=
+#### 步骤4：编译
+
+> 以下仅提供Makefile编译示例。
+
+1、静态库
+
+* 将算法源码及步骤3中的算法适配源码单独编译为静态库；
+* 将新增插件静态库和音效管理静态库统一链接到可执行文件。
+
+示例如下。
+
+```makefile
+CFLAGS	:= -I ./include
+OBJS	+= sw_sfx/sfx.o
+OBJS	+= sw_sfx/sfx_adapter.o
+
+.PHONY: all
+all: libsw_sfx_plugin.a cedarSE_demo-static
+
+%.o: %.c
+	$(CC) -c -o $@ $< $(CFLAGS)
+
+libsw_sfx_plugin.a: $(OBJS)
+	$(AR) $(ARFLAGS) $@ $^
+
+cedarSE_demo-static: sfx_mgmt_demo.o lib/libcedarse.a libsw_sfx_plugin.a
+	$(CC) -Wl,--whole-archive $^ -lm -lpthread -o $@ -Wl,-no-whole-archive
+```
+
+2、动态库
+
+* 将算法源码及步骤3中的算法适配源码单独编译为静态库；
+* 将新增插件静态库和音效管理静态库统一编译链接为动态库；
+* 将生成的新动态库连接到可执行文件。
+
+示例如下。
+
+```makefile
+CFLAGS	:= -I ./include
+OBJS	+= sw_sfx/sfx.o
+OBJS	+= sw_sfx/sfx_adapter.o
+
+.PHONY: all
+all: libcedarse.so cedarSE_demo-dynamic
+
+%.o: %.c
+	$(CC) -c -o $@ $< $(CFLAGS)
+
+libsw_sfx_plugin.a: $(OBJS)
+	$(AR) $(ARFLAGS) $@ $^
+
+libcedarse.so: lib/libcedarse.a libsw_sfx_plugin.a
+	$(CC) $(LDFLAGS) -shared -Wl,-soname,$@ \
+	-Wl,--whole-archive $^ -Wl,-no-whole-archive \
+	-o $@
+
+cedarSE_demo-dynamic: sfx_mgmt_demo.o libcedarse.a
+	$(CC) $^ -lm -lpthread -o $@
+```
+
+
+(硬件类音效插件开发)=
+### 硬件类音效插件开发
+
+和软件类音效插件开发基本一致，区别在于硬件类音效插件增加hw_io接口，该接口通过/dev/sfx_mgmt节点对指定寄存器读写，从而达到配置硬件算法的目的。
+
+::: note
+
+/dev/sfx_mgmt节点仅将硬件音效寄存器域相关内存映射，开发硬件类音效时，需要对应的spec。
+
+:::
+
+
+(远程类音效插件开发)=
+### 远程类音效插件开发
+
+
+(linux端集成)=
+#### linux端集成
+
+需在linux端和rtos端同时实现插件适配，其中linux端的插件适配和**软件类音效插件开发**基本一致，差异点在于不直接调用算法api，而是通过rpio相关接口将所需的参数或pcm数据按照自定义格式发送到dsp核，并接收dsp核返回的结果，具体差别如下。
+
+1. 注册插件时，插件的 `type` 与 `domain` 不一样。
+
+```c
+struct sfx_plugin ap_sfx_rp = {
+    .ap_name                = "RP_SFX_DEMO",
+
+    // 定义为 rp_effect
+    .type                   = AP_TYPE_RP,
+    // 部署在 DSP 运行
+    .domain                 = AP_DOMAIN_DSP,
+};
+REGISTER_SFX_MGMT_AP(ap_sfx_rp);
+```
+
+2. 算法实现层不一样。
+
+由于具体算法部署在 DSP 运行，所以 ARM 端算法端的实现中主要是进行跨核通信传输，**故用户一般也不需要修改该文件，直接复用即可**，但需要确保数据的传输量不大于配置的最大传输数据量。
+
+```c
+int sfx_init_rp(rpsfx_io_t *io, uint8_t rpsfx_pool_id, struct sfx_param *param)
+{
+    struct rpsfx_data data;
+    struct rpsfx_data data_recv;
+    struct rpsfx_data_head *head;
+    unsigned char *payload = NULL;
+    uint32_t data_sz = 0;
+    int ret = -1;
+
+    sfx_log_debug("\n");
+
+    head                = &data.head;
+    head->effect_id     = rpsfx_pool_id;
+    head->ret           = 0;
+    head->io_cmd        = RPSFX_AP_ID_CREATE;
+
+    data_sz = sizeof(*param);
+
+    head->payload_size_valid = data_sz;
+    payload = sfxmgmt_rpio_get_payload(io);
+    if (data_sz + sizeof(struct rpsfx_data_head) > RPSFX_PAYLOAD_SUBIO_SIZE) {
+        sfx_log_err("data_sz too large\n");
+        return -1;
+    }
+    data.payload = payload;
+
+    memcpy(payload, param, data_sz);
+
+    ret = sfxmgmt_rpio_send(io, &data);
+    if (ret < 0) {
+        sfx_log_err("sfxmgmt_rpio_send failed\n");
+        return -1;
+    }
+
+    ret = sfxmgmt_rpio_recv(io, &data_recv);
+    if (ret < 0) {
+        sfx_log_err("sfxmgmt_rpio_recv failed\n");
+        return -1;
+    }
+    if (data_recv.head.ret < 0) {
+        return data_recv.head.ret;
+    }
+
+    return 0;
+}
+
+void sfx_exit_rp(rpsfx_io_t *io, uint8_t rpsfx_pool_id)
+{
+    struct rpsfx_data data;
+    struct rpsfx_data data_recv;
+    int ret;
+
+    sfx_log_debug("\n");
+
+    data.head.effect_id     = rpsfx_pool_id;
+    data.head.ret           = 0;
+    data.head.io_cmd       = RPSFX_AP_ID_DESTROY;
+    data.head.payload_size_valid  = 0;
+    data.payload            = NULL;
+
+    ret = sfxmgmt_rpio_send(io, &data);
+    if (ret < 0) {
+        sfx_log_err("sfxmgmt_rpio_send failed\n");
+        return;
+    }
+
+    ret = sfxmgmt_rpio_recv(io, &data_recv);
+    if (ret < 0 || data_recv.head.ret < 0) {
+        sfx_log_err("sfxmgmt_rpio_recv failed\n");
+        return;
+    }
+
+    return;
+}
+
+int sfx_process_rp(rpsfx_io_t *io, uint8_t rpsfx_pool_id,
+                   void *in_data, uint32_t in_size,
+                   void **out_data, uint32_t *out_size)
+{
+    struct rpsfx_data data;
+    struct rpsfx_data data_recv;
+    int ret;
+
+    /* sfx_log_debug("\n"); */
+
+    data.head.effect_id     = rpsfx_pool_id;
+    data.head.ret           = 0;
+    data.head.io_cmd        = RPSFX_AP_ID_PROCESS;
+    data.head.payload_size_valid = in_size;
+    data.payload            = in_data;
+
+    ret = sfxmgmt_rpio_send(io, &data);
+    if (ret < 0) {
+        sfx_log_err("sfxmgmt_rpio_send failed\n");
+        return -1;
+    }
+
+    data_recv.payload = in_data;
+    ret = sfxmgmt_rpio_recv(io, &data_recv);
+    if (ret < 0) {
+        sfx_log_err("sfxmgmt_rpio_recv failed\n");
+        return -1;
+    }
+    if (data_recv.head.ret < 0) {
+        return data_recv.head.ret;
+    }
+
+    *out_data = data_recv.payload;
+    *out_size = data_recv.head.payload_size_valid;
+
+    return 0;
+}
+```
+
+
+(远程端集成)=
+#### 远程端集成
+
+目前远程端指在DSP核运行的算法，只需要关注 `sdk/rtos/lichee/rtos-components/thirdparty/cedarSE` 或者 `sdk/longan/rtos/lichee/rtos-components/thirdparty/cedarSE` 即可。
+
+1. 与 sw_effect 类似，仿照 `sfx_demo_reg_plugin_adapter.c` 对接第三方算法；
+
+```c
+static int ap_demo_ext_init(struct sfx_plugin *ap, void *param)
+{
+        (void)ap;
+        (void)param;
+
+        return 0;
+}
+
+static int ap_demo_ext_exit(struct sfx_plugin *ap)
+{
+        (void)ap;
+
+        return 0;
+}
+
+static int ap_demo_ext_process(struct sfx_plugin *ap,
+                               void *in_data, uint32_t in_size,
+                               void **out_data, uint32_t *out_size)
+{
+        short *in_data_16 = in_data;
+        uint32_t in_size_16 = in_size >> 1;
+        uint32_t i;
+
+        (void)ap;
+
+        for (i = 0; i < in_size_16; i++) {
+                *in_data_16 = *in_data_16 >> 1;
+                in_data_16++;
+        }
+
+        *out_data = in_data;
+        *out_size = in_size;
+
+        return 0;
+}
+
+static void ap_demo_ext_setup(struct sfx_plugin *ap, void *param)
+{
+        (void)ap;
+        (void)param;
+}
+
+// 定义插件
+struct sfx_plugin demo_reg_plugin_ext = {
+        .ap_name                = "RP_SFX_DEMO",
+        .ap_init                = ap_demo_ext_init,
+        .ap_process             = ap_demo_ext_process,
+        .ap_setup               = ap_demo_ext_setup,
+        .ap_exit                = ap_demo_ext_exit,
+        .domain                 = AP_DOMAIN_DSP,
+};
+```
+
+2. 修改 `sfx_reg_plugin_ext.c`，将自定义插件注册到 CedarSE 框架。
+```c
+void sfx_platform_find_ap_ext(void *reg_ap_pool)
+{
+##ifdef CONFIG_CEDARSE_REG_DEMO_PLUGIN
+        extern struct sfx_plugin demo_reg_plugin_ext;
+        SFX_REG_PLUGIN_EXT(reg_ap_pool, &demo_reg_plugin_ext);
+##else
+        (void)reg_ap_pool;
+##endif
+}
+```
+
+3. 修改 Makefile，将对应的源码文件加入编译。
+```Makefile
+obj-y += sfx_reg_plugin_ext.o
+obj-$(CONFIG_CEDARSE_REG_DEMO_PLUGIN) += demo_plugin/sfx_demo_reg_plugin_adapter.o
+
+CFLAGS +=  -Icomponents/common/aw/cedarSE/include
+```
+
+
+(确认集成结果)=
+### 确认集成结果
+
+可以通过 `cedarSE_demo -F version` 确认，如下内容表示 SW_SFX_DEMO 已经被注册到 CedarSE 框架。
+
+```bash
+
+(cedarSE_demo -F version)=
+## cedarSE_demo -F version
+SfxMgmt Verison: 2.26.0
+AP name: SW_SFX_DEMO, Verison: 1.0.0
+AP name: RP_SFX_DEMO, Verison: 1.0.0
+AP name: EQ, Verison: 1.2.0
+AP name: RTC_AGC, Verison: 1.0.0
+AP name: RTC_ANS, Verison: 1.0.0
+AP name: RTC_AEC, Verison: 1.0.0
+AP name: AW_ANS, Verison: 1.0.0
+AP name: PASS_FILTER, Verison: 1.0.1
+AP name: SURROUND, Verison: null
+AP name: ROUTE, Verison: 1.1.0
+AP name: DELAY, Verison: 1.1.0
+AP name: VOLUME, Verison: 1.3.0
+AP name: INVERTER, Verison: 1.0.0
+AP name: HW_DRC, Verison: null
+AP name: HW_HPF, Verison: null
+AP name: RP_EQ, Verison: 1.2.0
+AP name: RP_PASS_FILTER, Verison: 1.0.1
+AP name: RP_RTC_AEC, Verison: 1.0.0
+AP name: RP_RTC_AGC, Verison: 1.0.0
+AP name: RP_RTC_ANS, Verison: 1.0.0
+AP name: RP_SURROUND, Verison: null
+AP name: RP_FD_PROC, Verison: null
+```
+
+
+(调试工具)=
+## 调试工具
+
+目前释放的有如下几个工具。
+
+* cedarSE_demo：用于验证 CedarSE 框架以及算法的小机端工具。在用户集成 CedarSE 前，可以使用该工具，快速验证算法的有效性以及性能指标；
+* cedarSE_parm_adj：用于验证算法调参通路是否有效的工具。用户需要手动修改配置文件（一般位于`/etc/cedarSE/`或者`/vendor/etc/cedarSE/`），然后调用该工具，通知 CedarSE 框架解析配置文件，使算法使用新的参数，继而能够从人耳或者 PCM 文件判断参数更改是否生效；
+* API 调参：用于验证算法调参通路是否有效的方式。用户需要发送符合 json 协议的指定格式字符串，使算法使用新的参数，继而能够从人耳或者 PCM 文件判断参数更改是否生效。
+* TigerAudio：本质上是在 PC 上绘制了一套可视化 UI，通过 UI 配置算法参数，生成配置文件，并且通过 adb 将配置文件 push 到小机端，并调用 cedarSE_parm_adj 通知 CedarSE 框架解析配置文件，使算法使用新的参数，继而能够从人耳或者 PCM 文件判断参数更改是否生效。
+
+::: note
+
+由于通过 cedarSE_parm_adj 调参，需要将参数写入文件，再通知 CedarSE 框架解析文件，从性能角度与开发角度来讲都存在缺陷，故 CedarSE 还提供了另外一种通过 API 调参的方式，即 cedarSE_parm_adj 只适用于开发调试阶段用于验证调参是否有效。
+
+:::
+
+
+(cedarSE_demo 使用)=
+### cedarSE_demo 使用
+
+测试demo提供3类功能，分别为数据处理、带声卡播放数据处理、带声卡录音数据处理、查看版本号，使用方式如上。
+
+```bash
+./cedarSE_demo
+Usage: ./cedarSE_demo {-F function} [Opt ...]
+Opt       Val                       note
+-ADJ      param adj switch          param adj function switch, off(0) default off
+          1                         param adj through config file and socket notify
+          2                         param adj through key:val string in the same process
+-F        data                      demo func: audio data test only
+          play                      demo func: audio data test with play
+          cap                       demo func: audio data test with cap
+          version                   demo func: get sfxmgmt and sound effect list Verison
+-DEV      Speaker                   sfx dev: Speaker
+          MIC                       sfx dev: MIC
+          xxx                       sfx dev: xxx(from audio_device_desc.xml play/cap_device)
+-DLY      delay open time = #       sleep #ms per ap open
+-GAP      run gap time = #          sleep #ms per ap do(only apply data function)
+-L        loop run number           init -> loop(open -> do... -> close) -> exit
+-i        xxx.wav                   input wav format audio file for play or data
+-o        xxx.pcm                   output pcm format audio file after algo process
+                                    if capture, save xxx.pcm-raw for original data
+-D        card num                  sound card number
+-d        card device num           sound card device number
+-r        sample rate = #           capture sample rate
+-c        channels = #              capture channels
+-b        sample bits = #           capture sample bits
+-p        period size = #           Interrupt interval # microseconds
+-n        period count = #          # period count
+-t        capture time =  #         capture time for test capture only
+```
+
+Table: cedarSE_demo 参数说明
+
+| 功能  | 参数  | 解释说明                                                        |
+| :---: | :---: | :-------------------------------------------------------------- |
+|  -F   | data  | 将算法处理后的数据保存，对比源文件与算法处理后的文件，          |
+|       |       | 判断算法是否有效。                                              |
+|       | play  | 在 data 模式的基础上，增加播放功能，即处理后数据直接从          |
+|       |       | 声卡播放，注意需要携带 -D -d 等参数                             |
+|       |  cap  | 在 data 模式的基础上，增加录音功能，即将录音数据作为            |
+|       |       | 数据源进行算法处理，注意需要携带 -D -d -r -b -c 等参数          |
+| -DEV  | {xxx} | 对应 audio_device_desc.xml 定义的{xxx}音效设备                  |
+| -DLY  |       | 延迟启动算法处理，单位为 ms (一般不需要关注)                    |
+| -GAP  |       | 每笔数据处理后的休眠时长，单位为 ms，由于每个算法的处理时间肯定 |
+|       |       | 比这笔数据代表的时间短，该功能用于模拟录音、播放场景下的情形    |
+| -ADJ  |       | 是否开启调参服务                                                |
+|  -L   |       | 循环测试次数                                                    |
+|  -i   |       | 输入的音频文件路径，为 wav 格式                                 |
+|  -o   |       | 输出的音频文件路径，为 pcm 格式                                 |
+| -D -d |       | 录音或者播放时的声卡                                            |
+|  -r   |       | 采样率，一般录音时需要配置(8K，16K,44.1K,48K等)                 |
+|  -c   |       | 通道数，一般录音时需要配置(1，2，4，8等)                        |
+|  -b   |       | 采样位深，一般录音时需要配置(16，32等)                          |
+|  -p   |       | period_size                                                     |
+|  -n   |       | period_count，一般为2，4                                        |
+|  -t   |       | 录音的时长                                                      |
+
+**使用示例1**
+
+测试算法效果。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Speaker" >
+            <sw_effect sw="VOLUME" />
+            <rp_effect rp="RP_EQ" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+```bash
+cedarSE_demo -F data -DEV Speaker -i /tmp/in.wav -o /tmp/out.pcm
+```
+
+::: note
+
+* 该用例表示，使用 `/tmp/in.wav` 作为输入，经过 `Speaker` 场景下的算法链 `VOLUME->RP_EQ` 处理后，将数据保存到 /tmp/out.pcm；
+* 使用 data 测试模式，可以不依赖具体物理声卡系统，只需要将 out.pcm 拉到 PC 端，使用 `ocenaudio` 或者 `Audacity` 等软件对比即可判断算法是否生效；
+
+:::
+
+**使用示例2**
+
+将算法处理后的数据通过声卡输出。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Hpout" >
+            <sw_effect sw="VOLUME" />
+            <rp_effect rp="RP_EQ" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+```bash
+
+(cat /proc/asound/cards)=
+## cat /proc/asound/cards
+ 0 [audiocodec     ]: audiocodec - audiocodec
+                      audiocodec
+
+cedarSE_demo -F play -DEV Hpout -i /tmp/in.wav -D 0 -d 0
+```
+
+::: note
+
+* 该用例表示，使用 `/tmp/in.wav` 作为输入，经过 `Hpout` 场景下的算法链 `VOLUME->RP_EQ` 处理后，通过 audiocodec 进行播放；
+* 使用 play 测试模式，可以通过直接输出声音到声卡，可以结合 cedarSE_parm_adj 实时听声音变化；
+* play 测试模式也可以使用 `-o /tmp/out.pcm` 参数，将算法处理后的文件输出到指定文件；
+
+:::
+
+
+**使用示例3**
+
+使用声卡进行录音，并且将算法处理后的数据保存到文件。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <cap_device type="ECNR" >
+            <rp_effect rp="RP_RTC_AEC" />
+        </cap_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+```bash
+
+(cat /proc/asound/cards)=
+## cat /proc/asound/cards
+ 0 [audiocodec     ]: audiocodec - audiocodec
+                      audiocodec
+
+cedarSE_demo -F cap -DEV ECNR -o /tmp/out.pcm -D 0 -d 0 -c 2 -b 16 -r 16000
+```
+
+::: note
+
+* 该用例表示，在 audiocodec 录制 2 通道、16K采样率、16bit 的数据，经过 `ECNR` 场景下的算法链 `RP_RTC_AEC` 处理后，将算法处理后的数据保存为文件 /tmp/out.pcm；
+* 录音的源文件会保存为：`/tmp/out.pcm-cap`；
+
+:::
+
+
+**使用示例4**
+
+开启调参线程。
+
+* 是否需要开启调参线程，需要根据不同的 环境来说的，一般来说，Android 系统中，全志会在 Audio Hal 中拉起调参线程，所以一般在 Android 上不需要使用 cedarSE_demo 开启调参线程；
+* 在全志 Linux 环境中，由于没有 Android 成套的系统来集成 cedarSE，所以**一般需要在 cedarSE_demo 中使用 `-ADJ 1` 参数来开启调参线程**；
+* 在客户 Linux 环境中，如果客户已经集成 cedarSE 框架并且开启调参线程，也可以直接通过  cedarSE_parm_adj 进行调参；
+* 如何使用 cedarSE_parm_adj 进行调参，请参考下一个章节；
+
+
+(cedarSE_parm_adj 使用)=
+### cedarSE_parm_adj 使用
+
+```bash
+./cedarSE_parm_adj
+Usage: ./cedarSE_parm_adj {-DEV dev name} {-PARM sound effect name} [-SUBID sound effect id] {-FILE parm file path}
+
+
+({-DEV  } 表示播放设备类型或录音设备类型)=
+## {-DEV  } 表示播放设备类型或录音设备类型
+
+({-PARM } 表示音效算法名称)=
+## {-PARM } 表示音效算法名称
+
+([-SUBID] 表示音效算法子id)=
+## [-SUBID] 表示音效算法子id
+
+({-FILE } 表示该算法参数文件路径)=
+## {-FILE } 表示该算法参数文件路径
+```
+
+**使用示例1**
+
+在声卡播放过程中，调整 EQ 参数。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Hpout" >
+            <sw_effect sw="VOLUME" />
+            <rp_effect rp="RP_EQ" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+```bash
+
+(cat /proc/asound/cards)=
+## cat /proc/asound/cards
+ 0 [audiocodec     ]: audiocodec - audiocodec
+                      audiocodec
+
+cedarSE_demo -F play -DEV Hpout -i /tmp/in.wav -D 0 -d 0
+
+
+(修改 /etc/cedarSE/audio_sw_eq_param.xml 的参数)=
+## 修改 /etc/cedarSE/audio_sw_eq_param.xml 的参数
+cedarSE_parm_adj -DEV Hpout -PARM RP_EQ -FILE /etc/cedarSE/audio_sw_eq_param.xml
+```
+
+::: note
+
+* 该用例表示，使用 `/tmp/in.wav` 作为输入，经过 `Hpout` 场景下的算法链 `VOLUME->RP_EQ` 处理后，通过 audiocodec 进行播放；
+* 通过 cedarSE_parm_adj 进行调参后，一般能够听得出来声音有变化。
+
+:::
+
+**使用示例2**
+
+在声卡播放过程中，调整 VOLUME 音量。
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Speaker" >
+            <sw_effect sw="VOLUME" />
+            <rp_effect rp="RP_EQ" />
+            <sw_effect sw="VOLUME" sub_id="1" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+```bash
+
+(cat /proc/asound/cards)=
+## cat /proc/asound/cards
+ 0 [audiocodec     ]: audiocodec - audiocodec
+                      audiocodec
+
+cedarSE_demo -F play -DEV Speaker -i /tmp/in.wav -D 0 -d 0
+
+
+(修改 /etc/cedarSE/audio_sw_volume_param.xml)=
+## 修改 /etc/cedarSE/audio_sw_volume_param.xml
+cedarSE_parm_adj -DEV Speaker -PARM VOLUME -SUBID 1 -FILE /tmp/audio_sw_volume_param.xml
+```
+
+::: note
+
+* 该用例表示，使用 `/tmp/in.wav` 作为输入，经过 `Speaker` 场景下的算法链 `VOLUME->RP_EQ->VOLUME` 处理后，通过 audiocodec 进行播放；
+* 通过 cedarSE_parm_adj 进行调参，会对第二个 VOLUME 算法进行调整，一般能够听得出来声音有变化；
+
+:::
+
+
+(API 调参使用)=
+### API 调参使用
+
+API调参是解析符合json格式的字符串，达到更新算法参数的目的。
+
+```bash
+字符串格式1：
+{"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"all","param":{参数}}
+字符串格式2：
+{"setup_mode":0,"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":1,"param_type":"all","param":{参数}}
+
+
+(setup_mode：设参模式，此参数可根据需要是否包含)=
+## setup_mode：设参模式，此参数可根据需要是否包含
+
+(dev_name：表示播放设备类型或录音设备类型)=
+## dev_name：表示播放设备类型或录音设备类型
+
+(ap_name： 表示音效算法名称)=
+## ap_name： 表示音效算法名称
+
+(ap_sub_id：表示音效算法子id)=
+## ap_sub_id：表示音效算法子id
+
+(param_type：表示算法参数的类型，通用的包含en， all。另外个别算法的单参数调节，例如VOLUME的vol等，具体见sfx_param.h)=
+## param_type：表示算法参数的类型，通用的包含en， all。另外个别算法的单参数调节，例如VOLUME的vol等，具体见sfx_param.h
+
+({参数}：跟param_type对应的，且符合json格式的字符串)=
+## {参数}：跟param_type对应的，且符合json格式的字符串
+
+```
+
+::: note
+
+* 使用格式1时，需要先下发设参模式。
+
+:::
+
+**使用示例：立即生效**
+
+在声卡播放过程中，使能VOLUME算法。
+
+```bash
+cedarSE_demo -ADJ 2 -F data -DEV Speaker -i test.wav -o out.pcm
+##方式1：
+	步骤1：输入0
+ 	步骤2：{"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"en","param":{"enable":1}}
+
+ #方式2：
+ {"setup_mode":0,"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"en","param":{"enable":1}}
+
+```
+
+在声卡播放过程中，调节VOLUME参数。
+
+```bash
+cedarSE_demo -ADJ 2 -F data -DEV Speaker -i test.wav -o out.pcm
+##方式1：
+	步骤1：输入0
+ 	步骤2：{"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"all","param":{"enable":1,"dB_max":0,"dB_min":-80,"level_max":100,"level_min":0,"ch_cnt":2,"ch_volume_0":5,"ch_volume_1":10}}
+
+ #方式2：
+ {"setup_mode":0,"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"all","param":{"enable":1,"dB_max":0,"dB_min":-80,"level_max":100,"level_min":0,"ch_cnt":2,"ch_volume_0":5,"ch_volume_1":10}}
+
+```
+
+**使用示例2：指定时机生效**
+
+在声卡播放过程中，使能VOLUME算法。
+
+```bash
+cedarSE_demo -ADJ 2 -F data -DEV Speaker -i test.wav -o out.pcm
+##方式1：
+步骤1：输入1
+步骤2：{"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"en","param":{"enable":1}}
+步骤3：输入2
+步骤4：{"dev_name":"Speaker"}
+
+ #方式2：
+步骤1：{"setup_mode":1,"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"en","param":{"enable":1}}
+步骤2：{"setup_mode":2,"dev_name":"Speaker"}
+
+```
+
+在声卡播放过程中，调节VOLUME参数。
+
+```bash
+cedarSE_demo -ADJ 2 -F data -DEV Speaker -i test.wav -o out.pcm
+##方式1：
+步骤1：输入1
+步骤2：{"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"all","param":{"enable":1,"dB_max":0,"dB_min":-80,"level_max":100,"level_min":0,"ch_cnt":2,"ch_volume_0":5,"ch_volume_1":10}}
+步骤3：输入2
+步骤4：{"dev_name":"Speaker"}
+
+ #方式2：
+步骤1：{"setup_mode":0,"dev_name":"Speaker","ap_name":"VOLUME","ap_sub_id":0,"param_type":"all","param":{"enable":1,"dB_max":0,"dB_min":-80,"level_max":100,"level_min":0,"ch_cnt":2,"ch_volume_0":5,"ch_volume_1":10}}
+步骤2：{"setup_mode":2,"dev_name":"Speaker"}
+```
+
+
+(上位机实时调参)=
+### 上位机实时调参
+
+
+(前置条件)=
+#### 前置条件
+
+**硬件设备准备**
+
+1. 集成音效管理的板卡；
+2. USB线，并将PC和板卡通过USB连接。
+
+**软件环境准备**
+
+1. PC 安装`TigerAudio`工具；
+2. 板卡打开 USB adb 调试；
+3. 对于播放音效测试，需将对应测试音频存放至板卡。
+
+**其它**
+
+板卡系统为android系统。
+
+* 确保固件版本可进入root模式，如userdebug固件；
+* 确保当前处于开发者模式，同时打开USB调试；
+* 若无文件读写全新，可输入 **"setenforce 0"** 命令，开启文件读写权限。
+
+
+(音效算法调参操作步骤简述)=
+#### 音效算法调参操作步骤简述
+
+音效算法调参包含音效开关、图形化调参、下发参数，调参操作步骤如下。
+
+![TigerAudio-1](./figures/TigerAudio-1.png)
+
+1. 点击设值；
+2. 选择`online`在线模式；
+3. cedarSE Path表示下位机存放cedarSE配置文件的路径；
+	1. android系统默认为`/vendor/etc/cedarSE/`
+	2. tina默认为`/etc/cedarSE/`
+4. 点击读取图标，加载下位机cedarSE配置文件到上位机工具。
+
+![TigerAudio-2](./figures/TigerAudio-2.png)
+
+1. 加载完配置文件后，将按配置生成左下侧的`Sences`；
+2. 点击其中的speaker为例，将按配置在中间窗口显示通路图；
+3. 将其中的EQ打勾并双击为例，将弹出EQ参数界面图，且其参数为配置文件参数；
+4. 按需修改参数后，点击`Send`，表示将修改后的参数下发至下位机；
+5. 可以看到下方`Output`界面显示`success`的log，表示调参成功，此时下位机若在播放音乐，将听到声音有所变化；
+6. 若需关闭某个音效，将步骤3的勾去掉，并双击进入参数界面，点击`Send`即可。
+
+
+(音效调参效果确认)=
+#### 音效调参效果确认
+
+由于不同音效算法，其测试音频文件有所不同，如EQ算法需要使用扫频文件进行测试，DRC算法则需要使用扫幅文件进行测试。正常情况有两种调参效果确认，首先是粗调确认调参是否有效，再微调到所需音效效果。
+
+**粗调确认**
+
+1. 如android系统，打开任意音频播放器播放对应测试音频文件；
+2. 调整2版音效参数，该2版参数需要在听感上能明显差异，如EQ算法，第一版参数将所有频段调高，第二版参数将所有频段拉低；
+3. 将这2版参数逐一下发至板卡，直接从听感上确认实时调参是否生效。
+
+**微调确认**
+
+打开板卡端音效调优平台的音频文件保存调试功能，并将生成的文件拉到PC端，使用音频查看工具确认是否生效。
+
+
+(保存新音效参数配置文件)=
+#### 保存新音效参数配置文件
+
+![TigerAudio-3](./figures/TigerAudio-3.png)
+
+可点击`File->Save As`，选择所要保存的pc端文件路径，即可将修改后的新配置文件保存，并将其放置对应的SDK目录，重新打包固件即可生成带有新音效参数的固件。
+
+
+(音效算法参数说明及验证)=
+## 音效算法参数说明及验证
+
+
+(EQ & RP_EQ)=
+### EQ & RP_EQ
+
+EQ均衡器是一种可以分别调节各种频率成分电信号放大量的音效算法，通过对各种不同频率的电信号的调节来补偿扬声器和声场的缺陷，补偿和修饰各种声源及其它特殊作用，严格地说应先要根据音响的频响曲线用均衡器来校正成平直的，就是说音响的频率响应曲线本来不是水平的直线，但是为了真实还原声音，我们可以通过均衡器的调节把原来的曲线调得更为平坦。
+
+本算法使用了五种滤波器实现频响曲线调节，分别如下。
+
+* **Low_shelving：** shelving滤波，控制低频段的增益；
+* **High_shelving：** shelving滤波，控制高频段的增益；
+* **Low_pass：** 低通滤波器；
+* **High_pass：** 高通滤波器；
+* **peaking：** peak滤波，控制带通内增益。
+
+不同的滤波器由不同的参数进行控制：
+
+1. **Shelving滤波：** 需要截止频率和增益
+	1. Frequency(频率) —— 这是用于设定你要进行调整的高频段或者低频段的截至频率点的参数；
+	2. Gain(增益) ―― 用于调整在你设定好的F值上进行增益或衰减的参数。
+
+2. **高/低通滤波：** 需要截止频率
+	1. Frequency(频率) ―― 这是用于设定你要进行高低通滤波的截止频率的参数。
+
+3. **Peak滤波：** 需要频率，增益控制，Q值
+	1. Frequency(频率) ―― 这是用于设定你要进行调整的频率点的参数；
+	2. Gain(增益) ―― 用于调整在你设定好的F值上进行增益或衰减的参数；
+	3. Quantize(频段宽/频率) ―― 用于设定你要进行增益或衰减的频段“宽度”的参数，设定的Q值越小，所处理的频段就越宽，而当设定的Q值越大的时候，所处理的频段就越窄。
+
+
+(EQ 调参界面说明)=
+#### EQ 调参界面说明
+
+![TigerAudio-EQ](./figures/TigerAudio-EQ.png)
+
+EQ可视化界面，分上下两部分。上半图中横坐标为频率，纵坐标为频率的增益，下半图中依次为配置每一段频点参数，每一段参数如下。
+
+* Enable，使能对应段BQ；
+* Q量化参数，用于量化每段频点的占空比；
+* Type为滤波器的类型，支持高通、低通、坡峰等；
+* fc为每一段的频点；
+* G为每一段EQ的增益。
+
+Table: EQ 参数列表
+
+|    参数    | 可选值 | 参数说明                                       |
+| :--------: | :----: | ---------------------------------------------- |
+| diff_param |  0-1   | 0：所有通道参数一致；1：每个通道均有一套参数。 |
+|  channels  | 0-255  | 音频流通道数                                   |
+| samplerate |  u32   | 音频流采样率                                   |
+|  bin_num   |  u32   | eq段数，越高处理耗时越大                       |
+|   BQ{n}    |        | 第{n}段参数                                    |
+|            |  0-4   | 滤波器类型，分别为                             |
+|            |        | 低通(搁架式)，带通，高通(搁架式)，低通，高通   |
+|            |  u32   | 处理频点                                       |
+|            |  u32   | 增益                                           |
+|            |  u32   | Q值                                            |
+
+::: note
+
+当diff_param为1时，bin_num和BQ{n}参数名均需增加参数序号，如
+
+0_bin_num, 0_BQ1, 0_BQ2, ...
+
+1_bin_num, 1_BQ1, 1_BQ2, ...
+
+:::
+
+
+(EQ 配置文件说明)=
+#### EQ 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_eq_param version="2.26.0-later">
+  <param_tree>
+  <!-- param_id 指向 param_unit_pool 中的哪套参数， enable 定义是否使能该算法 -->
+    <param path="Speaker" param_id="0" enable="1" />
+  </param_tree>
+  <param_unit_pool>
+    <param_unit param_id="0">
+      <!-- 是否开启通道级 EQ 算法，为 0 则所有通道共用一套算法参数，
+           为 1 表示一个通道使用一套参数 -->
+      <param name="diff_param" value="0" />
+      <!-- 待处理数据的通道数 -->
+      <param name="channels" value="2" />
+      <!-- 待数据数据的采样率 -->
+      <param name="samplerate" value="48000" />
+      <!-- EQ 的段数 -->
+      <param name="bin_num" value="2" />
+      <!-- 所有通道共用一套参数，并且配置 2（bin_num） 段，所以配置 2 行 -->
+      <!-- 滤波器类型 0: 低通（搁架式）-->
+      <!-- 滤波器类型 1: 带通         -->
+      <!-- 滤波器类型 2: 高通（搁架式）-->
+      <!-- 滤波器类型 3: 低通         -->
+      <!-- 滤波器类型 4: 高通         -->
+      <!--                     滤波器类型  频点  增益 Q值  使能   -->
+      <param name="BQ1" value=    "3,      1000,  1,  0.6,  1" />
+      <param name="BQ2" value=    "1,      1876,  1,  0.6,  1" />
+    </param_unit>
+    <param_unit param_id="1">
+      <!-- 开启通道级 EQ 算法 -->
+      <param name="diff_param" value="1" />
+      <param name="channels" value="2" />
+      <param name="samplerate" value="48000" />
+      <!-- 第一通道的段数：2 段，故有 2 行参数 -->
+      <param name="0_bin_num" value="2" />
+      <param name="0_BQ1" value="1,242,1,0.6,1" />
+      <param name="0_BQ2" value="1,1876,1,0.6,1" />
+      <!-- 第二通道的段数：3 段，故有 3 行参数 -->
+      <param name="1_bin_num" value="3" />
+      <param name="1_BQ1" value="1,242,1,0.6,1" />
+      <param name="1_BQ2" value="1,1876,1,0.6,1" />
+      <param name="1_BQ3" value="1,1876,1,0.6,1" />
+    </param_unit>
+  </param_unit_pool>
+</audio_sw_eq_param>
+```
+
+
+(EQ 效果验证)=
+#### EQ 效果验证
+
+配置算法参数，使用 2 通道，48K 采样率作为输入源（本次测试使用 20HZ-20KHZ -6dB 的扫频信号），进行 10 段 EQ 调节。
+
+```
+<param_unit param_id="0">
+  <!-- diff_param：是否开启通道级 EQ 调节，为 0 表示所有通道共用一套 EQ 参数 -->
+  <param name="diff_param" value="0" />
+  <param name="channels" value="2" />
+  <param name="samplerate" value="48000" />
+  <param name="bin_num" value="10" />
+  <!-- filtertype fc gain quailty enable -->
+  <param name="BQ1" value="1,22,-3,0.6,1" />
+  <param name="BQ2" value="1,53,1,0.6,1" />
+  <param name="BQ3" value="1,123,9,0.6,1" />
+  <param name="BQ4" value="1,270,7,0.6,1" />
+  <param name="BQ5" value="1,594,-15,0.6,1" />
+  <param name="BQ6" value="1,1105,-7,0.6,1" />
+  <param name="BQ7" value="1,2492,14,0.6,1" />
+  <param name="BQ8" value="1,4031,3,0.6,1" />
+  <param name="BQ9" value="1,8186,-10,0.6,1" />
+  <param name="BQ10" value="1,17518,-2,0.6,1" />
+</param_unit>
+```
+
+![eq_test_data](./figures/eq_test_data.jpg)
+
+1. 对音频数据进行 EQ 调节，频域部分基本无变化，时域部分幅度大小随着配置的 Gain 值出现变化；
+2. 时域指的是上图的上半部分，即绿色波形部分，频域指的是上图下半部分，即斜线；
+
+
+(RTC_AGC & RP_RTC_AGC)=
+### RTC_AGC & RP_RTC_AGC
+
+自动增益控制。
+
+
+(RTC_AGC 调参界面说明)=
+#### RTC_AGC 调参界面说明
+
+![TigerAudio-RTC_AGC](./figures/TigerAudio-RTC_AGC.png)
+
+Table: RTC_AGC 参数列表
+
+|   参数    |      可选值      | 参数说明                             |
+| :-------: | :--------------: | ------------------------------------ |
+|   mode    | adaptive_analog  | 自适应模拟模式(建议选择该模式)       |
+|           | adaptive_digital | 自适应数字模式                       |
+|           |  fixed_digital   | 固定数字增益模式                     |
+|  tgt_lv   |       0-31       | 目标音量，如设为1，则为-1dB          |
+| comp_gain |       0-31       | 增益能力，如设为12，则最大可提升12dB |
+|   limit   |       0-1        | 是否削峰保护，避免爆音               |
+| level_min |      0-255       | 增益范围最小值                       |
+| level_max |      0-255       | 增益范围最大值                       |
+
+
+(RTC_AGC 配置文件说明)=
+#### RTC_AGC 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_rtc_agc_param version="2.26.0-later">
+  <param_tree>
+      <param path="Speaker" param_id="0" enable="1" />
+  </param_tree>
+  <param_unit_pool>
+    <param_unit param_id="0">
+      <!-- 模式 -->
+      <!-- adaptive_analog：自适应模拟模式 (建议选择该模式) -->
+      <!-- adaptive_digital：自适应数字模式 -->
+      <!-- fixed_digital：固定数字增益模式 -->
+      <param name="mode" value="adaptive_analog" />
+      <!-- 目标音量，如设为 1，则为 ‑1dB -->
+      <param name="tgt_lv" value="0" />
+      <!-- 最大增益能力，如设为 12，则最大可提升 12dB -->
+      <param name="comp_gain" value="3" />
+      <!-- 是否削峰保护，避免爆音 -->
+      <param name="limit" value="1" />
+      <!-- 增益范围，该配置表示 [0, 255] -->
+      <param name="level_min" value="0" />
+      <param name="level_max" value="255" />
+    </param_unit>
+  </param_unit_pool>
+</audio_sw_rtc_agc_param>
+```
+
+
+(RTC_AGC 效果验证)=
+#### RTC_AGC 效果验证
+
+![rtc_agc_test_data](./figures/rtc_agc_test_data.jpg)
+
+对音频数据进行 RTC_AGC 调节，频域部分基本无变化，时域上，幅度逼近配置的 `tgt_lv` 值，即 0dB。
+
+
+(RTC_ANS & RP_RTC_ANS)=
+### RTC_ANS & RP_RTC_ANS
+
+降噪。
+
+
+(RTC_ANS 调参界面说明)=
+#### RTC_ANS 调参界面说明
+
+![TigerAudio-RTC_ANS](./figures/TigerAudio-RTC_ANS.png)
+
+Table: RTC_ANS 参数列表
+
+| 参数  |   可选值   | 参数说明     |
+| :---: | :--------: | ------------ |
+| mode  |    Mild    | 适度处理模式 |
+|       |   Medium   | 中等处理模式 |
+|       | Aggressive | 激进处理模式 |
+
+
+(RTC_ANS 配置文件说明)=
+#### RTC_ANS 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_rtc_ans_param version="2.26.0-later">
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+            <!-- 模式 -->
+            <!-- Mild -->
+            <!-- Medium -->
+            <!-- Aggressive -->
+            <param name="mode" value="Aggressive" />
+        </param_unit>
+    </param_unit_pool>
+</audio_sw_rtc_ans_param>
+```
+
+
+(RTC_ANS 效果验证)=
+#### RTC_ANS 效果验证
+
+![rtc_ans_test_data](./figures/rtc_ans_test_data.jpg)
+
+可以看出，底噪部分基本被消除干净，人声部分无异常
+
+
+(RTC_AEC & RP_RTC_AEC)=
+### RTC_AEC & RP_RTC_AEC
+
+回声消除。
+
+
+(RTC_AEC 调参界面说明)=
+#### RTC_AEC 调参界面说明
+
+![TigerAudio-RTC_AEC](./figures/TigerAudio-RTC_AEC.png)
+
+Table: RTC_AEC 参数列表
+
+| 参数  |    可选值    | 参数说明                 |
+| :---: | :----------: | ------------------------ |
+| mode  | conservative | 保守处理模式（建议选择） |
+|       |   moderate   | 中级处理模式             |
+|       |  aggressive  | 激进处理模式             |
+
+
+(RTC_AEC 配置文件说明)=
+#### RTC_AEC 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_rtc_aec_param version="2.26.0-later">
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+            <!-- mode: conservative, moderate, aggressive -->
+            <!-- 模式 -->
+            <!-- conservative -->
+            <!-- moderate -->
+            <!-- aggressive -->
+            <param name="mode" value="conservative" />
+        </param_unit>
+    </param_unit_pool>
+</audio_sw_rtc_aec_param>
+```
+
+
+(RTC_AEC 效果验证)=
+#### RTC_AEC 效果验证
+
+![rtc_aec_test_data](./figures/rtc_aec_test_data.jpg)
+
+从时域上，整体的幅度较小，从频域上，整体少了很多频率分量，将 out_data.pcm 拉到 PC，与源文件对比，可以判断出回音消除效果。
+
+
+(PASS_FILTER & RP_PASS_FILTER)=
+### PASS_FILTER & RP_PASS_FILTER
+
+高/低通滤波器。
+
+
+(PASS_FILTER 调参界面说明)=
+#### PASS_FILTER 调参界面说明
+
+![TigerAudio-PASS_FILTER](./figures/TigerAudio-PASS_FILTER.png)
+
+Table: Pass Filter 参数列表
+
+|     参数      |     可选值     | 参数说明                    |
+| :-----------: | :------------: | --------------------------- |
+|   hpf_type    |  butterworth   | 滤波器类型-巴特沃斯         |
+|               | linkwitz_riley | 滤波器类型-宁克(暂未支持)   |
+|               |     bessel     | 滤波器类型-贝塞尔(暂未支持) |
+|   lpf_type    |                | 同hpf_type                  |
+|    ch_cnt     |      u32       | 音频流通道数                |
+| hpf_slope_{n} |      u32       | 高通滤波器第{n}通道斜率     |
+| hpf_freq_{n}  |      u32       | 高通滤波器第{n}通道截至频率 |
+| lpf_slope_{n} |      u32       | 低通滤波器第{n}通道斜率     |
+| lpf_freq_{n}  |      u32       | 低通滤波器第{n}通道截至频率 |
+
+
+(PASS_FILTER 配置文件说明)=
+#### PASS_FILTER 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_pass_filter_param version="2.26.0-later">
+    <!-- test: sw_effect volume_set -->
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+            <!-- 滤波器类型：巴特沃斯、宁克、贝塞尔，目前只支持巴特沃斯 -->
+            <!-- 高通滤波器类型 -->
+            <param name="hpf_type" value="butterworth" />
+            <!-- 低通滤波器类型 -->
+            <param name="lpf_type" value="butterworth" />
+            <!-- 数据流的通道数 -->
+            <param name="ch_cnt" value="2" />
+            <!-- 第 1 个通道高通滤波器的斜率 -->
+            <param name="hpf_slope_0" value="48" />
+            <!-- 第 2 个通道高通滤波器的斜率 -->
+            <param name="hpf_slope_1" value="48" />
+            <!-- 第 1 个通道高通滤波器的截止频率 -->
+            <param name="hpf_freq_0" value="1000" />
+            <!-- 第 2 个通道高通滤波器的截止频率 -->
+            <param name="hpf_freq_1" value="2000" />
+            <!-- 第 1 个通道低通滤波器的斜率 -->
+            <param name="lpf_slope_0" value="36" />
+            <!-- 第 2 个通道低通滤波器的斜率 -->
+            <param name="lpf_slope_1" value="36" />
+            <!-- 第 1 个通道低通滤波器的截止频率 -->
+            <param name="lpf_freq_0" value="24000" />
+            <!-- 第 2 个通道低通滤波器的截止频率 -->
+            <param name="lpf_freq_1" value="23000" />
+        </param_unit>
+    </param_unit_pool>
+</audio_sw_pass_filter_param>
+```
+
+
+(PASS_FILTER 效果验证)=
+#### PASS_FILTER 效果验证
+
+![pass_filter_test_data](./figures/pass_filter_test_data.jpg)
+
+1. 从频域图看，第一通道 1KHz 以下，10KHz 以上逐渐被过滤掉，第二通道 2KHz 以下，5KHz 以上逐渐被过滤掉；
+2. 从时域上看，可以看出，1KHz、2KHz 的收敛速度，明显比 10KHz、5KHz 的收敛速度快，这就是斜率上的差别（48 > 36）,斜率越大，收敛速度越快，但也相应增大了运算量。
+
+
+(ROUTE)=
+### ROUTE
+
+通道映射。
+
+
+(ROUTE 调参界面说明)=
+#### ROUTE 调参界面说明
+
+![TigerAudio-ROUTE](./figures/TigerAudio-ROUTE.png)
+
+Table: ROUTE 参数列表
+
+|    参数    | 可选值 | 参数说明                                |
+| :--------: | :----: | --------------------------------------- |
+| frame_max  |  u32   | 单次处理的最大帧数                      |
+|  sch_max   |  u32   | 源音频流的最大通道数                    |
+|  dch_max   |  u32   | 目标音频流的最大通道数                  |
+|  sch_cnt   |  u32   | 源音频流通道数                          |
+|  dch_cnt   |  u32   | 目标音频流通道数                        |
+| dch_map{n} |  u32   | 目标音频流第{n}通道映射源音频流的通道值 |
+
+
+(ROUTE 配置文件说明)=
+#### ROUTE 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_route_param version="2.26.0-later">
+    <!-- test: sw_effect channels_map -->
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+            <!-- 混音模式，适用于多通道压缩的场景：linear, adaptive -->
+            <param name="mixer_mode" value="linear" />
+            <!-- 单次处理的最大帧数 -->
+            <param name="frame_max" value="1024" />
+            <!-- 源数据的通道数 -->
+            <param name="sch_cnt" value="2" />
+            <!-- 目标数据的通道数，当前配置表示 2 通道拓展到 4 通道 -->
+            <param name="dch_cnt" value="4" />
+            <!-- 映射关系，目标第 1 通道为源数据的第 2 通道数据 -->
+            <param name="dch_map0" value="1" />
+            <!-- 映射关系，目标第 2 通道为源数据的第 1 通道数据 -->
+            <param name="dch_map1" value="0" />
+            <!-- 映射关系，目标第 3 通道为源数据的第 1 通道数据 -->
+            <param name="dch_map2" value="0" />
+            <!-- 映射关系，目标第 4 通道为源数据的第 2 通道数据 -->
+            <param name="dch_map3" value="1" />
+        </param_unit>
+    </param_unit_pool>
+</audio_sw_route_param>
+```
+
+
+(ROUTE 效果验证)=
+#### ROUTE 效果验证
+
+![route_test_data](./figures/route_test_data.jpg)
+
+1. 从时域图上看出，out_data.pcm 的第一、二通道与源数据的通道是相反的。
+2. 播放第三通道，可以发现该通道的数据是源数据 1、2 通道的混合。
+3. 第 4 通道没有映射任何数据，故为空数据。
+
+
+(INVERTER)=
+### INVERTER
+
+通道相位调节。
+
+
+(INVERTER 调参界面说明)=
+#### INVERTER 调参界面说明
+
+![TigerAudio-INVERTER](./figures/TigerAudio-INVERTER.png)
+
+Table: INVERTER 参数列表
+
+|  参数   | 可选值 | 参数说明              |
+| :-----: | :----: | --------------------- |
+| ch_cnt  |  u32   | 音频流通道数          |
+| ch{n}_i |  u32   | 第{n}通道相位是否反相 |
+
+
+(INVERTER 配置文件说明)=
+#### INVERTER 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_inverter_param version="2.26.0-later">
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+            <!-- 数据流的通道数 -->
+            <param name="ch_cnt" value="2" />
+            <!-- 不做任何处理 -->
+            <param name="ch0_i" value="0" />
+            <!-- 反相处理 -->
+            <param name="ch1_i" value="1" />
+        </param_unit>
+    </param_unit_pool>
+</audio_sw_inverter_param>
+```
+
+
+(INVERTER 效果验证)=
+#### INVERTER 效果验证
+
+![interver_test_data](./figures/interver_test_data.jpg)
+
+将时域放大，两个通道的相位是相反。
+
+
+(DELAY)=
+### DELAY
+
+通道音量调节。
+
+
+(DELAY 调参界面说明)=
+#### DELAY 调参界面说明
+
+![TigerAudio-DELAY](./figures/TigerAudio-DELAY.png)
+
+Table: DELAY 参数列表
+
+|     参数     | 可选值 | 参数说明                |
+| :----------: | :----: | ----------------------- |
+|  delay_unit  | frame  | 时延单位-帧             |
+|              |   ms   | 时延单位-毫秒(暂未支持) |
+|  delay_max   |  u32   | 最大时延长度            |
+|    ch_cnt    |  u32   | 音频流通道数            |
+| ch_phase_{n} |  u32   | 第{n}通道时延长度       |
+
+
+(DELAY 配置文件说明)=
+#### DELAY 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_sw_delay_param version="2.26.0-later">
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+          <!-- 单位：0：帧，1：ms -->
+          <param name="delay_unit" value="1" />
+          <!-- 最大支持的延迟大小，当前配置表示最大支持延迟 1000 ms -->
+          <param name="delay_max" value="1000" />
+          <!-- 数据流的通道数 -->
+          <param name="ch_cnt" value="2" />
+          <!-- 2 个通道的延时，分别为0ms、500ms -->
+          <param name="ch0_delay" value="0" />
+          <param name="ch1_delay" value="500" />
+        </param_unit>
+    </param_unit_pool>
+</audio_sw_delay_param>
+```
+
+
+(DELAY 效果验证)=
+#### DELAY 效果验证
+
+![delay_test_data](./figures/delay_test_data.jpg)
+
+从时域图上看出，第二通道比第一通道延时 500 ms。
+
+
+(VOLUME)=
+### VOLUME
+
+通道音量调节。
+
+
+(VOLUME 调参界面说明)=
+#### VOLUME 调参界面说明
+
+![TigerAudio-VOLUME](./figures/TigerAudio-VOLUME.png)
+
+Table: VOLUME 参数列表
+
+|     参数      | 可选值 | 参数说明                   |
+| :-----------: | :----: | -------------------------- |
+|    dB_max     | int32  | 音量调节范围最大值，单位dB |
+|    dB_min     | int32  | 音量调节范围最小值，单位dB |
+|   level_max   |  u32   | 音量调节挡位最大值         |
+|   level_min   |  u32   | 音量调节挡位最小值         |
+|    ch_cnt     |  u32   | 音频流通道数               |
+| ch_volume_{n} |  u32   | 第{n}通道音量挡位          |
+
+
+(VOLUME 配置文件说明)=
+#### VOLUME 配置文件说明
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_volume_param version="2.26.0-later">
+    <param_tree>
+        <param path="Speaker" param_id="0" enable="1" />
+    </param_tree>
+    <param_unit_pool>
+        <param_unit param_id="0">
+            <!-- 音量调节最大、最小值，单位为 dB，即允许音量的增益范围为 [-80dB, 0dB]-->
+            <param name="dB_max" value="0" />
+            <param name="dB_min" value="-80" />
+            <!-- 调节挡位的最大、最小值，即 [0, 100] 对应 [-80dB，0dB] -->
+            <param name="level_max" value="100" />
+            <param name="level_min" value="0" />
+            <!-- 数据流的通道数 -->
+            <param name="ch_cnt" value="2" />
+            <!-- 不同通道的音量增益挡位，对应[level_min, level_max] 中的任意值 -->
+            <param name="ch_volume_0" value="100" />
+            <param name="ch_volume_1" value="50" />
+        </param_unit>
+    </param_unit_pool>
+</audio_volume_param>
+```
+
+
+(VOLUME 效果验证)=
+#### VOLUME 效果验证
+
+![volume_test_data](./figures/volume_test_data.jpg)
+
+从时域上看，第一通道为 0dB，第二通道大概为一半，大概 -6dB。
+
+
+(HW_DRC)=
+### HW_DRC
+
+DRC，dynamic range control，动态范围控制，常用于音频的输出端，提供音频的压缩和放大能力，可以使小幅值的声音听起来更大声，或者大幅值的语音更加细语柔和，并且部分过滤掉低电平的噪声，是一种非线性的语音信号的幅度调节方式。
+
+比较典型的DRC算法，一般将声音的幅值划分为若干子带，侧重于从数字域上对增益进行有选择，有目的的调整。一般小信号底噪会被剪掉(cutoff)，中间的信号获得合适的一个增强(amplify)，而幅值比较大的信号将得到抑制处理(compress)。
+
+DRC的主要作用如下。
+
+* 保护DAC使其不会过载: 当信号发送时，发送器有峰值限制，超过这个峰值会使得发送器过载，DRC可以压缩原始语音的动态，使得发送信号的动态范围满足发送器的要求，例如音频智能功放中的DRC可以实现扬声器的振幅保护；
+* 优化信息: 可以对有效人声幅值进行放大处理；
+* 压制低电平的噪声: 设置噪声门限，对小信号进行削弱处理，有一定的降噪效果。
+
+
+(HW_DRC 调参界面说明)=
+#### HW_DRC 调参界面说明
+
+![TigerAudio-HW_DRC](./figures/TigerAudio-HW_DRC.png)
+
+* ET_EN: enhance threshold enable 使能增强门限；
+* LT_EN: limit threshold enable 使能限制门限；
+* Detect noise: 使能噪声判断；
+* Max_gain: 正增益范围；
+* Min_gain: 负增益范围。
+
+
+(HW_DRC 配置文件说明)=
+#### HW_DRC 配置文件说明
+
+硬件类音效的参数均为寄存器配置，由上位机工具将算法参数转为寄存器参数，此处不介绍具体寄存器参数意义。
+
+
+(HW_DRC 效果验证)=
+#### HW_DRC 效果验证
+
+![hw_drc_test_data](./figures/hw_drc_test_data.jpg)
+
+从时域上，接近破音部分被压低，低幅度部分被拉高。
+
+
+(HW_HPF)=
+### HW_HPF
+
+高通滤波器。
+
+
+(HW_HPF 调参界面说明)=
+#### HW_HPF 调参界面说明
+
+![TigerAudio-HW_HPF](./figures/TigerAudio-HW_HPF.png)
+
+* Enable: 高通滤波器使能；
+* fs: 采样率；
+* fpass: 截止频率；
+* gain: 增益。
+
+
+(HW_HPF 配置文件说明)=
+#### HW_HPF 配置文件说明
+
+硬件类音效的参数均为寄存器配置，由上位机工具将算法参数转为寄存器参数，此处不介绍具体寄存器参数意义。
+
+
+(HW_HPF 效果验证)=
+#### HW_HPF 效果验证
+
+![hw_hpf_test_data](./figures/hw_hpf_test_data.jpg)
+
+使用扫频文件测试，时域和频域的低频部分均被过滤。
+
+
+(FAQ)=
+## FAQ
+
+
+(确认 CedarSE 库版本号)=
+### 确认 CedarSE 库版本号
+
+```shell
+cedarSE_demo -F version
+SfxMgmt Verison: 2.23.2
+AP name: EQ, Verison: 1.2.0
+AP name: RTC_AGC, Verison: 1.0.0
+AP name: RTC_ANS, Verison: 1.0.0
+AP name: RTC_AEC, Verison: 1.0.0
+AP name: PASS_FILTER, Verison: 1.0.1
+AP name: SURROUND, Verison: null
+AP name: ROUTE, Verison: 1.1.0
+AP name: DELAY, Verison: 1.1.0
+AP name: VOLUME, Verison: 1.3.0
+AP name: INVERTER, Verison: 1.0.0
+AP name: HW_DRC, Verison: null
+AP name: HW_HPF, Verison: null
+AP name: RP_EQ, Verison: 1.2.0
+AP name: RP_PASS_FILTER, Verison: 1.0.1
+AP name: RP_RTC_AEC, Verison: 1.0.0
+AP name: RP_RTC_AGC, Verison: 1.0.0
+AP name: RP_RTC_ANS, Verison: 1.0.0
+AP name: RP_SURROUND, Verison: null
+AP name: RP_FD_PROC, Verison: null
+```
+
+
+(Android系统中上位机设置参数失败)=
+### Android系统中上位机设置参数失败
+
+1. 确认板卡所使用Android固件已进入root模式；
+2. 板卡支持adb，且与上位机正确连接；
+3. 板卡需先执行 **"setenforce 0"** 命令，开启文件读取权限。
+
+
+(切换算法参数时，出现 pop 音)=
+### 切换算法参数时，出现 pop 音
+
+由于算法参数变化，会导致算法处理后的数据出现不连续，CedarSE 框架提供了淡入淡出的功能，请按照如下步骤，确认是否开启了淡入淡出机制
+
+1. 确认 `audio_device_desc.xml` 是否使能了 `param_set_method` 为 1；
+2. 如果 `param_set_method` 已配置为 1，尝试增大 `setup_fade_time` 时长确认是否有效；
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Speaker" setup_fade_time="50" >
+            <sw_effect sw="PASS_FILTER" param_set_method="1" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+上图配置即表示，Speaker音效设备切换PASS_FILTER音效插件参数时，进行淡入淡出处理，处理时长为 50ms。
+
+
+(滑动系统音量条时，疯狂设置参数，导致系统卡顿)=
+### 滑动系统音量条时，疯狂设置参数，导致系统卡顿
+
+针对音量控制条等滑动控制场景，首先需要应用层保证应用不要频繁设置参数，如果应用层因为一些原因无法处理，CedarSE 框架提供了设参拦截机制，开启后在一定时长内仅响应调参一次。
+
+1. 确认 `audio_device_desc.xml` 是否使能了 `param_set_method` 为 2；
+2. 如果 `param_set_method` 已配置为 2，尝试增大 `setup_gap_time` 时长确认是否有效；
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Speaker" setup_gap_time="100" >
+            <sw_effect sw="VOLUME" param_set_method="2" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+上图配置即表示，Speaker音效设备在 100ms 只响应一次VOLUME音效插件参数调节。
+
+
+(是否能够提供算法处理前后的数据)=
+### 是否能够提供算法处理前后的数据
+
+只需要按照如下如下操作即可。
+
+1. 在 `audio_device_desc.xml`文件中，在 `platform_info` 节点配置 `dirpath` 路径；
+2. 使能对应算法前后的 `dump_pcm_cnt`；
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_info>
+        <dump dirpath="/tmp/CedarSE/" />
+    </platform_info>
+    <platform_devices>
+        <play_device type="Speaker" >
+            <sw_effect sw="EQ" dump_pcm_cnt="2" />
+            <sw_effect sw="PASS_FILTER" dump_pcm_cnt="2" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+上图配置即表示，保存 EQ 与高低通算法处理后的数据，保存的路径位于 `/tmp/CedarSE` 下，循环保存 2 轮数据，通过这两份数据的对比，即可判断高低通算法处理后的数据是否符合预期。
+
+
+(在同一条算法链中，能否多次调用同一算法)=
+### 在同一条算法链中，能否多次调用同一算法
+
+以音量调节为例，一般会有一个总音量以及每个通道单独的音量，此时可以通过 `sub_id` 进行区别
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_devices>
+        <play_device type="Speaker" >
+            <sw_effect sw="VOLUME" sub_id="0" />
+            <sw_effect sw="VOLUME" sub_id="1" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```
+
+
+(提供每个算法的性能数据)=
+### 提供每个算法的性能数据
+
+CedarSE 框架提供了 `dump_time` 的开关，打开后会在对应路径生成每个算法的耗时，用户可自行开启进行测试。
+
+1. 在 `audio_device_desc.xml`文件中，在 `platform_info` 节点配置 `dirpath` 路径；
+2. 在 `audio_device_desc.xml`文件中，在 `play_device` 节点配置 `dump_time` 属性；
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<audio_device_desc version="2.26.0-later">
+    <platform_info>
+        <dump dirpath="/tmp/CedarSE/" />
+    </platform_info>
+    <platform_devices>
+        <play_device type="Speaker" dump_time="1" >
+            <sw_effect sw="EQ" />
+        </play_device>
+    </platform_devices>
+</audio_device_desc>
+```

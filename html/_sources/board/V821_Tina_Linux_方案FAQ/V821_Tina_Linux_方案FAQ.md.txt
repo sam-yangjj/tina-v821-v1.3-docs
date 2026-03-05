@@ -1,0 +1,1314 @@
+---
+title: V821 Tina Linux
+subtitle: 方案FAQ
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2024.10.25
+  author: AWA2241
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2024.12.25
+  author: AWA2241
+  desc: |
+        更新UART配置章节
+---
+
+
+# V821_Tina_Linux_方案FAQ
+
+
+(概述)=
+## 概述
+本文主要记录V821芯片在常电和快启低功耗方案应用上，客户端常见的问题解答。适用于V821芯片。FAQ内容涉及系统、DRAM、时钟、存储、RT-Media、常电MPP、快启MPP、编解码、Camera&ISP、显示、GPIO、硬件信号测试、工具类等方面。
+
+
+(系统)=
+## 系统
+
+
+(V821是否已支持RTOS系统)=
+### V821是否已支持RTOS系统
+V821芯片包含两个CPU。一个是主核心RISC-V CPU，运行Tina Linux系统，为芯片主系统，在下文中以 CPU0 作为指代；一个是RISC-V MCU，运行FreeRTOS系统，主要功能是提供通用算力补充、辅助 Linux 实现休眠唤醒、低功耗管理以及WIFI相关功能，在下文中以 CPU1 作为指代。
+
+
+(V821 启动引导)=
+### V821 启动引导
+
+
+(V821 启动核心)=
+#### V821 启动核心
+
+V821与之前的芯片有所不同，其启动核心是CPU1，通过CPU1来引导CPU0主核心启动。
+
+
+(V821 启动架构)=
+#### V821 启动架构
+
+V821双核异构系统BOOT代码结构与之前的平台大部分相同（BROM、BOOT0、UBOOT、FES），不过增加了E907_BOOT、PMBOOT、UBOOT-EFEX三部分。
+
+![V821 BOOT 架构](figures/image-20241031132325211.png)
+
+- E907_BOOT:
+
+系统启动时该代码运行在CPU1，用于启动CPU0并使其跳转到BOOT0。
+
+- PMBOOT:
+
+系统休眠唤醒时该代码运行在CPU0，是裁剪过的BOOT0代码。
+
+- UBOOT-EFEX:
+
+系统烧写时使用的UBOOT代码，运行在CPU1。
+
+
+(V821 启动流程)=
+#### V821 启动流程
+
+V821 启动分为常电与快起两个方案，这里以常电的启动流程作为演示说明，其流程如下图所示：
+
+![常电的启动流程](figures/image-20241031131832597.png)
+
+
+
+1. 首先，由芯片内部的BROM在CPU1上运行，并寻找启动介质（SDCARD/EMMC/SPI-NOR/SPI-NAND），并加载“BOOT0”（包含E907_BOOT和BOOT0）到 SRAM，然后跳转到E907_BOOT执行。
+
+2. E907_BOOT启动CPU0并使其跳转到BOOT0执行。
+
+3. BOOT0初始化DRAM，从FLASH加载OpenSBI、UBOOT、RTOS到DRAM运行。
+
+4. UBOOT最终加载引导Linux内核。
+5. 待Linux启动后建立异构通讯。
+
+快起方案由于其实现较为复杂，一般开发时建议不做修改，如果需要了解其运行流程可以参考文档《Tina_Linux_启动优化_开发指南》和 《Tina_Linux_快启_使用指南》
+
+
+(V821 烧写流程)=
+#### V821 烧写流程
+
+V821双核异构系统烧写流程与启动有所区别，简化为全流程在CPU1执行，因此需要注意此时UBOOT-EFEX由CPU1编译工具链生成，使用独立配置sun300iw1p1_efex_defconfig
+
+
+(异构系统中，CPU0 如何与 CPU1 通信)=
+### 异构系统中，CPU0 如何与 CPU1 通信
+物理上，CPU0与CPU1通过硬件msgbox进行通信，软件框架上，CPU0上基于Linux标准的rpmsg驱动框架，CPU1基于 openamp 异构通信框架。
+
+* CPU0 端：包含remoteproc驱动和rpmsg 驱动
+* CPU1 端：包含msgbox通信和openamp通信
+
+其中openamp的框架如下：
+
+![CPU1-openamp](figures/E907-openamp.png) 
+![CPU1-openamp-client](figures/E907-openamp-client.png)
+
+rpmsg 整体框图如下:
+
+![rpmsg 框图](figures/image-20241031125830664.png)
+
+
+
+另外基于openamp框架开发了大数据异构通讯框架rpbuf，其框图如下
+
+![rpbuf框图](figures/image-20241031125915920.png)
+
+针对异构通讯，更多详细内容请参考文档《Tina_Linux_异构通信框架_开发指南.pdf》
+
+
+(是否能独立于Tina构建系统打包)=
+### 是否能独立于Tina构建系统打包
+
+可独立打包，参考文档《Tina_Linux_打包流程_使用指南.pdf》中 **tina5.0 使用** 章节。
+
+
+(关于打包失败问题)=
+### 关于打包失败问题
+pack打包时出现 `ERROR: merge_full_img failed`
+
+修改`device/config/chips/v821/configs/xxx板级/sys_partition_nor.fex`或者`sys_partition.fex`对应分区的大小。
+
+其中 
+
+- sys_partition_nor.fex：SPI NOR 储存器使用的分区表
+- sys_partition.fex：其他非 SPI NOR 储存器使用的分区表，例如 SPI NAND，eMMC使用的
+
+
+(SPI NOR 烧录器固件)=
+### SPI NOR 烧录器固件
+
+烧录器固件指的是烧到设备端的整个 Flash 镜像，它与USB烧写/SD卡量产模式的区别在于，USB烧写/SD卡量产时是按分区把一个一个分区文件烧到Flash中，而烧录器固件没有分区的概念，它就是一整个 Flash 的镜像，烧写时是借助Flash编程器整个镜像烧写到 Flash 中。
+
+当编译 NOR 固件时，会默认同时打包出烧录器固件，位于 **out/pack_out** 文件夹内的 **full_img.fex** 文件。
+
+**指定烧录器的固件 FLASH 大小**
+
+打包脚本会自动解析 uboot-board.dts 中的 sunxi_flashmap 节点获取 Flash 大小，以 IPC 板级为例，如果是16M NOR 则修改 device/config/chips/v821/configs/ipc/uboot-board.dts 将 flash_size 改为 32768，这里的单位是扇区
+
+![指定烧录器的固件 FLASH 大小](figures/image-20241028143330797.png)
+
+
+(如何获取物料支持列表)=
+### 如何获取物料支持列表
+
+登录一号通，在顶部栏找到物料库，即可查看V821芯片的物料支持列表。
+
+![获取物料支持列表](figures/image-20241026180548577.png)
+
+
+(如何在串口或者ADB登录时，增加登录密码)=
+### 如何在串口或者ADB登录时，增加登录密码
+
+
+(ADB权限功能)=
+#### ADB权限功能
+该功能主要用于权限管理，只有经过公私钥认证后才能进行adb通信。
+
+1.配置ADB
+
+使用前需要make menuconfig选中对应功能：
+```
+Allwinner  --->
+	USB  --->
+      <*> adb................................................... adb for Tina Linux
+      <*> adbd_auth_service........................ adb auth service for Tina Linux
+```
+
+![配置ADB](figures/image-20241026181128121.png)
+
+默认开机就会使能该功能，执行adb命令时会进行公私钥校验。
+
+2.公钥的安装
+
+```
+默认允许安装所有公钥，可以通过修改
+platform/allwinner/usb/adbd/auth/aw_adb_auth_service.c
+取消下面注释
+/*aw_adbd_install_pubkey_detector(publickey_detector); */
+然后在publickey_detector函数中判断是否安装公钥，返回false则不安装
+
+公钥的安装路径：/mnt/UDISK/adb_keys
+```
+如果/mnt/UDISK/adb_keys下面没有对应的公钥，并且不允许安装新公钥，这时候adb功能就不能使用。
+
+3.注意事项
+
+（1）Windows下面公私钥的路径：
+
+```
+%USERPROFILE%\.android\adbkey       // 私钥
+%USERPROFILE%\.android\adbkey.pub   // 公钥
+```
+
+（2）Ubuntu下面公私钥的路径：
+
+```
+用户目录/.android/adbkey            // 私钥
+用户目录/.android/adbkey.pub        // 公钥
+```
+
+
+(串口登录设置密码)=
+#### 串口登录设置密码
+1.配置busybox启用密码登录功能
+
+```
+make menuconfig选择
+
+Base system —>
+    <*> busybox ……
+    [*] Customize busybox option
+    	Login/Password Management Utilities —>
+    		[*] login
+```
+
+2.生成密码文件
+
+```
+make menuconfig选择
+
+Base system —>
+    <*> busybox ……
+    [*] Customize busybox option
+    	Login/Password Management Utilities —>
+    		[*] passwd
+```
+
+:::note
+
+passwd软件包仅仅为了生成密码文件，生成完毕后就可以取消勾选这个软件。
+
+:::
+
+启动系统，使用passwd命令配置密码，例如这里配置密码为 **tina** 
+
+![使用passwd命令配置密码](figures/image-20241028105334789.png)
+
+此时会生成两个文件
+
+- /etc/shadow
+
+![shadow文件内容](figures/image-20241028163510352.png)
+
+- /etc/passwd
+
+![passwd文件内容](figures/image-20241028163525813.png)
+
+将密码文件拷贝到SDK 内，放置到对应板级的 openwrt/target/v821/v821-xxx/busybox-init-base-files/etc 文件夹内，例如 perf2 板级放置在 openwrt/target/v821/v821-perf2/busybox-init-base-files/etc 文件夹下。
+
+![放置密码文件](figures/image-20241028163629672.png)
+
+3.修改启动脚本
+
+到 openwrt/package/allwinner/system/busybox-init-base-files/files/etc/inittab 下找到 inittab 源文件
+
+![inittab 源文件](figures/image-20241028102527802.png)
+
+复制到对应板级目录下的 busybox-init-base-files/etc 内，这里以perf2板级为例，复制到 openwrt/target/v821/v821-perf2/busybox-init-base-files/etc/inittab
+
+![复制到对应板级目录](figures/image-20241028102608280.png)
+
+4.编辑 inittab 文件，将
+
+```
+/dev/console::respawn:-/bin/sh
+```
+
+修改为
+
+```
+/dev/console::respawn:-/bin/login
+```
+
+![编辑inittab文件](figures/image-20241028103653474.png)
+
+5.测试功能
+
+编译上电后，默认会进入输入密码的界面，此时需要输入用户名 **root** 密码 **tina** 进入控制台
+
+![密码测试功能](figures/image-20241028164054593.png)
+
+
+
+(是否有package包对应的License说明)=
+### 是否有package包对应的License说明
+Allwinner有整理package包对应的License声明，如需要可通过Aservice索取。
+
+
+(支持休眠唤醒)=
+### 支持休眠唤醒
+
+详情请参考文档《Tina_Linux_快启功耗管理_开发指南》。
+
+
+(产品要通过绑定chipid来授权，需要获取唯一的chipid)=
+### 产品要通过绑定chipid来授权，需要获取唯一的chipid
+可以通过节点 /sys/class/sunxi_info/sys_info 读取sunxi_serial, sunxi_serial具有唯一性。 
+
+```
+cat /sys/class/sunxi_info/sys_info
+```
+
+![chipid](figures/image-20241026181634416.png)
+
+其中的 **sunxi_serial** 就是唯一的chipid。
+
+
+
+(时钟)=
+## 时钟
+
+
+(如何查看各模块时钟频率)=
+### 如何查看各模块时钟频率
+
+```
+mount -t debugfs none /sys/kernel/debug
+cat /sys/kernel/debug/clk/clk_summary
+```
+
+如示例：
+
+![如何查看各模块时钟频率](figures/image-20241028131224466.png)
+
+
+(如何查看CPU当前频率、如何修改CPU主频)=
+### 如何查看CPU当前频率、如何修改CPU主频
+
+
+(查看CPU频率和策略)=
+#### 查看CPU频率和策略
+
+查看cpu当前频率：
+
+```
+cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_cur_freq
+```
+
+查看cpu调频策略：
+
+```
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+performance
+```
+
+表示当前调频策略为 performance, 它会以当前最大频率运行。其他常用的调频策略，如interactive,会根据实际负载调节频率。一般常用的就是这两种，如果想了解其他调频策略，可以查看内核源码中Documentation/cpu-freq/governors.txt该文档，或者网上资料。
+
+
+(CPU调频设置)=
+#### CPU调频设置
+
+```
+
+(设置用户调频模式)=
+## 设置用户调频模式
+echo userspace > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+
+
+(查看可调频率)=
+## 查看可调频率
+cd /sys/devices/system/cpu/cpu0/cpufreq/
+cat scaling_available_frequencies
+
+eg: 360000 480000 600000 720000 840000 960000 1080000
+
+##设置CPU频率:
+echo 720000 > scaling_setspeed     #设置CPU主频为720M
+echo 960000 > scaling_setspeed     #设置CPU主频为960M
+```
+
+
+(修改调试UART)=
+## 修改调试UART
+
+
+(BOOT0 阶段)=
+### BOOT0 阶段
+
+
+(修改 BOOT0 阶段的 UART 引脚)=
+#### 修改 BOOT0 阶段的 UART 引脚
+
+BOOT0 阶段的调试打印配置文件是 `sys_config.fex` 文件，定义如下
+
+```
+[uart_para]
+uart_debug_port = 0
+uart_debug_tx   = port:PD22<3><1><default><default>
+uart_debug_rx   = port:PD23<3><1><default><default>
+```
+
+其中
+
+- uart_debug_port：使用的 UART 控制器号
+- uart_debug_tx：tx 引脚
+- uart_debug_rx：rx 引脚
+- 引脚配置的含义： `port:端口+组内序号<功能分配><内部电阻状态><驱动能力><输出电平状态>`
+
+> 功能分配请对应手册，填写对应控制器的引脚MUX
+
+
+(关闭/开启BOOT0日志打印)=
+#### 关闭/开启BOOT0日志打印
+
+配置 sys_config.fex 中的 `debug_mode` 项，0为关闭打印，8为打开全部打印。
+
+```
+[platform]
+debug_mode = 0
+```
+
+![BOOT0打印](figures/image-20241118150805894.png)
+
+
+(修改 BOOT0 调试串口波特率)=
+#### 修改 BOOT0 调试串口波特率
+
+下面以配置波特率为 1500000 为例，演示配置波特率为 1500000
+
+**方法一：**
+
+在  board/sun300iw1p1/spinorfastboot.mk  文件中加入配置
+
+```
+CFG_UART_BAUD_1500000=y
+```
+
+**方法二：**
+
+在 brandy/brandy-2.0/spl/include/arch/uart.h 中修改宏定义：
+
+```
+##define   UART_BAUD    1500000
+```
+
+
+(U-Boot 阶段)=
+### U-Boot 阶段
+
+
+(修改 U-Boot 阶段的 UART 引脚)=
+#### 修改 U-Boot 阶段的 UART 引脚
+
+U-Boot 阶段使用 BOOT0 配置好的控制器，直接输出UART打印，无需设置引脚，只需配置控制器。
+
+例如设置控制器是 UART3，则需要找到对应的 U-Boot config 文件，这个文件使用 mboot 命令可以确定。
+
+![U-Boot config 文件](figures/image-20241028134126726-17352843051471.png)
+
+如上图所示，目前使用的是 `sun300iw1p1_v821_defconfig`  这份配置文件，所以前往 `brandy/brandy-2.0/u-boot-2018/configs` 找到这份配置文件，增加配置项目：
+
+```
+CONFIG_SPECIFY_CONSOLE_INDEX=y
+CONFIG_CONS_INDEX=4
+```
+
+这里的 CONFIG_CONS_INDEX 则代表控制器的编号+1，UART0 对应 1，UART1 对应 2 以此类推。
+
+
+(关闭/开启UBOOT日志打印)=
+#### 关闭/开启UBOOT日志打印
+
+UBOOT 的日志打印受两个部分控制，包括 BOOT0 的日志打印和UBOOT自己的配置。
+
+如果 BOOT0 配置关闭了打印，则 UBOOT 也不会输出打印，如果 BOOT0 开启打印只想关闭 UBOOT 的打印，可以配置对应板级方案下的 `uboot-board.dts` 找到 `platform` 节点，设置 `debug_mode  = <0>;`
+
+![UBOOT打印](figures/image-20241227151029998.png)
+
+
+(修改 U-BOOT 调试串口波特率)=
+#### 修改 U-BOOT 调试串口波特率
+
+找到对应的 U-Boot config 文件，这个文件使用 mboot 命令可以确定。
+
+![U-Boot config 文件](figures/image-20241028134126726-17352843051471.png)
+
+如上图所示，目前使用的是 `sun300iw1p1_v821_defconfig`  这份配置文件，所以前往 `brandy/brandy-2.0/u-boot-2018/configs` 找到这份配置文件，增加配置项目：
+
+```
+CONFIG_BAUDRATE=1500000
+```
+
+
+(Kernel 阶段)=
+### Kernel 阶段
+
+
+(修改内核阶段的 UART 引脚)=
+#### 修改内核阶段的 UART 引脚
+
+内核首先需要配置引脚：
+
+![内核UART引脚](figures/image-20241227151514792.png)
+
+然后启用对应的 UART 控制器
+
+![内核配置控制器](figures/image-20241227151537741.png)
+
+然后修改控制台位置，对于常电方案，修改 env.cfg 中的 console 配置即可。以 perf2 为例，修改 device/config/chips/v821/configs/perf2/env.cfg 
+
+```
+console=ttyS3,115200
+```
+
+![内核配置](figures/image-20241227151444485.png)
+
+对于快起方案，修改设备树中的 console 配置。以 perf2_fastboot 为例，修改 device/config/chips/v821/configs/perf2_fastboot/linux-5.4-ansc/board.dts
+
+```
+console=ttyS3,115200
+```
+
+![内核配置](figures/image-20241227151616154.png)
+
+
+(关闭/开启内核日志打印)=
+#### 关闭/开启内核日志打印
+
+内核打印等级（Kernel log levels）是指操作系统内核在打印日志信息时所使用的不同严重性级别。日志信息通常通过 `dmesg` 命令查看，或者写入到内核日志文件中。每个日志条目都有一个关联的日志级别，表示该条信息的紧急程度。
+
+在 Linux 中，内核日志的等级通常由以下几个值表示，从最不重要到最重要：
+
+1. **KERN_EMERG (0)**: 紧急情况。系统不可用的严重错误，通常用于系统崩溃等。
+2. **KERN_ALERT (1)**: 警报。需要立即处理的问题。
+3. **KERN_CRIT (2)**: 严重错误。表示严重的错误或异常，可能导致系统不稳定或功能丧失。
+4. **KERN_ERR (3)**: 错误。运行时错误，通常需要关注但不一定立即修复。
+5. **KERN_WARNING (4)**: 警告。表示潜在的危险或不一致，可能影响系统性能，但不影响系统功能。
+6. **KERN_NOTICE (5)**: 注意。常规的非错误信息，用来表示可能需要注意的事件。
+7. **KERN_INFO (6)**: 信息。普通的信息输出，用来提供系统运行状态或常规操作日志。
+8. **KERN_DEBUG (7)**: 调试。调试信息，通常用于开发和诊断过程中的详细日志输出，输出量最大。
+
+可以通过 `dmesg` 查看不同级别的内核日志信息，也可以通过修改内核的 loglevel 来控制 `printk` 日志级别，控制哪些级别的日志信息可以输出。
+
+对于常电方案，修改 env.cfg 中的 console 配置即可。以 perf2 为例，修改 device/config/chips/v821/configs/perf2/env.cfg 
+
+```
+loglevel=1
+```
+
+![内核打印等级](figures/image-20241227151222031.png)
+
+对于快起方案，修改设备树中的 console 配置。以 perf2_fastboot 为例，修改 device/config/chips/v821/configs/perf2_fastboot/linux-5.4-ansc/board.dts
+
+```
+loglevel=1
+```
+
+![内核配置](figures/image-20241227151251754.png)
+
+
+(修改内核调试串口波特率)=
+#### 修改内核调试串口波特率
+
+对于常电方案，修改 env.cfg 中的 console 配置即可。以 perf2 为例，修改 device/config/chips/v821/configs/perf2/env.cfg 
+
+```
+console=ttyS0,1500000
+```
+
+![env.cfg 波特率配置](figures/image-20241028164858246-17352843051472.png)
+
+对于快起方案，修改设备树中的 console 配置。以 perf2_fastboot 为例，修改 device/config/chips/v821/configs/perf2_fastboot/linux-5.4-ansc/board.dts
+
+```
+console=ttyS0,1500000
+```
+
+![内核使用的波特率](figures/image-20241028134656857-17352843051473.png)
+
+
+(RTOS CPU1 串口)=
+### RTOS CPU1 串口
+
+
+(修改 RTOS 的 UART 引脚)=
+#### 修改 RTOS 的 UART 引脚
+
+RTOS 的 UART 引脚配置位于 `rtos/board/v821_e907` 中对应板级下，这里以 perf2 为例，默认配置 PC4，PC5 的 UART2 为调试打印脚。文件位于 `rtos/board/v821_e907/perf2/configs/sys_config.fex`
+
+![rtos引脚](figures/image-20241227151921791.png)
+
+下面将他修改到 PD22 PD23 的 UART0
+
+![rtos引脚](figures/image-20241227152105297.png)
+
+然后修改配置文件，修改到 UART0，文件路径：`rtos/lichee/rtos/projects/v821_e907/perf2/defconfig`，找到 `CONFIG_CLI_UART_PORT` 设置 0
+
+```
+CONFIG_CLI_UART_PORT=0
+```
+
+![rtos控制器](figures/image-20241227152250650.png)
+
+
+(关闭/开启 RTOS 日志打印)=
+#### 关闭/开启 RTOS 日志打印
+
+修改配置文件，这里以 PERF2 为例，文件路径：`rtos/lichee/rtos/projects/v821_e907/perf2/defconfig`
+
+关闭全部输出：
+
+```
+CONFIG_DISABLE_ALL_UART_LOG=y
+CONFIG_UART_MULTI_CONSOLE=n
+CONFIG_UART_MULTI_CONSOLE_AS_MAIN=n
+```
+
+开启输出：
+
+```
+CONFIG_DISABLE_ALL_UART_LOG=n
+CONFIG_UART_MULTI_CONSOLE=y
+CONFIG_UART_MULTI_CONSOLE_AS_MAIN=y
+```
+
+
+(修改 CPU1 RTOS 的波特率)=
+#### 修改 CPU1 RTOS 的波特率
+
+修改CPU1 UART 驱动中的 uart_defconfig 结构体配置，位于 rtos/lichee/rtos/drivers/rtos-hal/hal/source/uart/hal_uart.c
+
+```c
+_uart_config_t uart_defconfig =
+{
+	.baudrate		= UART_BAUDRATE_1500000,
+	.word_length		= UART_WORD_LENGTH_8,
+    ...
+};
+```
+
+![RTOS配置](figures/image-20241028164952797-17352843051474.png)
+
+
+
+
+(存储)=
+## 存储
+
+
+(为何SPI NAND 存储可用空间比标称要小)=
+### 为何SPI NAND 存储可用空间比标称要小
+如NAND Flash总大小是128M Bytes, NAND 驱动本身会保留 1/8 到 1/10 左右的空间，包括用于 NAND 管理、预留给Boot0/uboot的空间，如果 NAND 存在坏块，空间也将相应的减小。
+
+
+(存储切换方法)=
+### 存储切换方法
+
+快启SDK上切换存储需要修改的地方较多，不建议去切换。默认已提供NOR和EMMC的板级，建议直接使用对应存储类型的板级，或者复制板级进行修改。
+
+快启SDK不支持SPI NAND。
+
+
+(SPI NOR 卡启动)=
+### SPI NOR 卡启动
+
+**快启SDK卡启动只能在EMMC板级才支持，nor板级不支持卡启动。**
+
+SPI NOR 固件用于卡启动时，需要注意两个点：
+
+- 卡启动的启动存储介质是SD卡，是mmcblk设备，Tina默认挂载ext4文件系统。
+- ext4文件系统需要更大的分区容量。
+
+（1）内核配置
+```
+File systems  --->
+   <*> The Extended 4 (ext4) filesystem   ----->确认ext4默认已选上
+```
+
+（2）Tina环境配置
+```
+make menuconfig 层层选中
+
+Global build settings  --->
+   [ ] Strip unnecessary functions from libraries  //取消勾选
+
+Utilities  --->
+   Filesystem  --->
+      <*> e2fsprogs //选中ext4工具
+```
+
+（3）sys_partition.fex分区表配置
+```
+[partition]
+    name         = rootfs_data
+    size         = 1024     ---->nor默认给的rootfs_data比较小，ext4建议配置3M以上，即6144以上
+    user_type    = 0x8000
+```
+
+
+(是否支持SPI Slave模式)=
+### 是否支持SPI Slave模式
+
+支持，具体开发请参考：《Linux_SPI_NG_开发指南》
+
+
+
+(RT-Media)=
+## RT-Media
+
+
+(rt_media的代码位置)=
+### rt_media的代码位置
+- 应用 rt-media: openwrt/package/allwinner/multimedia/rt_media
+- 各功能模块demo：openwrt/package/allwinner/multimedia/rt_media/demo
+  - 例如：demo_video_in.c、demo_get_yuv.c等都在该代码路径，demo使用请参考demo/rt_media-demo使用说明.md。
+
+- 内核rt-media：bsp/drivers/rt-media，应用层调用的接口涉及到 IOCTL 的，最终都会跑到该内核rt-meida中。
+
+
+(rt_media的配置开关)=
+### rt_media的配置开关
+以下配置快起方案都是默认开启状态。
+
+- 应用层rt-media
+
+```
+make menuconfig
+
+Allwinner --->
+	Multimedia  --->
+		-*- rt_media......................................... rt_media for Tina Linux
+```
+
+- rt_media demo 配置开关
+
+```
+make menuconfig
+
+Allwinner --->
+	Multimedia  --->
+		<*> rt_media-demo........................................ build rt_media demo
+```
+
+勾选相应的demo，即可在系统起来后直接测试使用，无需U盘拷贝。
+
+可选择开关 rt-media-demo，关闭后系统中就不会存在相关的demo，如demo_video_in，不影响客户app。 
+
+![rt-media-demo](figures/image-20241028135647806.png)
+
+- 内核rt-media
+
+```
+make kernel_menuconfig
+
+Allwinner BSP  --->
+	Device Drivers  --->
+		rt-media  --->
+			<*> sunxi rt-media support
+```
+
+内核 rt-media 功能实现及接口，必须开启。
+
+![内核 rt-media 功能实现及接口](figures/image-20241028135842306.png)
+
+
+(接口 `AWVideoInput_GetYuvFrame` 获取YUV失败，一般怎样排查)=
+### 接口 `AWVideoInput_GetYuvFrame` 获取YUV失败，一般怎样排查
+1.YUV获取失败，一般都是 CSI 没有出图导致，这时候可以查看内核 LOG，搜索关键字 “VIN”、“CSI” 确认，同时查看 CPU1 RTOS 系统打印，是否存在 ERR 打印。保存好 LOG，发给我们进行分析。
+
+2.也有可能是使用不当导致，调用 `AWVideoInput_GetYuvFrame`，保存好所需 YUV 后，需要调用 `AWVideoInput_ReleaseYuvFrame` 把 buffer 内存给回内核，否则会出错。
+
+
+(rt_media 同一个channel可以同时进行 h.264 和 jpeg 编码吗)=
+### rt_media 同一个channel可以同时进行 h.264 和 jpeg 编码吗
+不可以，只能选择其中一种格式进行编码，要编码多一种格式，可以使用次码流去进行编码，
+可以参考 demo_video_in.c main 函数中的 channel 1。
+
+
+(如何调整rt_media应用和驱动的打印等级)=
+### 如何调整rt_media应用和驱动的打印等级
+
+1.应用层rt-media，给宏 ENABLE_PRINTF_LOG 置 0（默认为 0），关闭 logd 和 logi 类型打印，logw、loge 如需关闭，可以手动注释掉。
+
+2.内核层rt-media，可以给宏 RT_CLOSE_LOG_LEVEL 置 1（默认为 1），关闭 logd 和
+logi 类型打印，logw、loge 如需关闭，可以手动注释掉。
+
+3.内核层ve驱动log，可以通过修改内核配置调整：
+
+```
+make kernel_menuconfig
+
+Allwinner BSP  --->
+	Device Drivers  --->
+		rt-media  --->
+			<*> sunxi rt-media support
+			(3) set cdc log level, 2:verbose 3:debug 4:info 5:warn 6:err
+```
+
+![调整rt_media应用和驱动的打印等级](figures/image-20241028140005183.png)
+
+
+(rt_media怎样配置开机启动内核编码)=
+### rt_media怎样配置开机启动内核编码
+
+```
+make kernel_menuconfig
+
+Allwinner BSP  --->
+	Device Drivers  --->
+		rt-media  --->
+			[*] setup recorder in kernel
+```
+
+![配置开机启动内核编码](figures/image-20241028140117257.png)
+
+
+(rt_media如何在内核开启两路camera同时编码)=
+### rt_media如何在内核开启两路camera同时编码
+
+```
+make kernel_menuconfig勾选
+
+make kernel_menuconfig
+
+Allwinner BSP  --->
+	Device Drivers  --->
+		rt-media  --->
+			Default sunxi rt singel sensor (sunxi rt dual sensor)  --->
+				( ) sunxi rt singel sensor
+				(X) sunxi rt dual sensor
+```
+
+![开启两路camera同时编码](figures/image-20241028140147363.png)
+
+
+(demo运行失败，需要停止内核编码，该怎样做)=
+### demo运行失败，需要停止内核编码，该怎样做
+快启rt_media 的demo 异常退出时，通过调用`AWVideoInput_DeInit()`能够把内核编码线程一同退出，停止内核编码。
+
+特殊情况，比如`kill -9 dmeo`，应用捕获不到的信号`（SIGKILL Kill, unblockable (POSIX).）`，只能通过重启系统来恢复。若测试出现编码超时的情况，也只能通过重启系统来恢复。
+
+可以使用`ps`命令查看线程情况，若存在venc线程，则说明内核编码线程没有退出。
+
+```
+root@(none):/# ps
+
+1300 root         0 DW   [vi comp thread]
+1301 root         0 DW   [venc comp threa]
+```
+
+
+
+(MPP)=
+## MPP
+
+
+(MPP的代码位置)=
+### MPP的代码位置
+
+- mpp middleware源码：platform/allwinner/eyesee-mpp/middleware/sun300iw1，可以用 cmpp_s 命令快速跳转
+- mpp middleware配置：openwrt/package/allwinner/eyesee-mpp/middleware，可以用 cmpp_p 命令快速跳转
+
+
+(快启MPP与常电MPP的区别)=
+### 快启MPP与常电MPP的区别
+
+- 与常电方案不同，快启方案上，ISP运行在CPU1 RTOS而不是CPU0 Linux，因此libisp库和快启MPP需要做适配。
+- libisp库提供两套接口，快启MPP代码中使用宏 `MPPCFG_SUPPORT_FASTBOOT` 进行区分，这个宏通过`menuconfig`可以控制开关。
+- 除ISP外，其他组件快启MPP与常电MPP一致。
+
+快启MPP的配置开关：
+
+**快启MPP必须打开配置CONFIG_mpp_support_fastboot。**
+
+```
+make menuconfig
+  
+Allwinner ->
+   eyesee-mpp ->
+      -*- eyesee-mpp-middleware............... eyesee-mpp-middleware for Tina Linux
+      [*]   support fastboot
+```
+
+![配置CONFIG_mpp_support_fastboot](figures/image-20241028143521772.png)
+
+
+(MPP调整打印等级)=
+### MPP调整打印等级
+
+MPP打印等级默认debug，还可设置close、error、warn、verbose。
+
+```
+make menuconfig
+  
+Allwinner ->
+   eyesee-mpp ->
+      -*- eyesee-mpp-middleware............... eyesee-mpp-middleware for Tina Linux
+      select log level for compile (debug)  --->
+      ( ) close
+      ( ) error
+      ( ) warn
+      (X) debug
+      ( ) verbose
+```
+
+![快启MPP调整打印等级](figures/image-20241028143626959.png)
+
+
+(MPP常见编译问题)=
+### MPP常见编译问题
+
+修改MPP配置后，如果编译MPP出现编译问题，可以尝试先cleanmpp清除一下编译中间文件，再mkmpp重编MPP。
+
+如果勾选rtsp后出现编译问题，需要先编译rtsp，再重编MPP。
+
+```
+cleanmpp
+make package/allwinner/eyesee-mpp/private/rtsp/compile
+mkmpp
+```
+
+
+(MPP选择 Sensor ISP 效果文件)=
+### MPP选择 Sensor ISP 效果文件
+
+根据方案选择相关sensor，支持同时选择多个sensor。
+
+```
+[*]   select sensor
+[*]     use sensor gc1084
+[*]     use sensor imx258
+[ ]     use sensor gc2053
+[ ]     use sensor f37p
+```
+
+![选择 Sensor ISP 效果文件](figures/image-20241028143748465.png)
+
+
+(MPP选择组件)=
+### MPP选择组件
+
+根据方案需要，选择相关组件（VI、VO、VENC、VDEC、AI、AO、AENC、ADEC、DEMUX、MUX、AEC、ANS、AI AGC、USB CAMERA等）。
+
+```
+make menuconfig
+
+Allwinner ->
+   eyesee-mpp ->
+      -*- eyesee-mpp-middleware............... eyesee-mpp-middleware for Tina Linux
+      [*]   use hw display method
+      [*]   enable vi component
+      [*]   enable vo component
+      [*]   enable textenc component
+      [*]   enable venc component
+      [*]   enable vdec component
+      [*]   enable ai/ao component
+      [*]   enable aenc component
+      [*]     support aenc pcm
+      [*]     support aenc g711a/u
+      [*]     support aenc g726
+      [*]     support aenc aac
+      [*]     support aenc mp3
+      [*]   enable adec component
+      [*]     support adec pcm,g711a/u
+      [*]     support adec g726a/u
+      [*]     support adec aac
+      [*]     support adec mp3
+      [*]     support adec amr
+      [*]     support adec ape
+      [*]     support adec flac
+      [*]     support adec ogg-vorbis
+      [*]     support adec opus
+      [*]   enable muxer component
+              select gps pack method in mp4 file (pack in mdat)  --->
+      [*]   enable demuxer component
+      [ ]   enable adas detect
+      [ ]   enable adas_v2 detect
+      [*]   enable aec
+      [*]   enable soft drc
+      [*]   enable ai agc
+      [*]   enable ans
+          select specified ans library (enable ans library of webrtc)  --->
+      [*]   support usb video camera, enable uvc component
+      [*]   enable iommu
+            select compile mpp as static/dynamic library (compile static lib)  --->
+      [ ]   use aw systrace to analyse
+      [*]   enable filerepair
+      -*-   select mpp sample configfileparser
+```
+
+MPP各组件的使用方法，请参考文档《Tina_Linux_多媒体MPP_开发指南》。
+
+![MPP各组件](figures/image-20241028143924883.png)
+
+
+(MPP编译sample)=
+### MPP编译sample
+
+```
+make menuconfig
+  
+Allwinner ->
+   eyesee-mpp ->
+      -*- eyesee-mpp-middleware............... eyesee-mpp-middleware for Tina Linux
+      [*]   select mpp sample
+      [ ]     mpp sample adec
+      [ ]     mpp sample adec2ao
+      ...
+      [ ]     mpp sample vo
+```
+
+MPP各sample的使用方法，请参考文档《Tina_Linux_MPP_Sample_使用说明》。
+
+![MPP编译sample](figures/image-20241028143958410.png)
+
+
+
+(编解码)=
+## 编解码
+
+
+(打开VE调试节点)=
+### 打开VE调试节点
+
+```
+1.打开配置
+make menuconfig
+打开 KERNEL_DEBUG_FS
+
+make kernel_menuconfig
+打开 DEBUG_FS 和 SUNXI_MPP
+
+2.VE调试节点
+cat /sys/kernel/debug/mpp/ve*
+或者
+cat /sys/kernel/debug/mpp/ve_base
+cat /sys/kernel/debug/mpp/ve_advance
+```
+
+VE调试节点各调试信息的解释，请参考文档《Tina_Linux_MPP_调试指南》。
+
+
+(编码码率查看方法)=
+### 编码码率查看方法
+
+编码码率查看方法，请参考文档《Tina_Linux_MPP_调试指南》。
+
+
+(码率控制使用说明)=
+### 码率控制使用说明
+
+码率控制使用说明，请参考文档《Tina_Linux_编码码率控制_使用指南》。
+
+
+
+(Camera&ISP)=
+## Camera&ISP
+
+
+(打开VI调试节点)=
+### 打开VI调试节点
+
+```
+1.打开配置
+make menuconfig
+打开 KERNEL_DEBUG_FS
+
+make kernel_menuconfig
+打开 DEBUG_FS 和 SUNXI_MPP
+
+2.VI调试节点
+cat /sys/kernel/debug/mpp/vi
+```
+
+VI调试节点各调试信息的解释，请参考文档《Tina_Linux_MPP_调试指南》。
+
+
+(打开ISP调试节点)=
+### 打开ISP调试节点
+
+```
+1.打开配置
+make menuconfig
+打开 KERNEL_DEBUG_FS
+
+make kernel_menuconfig
+打开 DEBUG_FS 和 SUNXI_MPP
+
+2.ISP调试节点
+cat /sys/kernel/debug/mpp/isp
+```
+
+ISP调试节点各调试信息的解释，请参考文档《Tina_Linux_MPP_调试指南》。
+
+
+(双摄像头如何配置)=
+### 双摄像头如何配置
+使用 **quick_config** 命令，快速切换双摄像头配置，这里以配置双目 GC1084 为例，输入 quick_config，选择标号 9，对应的功能是 dual_gc1084_sensor
+
+![双摄像头配置](figures/image-20241028144155523.png)
+
+
+(ISP设置区域曝光)=
+### ISP设置区域曝光
+调用接口 AW_MPI_ISP_SetLocalExposureArea()。
+
+【接口名称】AW_MPI_ISP_SetLocalExposureArea
+
+【接口参数】
+```
+（1）IspDev
+（2）源图像分辨率宽高
+（3）目标矩形区域（起始坐标及宽高）
+（4）期望亮度
+（5）使能开关
+```
+
+【注意事项】
+```
+（1）需要明确源图像分辨率宽高（Sensor输出到ISP的分辨率，Sensor驱动可知）。举例，源图像分辨率是1080P，但是上层MPP向VI设置获取480P的图像，那么VIPP将会把1080P图像缩放到480P给到MPP，所以使用这个API时，第二个参数需要设置的分辨率其实是1080P；
+（2）区域曝光API，只是将参与AE计算的区域大小，从整幅图像调整为用户设置的指定区域。设定指定区域后，AE会对该区域进行自动曝光操作；
+（3）期望亮度范围：[50,250]设定后，AE会将ROI区域的亮度拉升到接近设定的期望亮度，与此同时非ROI区域的亮度可能也会提升；
+（4）使能开关：当确定设定本次调用需要生效时，请将Enable使能，如果需要关闭此功能，请主动将Enable关闭；
+```
+
+![isp_set_local_exposure_area](figures/isp_set_local_exposure_area.png) 
+
+
+
+(显示)=
+## 显示
+
+
+(如何替换开机LOGO)=
+### 如何替换开机LOGO
+
+将准备好的 bmp 文件替换下面的路径即可
+
+```
+openwrt/target/v821/v821-common/boot-resource/boot-resource/bootlogo.bmp
+```
+
+
+(如何确认LCD屏本身工作是否正常)=
+### 如何确认LCD屏本身工作是否正常
+可打开LCD屏自测模式，测试colorbar输出是否正常，测试命令：
+
+```c
+echo 1 > /sys/class/disp/disp/attr/colorbar
+```
+
+
+
+(GPIO)=
+## GPIO
+
+
+(芯片内部的GPIO是否带上下拉电阻)=
+### 芯片内部的GPIO是否带上下拉电阻
+芯片设计时，GPIO是有带上下拉电阻，约为100K，精度为20%.
+
+
+(PINCTRL 调试)=
+### PINCTRL 调试
+
+1.调试节点
+
+```
+mount -t debugfs none /sys/kernel/debugfs
+
+对于非 GPIOL 的 GPIO，在这个节点
+cd /sys/kernel/debug/pinctrl/42000000.pinctrl/
+
+对于 GPIOL 的 GPIO，在这个节点
+cd /sys/kernel/debug/pinctrl/42000540.pinctrl/
+```
+2.查看引脚复用状态
+
+```
+cd /sys/kernel/debug/pinctrl/42000000.pinctrl/
+cat pinmux-pins
+```
+
+![查看引脚复用状态](figures/image-20241028145226913.png)
+
+3.查看配置
+
+```
+cd /sys/kernel/debug/pinctrl/42000000.pinctrl/
+cat pinconf-pins
+```
+
+![查看配置](figures/image-20241028145313337.png)
+
+4.查看功能复用
+
+```
+cd /sys/kernel/debug/pinctrl/42000000.pinctrl/
+cat pinmux-functions
+```
+
+![查看功能复用](figures/image-20241028145416411.png)
+
+
+(Linux 标准GPIO调试)=
+#### Linux 标准GPIO调试
+确认系统中有“/sys/class/gpio”这级目录，如果没有，在编译内核时加入。
+```
+Device Drivers  
+	—>  GPIO Support  
+		—> /sys/class/gpio/… (sysfs interface)
+```
+
+/sys/class/gpio使用说明：
+```
+1.通过/sys/文件接口操作IO端口，即GPIO到文件系统的映射；
+2.控制GPIO的目录位于/sys/class/gpio；
+3./sys/class/gpio/export文件，用于通知系统需要导出控制的GPIO引脚编号；
+4./sys/class/gpio/unexport文件， 用于通知系统取消导出；
+5./sys/class/gpio/gpiochipX目录保存系统中GPIO寄存器的信息，包括每个寄存器控制引脚的起始编号base，寄存器名称，引脚总数。
+```
+
+导出一个引脚的操作步骤：
+
+- 首先计算此引脚编号：
+  引脚编号 = 控制引脚的寄存器基数 + 控制引脚寄存器位数
+  举例（具体GPIO参考数据手册），如想控制PB2引脚，那么引脚编号就等于1 x 32 + 2 = 34。
+- export引脚：
+  向 /sys/class/gpio/export 写入此编号，比如34号引脚，在 shell 中可以通过以下命令实现：
+
+```c
+echo 34 > /sys/class/gpio/export
+```
+
+命令成功后生成 /sys/class/gpio/gpio34目录，如果没有出现相应目录，说明此引脚不可导出。
+
+- 定义输入输出：
+  direction 文件，定义输入输入方向，可以通过下面命令定义为输出。
+
+```c
+echo out > /sys/class/gpio/gpio34/direction
+```
+
+​	direction 接受的参数可以是：in、out、high、low。其中参数 high / low 在设置方向为输出的同时，将 	value 设置为相应的 1 / 0。
+
+- 设置value值：
+  value 文件是端口的数值，为1或0，通过下面命令将gpio34设置为高电平。
+
+```c
+echo 1 > /sys/class/gpio/gpio34/value
+```
+
+
+(硬件信号测试)=
+## 硬件信号测试
+
+
+(如何将WIFI的MAC地址固定下来)=
+### 如何将WIFI的MAC地址固定下来
+- 芯片SIP WIFI 或 外挂 XR系列 WIFI 芯片： 通过DragonSN烧号工具，将MAC地址烧录到Flash上的private分区，系统挂载的时候将private分区挂载，然后读取mac地址，设置到系统中。
+- 外挂 Realtek芯片：通过烧写wifi模组的efuse区域将MAC地址固定。
+
+
+(内置 WIFI 无线产测)=
+### 内置 WIFI 无线产测
+
+请参考文档《**V821_内置无线产测_应用指南.pdf**》有详细说明。
+
+
+(如何进行USB眼图测试)=
+### 如何进行USB眼图测试
+
+
+(USB0 OTG Device眼图测试)=
+#### USB0 OTG Device眼图测试
+
+```
+手动切换Device模式:
+cat /sys/devices/platform/soc@2002000/soc@2002000:usbc0@0/usb_device
+
+每个芯片平台的节点路径会有些差异，请通过find命令确认：
+find /sys -name otg_ed_test
+
+眼图测试命令：
+echo test_pack > /sys/devices/platform/soc@2002000/44100000.udc-controller/otg_ed_test
+```
+
+
+(USB0 OTG Host眼图测试)=
+#### USB0 OTG Host眼图测试
+
+```
+手动切换Host模式:
+cat /sys/devices/platform/soc@2002000/soc@2002000:usbc0@0/usb_host
+
+每个芯片平台的节点路径会有些差异，请通过find命令确认(注意选择带有ehci0的路径)：
+find /sys -name ed_test
+
+眼图测试命令：
+echo test_pack > /sys/devices/platform/soc@2002000/44101000.ehci0-controller/ed_test
+```
+
+
+
+(工具类)=
+## 工具类
+
+
+(如何获取量产工具二次开发SDK包)=
+### 如何获取量产工具二次开发SDK包
+
+**说明：**当前支持二次开发的工具包括LiveProc二次开发SDK、DragonSN二次开发SDK、DragonMAT二次开发SDK和USBProproc开发SDK。
+
+**申请流程**
+1、客户端通过 Aservice 发起工具申请。
+2、FAE或产品经理在`一号通->工具管理->量产工具二次开发SDK管理`操作外发申请。

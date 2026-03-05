@@ -1,0 +1,4392 @@
+---
+title: Tina Linux RT_MEDIA
+subtitle: 开发指南
+author: AWA0099
+changelog:
+- ver: 1.0
+  date: 2024.10.31
+  author: AWA0099
+  desc: |
+    初始版本
+
+- ver: 1.1
+  date: 2024.12.19
+  author: AWA1685
+  desc: |
+    更新模块接口、数据结构说明
+
+- ver: 1.2
+  date: 2025.02.22
+  author: AWA0099
+  desc: |
+    新增接口说明。
+    更新接口、数据结构说明。
+---
+
+# Tina_Linux_RT_MEDIA_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档介绍了Tina平台的快启多媒体中间件rt_media的API接口、数据结构，并以典型场景为例说明API接口的使用方法。会少量涉及
+rt_media的内部架构实现。
+
+
+(目标读者)=
+### 目标读者
+
+* 编码产品的多媒体应用程序开发工程师
+
+* rt_media中间件的开发工程师
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
+| 产品名称 | 内核版本  |
+| -------- | --------- |
+| V821     | Linux-5.4 |
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。\
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档用数值单位的前缀表示是1024的倍数还是1000的倍数，参考`man units`。具体如下：
+
+Table:数值单位约定
+
+| **前缀符号** | **对应数值**       |
+| ------------ | ------------------ |
+| Ki           | 1024               |
+| Mi           | 1024 * 1024        |
+| Gi           | 1024 * 1024 * 1024 |
+| K            | 1000               |
+| M            | 1000 * 1000        |
+| G            | 1000 * 1000 * 1000 |
+
+前缀符号再加上单位表示各种数值。例如存储容量单位是字节，那么KiB表示1024字节，KB表示1000字节。
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+------------------------------------------------------------------------------------
+**术语**    **解释说明**
+----------- ------------------------------------------------------------------------
+sensor      光传感器，这里指代外接的摄像头模组。
+
+csi         Camera Serial Interface，表示芯片连接外挂sensor的接口，和mipi是同一个意
+            思。
+
+TDM         time-division-multiplexing，芯片内部csi输出端连接的分时复用模块，将前面
+            的多个sensor的数据分别写入对应的视频帧内存。后接ISP。
+
+ISP         Image Signal Processor，图像信号处理器。
+
+VIPP        "video post process"，ISP的输出端接VIPP。VIPP支持缩小、叠加矩形框等后处
+            理功能。主要功能是图像的缩小，所以VIPP也被称为scaler。VIPP的输出端接bk将
+            数据输出到内存。VIPP支持分时复用，我们通常说的VIPP是分时复用后的概念。
+            VIPP通道编号的取值范围为[0,16]。v821的VIPP只支持两路分时复用，但软件为了
+            和之前芯片平台一致，仍然规定软件vipp和硬件vipp数值的关系为：
+            soft_vipp = hard_vipp * 4 + n。n的取值范围是[0,3]。即按4路分时复用确定软
+            件vipp通道号。
+
+BK          "back end"，VIPP的输出端接bk，表示将数据写入内存的一条硬件通道，对于
+            camera来说就是末端了，所以称为bk。可以认为bk就是DMA。bk支持分时复用，和
+            VIPP是对应的。
+
+encpp       encoder pre-process，视频编码器的前处理模块。
+
+------------------------------------------------------------------------------------
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
+------------------------------------------------------------------------------------
+**术语**        **解释说明**
+--------------- --------------------------------------------------------------------
+channel_id      几乎每个接口api都会使用到，rt_media的通道id标识，一般用vipp_id作为通
+                道id。但注意需要该vipp_id存在。
+
+qp              Quantizer Parameter。量化参数，值越小画质越高。
+
+OSD             On Screen Display。视频编码器叠加水印功能，包括NORMAL_OVERLAY和
+                COVER_OVERLAY两种类型。
+
+orl             Object Rectangle Label。vipp画框功能。
+
+roi             Region Of Interest，感兴趣区域，可以设置多个roi，每个roi可以设置不同
+                qp参数。
+
+gdc             Geometric Distortion Correction。畸变矫正功能。
+
+vbr             Variable Bit Rate。动态码率，可以根据实际画面调整码率。
+
+motion search   移动侦测算法，可用于识别移动的物体。
+
+------------------------------------------------------------------------------------
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+V821快启项目的特点是首帧出图快速，首帧编码在内核启动阶段即完成，Linux系统起来后，编码模块由应用层rt-media模块
+（即AW_VideoInput）接管。RT_MEDIA包含用户态模块AW_VideoInput，内核驱动rt-media。在用户态代码中也提供了demo实例用于开发测
+试编码功能，同时提供给客户用于定制开发及参考使用。
+
+RT_MEDIA只提供视频采集、视频编码功能。用户可以在kernel_menuconfig中配置"CONFIG_RT_MEDIA_SETUP_RECORDER_IN_KERNEL=n"，
+即不在内核启动阶段启动rt-media进行视频采集和编码。
+
+快启方案的音频采集、播放、编解码均在用户态进行，故使用MPP平台的音频组件：mpi_ai, mpi_ao, mpi_adec, mpi_aenc完成功能。MPP
+平台还提供了文件封装mpi_mux组件，视频解码、播放等组件。用户开发app时，可以将RT_MEDIA和MPP平台的各种组件结合起来使用。
+
+
+(模块配置)=
+### 模块配置
+
+
+(sys_config.fex 配置说明)=
+#### sys_config.fex 配置说明
+
+（无）
+
+
+(Device Tree 配置说明)=
+#### Device Tree 配置说明
+
+在board.dts中可以配置内核编码参数。以"v821-perf2_fastboot-tina"工程为例，board.dts路径为:
+"device/config/chips/v821/configs/perf2_fastboot/linux-5.4-ansc/board.dts"
+
+截取部分内容如下：
+
+```
+&rt_media {
+    sensor_0_venc: sensor_0_venc@0 {
+        status = "okay";
+        s0vencfg0: s0vencfg0@0 {
+            status = "okay";
+            ch_id = <0>;//vipp_num
+            enable_online = <0>;//0:offline; 1:online
+            online_share_buf_num = <1>;//for online, 1:one buf, 2:two buf
+            vin_buf_num = <0>; //for offline. 0:use default value.
+            codec_type = <0>;//0//0:H264; 1:JPG; 2:H265
+            res_w = <1280>;
+            res_h = <720>;
+            fps = <15>;
+            bit_rate = <1536>;//kb
+            gop = <40>;
+            enable_sharp = <1>;
+            product_mode = <0>;//0:static ipc, 1:moving ipc, 2: doorbell, 3:cdr, 4:sdv, 5:projection, 6:UAV(Unmanned Aerial Vehicle)
+            vbr = <1>;//< operate venc. VBR=1, CBR=0
+            vbr_opt_enable = <1>;//operate venc. 0: use old vbr bitrate control, 1: use new vbr bitrate control.
+            drop_frame_num = <0>;//drop frames in rt_vi_comp, valid in offline mode.
+            init_qp = <35>;
+            i_min_qp = <25>;
+            i_max_qp = <45>;
+            p_min_qp = <25>;
+            p_max_qp = <45>;
+            enable_mb_qp_limit = <1>;
+            moving_th = <20>;
+            quality = <1>;
+            i_frm_bits_coef = <10>;
+            p_frm_bits_coef = <10>;
+            out_mode = <0>;//0: stream; 1: yuv; 2: yuv_direct; 3: file_yuv; 4: outside_yuv
+            pix_fmt = <12>;//12: RT_PIXEL_LBC_25X; 0: RT_PIXEL_YUV420SP, other ref RT_PIXELFORMAT_TYPE
+            reduce_refrec_mem = <0>;//Can save memory space
+            isp2ve_en = <1>;
+            ve2isp_en = <1>;
+            enable_tdm_raw = <0>;
+            tdm_rxbuf_cnt = <0>;
+            dma_merge_mode = <0>; //ref to enum vi_dma_stitch_mode_t
+            catchjpg_en = <0>;
+            jpg_w = <1280>;
+            jpg_h = <720>;
+            jpg_qp = <80>;
+            jpg_enable_sharp = <0>;
+        };
+    };
+
+    ......
+}
+```
+
+其中的status属性表示该系列下的参数是否需要配置，编码参数修改请通过对应属性去进行修改，如`enable_sharp = <1>`即表示开启
+sharp。
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+快起方案需检查以下配置是否是开启状态。
+
+* 内核rt-media
+
+    `make kernel_menuconfig`开启内核配置菜单。
+
+    ```shell
+    CONFIG_VIDEO_RT_MEDIA:                                     
+                                                           
+    This is the driver for sunxi video decoder, including h264/
+    mpeg4/mpeg2/vc1/rmvb.                                      
+    To compile this driver as a module, choose M here: the     
+    module will be called cedar_dev.                           
+                                                               
+    Symbol: VIDEO_RT_MEDIA [=y]                                
+    Type  : tristate                                           
+    Prompt: sunxi rt-media support                             
+      Location:                                                
+        -> Allwinner BSP                                       
+          -> Device Drivers                                    
+            -> rt-media                                        
+      Defined at bsp/drivers/rt-media/Kconfig:3                
+      Selects: DMA_SHARED_BUFFER [=y]                                                                                         
+    ```
+
+    ```shell
+    CONFIG_RT_MEDIA_SETUP_RECORDER_IN_KERNEL:         
+                                                  
+    y is enable encoder start in kernel poweron state.
+                                                    
+    Symbol: RT_MEDIA_SETUP_RECORDER_IN_KERNEL [=y]    
+    Type  : bool                                      
+    Prompt: setup recorder in kernel                  
+    Location:                                       
+        -> Allwinner BSP                              
+        -> Device Drivers                           
+            -> rt-media                               
+    Defined at bsp/drivers/rt-media/Kconfig:45      
+    Depends on: VIDEO_RT_MEDIA [=y]                 
+    ```
+
+    CONFIG_RT_MEDIA_SETUP_RECORDER_IN_KERNEL是配置是否在内核启动阶段启动rt-media进行视频采集和编码。快启方案一般默认配置
+    为y，让rt-media先启动视频采集和编码，等app运行后再启动应用层rt-media模块（即AW_VideoInput）接管。如果不需要在内核启
+    动阶段启动rt-media，而是常规的app启动rt-media，则配置为n。
+
+* 应用层rt-media（即AW_VideoInput）
+
+    `make menuconfig`开启用户态配置菜单。
+
+    ```shell
+    CONFIG_PACKAGE_rt_media:                                                           
+
+    rt-media fast user adapter                                                         
+
+    Symbol: PACKAGE_rt_media [=y]                                                      
+    Type  : tristate                                                                   
+    Defined at tmp/.config-package.in:2585                                             
+      Prompt: rt_media......................................... rt_media for Tina Linux
+      Location:                                                                        
+        -> Allwinner                                                                   
+          -> Multimedia                                                                
+    ```
+
+* 应用层demo配置开关
+
+    `make menuconfig`开启用户态配置菜单。
+
+    ```shell
+    CONFIG_PACKAGE_rt_media-demo:                                                                                                 
+                                                                                                                              
+    build rt-media demo                                                                                                           
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+                                                                                                                                  
+    Symbol: PACKAGE_rt_media-demo [=y]                                                                                            
+    Type  : tristate                                                                                                              
+    Defined at tmp/.config-package.in:2600                                                                                        
+      Prompt: rt_media-demo........................................ build rt_media demo                                           
+      Location:                                                                                                                   
+        -> Allwinner                                                                                                              
+          -> Multimedia                                                                                                           
+    Selects: PACKAGE_libpthread [=y] && PACKAGE_libstdcpp [=y] && PACKAGE_rt_media [=y] && PACKAGE_libc [=y] && PACKAGE_librt [=y]
+    ```
+
+    在"rt-media-mpp_demo"中勾选相应的demo，会编译入固件，在系统起来后直接测试使用。
+
+    ```shell
+    CONFIG_PACKAGE_rt_media-mpp_demo:
+
+    rt-media-mpp-demo for Tina Linux
+
+
+
+    Symbol: PACKAGE_rt_media-mpp_demo [=y]
+    Type  : tristate
+    Defined at tmp/.config-package.in:2616
+      Prompt: rt_media-mpp_demo....................... rt-media-mpp-demo for Tina Linux
+      Depends on: mips [=n] || mipsel [=n] || mips64 [=n] || x86_64 [=n] || arm [=n] || aarch64 [=n] || ...
+      Location:
+        -> Allwinner
+          -> Multimedia
+    ```
+
+    在"rt_media-mpp_demo"中勾选相应的demo，只会编译，但不会打包进固件，避免固件体积过大。所以需通过adb推送到sd卡。
+
+
+(修改默认参数的使用说明)=
+#### 修改默认参数的使用说明
+
+1. 内核编码参数设置
+
+    参看[Device Tree 配置说明](#device-tree-配置说明)
+
+2. 用户层参数配置（请保持跟内核参数一致，即board.dts中的配置）
+
+Linux启动阶段，由于需要快速编码第一帧图像，主码流会采用内核setup_recoder_config()函数中的配置，应用起来后主码流配置不
+变，此时只有关闭rt_media再打开后，才会真正使用AWVideoInput_Configure()的配置，即只要走了内核启动过程，就会采用内核的主码
+流配置，因此主码流内核和应用配置必须保持一致，同时修改。
+
+
+(修改和csi相关参数)=
+#### 修改和csi相关参数
+
+修改应用层文件`openwrt/package/allwinner/multimedia/rt_media/api_adapter/AW_VideoInput_API.c`内的函数
+isp_config_to_flash()的相应配置内容。在main函数中调用，烧录软件第一次启动会把配置写入对应的flash分区中，第二次启动，参数
+才生效。
+
+
+(源码结构)=
+### 源码结构
+
+* 内核rt-media驱动源码：
+
+    ```shell
+    bsp/include/uapi/media/
+    ├── sunxi_camera_v2.h
+    ├── vcodec_base.h
+    └── vencoder_base.h
+    
+    bsp/include/uapi/rt-media/
+    └── uapi_rt_media.h
+    
+    bsp/drivers/rt-media
+    ├── component
+    │   ├── rt_common.h
+    │   ├── rt_component.c
+    │   ├── rt_component.h
+    │   ├── rt_message.c
+    │   ├── rt_message.h
+    │   ├── rt_semaphore.c
+    │   ├── rt_semaphore.h
+    │   ├── rt_venc_component.c
+    │   ├── rt_venc_component.h
+    │   ├── rt_vi_component.c
+    │   ├── rt_vi_component.h
+    │   └── vin_video_api.h
+    ├── Kconfig
+    ├── libmath
+    ├── Makefile
+    ├── rt_media.c
+    └── rt_media.h
+    ```
+
+* 用户态rt-media模块(AW_VideoInput)源码：
+
+    ```shell
+    openwrt/package/allwinner/multimedia/rt_media/api_adapter/
+    ├── aw_common_isp.c
+    ├── aw_common_isp.h
+    ├── aw_config_param_parser.c
+    ├── aw_config_param_parser.h
+    ├── aw_message_queue.c
+    ├── aw_message_queue.h
+    ├── aw_util.c
+    ├── aw_util.h
+    ├── AW_VideoInput_API.c
+    ├── AW_VideoInput_API.h
+    └── Makefile
+    ```
+
+* demo源码：
+
+    ```
+    openwrt/package/allwinner/multimedia/rt_media/demo
+    ├── 01_argb_464x32_time.dat
+    ├── 02_argb_512x160_time.argb
+    ├── 03_argb_864x160_time.argb
+    ├── demo_audio_alsa.c
+    ├── demo_encoder.c
+    ├── demo_force_i_frame.c
+    ├── demo_get_yuv.c
+    ├── demo_isp_api.c
+    ├── demo_motion_search.c
+    ├── demo_orl.c
+    ├── demo_osd.c
+    ├── demo_pdet.c
+    ├── demo_reset_size.c
+    ├── demo_roi.c
+    ├── demo_video_in.c
+    ├── Makefile
+    ├── rt_aiservice_pdet.c
+    ├── rt_aiservice_pdet.h
+    ├── rt_de_hw_scale.c
+    ├── rt_de_hw_scale.h
+    └── rt_media-demo使用说明.md
+    
+    openwrt/package/allwinner/multimedia/rt_media-mpp_demo
+    ├── Config.in
+    ├── Makefile
+    ├── readme.txt
+    └── src
+        ├── demo_aov
+        │   ├── demo_aov.c
+        │   ├── demo_aov.h
+        │   ├── Makefile
+        │   ├── utils
+        │   │   ├── include
+        │   │   │   ├── debug.h
+        │   │   │   ├── option.h
+        │   │   │   └── sdcard_manager.h
+        │   │   ├── option.c
+        │   │   └── sdcard_manager.c
+        │   ├── video_encode
+        │   │   ├── base
+        │   │   │   ├── include
+        │   │   │   │   └── video_encode.h
+        │   │   │   └── video_encode.c
+        │   │   ├── mpp
+        │   │   │   ├── include
+        │   │   │   │   └── video_encode_mpp.h
+        │   │   │   └── video_encode_mpp.c
+        │   │   └── rt_media
+        │   │       ├── include
+        │   │       │   └── video_encode_rt_media.h
+        │   │       └── video_encode_rt_media.c
+        │   └── video_source
+        │       ├── base
+        │       │   ├── include
+        │       │   │   └── video_source.h
+        │       │   ├── Makefile
+        │       │   └── video_source.c
+        │       ├── mpp
+        │       │   ├── include
+        │       │   │   ├── sample_common_venc.h
+        │       │   │   └── video_source_mpp.h
+        │       │   ├── Makefile
+        │       │   ├── sample_common_venc.c
+        │       │   ├── test
+        │       │   │   ├── Makefile
+        │       │   │   └── video_source_mpp_test.c
+        │       │   └── video_source_mpp.c
+        │       └── rt_media
+        │           ├── Makefile
+        │           ├── test
+        │           │   └── video_source_rt_media_test.c
+        │           └── video_source_rt_media.c
+        ├── demo_avmuxer
+        │   ├── demo_avmuxer.c
+        │   ├── demo_avmuxer.h
+        │   └── Makefile
+        ├── demo_codec_parallel
+        │   ├── demo_codec_parallel.c
+        │   ├── demo_codec_parallel.conf
+        │   ├── demo_codec_parallel_config.h
+        │   ├── demo_codec_parallel.h
+        │   ├── Makefile
+        │   └── test.jpg
+        ├── demo_video_muxer
+        │   ├── demo_video_muxer.c
+        │   ├── demo_video_muxer.h
+        │   └── Makefile
+        └── demo_video_rtsp
+            ├── demo_video_rtsp.c
+            ├── demo_video_rtsp.h
+            ├── Makefile
+            ├── rtsp_server.cpp
+            └── rtsp_server.h
+
+    openwrt/package/allwinner/multimedia/rt_media-uvc
+    ├── extream_dual_stream_demo
+    │   ├── log.h
+    │   ├── Makefile
+    │   ├── readme.txt
+    │   ├── v4l2_demo.c
+    │   ├── v4l2_demo_capture_mjpeg
+    │   └── v4l2_demo.h
+    ├── Makefile
+    ├── readme.md
+    └── src
+        ├── Makefile
+        ├── rt_media-uvc.c
+        ├── uac
+        │   ├── alsa_interface.c
+        │   ├── include
+        │   │   ├── alsa_interface.h
+        │   │   ├── uac_aec.h
+        │   │   ├── uac_ans.h
+        │   │   └── uac.h
+        │   ├── uac_aec.c
+        │   ├── uac_ans.c
+        │   └── uac.c
+        ├── utils
+        │   ├── configfs_parser
+        │   │   ├── configfs_parser.c
+        │   │   ├── include
+        │   │   │   └── configfs_parser.h
+        │   │   └── Makefile
+        │   ├── debug
+        │   │   └── include
+        │   │       └── debug.h
+        │   ├── libevent
+        │   │   ├── demo_events.c
+        │   │   ├── include
+        │   │   │   └── demo_events.h
+        │   │   └── Makefile
+        │   ├── option
+        │   │   ├── include
+        │   │   │   └── option.h
+        │   │   ├── Makefile
+        │   │   └── option.c
+        │   └── sys
+        │       └── include
+        │           └── sys_linux_ioctl.h
+        └── uvc
+            ├── libuvc
+            │   ├── include
+            │   │   ├── g_uvc.h
+            │   │   ├── stream.h
+            │   │   ├── tools.h
+            │   │   ├── uvc.h
+            │   │   ├── v4l2.h
+            │   │   ├── v4l2_source.h
+            │   │   └── video_buffers.h
+            │   ├── Makefile
+            │   ├── stream.c
+            │   ├── uvc.c
+            │   ├── v4l2.c
+            │   └── video_buffers.c
+            └── video-source
+                ├── base
+                │   ├── include
+                │   │   └── video_source.h
+                │   ├── Makefile
+                │   └── video_source.c
+                ├── colorbar
+                │   ├── include
+                │   │   ├── h264
+                │   │   │   ├── 1280x720_h264_colorbar.h
+                │   │   │   └── 1920x1080_h264_colorbar.h
+                │   │   ├── mjpeg
+                │   │   │   ├── 1280x720_mjpeg_colorbar.h
+                │   │   │   ├── 1920x1080_mjpeg_colorbar.h
+                │   │   │   └── 640x480_mjpeg_colorbar.h
+                │   │   ├── nv12
+                │   │   │   └── 320x240_nv12_colorbar.h
+                │   │   └── yuyv
+                │   │       └── 320x240_yuyv_colorbar.h
+                │   ├── Makefile
+                │   └── video_source_colorbar.c
+                ├── mpp
+                │   ├── include
+                │   │   ├── sample_common_venc.h
+                │   │   └── video_source_mpp.h
+                │   ├── Makefile
+                │   ├── sample_common_venc.c
+                │   ├── test
+                │   │   ├── Makefile
+                │   │   └── video_source_mpp_test.c
+                │   └── video_source_mpp.c
+                └── rt_media
+                    ├── Makefile
+                    ├── test
+                    │   └── video_source_rt_media_test.c
+                    └── video_source_rt_media.c
+    ```
+    
+    demo分为三部分：
+
+    rt_media的自测demo演示如何调用用户态rt-media模块(AW_VideoInput)实现编码、获取yuv。
+
+    rt_media-mpp_demo演示将用户态rt-media模块(AW_VideoInput)和mpp平台组件联合起来使用。
+
+    rt_media-uvc演示将用户态rt-media模块、alsa-lib和uvc、uac驱动联合起来使用，将小机端变为usb摄像头设备，PC端做主机，小机端
+    和PC端通信。
+
+
+(软件框架)=
+### 软件框架
+
+RT_MEDIA提供视频采集和编码功能。
+
+RT_MEDIA有两种启动模式：
+
+* app启动模式下，app将宽度、高度、帧率、码率等信息设置给AW_VideoInput，内部再设置给内核rt-media，rt-media启动recorder，
+  recorder控制csi采集图像，并将图像传递到ve编码器，编码器对图像进行编码，将编码码流数据放到队列中等待app主动获取。
+
+* 内核启动模式下，开机启动时，内核rt-media驱动从特殊分区读取配置，获取宽度、高度、帧率、码率等信息，然后启动recorder，
+  recorder控制csi采集图像，并将图像传递到ve编码器，编码器对图像进行编码，将编码码流数据放到队列中。等app运行后，app创建
+  AW_VideoInput开始控制内核rt-media，然后app主动调用AW_VideoInput接口向内核rt-media获取编码帧。
+
+快启方案一般默认配置为内核启动模式，从而在app运行之前就开启rt-media进行视频采集和编码，app运行后就可以获取到较早时间的码
+流，达到快速出图的目的。
+
+AW_VideoInput以VIPP为中心，支持多路视频录制。也支持跳过视频编码直接出YUV，方便APP获取YUV用于人脸识别等算法处理。
+
+RT_MEDIA内部框架图如下：
+
+![组件框图](./figures/user2kernel_simple.jpg)
+
+AW_VideoInput通过ioctl调用到内核的rt_media_dev，rt_media_dev根据指定的channelId选择recoder实例，recoder模块创建
+rt_vi_component组件实例和rt_venc_component组件实例，两个组件之间建立隧道链接(tunnel)直接传输视频帧，
+rt_venc_component通过回调函数将编码帧传递给recoder，recoder内部建立stream_buffer_manager保存编码帧。rt_vi_component操作
+vin-video驱动获取vin驱动采集的视频帧。rt_venc_component操作cedar-ve-lib进行视频编码。
+
+用户态rt-media(AW_VideoInput)的状态图如下：
+
+![AW_VideoInput状态图](./figures/AW_VideoInputzhuangtaitu.jpg)
+
+AW_VideoInput的状态有idle, configured, executing，pause。状态转换的API分别为AWVideoInput_Configure()，
+AWVideoInput_Start(1/0)，AWVideoInput_Destroy()。
+
+调用AW_VideoInput的api进行视频录制的基本流程图:
+
+![视频录制api调用流程图](./figures/api_flow.jpg)
+
+上图演示了app开启一路视频录制的调用流程。对AW_VideoInput的API的操作步骤简单总结为：初始化、配置通道参数、注册通道回调函
+数、启动通道、通过回调函数获取通道的编码帧、销毁通道、反初始化。多路录制也是相同的流程。
+
+调用AW_VideoInput的api进行视频帧采集的流程图：
+
+![获取yuvFrame调用流程](./figures/getYuvFrame.jpg)
+
+在实际应用中，有的app会开启单独的rt_media通道获取yuvFrame进行人脸识别等操作，该通道只进行单纯的视频帧采集，无需编码。也
+有的app直接从编码的rt_media通道获取yuvFrame。rt_media对两种方式都支持。上图演示了app开启单独的rt_media通道获取yuvFrame的
+流程。如果想从编码的rt_media通道获取yuvFrame，在编码过程中直接调用AWVideoInput_GetYuvFrame、AWVideoInput_ReleaseYuvFrame
+接口即可。
+
+demo_get_yuv演示了开启单独的rt_media通道获取yuvFrame。
+
+demo_video_muxer演示从编码的rt_media通道获取yuvFrame。
+
+应用层接口对接到内核层接口的垂直调用流程，以及内核态模块向用户态模块的消息反馈流程的流程图如下：
+
+![user到kernel流程](./figures/user2kernel.jpg)
+
+用户态模块通过ioctrl机制调用内核态模块的接口。
+
+内核内部模块通过callback由底层模块向上层模块反馈消息。当需要从内核反馈消息到用户态时，使用genetlink机制通过socket发送消
+息。用户态rt-media和内核态rt-media的socket连接是在AWVideoInput_Init()和AWVideoInput_Configure()内完成的。每一对用户态和
+内核态rt_media_channel都会建立一个socket连接。AWVideoInput_Init()负责查询RT_MEDIA模块实现的genetlink的familyId。
+AWVideoInput_Configure()负责在用户态rt_media_channel和内核态rt_media_channel之间建立genetlink的socket连接。
+
+> 关于genetlink的技术细节，可在网络搜索相关知识，如<https://blog.csdn.net/weixin_39094034/article/details/110432991>。内
+  核头文件"include/net/genetlink.h"和"include/net/netlink.h"的注释包含更详细的技术说明。
+
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(AWVideoInput_Init)=
+### AWVideoInput_Init
+
+* 函数原型：`int AWVideoInput_Init(void)`
+
+* 功能：创建并初始化用户态rt-media(AW_VideoInput)模块。该接口内部分配了16个rt_media通道，id号从0到15，理论上表示vipp0到
+  vipp15。接口还查询RT_MEDIA驱动的genetlink的familyId并保存，用于之后的用户态rt-media_channel(AW_VideoInput)和内核态
+  rt-media_channel的socket通信。
+
+* 参数：无
+
+* 返回值：
+    - 0：创建并初始化成功。
+    - -1：失败。
+
+
+(AWVideoInput_Configure)=
+### AWVideoInput_Configure
+
+* 函数原型：`int AWVideoInput_Configure(int channel, VideoInputConfig *pCfg)`
+
+* 功能：配置指定的rt_media通道。参数channel指定了通道号，也就是vipp通道号。rt_media内部根据这个通道号去初始化vipp通道。
+  参数pCfg描述了本通道的视频帧采集参数和编码参数。采集参数包含isp的配置参数和vipp的配置参数。接口内部先在用户态
+  rt_media_channel和内核态rt_media_channel之间建立socket连接，用于将来接收内核态rt_media_channel的反馈消息。然后打开设备
+  文件"/dev/rt-media"，调用ioctl(IOCTL_CONFIG,...)，内核rt-media创建rt_vi_component组件和rt_venc_component组件，并对它们
+  配置参数、建立隧道链接，再完成初始化。rt_venc_component在初始化时调用内核编码库的VencCreate()创建编码库并配置小部分参
+  数。rt_media通道状态变化：VIDEO_INPUT_STATE_IDLE -> VIDEO_INPUT_STATE_CONFIGED。
+
+* 参数：
+    - channel：指定配置参数的rt_media通道号，该通道号也就是vipp通道号。
+    - pCfg：rt_media通道的配置参数，主要包含视频采集参数和编码参数。参数pCfg的详细说明参考[VideoInputConfig](#videoinputconfig)。
+
+* 返回值：
+    - 0：配置成功。
+    - -1：失败。
+
+:::warning
+VideoInputConfig中的码率单位统一改成了bps，之前是kbps。所以app如果是从以前的版本移植到当前平台，务必要注意bitrate，
+bit_rate_range等成员变量的数值。
+:::
+
+
+(AWVideoInput_CallBack)=
+### AWVideoInput_CallBack
+
+* 函数原型：`int AWVideoInput_CallBack(int channel, Video_Input_cb cb, int bAppendSpspps)`
+
+* 功能：设置码流回调函数，AW_VideoInput内部的channelThread()把从内核rt-media获取的编码帧通过该回调函数传递给app。
+
+* 参数：
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - cb: 码流回调函数。原型为: `typedef void (*Video_Input_cb)(const AWVideoInput_StreamInfo* stream_info);`。其参数
+      stream_info的数据结构详细描述参考[AWVideoInput_StreamInfo](#awvideoinput_streaminfo)。
+    - bAppendSpspps: 指定调用Video_Input_cb时，是否携带spspps信息。1: 携带。0: 不携带。
+
+* 返回值：
+    - 0：设置成功。
+    - -1：设置失败。
+
+
+(AWVideoInput_SetChannelThreadExitCb)=
+### AWVideoInput_SetChannelThreadExitCb
+
+* 函数原型: `int AWVideoInput_SetChannelThreadExitCb(int channel, Channel_Thread_exit cb);`
+
+* 功能: 设置通知rt_media通道希望退出的callback。当rt_media通道内部遇到异常情况希望退出时，会调用该函数通知app，然后等待
+  app调用退出的API。app收到消息后需要做退出处理，其中包含调用AWVideoInput_Destroy()销毁rt_media通道。
+
+* 参数:
+    - channel：指定rt_media通道号，该通道号也就是vipp通道号。
+    - cb：通知退出的回调函数。原型为：`typedef void (*Channel_Thread_exit)(int channel)`。channel表示是哪个rt_media通道调用
+      的退出回调函数。
+
+* 返回值：
+    - 0：设置成功。
+    - -1：设置失败。
+
+
+(AWVideoInput_SetChannelCallback)=
+### AWVideoInput_SetChannelCallback
+
+* 函数原型: `int AWVideoInput_SetChannelCallback(int channel, AWVideoInputCallbackType cb, void* pAppData)`
+
+* 功能: 设置rt_media通道的消息回调函数。app根据AWVideoInput_EventType的类型做处理。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - cb: 回调函数指针。原型为：`typedef int (*AWVideoInputCallbackType)(void *pAppData, int channel,
+      AWVideoInput_EventType event, int nData1, int nData2, void *pEventData)`。
+      [AWVideoInput_EventType](#awvideoinput_eventtype)定义了回调消息类型。
+
+* 返回值:
+    - 0: 设置成功。
+    - -1: 设置失败。
+
+
+(AWVideoInput_AppendSpspps)=
+### AWVideoInput_AppendSpspps
+
+* 函数原型: `int AWVideoInput_AppendSpspps(int channel, int bAppendSpspps)`
+
+* 功能: 设置rt_media通道是否在码流回调函数中携带spspps信息。这与[AWVideoInput_CallBack](#awvideoinput_callback)中的参数bAppendSpspps含义相同。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bAppendSpspps: 回调函数Video_Input_cb是否在AWVideoInput_StreamInfo中携带spspps信息。1:携带。0:不携带。
+
+* 返回值：
+    - 0：设置成功。
+    - -1：设置失败。
+
+
+(AWVideoInput_Start)=
+### AWVideoInput_Start
+
+* 函数原型: `int AWVideoInput_Start(int channel,int bStart)`
+
+* 功能: rt_media通道启动录制或暂停录制。注意当rt_media通道处于configed状态时，只能进入executing状态，不能进入pause状
+  态。进入executing状态后，可以在executing和pause之间转换。详情见[软件框架](#软件框架)的状态图。当从configed状态进入executing状态
+  时，内核rt-media中会配置视频编码库参数，然后调用VencInit()和VencStart()启动编码库。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bStart: 1: 开始录制。0: 暂停录制。
+
+* 返回值：
+    - 0：状态转换成功。
+    - -1：状态转换失败。
+
+
+(AWVideoInput_Destroy)=
+### AWVideoInput_Destroy
+
+* 函数原型: `int AWVideoInput_Destroy(int channel)`
+
+* 功能: 销毁rt_media通道。当rt_media通道处于configed, executing和pause状态时，都可以调用本接口销毁rt_media通道。详情见
+  [软件框架](#软件框架)的状态图。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值：
+    - 0：销毁成功。
+    - -1：销毁失败。
+
+
+(AWVideoInput_DeInit)=
+### AWVideoInput_DeInit
+
+* 函数原型: `int AWVideoInput_DeInit(void)`
+
+* 功能: 销毁所有非idle状态的rt_media通道，释放AW_VideoInput的所有资源。
+
+* 参数: 无。
+
+* 返回值:
+    - 0：退出正常
+    - -1: 退出异常。
+
+
+(AWVideoInput_Check_Wait_Start)=
+### AWVideoInput_Check_Wait_Start
+
+* 函数原型: `int AWVideoInput_Check_Wait_Start(int channel)`
+
+* 功能: 当调用AWVideoInput_Start()时，内核可能会因为csi没有准备好而返回失败。这时需要app定时调用本接口。在接口内查询内核
+   csi是否准备好了，如果csi ready，那么就调用`AWVideoInput_Start(channel, 1);`启动录制，返回成功。否则返回失败，app需要
+   等一段时间再次调用本接口，直到成功。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值：
+    - 0：启动录制成功。
+    - -1：启动录制失败。
+
+
+(AWVideoInput_Get_csi_status)=
+### AWVideoInput_Get_csi_status
+
+* 函数原型: `int AWVideoInput_Get_csi_status(int channel)`
+
+* 功能: 查询vipp通道对应的csi是否准备好。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值：
+    - 1：csi ready。
+    - 0：csi not ready。
+
+
+(AWVideoInput_Get_channel_state)=
+### AWVideoInput_Get_channel_state
+
+* 函数原型: `AWVideoInput_State AWVideoInput_Get_channel_state(int channel)`
+
+* 功能: 查询rt_media通道状态。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值：AWVideoInput_State。
+
+
+(AWVideoInput_GetSetupRecorderInKernelConfig)=
+### AWVideoInput_GetSetupRecorderInKernelConfig
+
+* 函数原型: `int AWVideoInput_GetSetupRecorderInKernelConfig()`
+
+* 功能: 查询内核rt_media是否是开机自启动模式。在`AWVideoInput_Init()`之后就可以调用。
+
+* 参数: 无
+
+* 返回值:
+    - 1：是开机自启动模式。
+    - 0: 不是开机自启动模式。
+
+
+(AWVideoInput_GetPresetConfig)=
+### AWVideoInput_GetPresetConfig
+
+* 函数原型: `int AWVideoInput_GetPresetConfig(int channel, PresetRtMediaChnConfig *pPresetConfig)`
+
+* 功能: 查询rt_media通道的预设参数集，用于开机自启动模式。SDK允许用户在board.dts中配置在自启动模式下rt_media通道的视频采
+  集和编码的预设参数集，内核rt_media驱动在启动后读取board.dts中配置的这些预设参数集，根据这些参数启动和配置rt_vi组件和
+  rt_venc组件进行视频采集和编码。app启动后，可以调用本接口查询rt_media通道的预设参数集，得到当前正在运行的rt_media通道的
+  参数。如果发现有拍照，那么就调用AWVideoInput_CatchJpeg()去获取jpeg图片。参考rt_media-mpp_demo/src/demo_av_aiglass。
+
+    本接口通常用于rt_media开机自启动模式的app开发。在`AWVideoInput_Init()`之后调用，获取正在运行的rt_media通道的参数集，
+    从而确保在`AWVideoInput_Configure()`时配置的参数和rt_media通道的运行参数一致。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pPresetConfig: 预设参数集。
+
+* 返回值:
+    - 0：获取成功。
+    - -1: 获取失败
+
+
+(AWVideoInput_SetIFrame)=
+### AWVideoInput_SetIFrame
+
+* 函数原型: `int AWVideoInput_SetIFrame(int channel)`
+
+* 功能: 强制插I帧。编码器将下一帧图像编码为I帧。可在视频录制的过程中动态调用，参考demo/demo_force_i_frame.c。
+
+    需要注意设置成功仅表示编码器下一帧将编码为I帧。而编码器内部vbvBuffer缓存编码帧，如果app要帧不及时导致vbv缓存有若干编码
+    帧，那么设置强制出I帧后，app接下来拿到的编码帧不一定是I帧，可能是缓存在vbvBuffer里的P帧。所以app要确保及时拿帧，让
+    vbvBuffer尽量为空，然后才能达到立刻收到I帧的效果。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值:
+    - 0：设置成功。
+    - -1: 设置失败
+
+
+(AWVideoInput_SetOSD)=
+### AWVideoInput_SetOSD
+
+* 函数原型: `int AWVideoInput_SetOSD(int channel, VideoInputOSD *pOsdInfo)`
+
+* 功能: 在编码器叠加图像osd信息，编码器将目标图像叠加到编码图像进行编码。osd信息分为overlay和cover两种。运行在编码过程中
+  随时设置。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pOsdInfo: 描述OSD信息的数据结构。参考[VideoInputOSD](#videoinputosd)
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_CatchJpegConfig)=
+### AWVideoInput_CatchJpegConfig
+
+* 函数原型: `int AWVideoInput_CatchJpegConfig(catch_jpeg_config *jpg_conf)`
+
+* 功能: 设置抓拍jpeg图片的信息。
+
+* 参数:
+    - jpg_conf: 描述jpeg图片信息的数据结构的指针。参考[catch_jpeg_config](#catch_jpeg_config)
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_CatchJpeg)=
+### AWVideoInput_CatchJpeg
+
+* 函数原型: `int AWVideoInput_CatchJpeg(char *buf, int *bufLen, int channel_id)`
+
+* 功能: 抓拍jpeg图片。调用此函数之前应调用[AWVideoInput_CatchJpegConfig](#awvideoinput_catchjpegconfig)设置参数。
+
+* 参数:
+    - buf: 用于存放jpeg图片数据的buffer地址。
+    - bufLen：指针，输入参数为buf最大长度。输出参数为图片实际长度。
+    - channel_id: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值:
+    - 0: 抓拍成功
+    - -1: 抓拍失败
+
+
+(AWVideoInput_GetYuvFrame)=
+### AWVideoInput_GetYuvFrame
+
+* 函数原型: `int AWVideoInput_GetYuvFrame(int channel, VideoYuvFrame* pYuvFrame)`
+
+* 功能: 获取yuv图像。图像格式是app配置的pixelformat。如果配置为LBC格式，那么获取回来的就是LBC格式的frame。必须配合
+  AWVideoInput_ReleaseYuvFrame()使用，参考"demo_get_yuv.c"。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pYuvFrame: 获取的yuv图像的信息。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_ReleaseYuvFrame)=
+### AWVideoInput_ReleaseYuvFrame
+
+* 函数原型: `int AWVideoInput_ReleaseYuvFrame(int channel, VideoYuvFrame* pYuvFrame)`
+
+* 功能: 归还yuvFrame。由于yuv frame buffer是共享的，所以调用AWVideoInput_GetYuvFrame()获取到yuv图像，使用完后，必须调用
+  AWVideoInput_ReleaseYuvFrame()释放掉yuv图像，否则会造成图像buffer的泄漏。参考demo/demo_get_yuv.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pYuvFrame: 归还的yuv图像的信息，内部真正使用的是`pYuvFrame->phyAddr[0]`，也就是Y分量物理地址，所以这个成员的值必须
+      正确。
+
+* 返回值:
+    - 0: 归还成功
+    - -1: 归还失败
+
+
+(AWVideoInput_SetIrParam)=
+### AWVideoInput_SetIrParam
+
+* 函数原型: `int AWVideoInput_SetIrParam(int channel, RTIrParam* pIrParam)`
+
+* 功能: 设置IR相关参数给vin驱动。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pIrParam: 设置的IR参数集。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+    - -EFAULT: 设置失败
+
+
+(AWVideoInput_GetHist)=
+### AWVideoInput_GetHist
+
+* 函数原型: `int AWVideoInput_GetHist(int channel, unsigned int *hist)`
+
+* 功能: 从vin驱动获取图像直方图数组。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - hist: 用于存放直方图数据的buf，buf长度应为`256*sizeof(unsigned int)`。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_GetExpGain)=
+### AWVideoInput_GetExpGain
+
+* 函数原型: `int AWVideoInput_GetExpGain(int channel, struct sensor_exp_gain *expgain)`
+
+* 功能: 从vin驱动获取图像的曝光、模拟增益、rgain、bgain。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - expgain: 用于存放exp相关信息的结构体指针。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetHFlip)=
+### AWVideoInput_SetHFlip
+
+* 函数原型: `int AWVideoInput_SetHFlip(int channel, int bflip)`
+
+* 功能: 向vin驱动设置图像水平翻转功能
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bflip: 0:不翻转，1:翻转。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetVFlip)=
+### AWVideoInput_SetVFlip
+
+* 函数原型: `int AWVideoInput_SetVFlip(int channel, int bflip)`
+
+* 功能: 向vin驱动设置图像垂直翻转功能
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bflip: 0:不翻转，1:翻转。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetSharp)=
+### AWVideoInput_SetSharp
+
+* 函数原型: `int AWVideoInput_SetSharp(int channel, int bsharp)`
+
+* 功能: 向内核视频编码驱动设置锐化功能的开关。如果`AWVideoInput_Configure`配置了ve2isp联动为开，那么编码库锐化功能的开关
+  取决于vin驱动是否开启锐化，本接口即使设置了，在编码过程中也会被修改。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bsharp: 0:关闭锐化，1:开启锐化。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetPowerLineFreq)=
+### AWVideoInput_SetPowerLineFreq
+
+* 函数原型: `int AWVideoInput_SetPowerLineFreq(int channel, RT_POWER_LINE_FREQUENCY power_line_freq);`
+
+* 功能: 向vin驱动设置"power line frequency"，开启isp的抗闪烁功能。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - power_line_freq: 设定抗闪烁模式。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetBrightness)=
+### AWVideoInput_SetBrightness
+
+* 函数原型: `int AWVideoInput_SetBrightness(int channel, int brightness_level)`
+
+* 功能: 向vin驱动设置ISP特效参数brightness。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - brightness_level: 亮度值。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetContrast)=
+### AWVideoInput_SetContrast
+
+* 函数原型: `int AWVideoInput_SetContrast(int channel, int contrast_level)`
+
+* 功能: 向vin驱动设置ISP特效参数contrast。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - contrast_level: 对比度。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetSaturation)=
+### AWVideoInput_SetSaturation
+
+* 函数原型: `int AWVideoInput_SetSaturation(int channel, int saturation_level)`
+
+* 功能: 向vin驱动设置ISP特效参数saturation。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - saturation_level: 饱和度。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetHue)=
+### AWVideoInput_SetHue
+
+* 函数原型: `int AWVideoInput_SetHue(int channel, int hue_level)`
+
+* 功能: 向vin驱动设置ISP特效参数hue。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - hue_level: 色度。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetSharpness)=
+### AWVideoInput_SetSharpness
+
+* 函数原型: `int AWVideoInput_SetSharpness(int channel, int sharpness_level)`
+
+* 功能: 向vin驱动设置ISP特效参数sharpness。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - sharpness_level: 锐度。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetSensorName)=
+### AWVideoInput_GetSensorName
+
+* 函数原型: `int AWVideoInput_GetSensorName(int channel, char *name)`
+
+* 功能: 向vin驱动获取sensor的名字。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - name: 建议分配40个字节，供内核vin驱动填写sensor名字。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_GetSensorResolution)=
+### AWVideoInput_GetSensorResolution
+
+* 函数原型: `int AWVideoInput_GetSensorResolution(int channel, struct sensor_resolution *sensor_resolution)`
+
+* 功能: 向vin驱动获取sensor支持的最大分辨率和最小分辨率。注意不是当前正在生效的分辨率。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - sensor_resolution: 存储sensor最大和最小分辨率的数据结构指针。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetAeMeteringMode)=
+### AWVideoInput_SetAeMeteringMode
+
+* 函数原型: `int AWVideoInput_SetAeMeteringMode(int channel, RT_AE_METERING_MODE ae_metering_mode)`
+
+* 功能: 向vin驱动设置ISP自动曝光测光模式。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - ae_metering_mode: 自动曝光测光模式。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetAeMode)=
+### AWVideoInput_SetAeMode
+
+* 函数原型: `int AWVideoInput_SetAeMode(int channel, int ae_mode)`
+
+* 功能: 向vin驱动设置ISP自动曝光模式。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - ae_mode: 自动曝光模式。数值含义可参考`enum exposure_mode`。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetSensorExp)=
+### AWVideoInput_SetSensorExp
+
+* 函数原型: `int AWVideoInput_SetSensorExp(int channel, int exp_time)`
+
+* 功能: 向vin驱动设置sensor的曝光时间。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - exp_time: 曝光时间。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetSensorGain)=
+### AWVideoInput_SetSensorGain
+
+* 函数原型: `int AWVideoInput_SetSensorGain(int channel, int gain)`
+
+* 功能: 向vin驱动设置sensor的增益。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - gain: 增益。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetIspAttrCfg)=
+### AWVideoInput_SetIspAttrCfg
+
+* 函数原型: `int AWVideoInput_SetIspAttrCfg(int channel, RTIspCtrlAttr *isp_ctrl_attr)`
+
+* 功能: 向vin驱动设置ISP的控制属性。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - isp_ctrl_attr: isp控制属性。参考[RTIspCtrlAttr](#rtispctrlattr)。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetIspAttrCfg)=
+### AWVideoInput_GetIspAttrCfg
+
+* 函数原型: `int AWVideoInput_GetIspAttrCfg(int channel, RTIspCtrlAttr *isp_ctrl_attr)`
+
+* 功能: 向vin驱动获取ISP的控制属性。支持获取亮度和其他属性。
+
+    `isp_ctrl_attr.isp_attr_cfg.cfg_id`填写属性ID，例如：`isp_ctrl_attr.isp_attr_cfg.cfg_id = ISP_CTRL_AE_EV_LV_ADJ`。再
+    从对应的数据结构成员中读取数据。参考[RTIspCtrlAttr](#rtispctrlattr)
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - isp_ctrl_attr: isp控制属性。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetIspFaceAeCfg)=
+### AWVideoInput_SetIspFaceAeCfg
+
+* 函数原型: `int AWVideoInput_SetIspFaceAeCfg(int channel, AWVideoInput_FaceAeInfo FaceAeInfo, AWVideoInput_VideoSrcRes Res)`
+
+* 功能: 向vin驱动设置人脸曝光的区域。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - FaceAeInfo: 人脸曝光区域信息，支持最多设置8张人脸区域。参考《Tina_Linux_MPP_ISP_开发指南》。
+    - Res: 设定有效区域，区域内的人脸是有效人脸。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetIspFaceAeCfg)=
+### AWVideoInput_GetIspFaceAeCfg
+
+* 函数原型: `int AWVideoInput_GetIspFaceAeCfg(int channel, AWVideoInput_FaceAeInfo *FaceAeInfo)`
+
+* 功能: 向vin驱动获取人脸曝光区域的信息。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - FaceAeInfo: 人脸曝光区域信息，支持最多设置8张人脸区域。参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetIspOrl)=
+### AWVideoInput_SetIspOrl
+
+* 函数原型: `int AWVideoInput_SetIspOrl(int channel, RTIspOrl *isp_orl)`
+
+* 功能: 向vin驱动设置矩形框信息，vipp会在图像上绘制矩形框。可在图像采集过程中随时调用，当想改变叠加的矩形框数量或位置信
+  息等，就可调用本接口，下一帧生效。参考demo/demo_orl.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - isp_orl: 一次性绘制的所有矩形框的信息，包括orl使能、数量、宽高、坐标、框线宽度等信息。详细解释请查看
+      [RTIspOrl](#rtisporl)结构体。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_ResetEncoderType)=
+### AWVideoInput_ResetEncoderType
+
+* 函数原型: `int AWVideoInput_ResetEncoderType(int channel, RT_VENC_CODEC_TYPE encoderType)`
+
+* 功能: 动态切换编码类型。切换编码类型前需暂停通道，使用流程为：AWVideoInput_Start(0, 0)，
+  AWVideoInput_ResetEncoderType(0, encoderType); AWVideoInput_Start(0, 1)。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - encoderType: 要切换的编码类型。
+
+* 返回值:
+    - 0: 切换成功
+    - -1: 切换失败
+
+
+(AWVideoInput_ResetInOutBuffer)=
+### AWVideoInput_ResetInOutBuffer
+
+* 函数原型: `int AWVideoInput_ResetInOutBuffer(int channel)`
+
+* 功能: 清空编码库内部的输入和输出buffer。注意重置前需要暂停通道。使用流程为: AWVideoInput_Start(0, 0)，
+  AWVideoInput_ResetInOutBuffer(0); AWVideoInput_Start(0, 1)。参考demo_encoder.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值:
+    - 0: 重置成功
+    - -1: 重置失败
+
+
+(AWVideoInput_SetKernelRtMediaStart)=
+### AWVideoInput_SetKernelRtMediaStart
+
+* 函数原型: `int AWVideoInput_SetKernelRtMediaStart(int channel)`
+
+* 功能: 将内核rt-media的状态切换为executing状态。一般不建议使用，使用AWVideoInput_Start(1)更好。因为用户态rt-media状态最
+  好能够和内核rt-media的状态保持一致，单纯将内核rt-media通道的状态切换为executing状态意义不大。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值:
+    - 0: 切换状态成功
+    - -1: 切换状态失败
+
+
+(AWVideoInput_SetKernelRtMediaPause)=
+### AWVideoInput_SetKernelRtMediaPause
+
+* 函数原型: `int AWVideoInput_SetKernelRtMediaPause(int channel)`
+
+* 功能: 将内核rt-media的状态切换为pause状态。一般不建议使用，使用AWVideoInput_Start(0)更好。因为用户态rt-media状态最
+  好能够和内核rt-media的状态保持一致，单纯将内核rt-media通道的状态切换为pause状态意义不大。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值:
+    - 0: 切换状态成功
+    - -1: 切换状态失败
+
+
+(AWVideoInput_ResetSize)=
+### AWVideoInput_ResetSize
+
+* 函数原型: `int AWVideoInput_ResetSize(int channel, int width, int height)`
+
+* 功能: 动态切换分辨率。vin驱动采集的分辨率，视频编码驱动venc的编码目标分辨率都会切换。 切换分辨率前需暂停rt_media通道，
+  app的切换流程是: AWVideoInput_Start(0, 0), AWVideoInput_ResetSize(0, width， height), AWVideoInput_Start(0, 1)。参考
+  demo/demo_reset_size.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - width, height: 切换的目标分辨率。vin驱动采集分辨率、venc驱动编码目标分辨率都会切换。
+
+* 返回值:
+    - 0: 切换成功
+    - -1: 切换失败
+
+
+(AWVideoInput_GetChannelInfo)=
+### AWVideoInput_GetChannelInfo
+
+* 函数原型: `int AWVideoInput_GetChannelInfo(int channel, VideoChannelInfo *pChannelInfo)`
+
+* 功能: 获取当前视频录制通道的相关信息。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pChannelInfo: 用于存放通道信息的结构体指针。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetQpRange)=
+### AWVideoInput_SetQpRange
+
+* 函数原型: `int AWVideoInput_SetQpRange(int channel, VencQPRange* qp_range)`
+
+* 功能: 动态设置qp的最小值与最大值。建议在AWVideoInput_Start(1)之后调用。AWVideoInput_Configure()的参数VideoInputConfig
+  也包含qp_range，在AWVideoInput_Start(1)时会通过接口VENC_IndexParamH264Param设置给内核编码库，所以AWVideoInput_Start(1)
+  之后调用本接口是合理做法。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - qp_range: 指定qp范围。VencQPRange参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetFixQp)=
+### AWVideoInput_SetFixQp
+
+* 函数原型: `int AWVideoInput_SetFixQp(int channel, VencFixQP *fix_qp)`
+
+* 功能: 设置fixQp的最小值与最大值。如果AWVideoInput_Configure()配置的mRcMode值为AW_FIXQP，那么必须先调用本接口，再调用
+  AWVideoInput_Start(1)。这是因为AWVideoInput_Configure()的参数VideoInputConfig不包含fix_qp，所以需要通过本接口设置正确
+  的fix_qp参数，再启动编码。在启动编码之后，仍然可以通过本接口修改fix_qp。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - fix_qp: 指定fixQp的范围。VencFixQP参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetQpRange)=
+### AWVideoInput_GetQpRange
+
+* 函数原型: `int AWVideoInput_GetQpRange(int channel, VencQPRange *qp_range)`
+
+* 功能: 获取当前rt_media通道设置的编码qp_range参数。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - qp_range: 用于存储VencQPRange的指针。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetBitrate)=
+### AWVideoInput_SetBitrate
+
+* 函数原型: `int AWVideoInput_SetBitrate(int channel, int bitrate)`
+
+* 功能: 动态设置码率。建议在AWVideoInput_Start(1)之后调用。AWVideoInput_Configure()的参数VideoInputConfig也包含码率
+  bitrate，在AWVideoInput_Start(1)时会通过接口VENC_IndexParamH264Param设置给内核编码库，所以如果在AWVideoInput_Start(1)
+  之前调用本接口，设置的值会在执行AWVideoInput_Start(1)时被覆盖掉。所以AWVideoInput_Start(1)之后调用本接口是合理做法。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bitrate: 设定编码码率，单位bps，不是kbps。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetJpgQuality)=
+### AWVideoInput_SetJpgQuality
+
+* 函数原型: `int AWVideoInput_SetJpgQuality(int channel, int nQuality)`
+
+* 功能: 动态设置jpeg/mjpeg的编码质量。建议在AWVideoInput_Start(1)之后调用。AWVideoInput_Configure()的参数
+  VideoInputConfig也包含jpeg编码质量参数jpg_quality，在AWVideoInput_Start(1)时会通过接口VENC_IndexParamJpegQuality设置给
+  内核编码库，所以如果在AWVideoInput_Start(1)之前调用本接口，设置的值会在执行AWVideoInput_Start(1)时被覆盖掉。所以
+  AWVideoInput_Start(1)之后调用本接口是合理做法。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - nQuality: jpeg编码质量参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetEnIFrmMbRcMoveStatus)=
+### AWVideoInput_SetEnIFrmMbRcMoveStatus
+
+* 函数原型: `int AWVideoInput_SetEnIFrmMbRcMoveStatus(int channel, int nMbRcMoveStatus)`
+
+* 功能: 设置I帧移动状态。在AWVideoInput_Configure()之后就可以调用。执行AWVideoInput_Configure()时会创建内核编码库实例并
+  调用编码库接口VENC_IndexParamProductCase设置产品形态，该接口中会设置初始的移动状态。这之后app可以通过本接口修改移动状
+  态。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - nMbRcMoveStatus: I帧移动状态。取值和编码库内部的枚举类型MoveStatus相同，参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetH264VideoTiming)=
+### AWVideoInput_SetH264VideoTiming
+
+* 函数原型: `int AWVideoInput_SetH264VideoTiming(int channel, VencH264VideoTiming* H264VideoTiming)`
+
+* 功能: 设置h264编码的vui timing信息。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - H264VideoTiming: h264 vui timing信息。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetH265VideoTiming)=
+### AWVideoInput_SetH265VideoTiming
+
+* 函数原型: `int AWVideoInput_SetH265VideoTiming(int channel, VencH265TimingS* H265VideoTiming)`
+
+* 功能: 设置h265编码的vui timing信息。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - H265VideoTiming: h265 vui timing信息。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetBitrate)=
+### AWVideoInput_GetBitrate
+
+* 函数原型: `int AWVideoInput_GetBitrate(int channel)`
+
+* 功能: 获取当前rt_media通道设置的编码码率参数，该参数从AWVideoInput_Configure()设置的参数VideoInputConfig中获取。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值: 码率，单位bps，不是kbps。-1表示获取失败。
+
+
+(AWVideoInput_SetFps)=
+### AWVideoInput_SetFps
+
+* 函数原型: `int AWVideoInput_SetFps(int channel, int fps)`
+
+* 功能: 配置内部的rt_vi组件的软件输出帧率，可以小于等于vin驱动的源帧率，rt_vi组件通过均匀丢帧实现这个软件输出帧率。这个
+  帧率也将作为内部rt_venc组件的目标编码帧率。在AWVideoInput_Configure()之后就可以调用。AWVideoInput_Configure()也有配置
+  软件输出帧率dst_fps，所以该接口主要用在编码过程中动态改变软件输出帧率。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - fps: vi_vi组件的软件输出帧率，也是编码目标帧率。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetFps)=
+### AWVideoInput_GetFps
+
+* 函数原型: `int AWVideoInput_GetFps(int channel)`
+
+* 功能: 获取当前rt_media通道设置的vin驱动源帧率，该参数从AWVideoInput_Configure()设置的参数VideoInputConfig中获取。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值: vin驱动源帧率。-1表示获取失败。
+
+:::warning
+AWVideoInput_SetFps()设置的是内部rt_vi组件的软件输出帧率。
+AWVideoInput_GetFps()获取的是vin驱动源帧率。
+两个接口操作的参数是不同的，不要混淆。
+:::
+
+
+(AWVideoInput_SetVbrParam)=
+### AWVideoInput_SetVbrParam
+
+* 函数原型: `int AWVideoInput_SetVbrParam(int channel, VencVbrParam *pvbr_param)`
+
+* 功能: 动态设置内核编码库VBR相关参数。建议在AWVideoInput_Start(1)之后调用。AWVideoInput_Configure()的参数VideoInputConfig也包含
+  vbr_param，在AWVideoInput_Start(1)时会通过接口VENC_IndexParamH264Param设置给内核编码库，所以如果在
+  AWVideoInput_Start(1)之前调用本接口，设置的值会在执行AWVideoInput_Start(1)时被覆盖掉。所以AWVideoInput_Start(1)之后调
+  用本接口是合理做法。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pvbr_param: vbr参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetVbrParam)=
+### AWVideoInput_GetVbrParam
+
+* 函数原型: `int AWVideoInput_GetVbrParam(int channel, VencVbrParam *pvbr_param)`
+
+* 功能: 获取当前rt_media通道动态设置的vbrParam，该参数是通过AWVideoInput_SetVbrParam()设置的。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pvbr_param: vbr参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_GetSumMad)=
+### AWVideoInput_GetSumMad
+
+* 函数原型: `int AWVideoInput_GetSumMad(int channel)`
+
+* 功能: 获取内核编码库图像纹理复杂度。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值: 图像纹理复杂度。参考《Linux_VE_开发指南》。
+
+
+(AWVideoInput_GetMotionSearchResult)=
+### AWVideoInput_GetMotionSearchResult
+
+* 函数原型: `int AWVideoInput_GetMotionSearchResult(int channel, VencMotionSearchResult* pMotionSearchResult)`
+
+* 功能: 获取内核编码库移动侦测的结果信息。参考demo/demo_motion_search.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pMotionSearchResult: 存放移动侦测结果信息的结构体指针。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetSuperFrameParam)=
+### AWVideoInput_SetSuperFrameParam
+
+* 函数原型: `int AWVideoInput_SetSuperFrameParam(int channel, VencSuperFrameConfig* pSuperFrameConfig)`
+
+* 功能: 设置内核编码库超大帧的处理方式。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pSuperFrameConfig: 超大帧处理参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetMotionSearchParam)=
+### AWVideoInput_SetMotionSearchParam
+
+* 函数原型: `int AWVideoInput_SetMotionSearchParam(int channel, VencMotionSearchParam* pMotionSearchParam)`
+
+* 功能: 设置内核编码库移动侦测参数。在`AWVideoInput_Configure()`之后就可以调用。参考"demo_video_in.c"。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pMotionSearchParam: 移动侦测参数。"demo_video_in.c"的`init_motion_search_param()`有演示如何配置。参考《Linux_VE_开
+      发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetMotionSearchParam)=
+### AWVideoInput_GetMotionSearchParam
+
+* 函数原型: `int AWVideoInput_GetMotionSearchParam(int channel, VencMotionSearchParam* pMotionSearchParam)`
+
+* 功能: 获取内核编码库移动侦测参数。在`AWVideoInput_Configure()`之后就可以调用。参考"demo_video_in.c"。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pMotionSearchParam: 移动侦测参数。用来先获取默认参数再修改。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetRoi)=
+### AWVideoInput_SetRoi
+
+* 函数原型: `int AWVideoInput_SetRoi(int channel, VencROIConfig* pRoiConfigs)`
+
+* 功能: 设置内核编码库roi感兴趣区域数组。roi区域不要超出编码分辨率范围。参考demo_roi.c，
+  demo_video_in.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pRoiConfigs: roi数组，数组元素个数最多不超过MAX_ROI_AREA。配置参数参考demo_video_in.c的函数init_roi()。VencROIConfig参
+      考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetRotate)=
+### AWVideoInput_SetRotate
+
+* 函数原型: `int AWVideoInput_SetRotate(int channel, int rotate_angle)`
+
+* 功能: 设置内核编码库编码旋转，lbc格式不支持旋转。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - rotate_angle: 编码顺时针旋转角度。取值为：90, 180, 270。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetSpsPpsInfo)=
+### AWVideoInput_GetSpsPpsInfo
+
+* 函数原型: `int AWVideoInput_GetSpsPpsInfo(int channel, sps_pps_data_info *pSpsPpsInfo)`
+
+* 功能: 获取内核视频编码库的h264或h265码流的spspps信息。必须在AWVideoInput_Start()之后调用，因为内核视频编码库是在
+  AWVideoInput_Configure()内被创建，在AWVideoInput_Start()内初始化，只有初始化后，才能从编码库获取spspps信息。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pSpsPpsInfo: 存储spspps信息的结构体指针。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetChmoraGray)=
+### AWVideoInput_SetChmoraGray
+
+* 函数原型: `int AWVideoInput_SetChmoraGray(int channel, int enable_gray)`
+
+* 功能: 设置编码彩转灰功能，jpeg编码不支持彩转灰。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - enable_gray: 1:使能彩转灰，0:禁止彩转灰。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetWbYuv)=
+### AWVideoInput_SetWbYuv
+
+* 函数原型: `int AWVideoInput_SetWbYuv(int channel, WbYuvFuncInfo *pWbYuvFuncInfo, sWbYuvParam *pWbYuvParam, int dst_w, int dst_h)`
+
+* 功能: 设置yuv回写参数，在AWVideoInput_Configure()之后调用。参数pWbYuvFuncInfo由app分配内存，送入AW_VideoInput保存，
+  AW_VideoInput负责释放。参数pWbYuvParam是配置给内核编码库的数据结构，使能后ve编码库会根据pWbYuvParam->nWbBufferNum申请
+  yuv buffer。建议一般配置为2个buffer。设置后，AW_VideoInput内部线程ChannelThread会在获取编码帧后再调用
+  `AWVideoInput_SaveWbYuv`，AWVideoInput_SaveWbYuv()内部获取回写yuv帧并写入文件。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pWbYuvFuncInfo: 用于应用层的回写参数，app可以配置保存回写的帧数量，配置保存回写帧的文件路径。
+    - pWbYuvParam: 配置给内核编码库的回写参数。参考《Linux_VE_开发指南》。
+    - dst_w: 目标编码宽度。其实`AWVideoInput_Configure`的VideoInputConfig->dst_width已经指定了编码目标宽度。二者有重复。接口
+      内部根据它来计算应为pWbYuvFuncInfo->yuvBuf分配的内存长度。
+    - dst_h: 目标编码高度。app需要保证和`AWVideoInput_Configure`的VideoInputConfig->dst_height相同。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SaveWbYuv)=
+### AWVideoInput_SaveWbYuv
+
+* 函数原型: `int AWVideoInput_SaveWbYuv(int channel, WbYuvFuncInfo *pWbYuvFuncInfo)`
+
+* 功能: 从内核rt-media获取yuv回写帧，并保存到pWbYuvFuncInfo->wbyuv_file文件中。保存到指定数量的yuv回写帧后，就停止获取
+  yuv回写帧并写入文件了。一般在ChannelThread()中调用，不建议app主动调用，因为该接口被设计为自动保存yuv回写帧到文件。后续
+  根据客户需求再做修改。销毁通道时调用AWVideoInput_DeInitWbYuv()。如果app想自己主动调用AWVideoInput_DeInitWbYuv()，那么
+  需要在回调函数Video_Input_cb()中做，可以确保取消wbyuv功能时，channelThread()不会去访问相关变量，并且调用完成后将
+  `channel_cxt->p_wbyuv_info = NULL`。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pWbYuvFuncInfo: 用于应用层的回写参数，接口内部将获取的yuv回写帧写入pWbYuvFuncInfo->wbyuv_file。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_DeInitWbYuv)=
+### AWVideoInput_DeInitWbYuv
+
+* 函数原型: `int AWVideoInput_DeInitWbYuv(int channel, WbYuvFuncInfo *pWbYuvFuncInfo)`
+
+* 功能: 析构pWbYuvFuncInfo，包括销毁wbyuv申请的内存，以及释放pWbYuvFuncInfo本身。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pWbYuvFuncInfo: 用于应用层的回写参数。
+
+* 返回值:
+    - 0: 析构成功
+    - -1: 析构失败
+
+
+(AWVideoInput_Set2dNR)=
+### AWVideoInput_Set2dNR
+
+* 函数原型: `int AWVideoInput_Set2dNR(int channel, s2DfilterParam *p_2dnr_param)`
+
+* 功能: 设置内核编码库2dNR功能。在AWVideoInput_Configure()之后就可以调用。参考demo_video_in.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - p_2dnr_param: 2dNR参数。demo_video_in.c的init_2d_3d_param()演示如何配置参数。s2DfilterParam参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_Set3dNR)=
+### AWVideoInput_Set3dNR
+
+* 函数原型: `int AWVideoInput_Set3dNR(int channel, int b_en)`
+
+* 功能: 开关内核编码库的3dNR功能，暂时不支持设置详细参数。在AWVideoInput_Configure()之后就可以调用。参考demo_video_in.c。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - b_en: 3dNR开关。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetPIntraRefresh)=
+### AWVideoInput_SetPIntraRefresh
+
+* 函数原型: `int AWVideoInput_SetPIntraRefresh(int channel, VencCyclicIntraRefresh* pIntraRefresh)`
+
+* 功能: 设置内核编码库P帧帧内刷新功能。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pIntraRefresh: 使能及nBlockNumber设置。VencCyclicIntraRefresh参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetRecRefLbcMode)=
+### AWVideoInput_SetRecRefLbcMode
+
+* 函数原型: `int AWVideoInput_SetRecRefLbcMode(int channel, eVeLbcMode rec_lbc_mode)`
+
+* 功能: 设置内核编码库的参考帧重建帧lbc压缩格式。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - rec_lbc_mode: 指定内核编码库的参考帧重建帧的lbc格式。eVeLbcMode参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+
+(AWVideoInput_SetWeakTextTh)=
+### AWVideoInput_SetWeakTextTh
+
+* 函数原型: `int AWVideoInput_SetWeakTextTh(int channel, RTVenWeakTextTh *pWeakTextureTh)`
+
+* 功能: 设置内核编码库的保护弱纹理策略的阈值。在AWVideoInput_Configure()之后就可以调用。该阈值越小，越容易触发策略，保护
+  弱纹理，但代价是在复杂纹理场景中，码率会偏高。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pWeakTextureTh: 弱纹理参数阈值。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetChromaQPOffset)=
+### AWVideoInput_SetChromaQPOffset
+
+* 函数原型: `int AWVideoInput_SetChromaQPOffset(int channel, int nChromaQpOffset)`
+
+* 功能: 设置内核编码库的H264/H265色度QP偏移。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - nChromaQpOffset: qp偏移值。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetH264ConstraintFlag)=
+### AWVideoInput_SetH264ConstraintFlag
+
+* 函数原型: `int AWVideoInput_SetH264ConstraintFlag(int channel, VencH264ConstraintFlag *pConstraintFlag)`
+
+* 功能: 设置内核编码库的H264的spspps信息中的vui信息中的码流限制标记。在AWVideoInput_Configure()之后就可以调用。该功能不
+  影响画质。这些flag会写入H264的SPS中，用于指示该码流满足H264标准Spec的指定章节的要求。一些车机解码需要h264码流中包含这
+  些信息。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pConstraintFlag: h264标准的vui信息的码流限制数据结构。VencH264ConstraintFlag参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetVe2IspD2DLimit)=
+### AWVideoInput_SetVe2IspD2DLimit
+
+* 函数原型: `int AWVideoInput_SetVe2IspD2DLimit(int channel, VencVe2IspD2DLimit *pD2DLimit)`
+
+* 功能: 设置内核编码库的用于反馈控制ISP的全局2D滤波等级。用于Ve2Isp的联动策略，当编码过程中，非云台转动场景中的某帧
+  SliceQp接近或已到达设定上限时，VE通过联动机制强制修改ISP的全局2D滤波等级，模糊画面，减轻码率压力。在
+  AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pD2DLimit: 全局2D滤波等级参数。VencVe2IspD2DLimit参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_EnableSmallSearchRange)=
+### AWVideoInput_EnableSmallSearchRange
+
+* 函数原型: `int AWVideoInput_EnableSmallSearchRange(int channel, int enable)`
+
+* 功能: 设置内核编码库的P帧小搜索窗使能。大搜索窗256x64，小搜索窗128x32。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - enable: 使能P帧小搜索窗。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetForceConfWin)=
+### AWVideoInput_SetForceConfWin
+
+* 函数原型: `int AWVideoInput_SetForceConfWin(int channel, VencForceConfWin *pConfWin)`
+
+* 功能: 设置内核编码库的强制分辨率调整。通过修改spspps的分辨率信息，令解码时的解析得到的分辨率宽高略小于编码分辨率宽高。
+  从而编码时可以用16对齐的分辨率宽高，避免缩小编码影响编码性能。在AWVideoInput_Configure()之后就可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pConfWin: 强制分辨率参数。VencForceConfWin参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetRotVe2Isp)=
+### AWVideoInput_SetRotVe2Isp
+
+* 函数原型: `int AWVideoInput_SetRotVe2Isp(int channel, VencRotVe2Isp *pRotVe2Isp)`
+
+* 功能: 设置内核编码库的检测到图像旋转后的通过联动机制强制修改ISP的2D滤波和3D滤波等级。在AWVideoInput_Configure()之后就
+  可以调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pRotVe2Isp: 图像旋转后的2D和3D滤波参数。VencRotVe2Isp参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetInsertData)=
+### AWVideoInput_SetInsertData
+
+* 函数原型: `int AWVideoInput_SetInsertData(int channel, VencInsertData *pInsertData)`
+
+* 功能: 给jpeg header插入数据。在编码过程中调用。本接口被设计用来向jpeg图片插入h264码流。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pInsertData: 数据参数，如buf地址，len等。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetInsertDataBufStatus)=
+### AWVideoInput_GetInsertDataBufStatus
+
+* 函数原型: `int AWVideoInput_GetInsertDataBufStatus(int channel, VENC_BUF_STATUS *pStatus)`
+
+* 功能: 获取内核视频编码库的jpeg编码库的插入数据的buf状态，当状态为BUF_IDLE时才可以调用AWVideoInput_SetInsertData()插入
+  数据。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pStatus: buf状态。VENC_BUF_STATUS参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_DropFrame)=
+### AWVideoInput_DropFrame
+
+* 函数原型: `int AWVideoInput_DropFrame(int channel, int nDropNum)`
+
+* 功能: 设置内核rt_media通道的rt_venc组件的丢帧数量，支持在运行过程中动态设置。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - nDropNum: 丢帧数量。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_RequestEmptyYuvFrame)=
+### AWVideoInput_RequestEmptyYuvFrame
+
+* 函数原型: `int AWVideoInput_RequestEmptyYuvFrame(int channel, VideoYuvFrame* pYuvFrame)`
+
+* 功能: 向内核请求一个空输入buff。这个buf其实是在用户态rt-media(AW_VideoInput)分配的物理连续buffer，通过
+  AWVideoInput_SubmitFilledYuvFrame()送到内核rt-media后，再通过本接口要回来。针对OUTPUT_MODE_ENCODE_FILE_YUV、
+  OUTPUT_MODE_ENCODE_OUTSIDE_YUV两种模式。这两种模式无需启动vin驱动，所以channel号要注意选择不用的vipp通道号。如果用户想
+  使用外部的frame buffer，就无需调用本接口。可以直接调用`AWVideoInput_SubmitFilledYuvFrame`将外部frame buffer送入即可。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pYuvFrame: YuvFrame信息指针，包括buff地址、宽高。
+
+* 返回值:
+    - 0: 申请成功
+    - -1: 申请失败
+
+
+(AWVideoInput_SubmitFilledYuvFrame)=
+### AWVideoInput_SubmitFilledYuvFrame
+
+* 函数原型: `int AWVideoInput_SubmitFilledYuvFrame(int channel, VideoYuvFrame* pYuvFrame, int yuv_size)`
+
+* 功能: 向内核提交一个存在yuv数据的buff，内核会对该输入buff进行编码。编码帧仍然通过ChannelThread()里面的callback传递给
+  app。针对OUTPUT_MODE_ENCODE_FILE_YUV、OUTPUT_MODE_ENCODE_OUTSIDE_YUV两种模式。这两种模式无需启动vin驱动，所以channel号
+  要注意选择不用的vipp通道号。pYuvFrame可以是AWVideoInput内部分配的framebuffer，也可以是外部framebuffer。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pYuvFrame: YuvFrame信息指针，包括buff地址、宽高。
+    - yuv_size: 有效数据长度。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetCameraMoveStatus)=
+### AWVideoInput_SetCameraMoveStatus
+
+* 函数原型: `int AWVideoInput_SetCameraMoveStatus(int channel, eCameraStatus camera_move_status)`
+
+* 功能: 将摄像头的运动状态设置给内核编码库，内核编码库选择合适的码率策略。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - camera_move_status: 摄像头运动状态。eCameraStatus参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetCrop)=
+### AWVideoInput_SetCrop
+
+* 函数原型: `int AWVideoInput_SetCrop(int channel, VencCropCfg *crop_info)`
+
+* 功能: 设置内核编码库crop区域信息。坐标和宽高需要16对齐。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - crop_info: crop信息，使能、坐标、宽高等。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetVencTargetBitsClipParam)=
+### AWVideoInput_SetVencTargetBitsClipParam
+
+* 函数原型: `int AWVideoInput_SetVencTargetBitsClipParam(int channel, VencTargetBitsClipParam *target_bits_clop_param)`
+
+* 功能: bits_clip功能使用非默认参数。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - target_bits_clop_param: bits_clip相关参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetMbMapParam)=
+### AWVideoInput_SetMbMapParam
+
+* 函数原型: `int AWVideoInput_SetMbMapParam(int channel, RTVencMbMapParam *mb_map_param)`
+
+* 功能: bits_clip功能使用非默认参数。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - target_bits_clop_param: bits_clip相关参数。VencMBModeCtrl，VencMbModeLambdaQpMap，VencMbSplitMap参考《Linux_VE_开发指
+      南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_RegisterTdmBufDoneCallback)=
+### AWVideoInput_RegisterTdmBufDoneCallback
+
+* 函数原型: `int AWVideoInput_RegisterTdmBufDoneCallback(int channel, AWTdmBufferDoneCallback cb)`
+
+* 功能: 注册获取tdm_buf的回调函数。当AW_VideoInput内部线程获取tdm buff后，调用本函数将tdm buff传递给app。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - cb: 回调函数指针，类型为`typedef void (*AWTdmBufferDoneCallback)(struct vin_isp_tdm_event_status *status)`。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_ReturnTdmBuf)=
+### AWVideoInput_ReturnTdmBuf
+
+* 函数原型: `int AWVideoInput_ReturnTdmBuf(int channel, struct vin_isp_tdm_event_status* p_tdm_status)`
+
+* 功能: 把tdm buff还回内核vin模块。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - p_tdm_status: tdm buff信息的指针。struct vin_isp_tdm_event_status参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetTdmData)=
+### AWVideoInput_GetTdmData
+
+* 函数原型: `int AWVideoInput_GetTdmData(int channel, struct vin_isp_tdm_data *p_tdm_data)`
+
+* 功能: 从内核vin模块获取tdm data信息。主要用于调试时dump tdm数据。app自己准备p_tdm_data，包括为p_tdm_data内部指针分配内
+  存。内核rt-media将数据等信息拷贝到p_tdm_data中，所以app获取后无需归还。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - p_tdm_data: tdm data信息的指针。struct vin_isp_tdm_data参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_StartProcessTdmBuf)=
+### AWVideoInput_StartProcessTdmBuf
+
+* 函数原型: `int AWVideoInput_StartProcessTdmBuf(int channel)`
+
+* 功能: 让AW_VideoInput内部线程TdmRawThread()开始获取tdm buff，设置好相关参数和注册回调函数后，调用本接口启动循环获取
+  tdm buff。AW_VideoInput通过AWTdmBufferDoneCallback将tdm buff传递给app，app通过AWVideoInput_ReturnTdmBuf()将tdm buff归
+  还给内核rt-media，从而完成循环。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetEncAndDecCase)=
+### AWVideoInput_SetEncAndDecCase
+
+* 函数原型: `int AWVideoInput_SetEncAndDecCase(int channel, int bEncAndDecCase)`
+
+* 功能: 告诉内核编码库有解码器在运行。v821已经不需设置了。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bEncAndDecCase: 1表示有解码器在运行，即将编解码并行。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetISPReg)=
+### AWVideoInput_GetISPReg
+
+* 函数原型: `int AWVideoInput_GetISPReg(int channel, VIN_ISP_REG_GET_CFG *cfg_ptr)`
+
+* 功能: 从内核vin驱动获取ISP寄存器信息。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - cfg_ptr: 存储ISP寄存器信息的数据结构，app负责分配内存。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetTdmDropFrame)=
+### AWVideoInput_SetTdmDropFrame
+
+* 函数原型: `int AWVideoInput_SetTdmDropFrame(int channel, unsigned int drop_num)`
+
+* 功能: 设置内核vin驱动丢弃tdmbuffer的数量。v821未实现。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - drop_num: 丢帧数量。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetInputBitWidthStart)=
+### AWVideoInput_SetInputBitWidthStart
+
+* 函数原型: `int AWVideoInput_SetInputBitWidthStart(int channel, enum set_bit_width bit_width)`
+
+* 功能: 设置内核vin驱动的前端sensor的输出raw图的位宽开始切换到新位宽。支持10bit和8bit的相互切换。需要注意：切换时需要先
+  AWVideoInput_SetInputBitWidthStop()再AWVideoInput_SetInputBitWidthStart()。v821未实现。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bit_width: 位宽切换的枚举类型。enum set_bit_width参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetInputBitWidthStop)=
+### AWVideoInput_SetInputBitWidthStop
+
+* 函数原型: `int AWVideoInput_SetInputBitWidthStop(int channel, RT_VIN_SET_BIT_WIDTH bit_width)`
+
+* 功能: 设置停止内核vin驱动的前端sensor的输出raw图，为切换到新位宽做准备。支持10bit和8bit的相互切换。需要注意：切换时需
+  要先AWVideoInput_SetInputBitWidthStop()再AWVideoInput_SetInputBitWidthStart()。v821未实现。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - bit_width: 位宽切换的枚举类型。enum set_bit_width参考《Tina_Linux_MPP_ISP_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_VENC_ConfigSEI)=
+### AWVideoInput_VENC_ConfigSEI
+
+* 函数原型: `int AWVideoInput_VENC_ConfigSEI(int channel, const RT_VENC_SEI_ATTR *pAttr)`
+
+* 功能: 设置内核rt_venc组件开关SEI功能。目前支持将isp和venc的运行信息封装进h264的码流中的SEI段，在码流中提取SEI信息用来
+  分析ISP和编码器在编码时的实时运行情况。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pAttr: SEI属性。参考[RT_VENC_SEI_ATTR](#rt_venc_sei_attr)。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetPSkip)=
+### AWVideoInput_SetPSkip
+
+* 函数原型: `int AWVideoInput_SetPSkip(int channel, int enable)`
+
+* 功能: 设置内核编码库开关插PSkip帧功能。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - enable: 1: 使能插PSkip帧的功能。0: 关闭。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetNullFrame)=
+### AWVideoInput_SetNullFrame
+
+* 函数原型: `int AWVideoInput_SetNullFrame(int channel, int enable)`
+
+* 功能: 设置内核编码库开关插NULL帧功能。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - enable: 1: 使能插NULL帧的功能。0: 关闭。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_SetRegionLink)=
+### AWVideoInput_SetRegionLink
+
+* 函数原型: `int AWVideoInput_SetRegionLink(int channel, sRegionLinkParam *p_region_link)`
+
+* 功能: 设置内核编码库区域检测参数。使能该功能可以使得编码库在编码过程中对区域滤波强度有更精确的计算。ve2isp联动打开后，
+  可以给出更精确的2d/3d滤波参数反馈给ISP调整ISP参数，使得调整后的图像更利于降低编码码率。让相同码率下的编码图像有更好的
+  效果。因为sRegionLinkParam的配置项多且有默认值，所以建议先调用AWVideoInput_GetRegionLink()获取，修改部分配置项，再调用
+  AWVideoInput_SetRegionLink()。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - p_region_link: 区域检测参数配置。sRegionLinkParam参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetRegionLink)=
+### AWVideoInput_GetRegionLink
+
+* 函数原型: `int AWVideoInput_GetRegionLink(int channel, sRegionLinkParam *p_region_link)`
+
+* 功能: 获取内核编码库区域检测参数。详细说明参考[AWVideoInput_SetRegionLink](#awvideoinput_setregionlink)。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - p_region_link: 区域检测参数配置。sRegionLinkParam参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetVbrOptParam)=
+### AWVideoInput_SetVbrOptParam
+
+* 函数原型: `int AWVideoInput_SetVbrOptParam(int channel, VencVbrOptParam *pVbrOptParam)`
+
+* 功能: 设置内核编码库VBR新码控的相关参数。必须在AWVideoInput_Start(1)之前调用。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pVbrOptParam: vbr新码控参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 设置成功
+    - -1: 设置失败
+
+
+(AWVideoInput_GetVbrOptParam)=
+### AWVideoInput_GetVbrOptParam
+
+* 函数原型: `int AWVideoInput_GetVbrOptParam(int channel, VencVbrOptParam *pVbrOptParam)`
+
+* 功能: 获取当前rt_media通道设置的VBR新码控参数，该参数是通过`AWVideoInput_SetVbrOptParam()`设置的。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pVbrOptParam: vbr新码控参数。参考《Linux_VE_开发指南》。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_GetStreamData)=
+### AWVideoInput_GetStreamData
+
+* 函数原型: `int AWVideoInput_GetStreamData(int channel, AWVideoInput_StreamInfo *pStreamInfo);`
+
+* 功能: 获取视频编码帧。必须配合`AWVideoInput_ReturnStreamData()`使用。仅支持在OUTPUT_MODE_ENCODE_FILE_YUV
+  和OUTPUT_MODE_ENCODE_OUTSIDE_YUV模式下使用。而在OUTPUT_MODE_STREAM模式下，用户态rt-media(AWVideoInput)是通过回调函数
+  Video_Input_cb机制传递编码帧给app的，app不需要调用本接口。参考demo/demo_video_in中encode_file_yuv_test()函数。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pStreamInfo: 获取的视频编码帧信息。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_ReturnStreamData)=
+### AWVideoInput_ReturnStreamData
+
+* 函数原型: `int AWVideoInput_ReturnStreamData(int channel, AWVideoInput_StreamInfo *pStreamInfo)`
+
+* 功能: 归还通过`AWVideoInput_VENC_GetStreamDataInfo`获取的视频编码帧。仅支持在OUTPUT_MODE_ENCODE_FILE_YUV
+  和OUTPUT_MODE_ENCODE_OUTSIDE_YUV模式下使用。参考demo/demo_video_in中encode_file_yuv_test()函数。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - pStreamInfo: 编码帧的信息指针。
+
+* 返回值:
+    - 0: 归还成功
+    - -1: 归还失败
+
+
+(AWVideoInput_GetVbvBufferInfo)=
+### AWVideoInput_GetVbvBufferInfo
+
+* 函数原型: `int AWVideoInput_GetVbvBufferInfo(int channel, KERNEL_VBV_BUFFER_INFO *vbv_info)`
+
+* 功能: 获取rt_media编码器的输出vbv buffer信息。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - vbv_info: rt_media编码器的输出vbv buffer信息。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(AWVideoInput_SetCameraLowPowerMode)=
+### AWVideoInput_SetCameraLowPowerMode
+
+* 函数原型: `int AWVideoInput_SetCameraLowPowerMode(int channel, struct sensor_lowpw_cfg *cfg)`
+
+* 功能: 设置camera低功耗模式。camera驱动必须支持该功能。
+
+* 参数:
+    - channel: 指定rt_media通道号，该通道号也就是vipp通道号。
+    - cfg: camera低功耗属性参数。
+
+* 返回值:
+    - 0: 获取成功
+    - -1: 获取失败
+
+
+(数据结构说明)=
+## 数据结构说明
+
+
+(VideoInputConfig)=
+### VideoInputConfig
+
+* 说明
+
+    用于描述视频录制通道的相关属性参数，主要包含采集参数和编码参数。
+
+* 定义
+
+    ```c
+    typedef struct rt_media_config_s {
+        int channelId;				// channel ID. equivalent to vipp number, scope[0,15]. vi param
+        RT_VENC_CODEC_TYPE encodeType; 			//encode type:0)h264 1)mjpeg 2)h265, venc param
+        int width;	// resolution width, vi param
+        int height;// resolution height, vi param
+        int dst_width; ///< operate venc. encode output size. venc param
+        int dst_height; //venc param
+        int fps;					///< operate isp. fps:1~30, vi param
+        int dst_fps;					///< vi_comp software output fps. fps:1~30, venc dst frame rate. venc param
+        int bitrate;				///< operate venc. h264 bitrate (bps, not kbps), venc param
+        int gop;					///< operate venc. h264. I-Frame interval. venc param
+        VENC_RC_MODE mRcMode; //the type of rc, venc param
+        int vbr_opt_enable; ///< operate venc. 0: use old vbr bitrate control, 1: use new vbr bitrate control. venc param
+        VencVbrParam vbr_param; //venc param
+        int profile; //VENC_H264PROFILETYPE, VENC_H265PROFILETYPE, venc param
+        int level; //VENC_H264LEVELTYPE or VENC_H265LEVELTYPE, venc param
+        int drop_frame_num; //user config drop frame number. drop_frame_num = 5 means first five frames are dropped, begin to encode sixth frame.  vi param
+        VencQPRange qp_range; //venc param
+        VIDEO_OUTPUT_MODE output_mode;
+
+        //int enable_bin_image;	// 0: disable, 1: enable
+        //int bin_image_moving_th;//range[1,31], 1:all frames are moving,
+                                //			  31:have no moving frame, default: 20
+
+        //int enable_mv_info; 	// 0: disable, 1: enable
+
+        //* about isp
+        int enable_wdr; ///< config isp: set wdr, [0,1], vi param
+
+        RT_PIXELFORMAT_TYPE pixelformat;//* just set it to: RT_PIXELFORMAT_UNKNOWN, vi param, venc param
+        VENC_OUTPUT_FMT outputformat; //venc param
+        //RTVencMotionSearchParam motion_search_param;// should setup the param if use motion search by encoder
+        int enable_overlay; //venc param
+        int jpg_quality; //venc param for jpeg
+        int bonline_channel; //vi param, venc param
+        int share_buf_num; //vi param, venc param
+        int jpg_mode;//0: jpg 1: mjpg, venc param for jpeg
+        VencBitRateRange bit_rate_range; //venc param, for mjpeg
+        VencH264VideoSignal venc_video_signal; //venc param
+        eVencProductMode product_mode; //venc param
+        //RTVencROIConfig   sRoiConfig[MAX_ROI_AREA];
+
+        int demo_start;
+        int enable_sharp; // venc param. 1: config venc to enable sharp, then follow isp config if enable_isp2ve_linkage. 0:disable venc encpp sharp.
+        int en_16_align_fill_data; //vi param. when encppSharp enable, rt_vi need fill 16 align height, rt_venc will know it too.
+        int vin_buf_num; //vi param
+        int breduce_refrecmem;//Can reduce memory usage and optimize memory efficiency. default set enable, venc param
+        sWbYuvParam  s_wbyuv_param;
+        int vbv_buf_size;			//all bitstream buf size. venc param
+        int vbv_thresh_size;		//one bitstream max size. venc param
+
+        int enable_isp2ve_linkage; //venc param
+        int enable_ve2isp_linkage; //venc param, when multi ve link to one isp, we must make only one vencoder to transport info to isp.
+        int skip_sharp_param_frame_num; //venc param
+        //int ve_encpp_sharp_atten_coef_per;      //decrease encpp sharpness percent [0, 100]. 100 means no decrease, venc param
+
+        int enable_tdm_raw; //vi param
+        unsigned int tdm_rxbuf_cnt; //vi param
+        VencMBModeCtrl mb_mode_ctl; //venc param
+        VencMbModeLambdaQpMap mMapLow; //venc param
+        VencMbSplitMap mMapHigh; //venc param
+        enum vi_dma_stitch_mode_t dma_merge_mode; //vi param
+        struct dma_overlay_para dma_overlay_ctx; //vi param
+        struct dma_merge_scaler_cfg dma_merge_scaler_cfg; //vi param
+        unsigned int bEnableMultiOnlineSensor; // only for online. multi sensor online scene. venc param
+        unsigned int bEnableImageStitching; // only for multi sensor online scene. image stitching. venc param
+    } rt_media_config_s;
+    typedef rt_media_config_s VideoInputConfig;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名                          参数分类    描述
+    ------------------------------- ----------- ----------------------------------------
+    channelId                       采集        视频录制通道id，也是vipp通道号。
+
+    encodeType                      编码        编码类型。h264，jpeg和h265。
+
+    width                           采集        视频采集的图像宽度
+
+    height                          采集        视频采集的图像高度
+
+    dst_width                       编码        编码输出的目标宽度
+
+    dst_height                      编码        编码输出的目标高度
+
+    fps                             采集        配置给内核vin驱动的视频采集的图像帧率，
+                                                也就是源帧率。fps:1~30。
+
+    dst_fps                         编码        内核rt_vi组件的输出帧率。这是软件帧率，
+                                                可以自由配置，必须小于等于fps，rt_vi组件
+                                                通过丢帧实现软件帧率。这个帧率也是编码输
+                                                出的目标帧率。0表示和fps相同。
+
+    bitrate                         编码        视频录制的码率，单位:bps。注意不是kbps。
+
+    gop                             编码        I帧帧间隔
+
+    mRcMode                         编码        码率模式。常用AW_CBR和AW_VBR。参考
+                                                《Linux_VE_开发指南》。
+
+    vbr_opt_enable                  编码        VBR的码控模式. 0: 旧码控, 1: 新码控
+
+    vbr_param                       编码        VBR编码模式的配置参数，详细信息参考
+                                                《Linux_VE_开发指南》。
+
+    profile                         编码        编码器的profile属性，h264的取值是
+                                                VENC_H264PROFILETYPE，h265的取值是
+                                                VENC_H265PROFILETYPE。详细信息参考
+                                                《Linux_VE_开发指南》。
+
+    level                           编码        编码器的level属性，h264的取值是
+                                                VENC_H264LEVELTYPE，h265的取值是
+                                                VENC_H265LEVELTYPE。
+
+    drop_frame_num                  采集        命令rt_vi组件丢弃的图像帧数。如
+                                                `drop_frame_num = 5`，则前5帧图像都被
+                                                rt_vi_component丢弃掉，从第6帧开始送
+                                                rt_venc组件编码。
+
+    qp_range                        编码        编码的qp范围。指定了起始编码的qp值，编码
+                                                过程中的I帧的最大和最小qp值，P帧的最大和
+                                                最小qp值。详细信息参考《Linux_VE_开发指
+                                                南》。
+
+    output_mode                     框架        视频录制输出模式。 \
+                                                OUTPUT_MODE_STREAM: 输出编码后的码流。\
+                                                OUTPUT_MODE_YUV: 跳过编码，rt_media内部
+                                                只保留rt_vi组件线程去循环获取和释放视频
+                                                帧，确保当app调用接口获取视频帧时，能够
+                                                拿到最新的视频帧。\
+                                                OUTPUT_MODE_YUV_GET_DIRECT: 和
+                                                OUTPUT_MODE_YUV模式的区别在于rt_media内
+                                                部线程不再主动获取和释放视频帧，app主动
+                                                获取和释放视频帧。\
+                                                OUTPUT_MODE_ENCODE_OUTSIDE_YUV: 不采集图
+                                                像，yuvFrame由app送入，编码之后输出编码
+                                                帧。
+
+    enable_wdr                      采集        是否使能ISP的wdr模式。1：使能。0：禁止。
+
+    pixelformat                     采集        视频采集的图像像素格式。
+
+    outputformat                    编码        编码器输出编码帧的视频yuv格式，默认是
+                                                VENC_OUTPUT_SAME_AS_INPUT表示与输入编码
+                                                器的视频帧的yuv格式相同。
+
+    enable_overlay                  编码        使能编码器的overlay功能，该参数用于调
+                                                试，没有实际意义。
+
+    jpg_quality                     编码        jpeg编码的质量参数，参考《Linux_VE_开发
+                                                指南》。
+
+    bonline_channel                 采集和编码  使能在线编码模式。
+
+    share_buf_num                   采集和编码  在线编码模式配置的buffer数量，取值为1和2
+
+    jpg_mode                        编码        jpeg编码模式。0：编码jpg图片。1：编码
+                                                mjpeg。
+
+    bit_rate_range                  编码        设置mjpeg编码的码率范围。单位是bps，不是
+                                                kbps。参考《Linux_VE_开发指南》。
+
+    venc_video_signal               编码        设置h264/h265的颜色空间的变换。参考
+                                                《Linux_VE_开发指南》。
+
+    product_mode                    编码        设置产品模式，编码器根据不同的模式决定码
+                                                率策略。
+
+    demo_start                      框架        无意义。
+
+    enable_sharp                    编码        配置编码器是否开启锐化。1: 在
+                                                enable_isp2ve_linkage开启的情况下，根据
+                                                ISP的配置决定锐化开关。如果不开启isp2ve
+                                                联动，则关闭锐化。0: 禁止编码器锐化功能
+
+    en_16_align_fill_data           采集        是否按高度16对齐补齐采集帧。1：rt_vi组件
+                                                会将采集的图像按照高度16对齐的方式补齐。
+                                                补齐行的数据复制最后一行有效数据。0：不
+                                                补齐。v853因编码器开启锐化时的读数据的行
+                                                为问题，在开启锐化时需使能该功能。v821不
+                                                需要，置为0即可。
+
+    vin_buf_num                     采集        离线编码模式下配置vin驱动的framebuffer的
+                                                数量。
+
+    breduce_refrecmem               编码        使能参考帧重建帧内存优化。参考
+                                                《Linux_VE_开发指南》
+
+    s_wbyuv_param                   编码        使能Yuv回写的参数。开启回写后，app调用
+                                                AWVideoInput_SaveWbYuv()时，接口内部获取
+                                                回写数据写入文件。参考《Linux_VE_开发指
+                                                南》。
+
+    vbv_buf_size                    编码        设置编码驱动内的vbvBuffer的大小。0表示
+                                                rt_media自己决定数值。
+
+    vbv_thresh_size                 编码        设置编码驱动内的vbvBuffer阈值，剩余空间
+                                                低于阈值则不允许编码，编码库返回
+                                                VENC_RESULT_BITSTREAM_IS_FULL。
+
+    enable_isp2ve_linkage           编码        使能编码库从isp获取到ve的信息，根据isp信
+                                                息采取相应的编码策略，提高画质，降低码率
+
+    enable_ve2isp_linkage           编码        使能编码库将ve信息反馈到isp库，主要是
+                                                2d/3d滤波参数，isp库据此调整图像参数，适
+                                                应编码库降码率的需求。
+
+    skip_sharp_param_frame_num      编码        当使能锐化时，先丢弃若干帧再去获取锐化参
+                                                数，以保证参数的准确性。
+
+    enable_tdm_raw                  采集        使能从tdm获取raw图的功能。目前用于调试。
+
+    tdm_rxbuf_cnt                   采集        配置内核rt_media_channel的
+                                                tdm_data_manager的buf数量
+
+    mb_mode_ctl                     编码        宏块级控制，参考《Linux_VE_开发指南》。
+
+    mMapLow                         编码        宏块级控制，参考《Linux_VE_开发指南》。
+
+    mMapHigh                        编码        宏块级控制，参考《Linux_VE_开发指南》。
+
+    dma_merge_mode                  采集        ISP的拼接模式。参考
+                                                《V821_Tina_Linux_Camera_通路配置指南》
+
+    dma_overlay_ctx                 采集        ISP的双目拼接模式下，两张图中间的定制图
+                                                像的属性，包括宽高、yuvData，yuvDataLen
+                                                (单位: 字节)。参考
+                                                《V821_Tina_Linux_Camera_通路配置指南》
+
+    dma_merge_scaler_cfg            采集        ISP的双目拼接模式，配置缩小后的小图参
+                                                数。参考《V821_Tina_Linux_Camera_通路配
+                                                置指南》。
+
+    bEnableMultiOnlineSensor        编码        是否使能多sensor拼接下的在线编码模式。只
+                                                用于在线编码。
+
+    bEnableImageStitching           编码        多sensor是否是图像拼接模式，只用于在线编
+                                                码
+
+    ------------------------------------------------------------------------------------
+
+    Table: 数据结构VideoInputConfig成员描述表
+
+
+(AWVideoInput_StreamInfo)=
+### AWVideoInput_StreamInfo
+
+* 说明
+
+    回调给app的编码帧信息。
+
+* 定义
+
+    ```c
+    typedef struct AWVideoInput_StreamInfo {
+        uint64_t pts; //unit:us
+        unsigned char *data0;
+        unsigned char *data1;
+        unsigned char *data2;
+        unsigned int size0;
+        unsigned int size1;
+        unsigned int size2;
+        unsigned char* sps_pps_buf;
+        int sps_pps_size;
+        int b_insert_sps_pps;
+        int keyframe_flag;
+        //STREAM_DATA_INFO* stream_data;
+        int id;
+        unsigned int nDataNum;
+        VencPackInfo stPackInfo[MAX_OUTPUT_PACK_NUM];
+
+        int channel_id;
+    } AWVideoInput_StreamInfo;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名              描述
+    ------------------- ----------------------------------------------------------------
+    pts                 视频帧的系统时间戳，一般为mototonic时间，单位：us。
+
+    data0               第一段buffer的起始地址，为虚地址。
+
+    data1               第二段buffer的起始地址，为虚地址，可能为NULL。
+
+    data2               第三段buffer的起始地址，为虚地址，可能为NULL。
+
+    size0               第一段buffer的长度，单位：字节
+
+    size1               第二段buffer的长度，单位：字节
+
+    size2               第三段buffer的长度，单位：字节
+
+    sps_pps_buf         spspps的起始地址，当b_insert_sps_pps为1时有效。
+
+    sps_pps_size        spspps的长度，当b_insert_sps_pps为1时有效。
+
+    b_insert_sps_pps    表示本stream_info是否携带spspps信息，1:携带。0：不携带。
+
+    keyframe_flag       表示本stream是否是关键帧。
+
+    id                  视频编码库给视频编码帧定的id号。
+
+    nDataNum和          在h264/h265编码场景下，指定了本stream中包含的NAL单元的数量，每个
+    stPackInfo          NAL单元的类型、偏移地址、长度。封装mp4文件需要这些信息。
+
+    channel_id          标明本stream属于哪个rt_meida通道。
+
+    ------------------------------------------------------------------------------------
+
+    Table: AWVideoInput_StreamInfo成员描述表
+
+
+(AWVideoInput_EventType)=
+### AWVideoInput_EventType
+
+* 说明
+
+    回调函数AWVideoInputCallbackType的AWVideoInput_EventType定义了反馈消息的类型。
+
+* 定义
+
+    ```c
+    typedef enum AWVideoInput_EventType
+    {
+        AWVideoInput_Event_None = 0,
+        AWVideoInput_Event_DropFrame, //kernel rtmedia drop frame, so notify app. nData1 = dropNum
+        AWVideoInput_Event_StreamReady, // AWVideoInput_StreamInfo*
+        /**
+        channel thread meet serious error and wait to exit, so notify app to do exit procedure through this event, then
+        channel thread wait app to destroy it.
+        */
+        AWVideoInput_Event_WaitErrorExit,
+    } AWVideoInput_EventType;
+    ```
+* 成员
+
+    ------------------------------------------------------------------------------------
+    枚举类型                            描述
+    ----------------------------------- ------------------------------------------------
+    AWVideoInput_Event_None             无意义。
+
+    AWVideoInput_Event_DropFrame        内核编码库编码丢帧。nData1 = dropNum表示丢帧数量
+
+    AWVideoInput_Event_StreamReady      无需实现。已有专门的回调函数Video_Input_cb。
+
+    AWVideoInput_Event_WaitErrorExit    无需实现。已有专门的回调函数Channel_Thread_exit
+
+    ------------------------------------------------------------------------------------
+
+
+(VideoInputOSD)=
+### VideoInputOSD
+
+* 说明
+
+    设置给内核rt-media的配置给视频编码库的OSD信息。主要是overlay和cover两种类型。
+
+* 定义
+
+    ```c
+    typedef struct VideoInputOSD_t {
+         unsigned char		   osd_num; //num of overlay region
+         VENC_OVERLAY_ARGB_TYPE	   argb_type;//reference definition of VENC_OVERLAY_ARGB_TYPE
+         OverlayItemInfo 	   item_info[MAX_OVERLAY_ITEM_SIZE];
+         //* for v5v200 and newer ic
+         unsigned int                invert_mode; //LESSTHAN_UNIT_LUMDIFF_THRESH, ref to INVERT_COLOR_MODE_E
+         unsigned int                invert_threshold;
+         //* end
+     } VideoInputOSD;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名              描述
+    ------------------- ----------------------------------------------------------------
+    osd_num             osd的数量
+
+    argb_type           overlay的RGB类型。参考《Linux_VE_开发指南》。
+
+    item_info           每个item的信息。坐标、区域、类型、数据等。
+
+    invert_mode         反色模式，取值范围[0,3]。含义分别为:\
+                        0:LESSTHAN_LUM_THRESH，视频图像的overlay重叠区域的均值低于阈值启
+                        动反色。\
+                        1:MORETHAN_LUM_THRESH，视频图像的overlay重叠区域的均值高于阈值启
+                        动反色。\
+                        2:LESSTHAN_LUMDIFF_THRESH，视频图像的overlay重叠区域的整体均值和
+                        overlay图像的整体均值的差值低于阈值，启动反色。\
+                        3:LESSTHAN_UNIT_LUMDIFF_THRESH，按设定的单元区域对overlay图像在
+                        视频图像的重叠区域逐单元处理。每个单元的视频图像的均值和overlay
+                        图像的均值的差值低于阈值，对这个单元启动反色。
+
+    invert_threshold    阈值。和invert_mode配合使用，不同的invert_mode下，阈值的含义不同
+
+    ------------------------------------------------------------------------------------
+
+
+(catch_jpeg_config)=
+### catch_jpeg_config
+
+* 说明
+
+    抓拍jpeg图片的配置信息。
+
+* 定义
+
+    ```c
+    typedef struct catch_jpeg_config {
+        int 		   channel_id;
+        int 		   width; //encode dst width
+        int 		   height;
+        int 		   qp;
+        int            b_enable_sharp;
+        int 		   rotate_angle; //90, 180, 270. clock-wise.
+        VideoInputOSD  overlay_info;
+    } catch_jpeg_config;
+    ```
+
+* 成员
+
+    ----------------------------------------------------------------------------
+    成员名称        描述
+    --------------- ------------------------------------------------------------
+    channel_id      rt_media通道号，该通道号也就是vipp通道号。
+
+    width           编码目标宽度
+
+    height          编码目标高度
+
+    qp              编码图片的质量，范围[1,100]，1最差，100最好
+
+    b_enable_sharp  是否打开encppSharp功能。1:打开。0:关闭。
+
+    rotate_angle    编码旋转，支持90, 180, 270，顺时针旋转。
+
+    overlay_info    jpeg图片上叠加的osd信息。参考[VideoInputOSD](#videoinputosd)
+
+    ----------------------------------------------------------------------------
+
+
+(orl_win)=
+### orl_win
+
+* 说明
+
+    描述一个矩形框的信息。
+
+* 定义
+
+    ```c
+    struct orl_win {
+        unsigned int left;
+        unsigned int top;
+        unsigned int width;
+        unsigned int height;
+        unsigned int rgb_orl;
+    };
+    ```
+
+* 成员
+
+    成员名称    描述
+    ----------- ------------------------
+    left        矩形框左上角X坐标
+    top         矩形框左上角Y坐标
+    width       矩形框宽度
+    height	    矩形框高度
+    rgb_orl     框线的颜色，以RGB表示
+
+
+(RTIspOrl)=
+### RTIspOrl
+
+* 说明
+
+    描述vipp在图像帧buffer上一次性绘制的所有矩形框的信息。
+
+* 定义
+
+    ```c
+    typedef struct {
+        unsigned char on;
+        unsigned char orl_cnt;
+        unsigned int orl_width;
+        struct orl_win orl_win[MAX_ISP_ORL_NUM];
+    } RTIspOrl;
+    ```
+* 成员
+
+    | 成员名称  | 描述                                              |
+    | --------- | ------------------------------------------------- |
+    | on        | 开关                                              |
+    | orl_cnt   | 有效矩形框的数量                                  |
+    | orl_width | 框线的宽度                                        |
+    | orl_win   | 矩形框数组，struct orl_win参考[orl_win](#orl_win) |
+
+
+
+(RT_VENC_SEI_ATTR)=
+### RT_VENC_SEI_ATTR
+
+* 说明
+
+    配置SEI属性。
+
+* 定义
+
+    ```c
+    typedef struct {
+        bool bEnable;
+        int nSeiDataTypeFlags; //RTSEIDataType_ISP, RTSEIDataType_VIPP, RTSEIDataType_VENC
+        int nFrameIntervalForISPLevel1; //Exp
+        int nFrameIntervalForISPLevel2; //Colortmp
+        int nFrameIntervalForISPLevel3; //Awb
+        int nFrameIntervalForVIPP;
+        int nFrameIntervalForVencLevel1; //nSceneStatus, nMoveStatus
+        int nFrameIntervalForVencLevel2; //nMadTh,bOnlineEn
+    } RT_VENC_SEI_ATTR;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名称                        描述
+    ------------------------------- ----------------------------------------------------
+    bEnable                         开关SEI。
+
+    nSeiDataTypeFlags               指定要包含的SEI数据种类，目前设计了3种类型:
+                                    RTSEIDataType_ISP, RTSEIDataType_VIPP,
+                                    RTSEIDataType_VENC。其中VIPP类型尚未实现。
+
+    nFrameIntervalForISPLevel1      ISP的level1等级的信息在视频帧中出现的频率，即多少帧
+                                    携带一笔ISP level1等级的信息。ISP驱动决定哪些信息是
+                                    level1的，例如曝光信息Exp等。level1是长度较少的信
+                                    息，可以多次出现而不影响码率。
+
+    nFrameIntervalForISPLevel2      ISP的level2等级的信息在视频帧中出现的频率，即多少帧
+                                    携带一笔ISP level2等级的信息。ISP驱动决定哪些信息是
+                                    level2的，例如色温Colortmp等。level2是长度稍长的信
+                                    息，出现频率要稍小一点，避免影响码率。
+
+    nFrameIntervalForISPLevel3      ISP的level3等级的信息在视频帧中出现的频率，即多少帧
+                                    携带一笔ISP level3等级的信息。ISP驱动决定哪些信息是
+                                    level3的，例如白平衡Awb等。level3是长度较长的信息，
+                                    有时长达10KB，出现频率要严格控制，避免影响码率。
+
+    nFrameIntervalForVIPP           未实现。
+
+    nFrameIntervalForVencLevel1     VENC的level1等级的信息在视频帧中出现的频率，即多少帧
+                                    携带一笔VENC level1等级的信息。VENC驱动决定哪些信息
+                                    是level1的，例如nSceneStatus, nMoveStatus等。level1
+                                    是长度较少的信息，可以多次出现而不影响码率。
+
+    nFrameIntervalForVencLevel2     VENC的level2等级的信息在视频帧中出现的频率，即多少帧
+                                    携带一笔VENC level2等级的信息。VENC驱动决定哪些信息
+                                    是level2的，例如nMadTh,bOnlineEn等。level2是长度稍长
+                                    的信息，出现频率要稍小一点，避免影响码率。
+
+    ------------------------------------------------------------------------------------
+
+
+(STREAM_DATA_INFO)=
+### STREAM_DATA_INFO
+
+* 说明
+
+    rt_media编码码流视频帧信息。
+
+* 定义
+
+    ```c
+    typedef struct video_stream_s {
+    int id;
+    uint64_t pts;
+    unsigned int flag;
+    unsigned int size0;
+    unsigned int size1;
+    unsigned int size2;
+
+    unsigned int offset0;
+    unsigned int offset1;
+    unsigned int offset2;
+
+    int keyframe_flag;
+    //struct timeval tv;
+
+    unsigned char *data0;
+    unsigned char *data1;
+    unsigned char *data2;
+
+    unsigned int nDataNum;
+    VencPackInfo stPackInfo[MAX_OUTPUT_PACK_NUM];
+    } video_stream_s;
+    typedef video_stream_s STREAM_DATA_INFO;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名称        描述
+    --------------- --------------------------------------------------------------------
+    id              视频帧id。
+
+    pts             视频帧时间戳，一般为mototonic时间，单位：us。
+
+    flag            视频帧帧类型。
+
+    size0           第一段buffer的长度，单位：字节。
+
+    size1           第二段buffer的长度，单位：字节。
+
+    size2           第二段buffer的长度，单位：字节。
+
+    offset0         第一段buffer在rt_media编码器输出vbv buffer的地址偏移长度。
+
+    offset1         第二段buffer在rt_media编码器输出vbv buffer的地址偏移长度。
+
+    offset2         第三段buffer在rt_media编码器输出vbv buffer的地址偏移长度。
+
+    keyframe_flag   标记该视频帧是否为关键帧。
+
+    data0           第一段buffer的起始地址，为虚地址，可能为NULL。特别重要的是该地址为内
+                    核的虚地址，用户态不能直接使用。需要用对应offset偏移长度和rt_media编
+                    码器输出vbv buffer信息中使用share_fd映射的起始虚拟地址进行换算。
+
+    data1           第二段buffer的起始地址，为虚地址，可能为NULL。特别重要的是该地址为内
+                    核的虚地址，用户态不能直接使用。需要用对应offset偏移长度和rt_media编
+                    码器输出vbv buffer信息中使用share_fd映射的起始虚拟地址进行换算。
+
+    data2           第三段buffer的起始地址，为虚地址，可能为NULL。特别重要的是该地址为内
+                    核的虚地址，用户态不能直接使用。需要用对应offset偏移长度和rt_media编
+                    码器输出vbv buffer信息中使用share_fd映射的起始虚拟地址进行换算。
+
+    nDataNum        h264/h265编码场景下指定本stream中包含的NAL单元数量。
+
+    stPackInfo      每个NAL单元的类型、偏移地址、长度。
+
+    ------------------------------------------------------------------------------------
+
+
+(KERNEL_VBV_BUFFER_INFO)=
+### KERNEL_VBV_BUFFER_INFO
+
+* 说明
+
+    rt_media编码器输出vbv buffer信息。
+
+* 定义
+
+    ```c
+    typedef struct KERNEL_VBV_BUFFER_INFO{
+        int share_fd;
+        int size;
+    } KERNEL_VBV_BUFFER_INFO;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名称    描述
+    ----------- ------------------------------------------------------------------------
+    share_fd    rt_media编码器输出vbv buffer内存fd可通过mmap进行映射
+
+    size        rt_media编码器输出vbv buffer大小。
+
+    ------------------------------------------------------------------------------------
+
+
+(struct sensor_lowpw_cfg)=
+### struct sensor_lowpw_cfg
+
+* 说明
+    sensor低功耗属性。
+
+* 定义
+
+    ```c
+    enum sensor_mode_t {
+        SENSOR_MULTI_FRAME = 0,
+        SENSOR_ONE_FRAME,
+    };
+
+    struct sensor_lowpw_cfg {
+        char lowpw_en;
+        enum sensor_mode_t frame_mode;
+    };
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名称    描述
+    ----------- ------------------------------------------------------------------------
+    lowpw_en    sensor低功耗模式启用参数。0：表示关闭，1：表示打开。
+
+    frame_mode  sensor低功耗模式出帧模式。\
+                SENSOR_MULTI_FRAME：表示sensor连续出帧直至跟随系统休眠唤醒进入/退出低功
+                耗模式。\
+                SENSOR_ONE_FRAME：表示sensor出单帧模式，出完一帧后立即进入低功耗模式。系
+                统唤醒后退出低功耗模式，重复进行上述流程。
+
+    ------------------------------------------------------------------------------------
+
+
+(RTIspCtrlAttr)=
+### RTIspCtrlAttr
+
+* 说明
+
+    ISP的控制属性结构体。cfg_id是属性ID。当调用`AWVideoInput_SetIspAttrCfg()`或`AWVideoInput_GetIspAttrCfg()`设置或获取
+    属性值时，cfg_id指定属性ID，然后再去填写对应的数据结构成员，或者去读取对应的数据结构成员。
+
+    ------------------------------------------------------------------------------------
+    属性描述    cfg_id                  描述成员
+    ----------- ----------------------- ------------------------------------------------
+    亮度        ISP_CTRL_AE_EV_LV_ADJ   isp_ctrl_attr->isp_attr_cfg.ae_ev_lv_adj
+
+    ------------------------------------------------------------------------------------
+
+    Table:ISP属性描述表
+
+* 定义
+
+    ```c
+    struct isp_cfg_attr_data {
+        unsigned short cfg_id; //hw_isp_ctrl_cfg_ids
+        unsigned short update_flag;
+        int ev_digital_gain;
+        int pltmwdr_level;
+        int denoise_level;
+        int tdf_level;
+        int ir_status;
+        int ae_ev_idx;
+        int ae_max_ev_idx;
+        int ae_lum_idx;
+        int ae_ev_lv;
+        int ae_ev_lv_adj;
+        int ae_lock;
+        int awb_color_temp;
+        int ae_weight_lum;
+        struct isp_ir_awb_gain awb_ir_gain;
+        struct ae_table_info *ae_table;
+        char path[100];
+        struct isp_ae_roi_attr ae_roi_area;
+        unsigned char ae_stat_avg[432];
+        struct enc_VencVe2IspParam VencVe2IspParam;
+        struct fastboot_ae_face_cfg ae_face_info;
+        struct sensor_mipi_switch_entity mipi_switch_info;
+        int ae_ev_idx_status;
+    };
+    typedef struct {
+        struct isp_cfg_attr_data isp_attr_cfg;
+    } RTIspCtrlAttr;
+    ```
+
+* 成员
+
+    ------------------------------------------------------------------------------------
+    成员名称    描述
+    ----------- ------------------------------------------------------------------------
+    cfg_id      属性ID。枚举类型`hw_isp_ctrl_cfg_ids`。
+
+    ------------------------------------------------------------------------------------
+
+
+(功能开发)=
+## 功能开发
+
+
+(视频录制功能开发)=
+### 视频录制功能开发
+
+
+(功能概述)=
+#### 功能概述
+
+视频录制功能的内部实现描述如下：内核rt-media创建rt_vi组件和rt_venc组件并建立链接，rt_vi组件通过vin驱动操作camera采集视频
+帧，传递给rt_venc组件编码为编码帧，把编码帧传递给内核rt-media主控模块存入链表。用户态rt-media(AW_VideoInput)循环要帧，要
+帧后通过回调函数Video_Input_cb将编码帧传递给app，app在回调函数中完成写卡保存等操作。
+
+
+(开发流程)=
+#### 开发流程
+
+1. `AWVideoInput_Init()`，初始化用户态rt-media(AW_VideoInput)。
+
+2. `AWVideoInput_Configure(channelId_0, &config_0)`，app指定想使用的rt_media通道（rt_media通道也就是vipp通道号），配置通
+   道参数信息。参数的含义在[VideoInputConfig](#videoinputconfig)中有详细说明。
+   `config_0.output_mode = OUTPUT_MODE_STREAM`表示内核rt-media配置为“采集视频帧->编码视频帧”的流程。
+
+3. `AWVideoInput_CallBack(channelId_0, video_stream_cb, 1)`。设置编码帧回调函数。
+
+4. `AWVideoInput_SetChannelCallback(channelId_0, ChnCbImpl_AWVideoInputCallback, NULL)`。设置通道消息回调函数，目前常用的
+   回调消息是AWVideoInput_Event_DropFrame，提示app本通道有编码丢帧。
+
+5. `AWVideoInput_SetChannelThreadExitCb(channelId_0, channel_thread_exit)`;设置通知通道退出回调函数，app在该回调函数中可以
+   通知自己的线程准备退出，然后调用AW_VideoInput的销毁函数等，完成退出操作。
+
+6. `AWVideoInput_Start(channelId_0, 1)`。完成前几步配置后，启动rt_media通道，开始采集和编码。
+
+7. 在回调函数`video_stream_cb()`中保存编码帧。
+
+8. 进行各种操作，直到完成任务准备退出。
+
+9. `AWVideoInput_Destroy(channelId_0)`;销毁rt_media通道。
+
+10. `AWVideoInput_DeInit()`，反初始化用户态rt-media，释放所有资源。
+
+
+(注意事项)=
+#### 注意事项
+
+* 配置在线编码、离线编码时，注意同一个硬件vipp分时复用成多个vipp通道，这几个vipp通道最好都配置成在线编码或者离线编码，如
+  果有些配成在线编码，有些配成离线编码，会导致编码效率大幅下降。例如v821的VIPP_TIMESLOTS=4，所以VIPP0和VIPP1是同一个
+  硬件vipp分时复用出来的通道，那么VIPP0和VIPP1最好都配置成在线编码或者离线编码。
+
+* 为获得最好的编码画质，调用`AWVideoInput_Configure()`时，主码流建议VideoInputConfig的配置为: 
+  `enable_isp2ve_linkage=1,enable_ve2isp_linkage=1, enable_sharp=1`，打开isp和ve双向联动，并且打开自适应锐化。子码流建议
+  VideoInputConfig的配置为: `enable_isp2ve_linkage=1, enable_ve2isp_linkage=0, enable_sharp=1`，打开isp->ve单向联动，打
+  开自适应锐化。同一个isp只能接收一个ve->isp的反馈参数，所以一般建议主码流反馈isp参数，子码流不反馈，避免isp的参数调节混
+  乱。
+
+* 离线编码情况下，AW_VideoInput支持同时获取yuvFrame和同时拍照。
+
+    获取和归还yuvFrame的API接口是：
+
+    ```
+    int AWVideoInput_GetYuvFrame(int channel, VideoYuvFrame* pYuvFrame);
+    int AWVideoInput_ReleaseYuvFrame(int channel, VideoYuvFrame* pYuvFrame);
+    ```
+
+    拍照的API接口是：
+
+    ```
+    int AWVideoInput_CatchJpegConfig(catch_jpeg_config *jpg_conf);
+    int AWVideoInput_CatchJpeg(char *buf, int *bufLen, int channel_id);
+    ```
+
+    可以在录制过程中同时调用上述接口。
+
+* 多路在线编码场景下，当关闭通道退出时，硬件设计要求必须先关闭子路vipp，再关闭主路vipp。如果客户不太清楚顺序，可以跳过
+  AWVideoInput_Destroy(channelId_0)，直接调用AWVideoInput_DeInit()，其内部按照降序逐个关闭vipp对应的rt_media通道。
+
+* 码率模式最好配置为VBR（动态码率），参数VideoInputConfig->vbr_param（类型VencVbrParam）的说明如下:
+
+    1. 用户可根据网络状况和图像复杂图sum_mad进行动态设置动态码率参数vbrParam。
+
+        sum_mad可调用`AWVideoInput_GetSumMad()`函数获取。
+
+        vbrParam在`AWVideoInput_Configure()`配置，运行后通过`AWVideoInput_SetVbrParam()`函数进行动态修改。
+
+    2. vbrParam说明如下：
+    
+        * 定义
+
+            ```c
+            typedef struct {
+                unsigned int            uMaxBitRate;
+                unsigned int            nMovingTh;      //range[1,31], 1:all frames are moving,
+                                                        //            31:have no moving frame, default: 20
+                int                     nQuality;       //range[1,20], 1:worst quality, 20:best quality
+                int                     nIFrmBitsCoef;   //range[1, 20], 1:worst quality, 20:best quality
+                int                     nPFrmBitsCoef;   //range[1, 50], 1:worst quality, 50:best quality
+            } VencVbrParam;
+            ```
+
+        * 成员
+
+            ------------------------------------------------------------------------------------
+            属性            描述
+            --------------- --------------------------------------------------------------------
+            uMaxBitRate     允许最大波动码率，取值大于或等于目标平均码率。对动态场景的I帧和P帧皆
+                            有效，各帧的目标比特数会乘以该参数与目标平均码率的比例；默认值：与目
+                            标平均码率相等。
+
+            nMovingTh       range[1,31]。当前帧与前一帧每个MB的SAD阈值，若超过该值，则判断该MB有
+                            变化，主要用于一些运动状态的判断，但也容易受噪声影响；通常场景不建议
+                            修改该参数，若场景昏暗，噪声较强，可适当增大；默认值：20。
+
+            nQuality        range[1,20]。该参数的值除以10，为静态场景下的P帧目标比特数系数；默认
+                            值：10。
+
+            nIFrmBitsCoef   range[1,20]。该参数的值除以10，为所有场景下的I帧目标比特数系数；默认
+                            值：10。
+
+            nPFrmBitsCoef   range[1,50]。该参数的值除以10，为动态场景下的P帧目标比特数系数；默认
+                            值：10。
+
+            ------------------------------------------------------------------------------------
+            Table: 动态码率配置参数
+        
+
+    3. 在网络波动时，一般建议只修改nIFrmBitsCoef和nPFrmBitsCoef，其它参数不用修改直接填0，算法库内会给它们配置默认值。每个
+       I帧能获取当前场景一帧的总SUM_MAD值，该值除以总MB数（16x16块数目），可得AVG_MAD值。AVG_MAD越大，表示当前场景的纹理复杂
+       度越高。按照测试经验，一般室内场景的AVG_MAD小于18，在大厦的电梯窗口往外拍摄的密集建筑群，AVG_MAD为35。
+
+    4. 场景纹理越复杂，I帧所消耗的bit数越多，此时若网络带宽紧张，可以把nIFrmBitsCoef往小调，若网络带宽充裕，可以把
+       nIFrmBitsCoef往大调。场景纹理越简单，则码流的大部分bit数消耗在运动场景中的P帧。若此时网络带宽紧张，可以把
+       nPFrmBitsCoef往小调，若网络带宽充裕，可以把nPFrmBitsCoef往大调。
+
+* qp相关参数的使用说明
+
+    如下对各种分辨率的对应的qp值的设置进行说明。
+
+    ------------------------------------------------------------------------------------
+    分辨率      i_init_qp   i_min_qp            i_max_qp    p_min_qp            p_max_qp
+    ----------- ----------- ------------------- ----------- ------------------- --------
+    2560x1440   35          20                  45          20                  49
+
+    1920x1080   35          20                  45          20                  49
+
+    1280x720    35          20                  45          20                  49
+
+    640x360     20          10（H264简单纹理背  45          10（H264简单纹理背  49
+                            景下，还可以继续减              景下，还可以继续减
+                            小）                            小）
+
+    ------------------------------------------------------------------------------------
+
+    在录像过程中切换分辨率时，注意连同VencQPRange内的I/P帧上下限和初始I帧QP也一同更新。
+
+
+(编程示例)=
+#### 编程示例
+
+参考`openwrt/package/allwinner/multimedia/rt_media/demo/demo_video_in.c`。
+
+
+(视频采集功能开发)=
+### 视频采集功能开发
+
+
+(功能概述)=
+#### 功能概述
+
+视频采集功能的内部实现描述如下：内核rt-media只创建rt_vi组件，rt_vi组件通过vin驱动操作camera采集视频帧，拿到视频帧后判断
+是否app在申请yuvFrame，如果有，则通过用户态rt-media(AW_VideoInput)传递给app。如果没有，则归还给vin驱动。
+
+
+(开发流程)=
+#### 开发流程
+
+1. `AWVideoInput_Init()`，初始化用户态rt-media(AW_VideoInput)。
+
+2. `AWVideoInput_Configure(channelId_0, &config_0)`，app指定想使用的rt_media通道（rt_media通道也就是vipp通道号），配置通
+   道参数信息。参数的含义在[VideoInputConfig](#videoinputconfig)中有详细说明。`config_0.output_mode = OUTPUT_MODE_YUV`
+   表示内核rt-media配置为“仅采集视频帧”的流程。
+
+3. `AWVideoInput_SetChannelThreadExitCb(channelId_0, channel_thread_exit)`;设置通知通道退出回调函数，app在该回调函数中可
+   以通知自己的线程准备退出，然后调用AW_VideoInput的销毁函数等，完成退出操作。
+
+4. `AWVideoInput_Start(channelId_0, 1)`。完成前几步配置后，启动rt_media通道，开始采集和编码。
+
+5. 循环进行`AWVideoInput_GetYuvFrame()`和`AWVideoInput_ReleaseYuvFrame()`。app获取yuvFrame后可以送入人脸、人形侦测库进行
+   各种算法处理，处理完后还帧。
+
+6. `AWVideoInput_Destroy(channelId_0)`;销毁rt_media通道。
+
+7. `AWVideoInput_DeInit()`，反初始化用户态rt-media，释放所有资源。
+
+
+(注意事项)=
+#### 注意事项
+
+* 视频采集功能的采集图像格式最好配置成yuv格式如NV12,NV21等。VideoInputConfig中->vin_buf_num配置的frame数量，必须>=3。
+
+
+(编程示例)=
+#### 编程示例
+
+参考`openwrt/package/allwinner/multimedia/rt_media/demo/demo_get_yuv.c`。
+
+
+(AW_VideoInput和mpi组件的联合功能开发)=
+### AW_VideoInput和mpi组件的联合功能开发
+
+快启方案除视频采集、视频编码使用RT_MEDIA，其余功能均使用MPP平台组件完成。音频采集、播放、编解码使用MPP平台的音频组件:
+mpi_ai, mpi_ao, mpi_adec, mpi_aenc。文件封装使用MPP平台的mpi_mux组件。文件解封装使用mpi_demux组件。视频解码使用mpi_vdec
+组件。
+
+MPP组件的使用说明可参考文档：《Tina_Linux_多媒体MPP_开发指南》。
+
+
+(功能概述)=
+#### 功能概述
+
+app操作RT_MEDIA进行视频采集和编码，操作mpi_ai，mpi_aenc完成音频采集和编码，操作mpi_mux将音视频码流封装为mp4文件写卡。
+
+
+(开发流程)=
+#### 开发流程
+
+1. `AW_MPI_SYS_Init()`, `AWVideoInput_Init()`，初始化mpp，用户态rt-media(AW_VideoInput)。
+
+2. `AWVideoInput_Configure(channelId_0, &config_0)`，app指定想使用的rt_media通道（rt_media通道也就是vipp通道号），配置通
+   道参数信息。参数的含义在[VideoInputConfig](#videoinputconfig)中有详细说明。
+   `config_0.output_mode = OUTPUT_MODE_STREAM`表示内核rt-media配置为“采集视频帧->编码视频帧”的流程。
+
+3. `AWVideoInput_CallBack(channelId_0, video_stream_cb, 1)`。设置编码帧回调函数。
+
+4. `AW_MPI_AI_SetPubAttr()`,`AW_MPI_AI_Enable()`,`AW_MPI_AI_CreateChn()`，创建mpi_ai通道采集音频。
+
+5. `AW_MPI_AENC_CreateChn()`，创建mpi_aenc通道编码音频。
+
+6. `AW_MPI_SYS_Bind(&stSrcAiChn, &stDstAEncChn)`;将mpi_ai通道和mpi_aenc通道绑定。
+
+7. `AW_MPI_MUX_CreateChn()`，创建mpi_mux通道。
+
+8. `AWVideoInput_Start(pContext->config_0.channelId, 1)`，完成前几步配置后，启动rt_media通道，开始采集和编码。
+
+9. `SetSpsppsToMuxer()`，从用户态rt-media(AW_VideoInput)获取spspps信息，设置给mpi_mux通道。
+
+10. `AW_MPI_MUX_StartChn(pContext->mMuxChn)`;启动mpi_mux通道。
+
+11. 在回调函数`video_stream_cb()`中调用`AW_MPI_MUX_SendVideoStreamSync()`，将视频编码帧送入mpi_mux通道封装。
+
+12. `AW_MPI_AI_EnableChn(pContext->mAIDevId, pContext->mAIChnId); AW_MPI_AENC_StartRecvPcm(pContext->mAEncChnId)`;启动
+    mpi_ai通道采集和mpi_aenc通道编码。
+
+13. 创建线程`StreamDispatchThread()`。`AW_MPI_AENC_GetStream()`, `AW_MPI_MUX_SendAudioStreamSync()`,
+    `AW_MPI_AENC_ReleaseStream()`循环从mpi_aenc通道获取音频编码帧，送入mpi_mux通道封装。
+
+14. app进行各种任务，直到决定退出。
+
+15. `AWVideoInput_Destroy(pContext->config_0.channelId)`，销毁rt_media通道。
+
+16. 销毁线程`StreamDispatchThread()`。
+
+17. 停止和销毁mpi_ai, mpi_aenc, mpi_mux组件。
+
+    ```c
+    //stop
+    ret = AW_MPI_AI_DisableChn(pContext->mAIDevId, pContext->mAIChnId);
+    if(ret != SUCCESS)
+    {
+        aloge("fatal error! ai disable chn fail[0x%x]", ret);
+    }
+    ret = AW_MPI_AENC_StopRecvPcm(pContext->mAEncChnId);
+    if(ret != SUCCESS)
+    {
+        aloge("fatal error! aenc stop chn fail[0x%x]", ret);
+    }
+    ret = AW_MPI_MUX_StopChn(pContext->mMuxChn, FALSE);
+    if(ret != SUCCESS)
+    {
+        aloge("fatal error! muxChn stop fail[0x%x]", ret);
+    }
+    //destroy
+    ret = AW_MPI_MUX_DestroyChn(pContext->mMuxChn);
+    if(ret != SUCCESS)
+    {
+        aloge("fatal error! muxChn destroy fail[0x%x]", ret);
+    }
+    ret = AW_MPI_AENC_DestroyChn(pContext->mAEncChnId);
+    if(ret != SUCCESS)
+    {
+        aloge("fatal error! aenc destroy chn fail[0x%x]", ret);
+    }
+    ret = AW_MPI_AI_DestroyChn(pContext->mAIDevId, pContext->mAIChnId);
+    if(ret != SUCCESS)
+    {
+        aloge("fatal error! ai destroy chn fail[0x%x]", ret);
+    }
+    ```
+
+18. `AWVideoInput_DeInit();AW_MPI_SYS_Exit()`，反初始化用户态rt-media，反初始化mpp，释放所有资源。
+
+
+(注意事项)=
+#### 注意事项
+
+* 和mpi_mux组件联合使用时，如果是h264/h265编码，必须先设置spspps到mpi_mux通道，然后才可以启动mpi_mux通道接收数据。而视频
+  编码帧是通过AW_VideoInput的回调函数传递给app的，所以要做一些处理确保先设置spspps，再启动mpi_mux，再送音视频数据。
+
+
+(编程示例)=
+#### 编程示例
+
+`openwrt/package/allwinner/multimedia/rt_media-mpp_demo/src/demo_avmuxer/demo_avmuxer.c`，演示音视频采集编码封装。
+
+`openwrt/package/allwinner/multimedia/rt_media-mpp_demo/src/demo_videomuxer/demo_videomuxer.c`，演示视频采集编码封装。
+
+
+(移动侦测功能开发)=
+### 移动侦测功能开发
+
+
+(功能概述)=
+#### 功能概述
+
+内核rt-media进行编码时，内核编码库通过分析图像可以提供移动侦测功能。
+
+1. demo_video_in.c 里有关于移动侦测功能的使用示例；查阅与宏 ENABLE_GET_MOTION_SEARCH_RESULT 相关代码即可。
+
+2. 移动侦测功能MotionSearch：整个画面（不论任何分辨率）划分为10*5个Region。每个Region内根据MV和SAD统计信息，判断该Region
+   是否存在运动。
+
+3. 参数设置说明
+
+    用户可配置VideoInputConfig里的RTVencMotionSearchParam结构体进行设置相关参数，如下对VencMotionSearchParam的参数进行说明：
+
+    * 定义
+
+        ```c
+        typedef struct {
+            int en_motion_search;
+            int dis_default_para;
+            int hor_region_num;
+            int ver_region_num;
+            int en_check_mv;            // range[0, 1]
+            int en_check_mad;           // range[0, 1]
+            int en_morpholog;           // range[0, 1]
+            int large_mv_th;            // range[0, 511]
+            int large_mad_th;           // range[0, 255]
+            int background_weight;      // range[0, 15]
+            float large_mv_ratio_th;    // range[0, 100.0f] include intra and large mv
+            float non_zero_mv_ratio_th; // range[0, 100.0f] include intra, large mv and samll mv
+            float large_mad_ratio_th;   // range[0, 100.0f]
+        } VencMotionSearchParam;
+        ```
+
+    * 成员
+
+        Table：移动侦测参数VencMotionSearchParam配置说明
+
+        ------------------------------------------------------------------------------------
+        属性                        描述
+        --------------------------- --------------------------------------------------------
+        dis_default_para            该值为0，则以上参数使用编码库内定义的默认值；该值为1，则
+                                    用户自定义的参数值有效。
+
+        large_mv_th                 MB（16*16）的大MV阈值，默认值：20。
+
+        least_motion_region_num     最少运动区域数量，取值范围：[0,50]，默认值0
+
+        large_mv_th_coef            若上一帧出现判断为运动区域的数量少于
+                                    least_motion_region_num，则当前帧使用的large_mv_th会乘以
+                                    该系数，取值范围[0,1.0f]，默认值H264：0.75f，H265：0.5f
+
+        dis_search_region[50]       单个Region进行运动侦测的开关，置1则表示不对该region侦
+                                    测，默认值全为0
+
+        large_mv_ratio_th           Region内大MV块和Intra块所占的数量比例阈值，取值范围：
+                                    [0,100]，默认值：15.0f
+
+        non_zero_mv_ratio_t         Region内非零MV块所占的数量比例阈值，取值范围：[0, 100]，
+                                    默认值：20.0f。
+
+        large_sad_ratio_th          Region内SAD大于sVbrParam.nMovingTh的块的数量比例，取值范
+                                    围：[0, 100]，默认值：5.0f。
+
+        ------------------------------------------------------------------------------------
+
+    目前测试到在即使在户外场景，以上几个阈值使用默认值的情况下，准确率视背景干扰性运动（如树叶摇晃）多寡而定，H264在80%左
+    右，H265在70%左右。若要自行调试，可以用码流分析工具打开码流，观察。主观辨认的运动区与非运动区的MV情况，再进行微调。
+    
+    I帧没有MV，所以编码器的移动侦测在I帧是不工作的。
+    
+    编码器的移动侦测并非百分百准确，建议AI模块对已经被判断为存在运动的Region的周围邻近Region也进行检测。
+
+4. 移动侦测结果获取
+
+    用户可通过`AWVideoInput_GetMotionSearchResult()`接口获取上一帧的移动侦测结果，每个region的移动侦测结果用
+    VencMotionSearchRegion结构体进行描述，如下对每个参数进行说明：
+
+    * 定义
+
+        ```c
+        typedef struct {
+            int pix_x_bgn;
+            int pix_x_end;
+            int pix_y_bgn;
+            int pix_y_end;
+            int thumb_x_bgn;
+            int thumb_x_end;
+            int thumb_y_bgn;
+            int thumb_y_end;
+            int thumb_pix_num;
+            int total_num;
+            int intra_num;
+            int large_mv_num;
+            int small_mv_num;
+            int zero_mv_num;
+            int large_mad_num;
+            int is_motion;
+        } VencMotionSearchRegion;
+        ```
+
+    * 成员
+
+        Table: VencMotionSearchRegion成员说明
+
+        ------------------------------------------------------------
+        属性            描述
+        --------------- --------------------------------------------
+        pix_x_bgn       该region的坐标：x轴起始位置
+
+        pix_x_end       该region的坐标：x轴结束位置
+
+        pix_y_bgn       该region的坐标：y轴起始位置
+
+        pix_y_end       该region的坐标：y轴结束位置
+
+        total_num       该Region总MB数
+
+        intra_num       该Region内Intra块数量
+
+        large_mv_num    该Region内大MV的Inter块数量
+
+        small_mv_num    该Region内小MV的Inter块数量，不包括零MV
+
+        zero_mv_num     该Region内零MV的Inter块数量，包括Skip块
+
+        large_sad_num   该Region内SAD大于sVbrParam.nMovingTh的
+                        块数量。
+
+        is_motion       该Region被判定为存在运动的标志
+
+        ------------------------------------------------------------
+
+    由于motion search算法把图像划分为50个region了，所以用户传入的用于存放移动侦测结果的结构体指针`pMotionSearchResult`的
+    buffer大小必须是`50*sizeof(VencMotionSearchRegion)`。
+
+
+(开发流程)=
+#### 开发流程
+
+1. `AWVideoInput_Init()`，初始化用户态rt-media(AW_VideoInput)。
+
+2. `AWVideoInput_Configure(channelId_0, &config_0)`，app指定想使用的rt_media通道（rt_media通道也就是vipp通道号），配置通
+   道参数信息。参数的含义在[VideoInputConfig](#videoinputconfig)中有详细说明。
+   `config_0.output_mode = OUTPUT_MODE_STREAM`表示内核rt-media配置为“采集视频帧->编码视频帧”的流程。
+
+3. `AWVideoInput_CallBack(channelId_0, video_stream_cb, 1)`。设置编码帧回调函数。
+
+4. `AWVideoInput_SetChannelCallback(channelId_0, ChnCbImpl_AWVideoInputCallback, NULL)`。设置通道消息回调函数，目前常用的
+   回调消息是AWVideoInput_Event_DropFrame，提示app本通道有编码丢帧。
+
+5. `AWVideoInput_SetChannelThreadExitCb(channelId_0, channel_thread_exit);`设置通知通道退出回调函数，app在该回调函数中可
+   以通知自己的线程准备退出，然后调用AW_VideoInput的销毁函数等，完成退出操作。
+
+6. `AWVideoInput_Start(channelId_0, 1)`。完成前几步配置后，启动rt_media通道，开始采集和编码。
+
+7. `AWVideoInput_SetMotionSearchParam(channel_id, &mparam->motion_search_param);`设置移动侦测参数，开启移动侦测。
+
+8. 在`motion_search_thread()`中定时调用`AWVideoInput_GetMotionSearchResult(channel_id, &sMotion_result);`获取移动侦测结
+   果。
+
+9. 完成任务后，调用`AWVideoInput_Destroy(channelId_0);`销毁rt_media通道。
+
+10. `AWVideoInput_DeInit()`，反初始化用户态rt-media，释放所有资源。
+
+
+(注意事项)=
+#### 注意事项
+
+* 移动侦测功能是视频编码过程的副产物，所以必须开启h264/h265编码，才能进行移动侦测。
+
+
+(编程示例)=
+#### 编程示例
+
+参考`openwrt/package/allwinner/multimedia/rt_media/demo/demo_video_in.c`。
+
+参考`openwrt/package/allwinner/multimedia/rt_media/demo/demo_motion_search.c`。
+
+
+(USB摄像头功能开发)=
+### USB摄像头功能开发
+
+
+(功能概述)=
+#### 功能概述
+
+小机端作为USB摄像头设备，通过UVC和UAC驱动和作为主机的PC端建立通信。小机端采集视频图像和音频PCM数据，视频图像编码为MJPEG
+后传输给PC端。音频PCM数据直接传输给PC端。小机端还可以作为USB喇叭，接收PC端传输来的PCM数据播放出去。
+
+内部实现流程为:
+
+app操作RT_MEDIA模块采集视频帧、编码视频帧为MJPEG。app获取rt-media的视频编码帧，通过uvc驱动传输给PC端。app并没有直接操作
+uvc驱动，而是打开了v4l2驱动设备。v4l2支持uvc，v4l2不仅支持视频采集也支持视频输出，所以app借助v4l2传输编码帧。就实现了小
+机端作为USB摄像头的功能。
+
+alsa-lib支持uac协议，提供了uac声卡。app打开audiocodec声卡采集音频PCM数据，打开uac声卡，将采集的音频PCM数据送到uac声卡播
+放出去，相当于通过USB协议传输给了PC端。就实现了小机端作为USB麦克风的功能。
+
+app打开uac声卡采集PCM数据，相当于通过USB协议获取PC端传输来的PCM数据。app打开audiocodec声卡，将通过uac声卡采集的PCM数据送
+到audiocodec声卡播放出去。就实现了小机端作为USB喇叭的功能。
+
+:::note
+uac协议中in和out统一以主机为对象。所以即使是设备端编程，uac_in也指的是相对于Host的输入, uac_out指的是相对于Host的输出。
+也就是说设备端代码，uac_in指的是设备端的输出，uac_out指的是设备端的输入。
+:::
+
+
+(开发流程)=
+#### 开发流程
+
+1. 先获取本设备的uvc的能力集，包括支持的采集分辨率、帧率、码率等参数。
+
+    ```c 
+    #define UVC_CONFIGFS_PATH                       "/sys/kernel/config/usb_gadget/g1/configs/c.1"
+    #define UVC0_CONFIGFS_STREAMING                 "/sys/kernel/config/usb_gadget/g1/configs/c.1/uvc.usb0/streaming"
+    #define UVC1_CONFIGFS_STREAMING                 "/sys/kernel/config/usb_gadget/g1/configs/c.1/uvc.usb1/streaming"
+    ```
+
+    `init_parser_uvc_configfs()`从目录`UVC_CONFIGFS_PATH`下读取并解析本设备支持的能力集，存储在`device->fc`中。
+
+2. `AWVideoInput_Init()`，初始化用户态rt-media(AW_VideoInput)。
+
+3. `uvc_device_start()`中，打开v4l2_uvc设备，`dev->fd = open(devname, O_RDWR | O_NONBLOCK)`，以它为基础创建device->stream
+（类型struct uvc_stream）。`device->stream->uvc->vdev->fd`是打开的内核v4l2_uvc设备的句柄，它的内部再去对接uvc驱动。
+
+4. `uvc_device_start()`中调用`uvc_stream_init_uvc()`->`uvc_events_init()`，向内核v4l2_uvc设备设置事件fd，并注册回调函数
+   `uvc_events_process()`处理事件。
+
+5. `uac_enable()`中，创建线程`uac1_in_task_proc()`负责采集PCM数据并向Host发送PCM，创建线程`uac1_out_task_proc()`负责接收
+   Host发来的PCM数据并播放。
+
+6. `demo_events_loop()`中的`select()`随时处理内核v4l2_uvc设备上报的uvc事件，调用`uvc_events_process()`来处理。
+
+7. `demo_events_loop()`中的`select()`调用`uvc_events_process()`处理事件UVC_EVENT_SETUP, 用`uvc_events_process_setup()`。
+   处理事件UVC_EVENT_DATA，用`uvc_events_process_data()`。内核v4l2_uvc设备上报UVC_EVENT_DATA，告知选择的FormatIndex和
+   FrameIndex。app需要在先前的能力集解析结果`device->fc`中根据FormatIndex和FrameIndex找到对应的
+   `struct uvc_frame *frame`，就确定了采集分辨率、帧率、码率等信息了。
+
+8. `demo_events_loop()`中的`select()`调用`uvc_events_process()`处理事件UVC_EVENT_STREAMON（传输数据）: 调用
+   `uvc_stream_enable(1)`->`uvc_stream_start()`，内部`AWVideoInput_Configure()`配置rt-media通道，
+   `AWVideoInput_CallBack()`注册编码帧回调callback，`AWVideoInput_Start()`启动编码，在`video_stream_cb()`中保存编码帧到
+   app的streamBufManager中。`uvc_stream_start()`内部还要`v4l2_stream_on()`启动码流的采集，通过
+   `demo_events_watch_fd(stream->events, sink->fd, EVENT_WRITE, uvc_stream_uvc_process, stream)`向v4l2_uvc设置写操作的
+   fd，并配置回调函数`uvc_stream_uvc_process()`。当内核v4l2_uvc触发写操作时，在`uvc_stream_uvc_process()`中将
+   streamBufManager的编码帧复制到v4l2_uvc设备的buffer中。从而完成视频编码帧传输。
+
+9. `demo_events_loop()`中的`select()`调用`uvc_events_process()`处理事件UVC_EVENT_STREAMOFF（停止传输数据）: 调用
+   `uvc_stream_enable(1)`->`uvc_stream_stop()`，内部`v4l2_stream_off`关闭v4l2_uvc设备码流传输，
+   `AWVideoInput_Start(context->channel, 0);`暂停视频采集和编码，
+   `demo_events_unwatch_fd(stream->events, sink->fd, EVENT_WRITE);`注销v4l2_uvc写fd的回调函数。
+
+10. `demo_events_loop()`中的`select()`调用`uvc_stream_uvc_process()`处理EVENT_WRITE的事件。内核v4l2_uvc设备会不断产生
+    write事件提醒app送帧。`uvc_stream_uvc_process()`内部`ioctl(dev->fd, VIDIOC_DQBUF, &buf);`向v4l2_uvc设备申请buffer，
+    将rt-media的编码帧复制到v4l2 buffer中，然后调用`ioctl(dev->fd, VIDIOC_QBUF, &buf);`向v4l2_uvc设备归还装载视频帧的
+    buffer。
+
+11. 当收到退出消息时，`uac_disable()`，销毁uac_in和uac_out两个线程，关闭两个alsa声卡。
+
+12. 退出消息首先会到步骤9，`demo_events_loop()`中的`select()`调用`uvc_events_process()`处理事件UVC_EVENT_STREAMOFF。然后
+    `uvc_device_stop()`中关闭v4l2_uvc设备，然后`AWVideoInput_DeInit()`反初始化用户态rt-media，最后清理事件列表，退出。
+
+
+(注意事项)=
+#### 注意事项
+
+* 本设备uvc的能力集（包括支持的采集分辨率、帧率、码率等参数）是在脚本`setusbconfig`中配置的。在开机启动时，自动运行这个
+脚本，或者在串口终端手动执行该脚本。SDK中的脚本路径为:`platform/allwinner/usb/setusbconfig/setusbconfig`。在固件中的路径
+为`/bin/setusbconfig`。
+
+    该脚本创建了配置路径的节点文件目录或路径如下:
+
+    ```c 
+    #define UVC_CONFIGFS_PATH                       "/sys/kernel/config/usb_gadget/g1/configs/c.1"
+    #define UVC0_CONFIGFS_STREAMING                 "/sys/kernel/config/usb_gadget/g1/configs/c.1/uvc.usb0/streaming"
+    #define UVC1_CONFIGFS_STREAMING                 "/sys/kernel/config/usb_gadget/g1/configs/c.1/uvc.usb1/streaming"
+    ```
+
+* 当PC端和小机端建立USB连接时，内核uvc驱动也会读取`setusbconfig`中创建的配置路径下的文件，获取本设备能力集，传输给PC端，
+PC端就是这样获取了它连接的USB设备的能力集，然后从中选择一个能力（采集分辨率、帧率、码率、编码格式）通过USB发送给小机端。
+小机端内核uvc驱动收到PC端的命令后，上报，用户态的rt-media通过v4l2_uvc驱动的fd的select()操作收到UVC_EVENT_DATA事件并处
+理。
+
+* 小机端操作普通声卡设置采集音量和播放音量。可以通过"rt-media_uvc"的`uac.h`的DEFAULT_PLAYBACK_VOLUME配置播放音量。
+`openwrt/package/allwinner/multimedia/rt_media-uvc/src/uac/alsa_interface.c`中的`alsaMixerSetVolume()`内演示了操作
+alsa-lib设置播放音量的方法。
+
+
+(编程示例)=
+#### 编程示例
+
+参考`openwrt/package/allwinner/multimedia/rt_media-uvc/src/rt_media-uvc.c`。
+
+
+(日志分析)=
+## 日志分析
+
+
+(编译日志)=
+### 编译日志
+
+```
+ make[1] package/rt_media/compile
+ make[2] -C package/libs/toolchain compile
+ make[2] -C /home/ericwang/workspace/exdroid/tina-v821-fastboot/openwrt/package/allwinner/common/libbaselist compile
+ make[2] -C /home/ericwang/workspace/exdroid/tina-v821-fastboot/openwrt/package/allwinner/common/libawion compile
+ make[2] -C /home/ericwang/workspace/exdroid/tina-v821-fastboot/openwrt/package/allwinner/multimedia/rt_media compile
+make: Leaving directory '/home/ericwang/workspace/exdroid/tina-v821-fastboot/openwrt/openwrt'
+```
+
+
+(设备端日志)=
+### 设备端日志
+
+v821-perf2_fastboot的启动日志如下：
+
+```
+[2024-11-01 13:57:31.687] HI Simple[08]com:cbbd
+[2024-11-01 13:57:31.735] [48]kernel_addr:80000000
+[2024-11-01 13:57:32.042] [    0.163449] AW BSP version: 1bc35668c7, 2024-10-31 13:04:31 +0800
+[2024-11-01 13:57:32.049] [    0.209507] sunxi-twi 42502000.twi0: 42502000.twi0 supply twi not found, using dummy regulator
+[2024-11-01 13:57:32.061] [    0.216761] sunxi-rproc 43030000.e907_rproc: find rproc standby error
+[2024-11-01 13:57:32.066] [    0.217973] remoteproc remoteproc0: Physical address cast in 32bit to fit resource table format
+[2024-11-01 13:57:32.077] [    0.222296] ion_size_pool heap_size_pool@0: no small_source configurated, use cma as default
+[2024-11-01 13:57:32.083] [    0.223136] sunxi-cedar 41c0e000.ve: 41c0e000.ve supply ve not found, using dummy regulator
+[2024-11-01 13:57:32.093] [    0.225028] sunxi:vin:[WARN]: sensor_helper_probe: cannot get sensor0_cameravdd supply, setting it to NULL!
+[2024-11-01 13:57:32.106] [    0.225052] sunxi:vin:[WARN]: sensor_helper_probe: cannot get sensor0_iovdd supply, setting it to NULL!
+[2024-11-01 13:57:32.118] [    0.225066] sunxi:vin:[WARN]: sensor_helper_probe: cannot get sensor0_avdd supply, setting it to NULL!
+[2024-11-01 13:57:32.128] [    0.225080] sunxi:vin:[WARN]: sensor_helper_probe: cannot get sensor0_dvdd supply, setting it to NULL!
+[2024-11-01 13:57:32.138] [    0.320235] sunxi:vin:[WARN]: get csi isp clk fail
+[2024-11-01 13:57:32.143] [    0.320260] sunxi:vin:[WARN]: get csi isp src clk fail
+[2024-11-01 13:57:32.151] [    0.324551] warn:rt_media <rt_media_probe:4176> rt_media install start!!!
+[2024-11-01 13:57:32.157] [    0.324551] 
+[2024-11-01 13:57:32.157] [    0.324862] warn:rt_media <rt_media_probe:4264> rt_media install end!!!
+[2024-11-01 13:57:32.167] [    0.324862] 
+[2024-11-01 13:57:32.170] [    0.325007] warn:rt_media <setup_recoder:4018> * start setup_recoder
+[2024-11-01 13:57:32.175] [    0.325063] warn:rt_media <wdr_get_from_partition:522> wdr_get_from_partition:sign is 0xff but not 0xaa66aa66
+[2024-11-01 13:57:32.188] [    0.325063] 
+[2024-11-01 13:57:32.188] [    0.325080] INFO   : cedarc <cdc_log_set_level:47>: Set log level to 5 from /etc/cedarc.conf
+[2024-11-01 13:57:32.198] [    0.327233] warn:rt_media <ioctl_config:1040> CONFIG_RT_MEDIA_SETUP_RECORDER_IN_KERNEL = 1, configSize = 356
+[2024-11-01 13:57:32.209] [    0.327256] warn:rt_media <ioctl_config:1046> out_mode = 0, activate_venc = 1, vi = 1, venc_comp = c0da7a00, vi = c0da7840, max_fps = 15
+[2024-11-01 13:57:32.223] [    0.327288] warn:rt_vi_comp <vipp_init:932> vipp init: widht = 1280, height = 720, fps = 15, id = 0, format = 12, dma_merge_mode = 0
+[2024-11-01 13:57:32.235] [    0.327354] sunxi:vin:[WARN]: vin_set_sensor_init_from_partition:sign is 0xff but not 0xaa66aa66
+[2024-11-01 13:57:32.245] [    0.327700] DEBUG  : cedarc <LogVersionInfo:33>: 
+[2024-11-01 13:57:32.249] [    0.327700] >>>>>>>>>>>>>>>>>>>>>>>>>>>>> Cedar Codec <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+[2024-11-01 13:57:32.259] [    0.327700] tag   : ipc-v821-tina-v0.6
+[2024-11-01 13:57:32.264] [    0.327700] branch: master
+[2024-11-01 13:57:32.266] [    0.327700] commit: cadaa794794ac65660a7ad4e8cd5d516a46e67bc
+[2024-11-01 13:57:32.275] [    0.327700] date  : Wed Aug 28 17:34:00 2024 +0800
+[2024-11-01 13:57:32.278] [    0.327700] author: none
+[2024-11-01 13:57:32.281] [    0.327700] change-id : none
+[2024-11-01 13:57:32.284] [    0.327700] release_author : chenyibin
+[2024-11-01 13:57:32.295] [    0.327700] patch : 
+[2024-11-01 13:57:32.295] [    0.327700] ----------------------------------------------------------------------
+[2024-11-01 13:57:32.299] [    0.327700] 
+[2024-11-01 13:57:32.302] [    0.327746] DEBUG  : cedarc <VeInitialize:1356>: shutdown  power up ve
+[2024-11-01 13:57:32.310] [    0.327790] DEBUG  : cedarc <VeInitialize:1373>: debug:ve reg addr is 0xc0595074
+[2024-11-01 13:57:32.323] [    0.327803] INFO   : cedarc <VeInitialize:1387>: *** ic_version = 0x1303000023210,
+[2024-11-01 13:57:32.332] [    0.327813] DEBUG  : cedarc <VeInitialize:1401>: bUseProcessLock = 0, eVeHwLockType = 1
+[2024-11-01 13:57:32.343] [    0.327824] DEBUG  : cedarc <VeInitialize:1441>: *** nPhyOffset = 0x0
+[2024-11-01 13:57:32.352] [    0.327870] DEBUG  : cedarc <VeSetSpeed:2001>: *** set ve freq to 400 Mhz ***
+[2024-11-01 13:57:32.360] [    0.327880] DEBUG  : cedarc <VeInitialize:1502>: ve init ok
+[2024-11-01 13:57:32.368] [    0.327893] DEBUG  : ionAlloc <__GetIonMemOpsS:753>: *** get __GetIonMemOpsS ***
+[2024-11-01 13:57:32.375] [    0.327907] INFO   : cedarc <VeInitialize:1387>: *** ic_version = 0x1303000023210,
+[2024-11-01 13:57:32.384] [    0.327917] DEBUG  : cedarc <VeInitialize:1401>: bUseProcessLock = 0, eVeHwLockType = 1
+[2024-11-01 13:57:32.395] [    0.327926] DEBUG  : cedarc <VeInitialize:1441>: *** nPhyOffset = 0x0
+[2024-11-01 13:57:32.409] [    0.327950] DEBUG  : cedarc <VeSetSpeed:2001>: *** set ve freq to 400 Mhz ***
+[2024-11-01 13:57:32.421] [    0.327959] DEBUG  : cedarc <VeInitialize:1502>: ve init ok
+[2024-11-01 13:57:32.423] [    0.327971] DEBUG  : ionAlloc <ion_alloc_open2:98>: g_context = 0xc0dba2c0 
+[2024-11-01 13:57:32.434] [    0.327971] 
+[2024-11-01 13:57:32.437] [    0.327982] DEBUG  : ionAlloc <ion_alloc_open2:127>: ion alloc open ok
+[2024-11-01 13:57:32.441] [    0.328124] DEBUG  : h264-enc <H264EncOpenVer2:10862>: icverion = 0x23210, bIsRegVerE232 = 1
+[2024-11-01 13:57:32.451] [    0.328158] DEBUG  : cedarc <CdcMessageQueueCreate:51>: nMessageSize = 20
+[2024-11-01 13:57:32.461] [    0.328180] INFO   : cedarc <cdc_log_set_level:47>: Set log level to 5 from /etc/cedarc.conf
+[2024-11-01 13:57:32.467] [    0.328195] warn:rt_venc_comp <vencoder_create:1015> channel[0] set product_mode=0, bitrate=1572864, frame_rate=15, dst_wxh=1280x720
+[2024-11-01 13:57:32.483] [    0.328287] warn:rt_media <setup_recoder:4049> finish
+[2024-11-01 13:57:32.489] [    0.328297] warn:rt_media <thread_setup:4107> finish
+[2024-11-01 13:57:32.495] [    0.333986] sunxi-soc-regulator 4a000800.soc_pmu0: Supply for ldo1 (ldo1) resolved to itself
+[2024-11-01 13:57:32.504] [    0.341227] thermal thermal_zone1: power_allocator: sustainable_power will be estimated
+[2024-11-01 13:57:32.513] [    0.352209] uart-ng uart-ng0: uart-ng0 supply uart not found, using dummy regulator
+[2024-11-01 13:57:32.521] [    0.653439] sunxi:vin:[WARN]: isp_reserve_for_yuv:sign is 0xffffffff but not 0xaa11aa11
+[2024-11-01 13:57:32.533] [    0.653460] sunxi:vin:[WARN]: isp_reserve_for_yuv:sign is 0xffffffff but not 0xbb11bb11
+[2024-11-01 13:57:32.545] [    0.655142] sunxi:vin:[WARN]: vin_set_from_partition:sign is 0xff but not 0xaa66aa66
+[2024-11-01 13:57:32.549] [    0.705799] warn:rt_vi_comp <commond_process_vi:1323> vin streamon, ret = 0, id = 0
+[2024-11-01 13:57:32.559] [    0.705890] WARNING: cedarc <CheckSetParamInt:780>: Notice: eRcMode is 0, but its suggested value is 1 !
+[2024-11-01 13:57:32.572] [    0.706758] WARNING: cedarc <resetEncoderVcu:827>: reset vcu and encoder
+[2024-11-01 13:57:32.578] [    0.729627] warn:rt_media <rt_vin_is_ready:4063> 4 rt_media thread not ready
+[2024-11-01 13:57:32.588] [    0.814485] warn:rt_vi_comp <vin_buffer_callback:132> callback, time = 486452
+[2024-11-01 13:57:32.600] [    0.814570] warn:rt_vi_comp <dequeue_buffer:614> wait first dequeue time = 86
+[2024-11-01 13:57:32.610] [    0.814593] warn:rt_venc_comp <venc_comp_empty_this_in_buffer:3445> channel 0 first time add buffer_node to valid_frame_list, time: 644564
+[2024-11-01 13:57:32.623] [    0.825199] warn:rt_media <rt_venc_fill_out_buffer_done:411> channel 0 first stream data, pts = 575771, time = 655155, width = 1280
+[2024-11-01 13:57:32.644] [    0.958663] sunxi:sunxi_sidget_soc_ver_regs() +292: Failed to find "soc_bin" in dts.
+[2024-11-01 13:57:32.701] [    1.015462] sunxi:sound-common:[WARN]: 326 pacfg_level_trig_init(): pa-pin-msleep1-0 get failed, default 0
+[2024-11-01 13:57:32.716] [    1.027674] sunxi:sound-mach:[WARN]: 372 asoc_simple_parse_ucfmt(): set data late to default
+[2024-11-01 13:57:32.727] [    1.037545] debugfs: Directory 'soc@2002000:codec_plat' with parent 'audiocodec' already present!
+[2024-11-01 13:57:32.746] [    1.058977] This architecture does not have kernel memory protection.
+[2024-11-01 13:57:32.814] [    1.126684] [/rdinit]: RootDevice is "/dev/mtdblock7" , GPT_SUPPORT=, Root is "/files/init"
+[2024-11-01 13:57:32.826] 44f00000.spif
+[2024-11-01 13:57:32.830] [    1.142772] sunxi:sunxi_spif-44f00000.spif:[ERR]: Failed to get sample mode
+[2024-11-01 13:57:32.843] [    1.151626] sunxi:sunxi_spif-44f00000.spif:[ERR]: Failed to get sample delay
+[2024-11-01 13:57:32.929] [    1.241701] [/rdinit]: Try to load SpiNor ...
+[2024-11-01 13:57:33.382] warn:demo_video <main:1626> aw_d[    1.695705] warn:rt_media <ioctl_config:1000> channel 0 the state[2] is not idle
+[2024-11-01 13:57:33.394] emo start, OUT_PUT_FILE_PREFIX =[    1.706237] warn:rt_media <ioctl_start:1194> channel 0 ioctl_start: state[2] is not right
+[2024-11-01 13:57:33.409]  /tmp/stream0 time: 1524622 cloc[    1.718171] warn:rt_venc_comp <venc_comp_get_config:3003> get vbv info: share_fd = 5, size = 983040
+[2024-11-01 13:57:33.425] k_gettime: 1524628
+[2024-11-01 13:57:33.425] warn:demo_video <video_stream_cb:295> route 0 save first stream buffer done, time: 1561.123ms 
+[2024-11-01 13:57:35.702] [    4.014166] warn:rt_vi_comp <thread_process_vi:2359> COMP_STATE_EXIT vi_comp->state 6
+[2024-11-01 13:57:35.725] [    4.038379] VFS: Close: file count is 0
+[2024-11-01 13:57:35.731] warn:demo_video <exit_demo:1555> aw_demo, finish!
+[2024-11-01 13:57:35.735] 
+[2024-11-01 13:57:35.735] [    4.046182] sunxi:sunxi_mmc_host-44020000.sdmmc:[ERR]: manual set ocr
+[2024-11-01 13:57:35.743] [    4.054915] sunxi:sunxi_mmc_host-44020000.sdmmc:[WARN]: Cann't get pin bias hs pinstate,check if needed
+[2024-11-01 13:57:35.755] [    4.065623] sunxi:sunxi_mmc_host-44020000.sdmmc:[ERR]: Could not get store clock
+[2024-11-01 13:57:35.762] [    4.074026] sunxi:sunxi_mmc_host-44020000.sdmmc:[ERR]: Could not get msi_lite clock
+[2024-11-01 13:57:35.795] [    4.108920] sunxi:rtc-4a000c00.rtc:[WARN]: Fail to get clock 'rtc-1k'
+[2024-11-01 13:57:35.807] [    4.116243] sunxi:rtc-4a000c00.rtc:[WARN]: Fail to get clock 'rtc-spi'
+[2024-11-01 13:57:35.811] [    4.123665] sunxi:rtc-4a000c00.rtc:[WARN]: Warning: Using internal RC 16M clock source. Time may be inaccurate!
+[2024-11-01 13:57:35.823] [    4.135022] sunxi:rtc-4a000c00.rtc:[WARN]: Warning: Using internal RC 16M clock source. Time may be inaccurate!
+[2024-11-01 13:57:35.842] [    4.146631] sunxi:rtc-4a000c00.rtc:[WARN]: Warning: Using internal RC 16M clock source. Time may be inaccurate!
+[2024-11-01 13:57:35.857] [    4.158009] sunxi:rtc-4a000c00.rtc:[WARN]: Warning: Using internal RC 16M clock source. Time may be inaccurate!
+[2024-11-01 13:57:35.860] [    4.169359] sunxi:rtc-4a000c00.rtc:[WARN]: Warning: Using internal RC 16M clock source. Time may be inaccurate!
+[2024-11-01 13:57:35.874] [    4.181914] sunxi:gpadc-42009000.gpadc0:[WARN]: warn: sample rate not set
+[2024-11-01 13:57:35.888] [    4.196831] sunxi:sound-i2s:[WARN]: 2206 snd_sunxi_dts_params_init(): clk-en-post-delay missing
+[2024-11-01 13:57:35.895] [    4.206725] sunxi:sound-i2s:[WARN]: 2214 snd_sunxi_dts_params_init(): clk-keep missing
+[2024-11-01 13:57:35.906] [    4.216654] sunxi:sound-mach:[WARN]: 372 asoc_simple_parse_ucfmt(): set data late to default
+[2024-11-01 13:57:35.914] [    4.226273] sunxi-snd-mach soc@2002000:i2s0_mach: No 'sound-dai' property
+[2024-11-01 13:57:35.921] [    4.234279] debugfs: Directory '42032000.i2s0_plat' with parent 'sndi2s0' already present!
+[2024-11-01 13:57:35.970] [    4.282708] mmc0: host does not support reading read-only switch, assuming write-enable
+[2024-11-01 13:57:35.982] boot-resource@mtdblock1:env@mtdblock2:env-redund@mtdblock3:boot@mtdblock4:private@mtdblock5:riscv0@mtdblock6:rootfs@mtdblock7:rootfs_data@mtdblock8:ramdisk@mtdblock9:UDISK@mtdblock10
+[2024-11-01 13:57:36.131] skip mount overlayfs as now rootfs not squashfs
+[2024-11-01 13:57:36.138] init started: BusyBox v1.33.2 (2024-10-15 06:41:12 UTC)
+[2024-11-01 13:57:36.145] starting pid 101, tty '': '/etc/init.d/rcS boot'
+[2024-11-01 13:57:36.199] ------run rc.final file-----
+[2024-11-01 13:57:36.215] ---try mount /dev/by-name/private---
+[2024-11-01 13:57:36.234] mount: mounting /dev/by-name/private on /tmp/private/ failed: Invalid argument
+[2024-11-01 13:57:36.242] Load mpp modules
+[2024-11-01 13:57:36.291] [    4.603671] [xradio_mod_init,750][XRADIO_ALWY] xradio wlan version:XR_V1.0.0.240906
+[2024-11-01 13:57:36.306] [    4.620163] [xradio_core_init,605][XRADIO_ALWY] xradio core init
+[2024-11-01 13:57:36.321] [    4.635379] [xradio_core_init,612][XRADIO_ALWY] xradio_plat c188f800
+[2024-11-01 13:57:36.335] [    4.649170] [xradio_core_init,615][XRADIO_ALWY] xradio add_net_dev
+[2024-11-01 13:57:36.350] [    4.663549] [xradio_core_init,622][XRADIO_ALWY] xradio debug com init
+[2024-11-01 13:57:36.363] [    4.677323] [xradio_core_init,626][XRADIO_ALWY] xradio queue init
+[2024-11-01 13:57:36.377] [    4.691177] [xradio_core_init,631][XRADIO_ALWY] xradio platform on
+[2024-11-01 13:57:36.391] [    4.704157] [xradio_core_init,636][XRADIO_ALWY] register tx and rx task
+[2024-11-01 13:57:36.409] [    4.722437] [xradio_core_init,641][XRADIO_ALWY] up cmd init
+[2024-11-01 13:57:36.421] [    4.731188] [xradio_core_init,646][XRADIO_ALWY] low cmd init
+[2024-11-01 13:57:36.429] [    4.743193] [xradio_core_init,651][XRADIO_ALWY] hand way
+[2024-11-01 13:57:36.442] [    4.755276] [xradio_core_init,656][XRADIO_ALWY] xradio core init Suceess
+[2024-11-01 13:57:36.457] [    4.770342] [xradio_set_kernel_macaddr,516][XRADIO_ALWY] MACADDR=d0:3e:55:18:55:8f
+[2024-11-01 13:57:36.473] [    4.786471] [xradio_core_init,672][XRADIO_ALWY] AP_ADDR=d0:3e:55:18:d5:90
+[2024-11-01 13:57:36.488] [    4.801502] udc 44100000.udc-controller: failed to start g1: -19
+[2024-11-01 13:57:36.497] [    4.808410] [xradio_core_init,679][XRADIO_ALWY] wlan device is opening...
+[2024-11-01 13:57:36.503] sh: write error: No such device
+[2024-11-01 13:57:36.608] [    4.921256] [xradio_core_init,684][XRADIO_ALWY] wlan device is ready
+[2024-11-01 13:57:36.624] Load usb modules
+[2024-11-01 13:57:36.629] Starting wifi_deamon....: WINF: wifimanger verion:2.0.8.5 20240105 10:00, build time:20241030120932
+[2024-11-01 13:57:36.947] [    5.258228] sunxi_usb_udc 44100000.udc-controller: 44100000.udc-controller supply udc not found, using dummy regulator
+[2024-11-01 13:57:38.713] WINF: open sta mode
+[2024-11-01 13:57:38.713] WINF: **************************************
+[2024-11-01 13:57:38.729] WINF: * Copyright (c) 2019-2025 Allwinner Technology Co., Ltd. ALL rights reserved
+[2024-11-01 13:57:38.729] WINF: * version: 2.0.8.5 20240105 10:00
+[2024-11-01 13:57:38.729] WINF: * module name: UNKNOWN (D)
+[2024-11-01 13:57:38.729] WINF: * wifimg support mode:(sta | ap | --- | --- | ------ | -------)
+[2024-11-01 13:57:38.729] WINF: * module support mode:(sta | ap | --- | --- | ------ | -------)
+[2024-11-01 13:57:38.754] WINF: * actual support mode:(sta | ap | --- | --- | ------ | -------)[    7.036720] FAT-fs (mmcblk0): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+[2024-11-01 13:57:38.775] 
+[2024-11-01 13:57:38.775] WINF: **************************************
+[2024-11-01 13:57:38.775] WINF: wifi mode sta on success
+[2024-11-01 13:57:38.775] WINF: wifi on sta success
+[2024-11-01 13:57:38.775] WINF: wifi set auto reconnect enable success
+[2024-11-01 13:57:38.775] start mv stream...
+[2024-11-01 13:57:38.775] UNIX_WIFI.domain  private           stream0_0.h264
+[2024-11-01 13:57:38.775] lock              run
+[2024-11-01 13:57:38.787] ---/mnt/extsd/---
+[2024-11-01 13:57:39.440] stream0_0.h264
+[2024-11-01 13:57:39.452] takePictures
+[2024-11-01 13:57:39.498] yuv.dat
+[2024-11-01 13:57:39.498] yuv.yuv
+[2024-11-01 13:57:39.498] starting pid 187, tty '/dev/console': '-/bin/sh'
+[2024-11-01 13:57:39.504] 
+[2024-11-01 13:57:39.504] 
+[2024-11-01 13:57:39.504] BusyBox v1.33.2 (2024-10-15 06:41:12 UTC) built-in shell (ash)
+[2024-11-01 13:57:39.504] 
+[2024-11-01 13:57:39.504]  _____  _              __     _
+[2024-11-01 13:57:39.511] |_   _||_| ___  _ _   |  |   |_| ___  _ _  _ _
+[2024-11-01 13:57:39.511]   | |   _ |   ||   |  |  |__ | ||   || | ||_'_|
+[2024-11-01 13:57:39.517]   | |  | || | || _ |  |_____||_||_|_||___||_,_|
+[2024-11-01 13:57:39.517]   |_|  |_||_|_||_|_|  Tina is Based on OpenWrt!
+[2024-11-01 13:57:39.522]  ----------------------------------------------
+[2024-11-01 13:57:39.531]  Tina Linux (5.0, r16745-2d643fd5c5)
+[2024-11-01 13:57:39.538]  ----------------------------------------------
+[2024-11-01 13:57:39.538] root@(none):/# 
+```
+
+从启动日志可以看出，内核rt-media驱动在系统内核启动时就启动了一个rt-media通道，调用vin驱动和内核编码库采集视频帧和编码视
+频帧。内核启动完毕再运行用户态脚本/files/init， 在该脚本中执行`demo_video_in -n 40 -s0 1280x720 -f0 0`，启动应用程序
+demo_video_in接管内核的rt-media通道，完成后销毁内核rt-media通道退出，打印"aw_demo, finish!"，然后继续运行，直到控制台出
+现。demo_video_in是SDK用于演示的app，用户实际开发时可以替换为自己的app，在自己的app里接管内核rt-media通道。
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试工具)=
+### 调试工具
+
+串口打印，ramparser，cpu_monitor。
+
+详情请参考《V821_Tina_Linux_SDK_使用指南》的"8. 系统调试" -> "8.1 调试工具介绍"。
+
+
+(调试节点)=
+### 调试节点
+
+```
+cat /sys/kernel/debug/mpp/ve_base
+
+cat /sys/kernel/debug/mpp/ve_advance
+
+cat /sys/kernel/debug/mpp/vi
+```
+
+调试节点的说明和使用请参考《Tina_Linux_MPP_调试指南》。
+
+
+(FAQ)=
+## FAQ
+
+
+(关于如何清除overlay(osd)内容)=
+### 关于如何清除overlay(osd)内容
+
+设置一个空的VideoInputOSD结构体，同样调用AWVideoInput_SetOSD设置给内核即可，内核ve库会根据osd_num是否为0去清除osd内容和
+osd申请的内存，可在编码过程中使用，例子如下：
+
+```c
+    //49帧清除osd，50帧之后无osd显示
+    if(stream_count_0 == 49) {
+        if (mparam.enable_osd) {
+            aw_logw("begin clean osd");
+            VideoInputOSD OverlayInfo;
+            memset(&OverlayInfo, 0, sizeof(VideoInputOSD));
+            AWVideoInput_SetOSD(mparam.use_vipp_num, &OverlayInfo);
+        }
+    }
+```
+
+
+(关于内核内存申请问题)=
+### 关于内核内存申请问题
+
+内核rt-media模块在必须申请内存时，为了避免内存碎片化导致大内存页申请失败的问题，无需物理连续的内存申请，建议>8k采用
+vmalloc进行申请。
+
+```c
+//申请内存
+H264Ctx* h264Context = (H264Ctx*)vmalloc(sizeof(H264Ctx));
+//free
+vfree(h264Context);
+```
+
+
+(接口AWVideoInput_GetYuvFrame获取YUV失败，一般怎样排查？)=
+### 接口AWVideoInput_GetYuvFrame获取YUV失败，一般怎样排查？
+
+1. yuv获取失败，一般都是csi没有出图导致，这时候可以查看内核log，搜索关键字"VIN"、"csi"确认，同时查看e907 mmelis系统打
+   印，是否存在err打印。保存好log，发给我们进行分析；
+
+2. 也有可能是使用不当导致，调用AWVideoInput_GetYuvFrame，保存好所需yuv 后，需要调用AWVideoInput_ReleaseYuvFrame把buffer
+   内存给回内核，否则会出错。
+
+
+(rt_media同一个channel可以同时进行h.264和jpeg编码吗？)=
+### rt_media同一个channel可以同时进行h.264和jpeg编码吗？
+
+目前支持在进行h264编码的同时进行jpeg抓拍，但不支持编码mjpeg码流。一个rt_media通道只支持编码一路码流。
+
+
+(如何关闭或调整rt_media应用和驱动的打印等级？)=
+### 如何关闭或调整rt_media应用和驱动的打印等级？
+
+1. 应用层rt-media，给宏ENABLE_PRINTF_LOG置0（默认为0），关闭logd和logi类型打印，logw、loge如需关闭，可以手动注释掉
+
+2. 内核层rt-media，可以给宏RT_CLOSE_LOG_LEVEL置1（默认为1），关闭logd和logi类型打印，logw、loge如需关闭，可以手动注释掉
+
+3. 内核层ve驱动log，可以通过make kernel_menuconfig
+
+    ```
+    -> Device Drivers 
+      -> Multimedia support 
+        -> set cdc log level, 2:verbose 3:debug 4:info 5:warn 6:err。
+    ```
+    
+    如果开了debug fs，存在节点：sys/kernel/debug/mpp/ve_base，也可以通过echo命令更改：
+   
+    ```
+    //必须加前缀log ,后跟数字
+    echo log 6 > sys/kernel/debug/mpp/ve_base
+    ```
+
+
+(rt_media怎样配置打开/关闭开机启动内核编码？)=
+### rt_media怎样配置打开/关闭开机启动内核编码？
+  
+```
+make kernel_menuconfig
+    > Device Drivers > Multimedia support > setup recorder in kernel
+```
+
+
+(rt_media中的宏COPY_STREAM_DATA_FROM_KERNEL一般在什么场景下使用？)=
+### rt_media中的宏COPY_STREAM_DATA_FROM_KERNEL一般在什么场景下使用？
+
+该宏已经失效不使用，无需关注。
+
+
+(demo运行失败，需要停止内核编码，该怎样做？)=
+### demo运行失败，需要停止内核编码，该怎样做？
+
+demo一般异常退出能够把内核rt-media通道一同退出，特殊情况比如`kill -9 dmeo`，应用捕获不到的信号（SIGKILL Kill,
+unblockable (POSIX).），只能重启系统，类似编码超时的情况。可以使用ps命令查看线程情况。
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+- FAQ1889
+- FAQ2164
+- FAQ2494
+- FAQ3079

@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_PWM_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_SPI_LCD_调试指南" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_OTA_开发指南" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_PWM_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1. 前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">2. 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id29">软件框架</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id31">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sys-config-fex">sys_config.fex 配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#pwm-sunxi-c">pwm-sunxi.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pwm-sunxi-new-c">pwm-sunxi-new.c</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree 配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id37">pwm-sunxi.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id39">pwm-sunxi-new.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pwm-sunxi-group-c-in-linux-4-9">pwm-sunxi-group.c in Linux-4.9</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pwm-sunxi-group-c-in-linux-5-4">pwm-sunxi-group.c in Linux-5.4</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pwm-sunxi-c-in-bsp">pwm-sunxi.c in BSP</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#id44">pwm-sunxi.c</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#pwm-sunxi-c-in-v821">pwm-sunxi.c in v821</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id46">pwm-sunxi.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id48">pwm-sunxi-new.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#pwm-sunxi-group-c">pwm-sunxi-group.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id51">pwm-sunxi.c in BSP</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id53">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#pwm-request">pwm_request</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#devm-pwm-get">devm_pwm_get</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pwm-free">pwm_free</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pwm-config">pwm_config</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pwm-enable">pwm_enable</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id60">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id62">驱动层使用流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id64">应用层使用流程</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id66">日志分析</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id68">调试工具</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id70">用例命令和关键日志</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id73">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_PWM_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux-pwm">
+<h1>Tina_Linux_PWM_开发指南<a class="headerlink" href="#tina-linux-pwm" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1. 前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍全志TINA 系统平台上PWM的使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>PWM模块驱动和应用工程师。</p></li>
+<li><p>PWM模块驱动和应用工程师。</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+—————-+———————+————————+
+| 产品名称       |     内核版本        |     驱动文件           |
++================+=====================+========================+
+| R6             | Linux-3.10          | pwm-sunxi.c            |
++—————-+———————+————————+
+| R11            | Linux-3.4           | pwm-sunxi.c            |
++—————-+———————+————————+
+| R16            | Linux-3.4           | pwm-sunxi.c            |
++—————-+———————+————————+
+| R18            | Linux-4.4           | pwm-sunxi.c            |
++—————-+———————+————————+
+| R30            | Linux-4.4           | pwm-sunxi.c            |
++—————-+———————+————————+
+| R40            | Linux-3.10          | pwm-sunxi-new.c        |
++—————-+———————+————————+
+| R328           | Linux-4.9           | pwm-sunxi-new.c        |
++—————-+———————+————————+
+| R329           | Linux-4.9           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| R818           | Linux-4.9           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| MR813          | Linux-4.9           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| R528           | Linux-5.4           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| H133           | Linux-5.4           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| V85X           | Linux-4.9           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| R853           | Linux-4.9           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| MR527          | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++—————-+———————+————————+
+| V837S          | Linux-4.9           | pwm-sunxi-group.c      |
++—————-+———————+————————+
+| AI985          | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++—————-+———————+————————+
+| V851S3/V851S4  | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++—————-+———————+————————+
+| MR536          | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++—————-+———————+————————+
+| T536           | Linux-5.10          | pwm-sunxi.c(BSP目录)   |
++—————-+———————+————————+
+| V821           | Linux-5.4           | pwm-sunxi.c(BSP目录)   |
++—————-+———————+————————+</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>频率                    1 秒钟内信号从高电平到低电平再回到高电平的次数</p>
+<p>占空比                  决定了一个周期内 PWM 信号高低的比例，即一个周期内的平均电压</p>
+<p>极性                    决定了高电平有效或者低电平有效</p>
+<p>开关                    控制 PWM 信号是否输出</p>
+<hr class="docutils" />
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>sys_config.fex          格式化的文本文件，是全志对DDR/Uboot等相关配置文件。</p>
+<p>Sunxi                   指 Allwinner 的一系列 SOC 硬件平台</p>
+<p>PWM                     脉冲宽度调制</p>
+<hr class="docutils" />
+</section>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>2. 模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块功能<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>脉冲宽度调制（PWM）是一种对模拟信号电平进行数字编码的方法。通过高分辨率计数器的使
+用，方波的占空比被调制用来对一个具体模拟信号的电平进行编码。</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>源码结构<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<p>本模块借助于标准Linux PWM子系统。其代码路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>lichee/{KERNEL_VERSION}/drivers/pwm/pwm-sunxi.c       ： 旧版本驱动
+lichee/{KERNEL_VERSION}/drivers/pwm/pwm-sunxi-new.c   ： 旧版本驱动
+lichee/{KERNEL_VERSION}/drivers/pwm/pwm-sunxi-group.c ： 新版本驱动
+bsp/drivers/pwm/pwm-sunxi.c                           :  BSP 驱动
+</pre></div>
+</div>
+<p>系统一共有四种pwm驱动，不同平台可能使用着不一样的驱动，配置也不一致。下面通过软件框图详细介绍pwm子系统的框架。</p>
+</section>
+<section id="id29">
+<span id="id30"></span><h3>软件框架<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<p><img alt="软件框架" src="../../../_images/ruanjiankuangjia.png" /></p>
+<ul class="simple">
+<li><p>在pwm子系统中，应用层通过sysfs接口和我们kernel的驱动进行交互。</p></li>
+<li><p>内核的core.c实现了pwm的基本接口，提供ops函数。</p></li>
+<li><p>pwm driver中实例化了ops函数，实现了pwm控制器驱动。</p></li>
+<li><p>我们全志tina平台提供了上面介绍的四种pwm驱动，不同芯片平台使用不一样的驱动。这些驱动向下驱动着pwm控制器。</p></li>
+</ul>
+<p><strong>下面分别描述了这四种pwm驱动的配置方法。</strong></p>
+</section>
+<section id="id31">
+<span id="id32"></span><h3>模块配置<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<section id="sys-config-fex">
+<span id="id33"></span><h4>sys_config.fex 配置说明<a class="headerlink" href="#sys-config-fex" title="此标题的永久链接"></a></h4>
+<p>sys_config.fex路径：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">sys_config</span><span class="o">.</span><span class="n">fex</span>
+</pre></div>
+</div>
+<section id="pwm-sunxi-c">
+<span id="id34"></span><h5>pwm-sunxi.c<a class="headerlink" href="#pwm-sunxi-c" title="此标题的永久链接"></a></h5>
+<p>pwm-sunxi.c驱动 pwm相关的配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">pwm0_para</span><span class="p">]</span>
+<span class="n">pwm_used</span>            <span class="o">=</span> <span class="mi">0</span>
+<span class="n">pwm_positive</span>        <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PH00</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+
+<span class="p">[</span><span class="n">pwm1_para</span><span class="p">]</span>
+<span class="n">pwm_used</span>            <span class="o">=</span> <span class="mi">1</span>
+<span class="n">pwm_positive</span>        <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PH01</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-sunxi-new-c">
+<span id="id35"></span><h5>pwm-sunxi-new.c<a class="headerlink" href="#pwm-sunxi-new-c" title="此标题的永久链接"></a></h5>
+<p>pwm-sunxi-new.c驱动 pwm相关的配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">pwm0</span><span class="p">]</span>
+<span class="n">pwm_used</span>            <span class="o">=</span> <span class="mi">0</span>
+<span class="n">pwm_positive</span>        <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PB2</span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+
+<span class="p">[</span><span class="n">pwm0_suspend</span><span class="p">]</span>
+<span class="n">pwm_used</span>            <span class="o">=</span> <span class="mi">1</span>
+<span class="n">pwm_positive</span>        <span class="o">=</span> <span class="n">port</span><span class="p">:</span><span class="n">PB2</span><span class="o">&lt;</span><span class="mi">7</span><span class="o">&gt;&lt;</span><span class="mi">0</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;&lt;</span><span class="n">default</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="device-tree">
+<span id="id36"></span><h4>Device Tree 配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>linux3.10以上内核，才有dts相关的配置，主要是配置了寄存器地址。一般情况下，默认SDK中已经配置好，不需要做改动，只需要确认对应的引脚配置正确，按照第三节的描述就可以正常使用。</p>
+<p>方案dts路径：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">32</span><span class="n">位平台</span><span class="p">:</span><span class="n">tina</span><span class="o">/</span><span class="n">lichee</span><span class="o">/</span><span class="p">{</span><span class="n">KERNEL_VERSION</span><span class="p">}</span><span class="o">/</span><span class="n">arch</span><span class="o">/</span><span class="n">arm</span><span class="o">/</span><span class="n">boot</span><span class="o">/</span><span class="n">dts</span><span class="o">/</span><span class="p">{</span><span class="n">CHIP</span><span class="p">}</span><span class="o">.</span><span class="n">dtsi</span>
+<span class="mi">64</span><span class="n">位平台</span><span class="p">:</span><span class="n">tina</span><span class="o">/</span><span class="n">lichee</span><span class="o">/</span><span class="p">{</span><span class="n">KERNEL_VERSION</span><span class="p">}</span><span class="o">/</span><span class="n">arch</span><span class="o">/</span><span class="n">arm64</span><span class="o">/</span><span class="n">boot</span><span class="o">/</span><span class="n">dts</span><span class="o">/</span><span class="n">sunxi</span><span class="o">/</span><span class="p">{</span><span class="n">CHIP</span><span class="p">}</span><span class="o">.</span><span class="n">dtsi</span>
+
+</pre></div>
+</div>
+<section id="id37">
+<span id="id38"></span><h5>pwm-sunxi.c<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h5>
+<p>pwm-sunxi.c驱动对应的dts配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pwm: pwm@01c21400 {
+        compatible = &quot;allwinner,sunxi-pwm&quot;;
+        reg = &lt;0x0 0x01c21400 0x0 0x3c&gt;;
+        pwm-number = &lt;1&gt;;
+        pwm-base = &lt;0x0&gt;;
+        pwms = &lt;&amp;pwm0&gt;;
+};
+
+pwm0: pwm0@01c21400 {
+        compatible = &quot;allwinner,sunxi-pwm0&quot;;
+        pinctrl-names = &quot;active&quot;, &quot;sleep&quot;;
+        pinctrl-0 = &lt;&amp;pwm0_pins_a&gt;;
+        pinctrl-1 = &lt;&amp;pwm0_pins_b&gt;;
+        reg_base = &lt;0x01c21400&gt;;
+        reg_busy_offset = &lt;0x00&gt;; //以下的是寄存器配置
+        reg_busy_shift = &lt;28&gt;;
+        reg_enable_offset = &lt;0x00&gt;;
+        reg_enable_shift = &lt;4&gt;;
+        reg_clk_gating_offset = &lt;0x00&gt;;
+        reg_clk_gating_shift = &lt;6&gt;;
+        reg_bypass_offset = &lt;0x00&gt;;
+        reg_bypass_shift = &lt;9&gt;;
+        reg_pulse_start_offset = &lt;0x00&gt;;
+        reg_pulse_start_shift = &lt;8&gt;;
+        reg_mode_offset = &lt;0x00&gt;;
+        reg_mode_shift = &lt;7&gt;;
+        reg_polarity_offset = &lt;0x00&gt;;
+        reg_polarity_shift = &lt;5&gt;;
+        reg_period_offset = &lt;0x04&gt;;
+        reg_period_shift = &lt;16&gt;;
+        reg_period_width = &lt;16&gt;;
+        reg_active_offset = &lt;0x04&gt;;
+        reg_active_shift = &lt;0&gt;;
+        reg_active_width = &lt;16&gt;;
+        reg_prescal_offset = &lt;0x00&gt;;
+        reg_prescal_shift = &lt;0&gt;;
+        reg_prescal_width = &lt;4&gt;;
+};
+............../*省略，其他pwm配置*/
+
+</pre></div>
+</div>
+</section>
+<section id="id39">
+<span id="id40"></span><h5>pwm-sunxi-new.c<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h5>
+<p>pwm-sunxi-new.c驱动对应的dts配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pwm</span><span class="p">:</span> <span class="n">pwm</span><span class="o">@</span><span class="mi">0300</span><span class="n">a000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x0300a000</span> <span class="mh">0x0</span> <span class="mh">0x3ff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">clk_pwm</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">8</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm3</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm4</span><span class="o">&gt;</span><span class="p">,</span>
+               <span class="o">&lt;&amp;</span><span class="n">pwm5</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm6</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm7</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">pwm0</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">0300</span><span class="n">a000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm0&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_pins_a</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_pins_b</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0300a000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_peci_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">//</span><span class="n">以下的是寄存器配置</span>
+        <span class="n">reg_peci_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_peci_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_pis_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x04</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_pis_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_pis_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_crie_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x10</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_crie_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_crie_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_cfie_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x10</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cfie_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cfie_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_cris_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x14</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cris_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cris_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_cfis_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x14</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cfis_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cfis_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_src_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x20</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_src_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x07</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_src_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_bypass_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x20</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_bypass_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x05</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_bypass_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_clk_gating_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x20</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_gating_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x04</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_gating_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_clk_div_m_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x20</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_div_m_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_clk_div_m_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x04</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_pdzintv_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x30</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_pdzintv_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x08</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_pdzintv_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x08</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_dz_en_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x30</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_dz_en_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_dz_en_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_enable_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x40</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_enable_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_enable_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_cap_en_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x44</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cap_en_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_cap_en_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_period_rdy_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x60</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_period_rdy_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0b</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_period_rdy_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_pul_start_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x60</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_pul_start_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0a</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_pul_start_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_mode_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x60</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_mode_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x09</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_mode_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_act_sta_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x60</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_act_sta_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x08</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_act_sta_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x01</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_prescal_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x60</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_prescal_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_prescal_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x08</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_entire_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x64</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_entire_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x10</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_entire_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x10</span><span class="o">&gt;</span><span class="p">;</span>
+
+        <span class="n">reg_active_offset</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x64</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_active_shift</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_active_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x10</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="p">};</span>
+<span class="o">............../*</span><span class="n">其他pwm配置</span><span class="o">*/</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-sunxi-group-c-in-linux-4-9">
+<span id="id41"></span><h5>pwm-sunxi-group.c in Linux-4.9<a class="headerlink" href="#pwm-sunxi-group-c-in-linux-4-9" title="此标题的永久链接"></a></h5>
+<p>Linux-4.9的pwm-sunxi-group.c驱动对应的方案dts配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pwm</span><span class="p">:</span> <span class="n">pwm</span><span class="o">@</span><span class="mi">0300</span><span class="n">a000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x0300a000</span> <span class="mh">0x0</span> <span class="mh">0x3ff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">clk_pwm</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">16</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm3</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm4</span><span class="o">&gt;</span><span class="p">,</span>
+                <span class="o">&lt;&amp;</span><span class="n">pwm5</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm6</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm7</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm8</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm9</span><span class="o">&gt;</span><span class="p">,</span>
+		<span class="o">&lt;&amp;</span><span class="n">pwm10</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm11</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm12</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm13</span><span class="o">&gt;</span><span class="p">,</span>
+		<span class="o">&lt;&amp;</span><span class="n">pwm14</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm15</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">s_pwm</span><span class="p">:</span> <span class="n">pwm</span><span class="o">@</span><span class="mi">07020</span><span class="n">c00</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07020c00</span> <span class="mh">0x0</span> <span class="mh">0x3ff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">clk_spwm</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">16</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">pwm0</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">0300</span><span class="n">a000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm0&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0300a000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="o">............../*</span><span class="n">其他pwm配置</span><span class="o">*/</span>
+
+</pre></div>
+</div>
+<p>其中，s_pwm是带有cpus的平台才有的配置，不带cpus的平台不需要配置s_pwm。</p>
+<p>pwm的引脚配置放置于板级dts，路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">board</span><span class="o">.</span><span class="n">dts</span>
+</pre></div>
+</div>
+<p>board.dts配置如下，这里以pwm0作为示例，其他pwm可参考pwm0：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pio</span><span class="p">:</span> <span class="n">pinctrl</span><span class="o">@</span><span class="mi">0300</span><span class="n">b000</span> <span class="p">{</span>
+	<span class="o">....</span>
+        <span class="n">pwm0_pin_a</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD23&quot;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;pwm0&quot;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x2</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="p">};</span>
+
+        <span class="n">pwm0_pin_b</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD23&quot;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;io_disabled&quot;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x07</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x2</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="p">};</span>
+	<span class="o">....</span>
+<span class="p">};</span>
+
+<span class="n">pwm0</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">0300</span><span class="n">a000</span> <span class="p">{</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_pin_a</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_pin_b</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm-sunxi-group-c-in-linux-5-4">
+<span id="id42"></span><h5>pwm-sunxi-group.c in Linux-5.4<a class="headerlink" href="#pwm-sunxi-group-c-in-linux-5-4" title="此标题的永久链接"></a></h5>
+<p>另外，由于Linux-5.4中clk的配置改变了，因此dts的配置也有所修改。</p>
+<p>Linux-5.4的pwm-sunxi-group.c驱动对应的dts配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pwm</span><span class="p">:</span> <span class="n">pwm</span><span class="o">@</span><span class="mi">2000</span><span class="n">c00</span> <span class="p">{</span>
+        <span class="c1">#pwm-cells = &lt;0x3&gt;;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c00</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">8</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">sunxi</span><span class="o">-</span><span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm3</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm4</span><span class="o">&gt;</span><span class="p">,</span>
+                <span class="o">&lt;&amp;</span><span class="n">pwm5</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm6</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm7</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">pwm0</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">2000</span><span class="n">c10</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm0&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c10</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02000c00</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="o">............../*</span><span class="n">其他pwm配置</span><span class="o">*/</span>
+</pre></div>
+</div>
+<p>board.dts配置如下，这里以pwm3作为示例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">pio</span> <span class="p">{</span>
+	<span class="o">....</span>
+        <span class="n">pwm3_pin_a</span><span class="p">:</span> <span class="n">pwm3</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+                <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PB0&quot;</span><span class="p">;</span>
+                <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;pwm3&quot;</span><span class="p">;</span>
+                <span class="n">drive</span><span class="o">-</span><span class="n">strength</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+                <span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>
+        <span class="p">};</span>
+
+        <span class="n">pwm3_pin_b</span><span class="p">:</span> <span class="n">pwm3</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+                <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PB0&quot;</span><span class="p">;</span>
+                <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+                <span class="n">bias</span><span class="o">-</span><span class="n">disable</span><span class="p">;</span>
+        <span class="p">};</span>
+	<span class="o">....</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">pwm3</span> <span class="p">{</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm3_pin_a</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm3_pin_b</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>一般方案的dts已经是配置完成的，想要使用pwm的时候只需在board.dts配置好pwm通路以及对应的引脚，即可使用。</p>
+</section>
+<section id="pwm-sunxi-c-in-bsp">
+<span id="id43"></span><h5>pwm-sunxi.c in BSP<a class="headerlink" href="#pwm-sunxi-c-in-bsp" title="此标题的永久链接"></a></h5>
+<section id="id44">
+<h6>pwm-sunxi.c<a class="headerlink" href="#id44" title="此标题的永久链接"></a></h6>
+<p>SoC 设备树路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>bsp/configs/{KERNEL_VERSION}/{CHIP}.dtsi
+
+MR527: sun55iw3p1.dtsi。
+</pre></div>
+</div>
+<p>PWM模块在SoC级设备树中的配置如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">a_pwm</span><span class="p">:</span> <span class="n">a_pwm</span><span class="o">@</span><span class="mi">2000</span><span class="n">c00</span> <span class="p">{</span>
+        <span class="c1">#pwm-cells = &lt;0x3&gt;;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm-v201&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c00</span> <span class="mh">0x0</span> <span class="mh">0x3ff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">16</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">sunxi</span><span class="o">-</span><span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm3</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm4</span><span class="o">&gt;</span><span class="p">,</span>
+        <span class="o">&lt;&amp;</span><span class="n">a_pwm5</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm6</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm7</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm8</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm9</span><span class="o">&gt;</span><span class="p">,</span>
+        <span class="o">&lt;&amp;</span><span class="n">a_pwm10</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm11</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm12</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm13</span><span class="o">&gt;</span><span class="p">,</span>
+        <span class="o">&lt;&amp;</span><span class="n">a_pwm14</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm15</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">a_pwm0</span><span class="p">:</span> <span class="n">a_pwm0</span><span class="o">@</span><span class="mi">2000</span><span class="n">c10</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm0&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c10</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02000c00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">a_pwm1</span><span class="p">:</span> <span class="n">a_pwm1</span><span class="o">@</span><span class="mi">2000</span><span class="n">c11</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm1&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c11</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02000c00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">a_pwm2</span><span class="p">:</span> <span class="n">a_pwm2</span><span class="o">@</span><span class="mi">2000</span><span class="n">c12</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm2&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c12</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02000c00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">a_pwm3</span><span class="p">:</span> <span class="n">a_pwm3</span><span class="o">@</span><span class="mi">2000</span><span class="n">c13</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm3&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02000c13</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x02000c00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="o">............../*</span><span class="n">其他pwm配置</span><span class="o">*/</span>
+
+<span class="n">s_pwm</span><span class="p">:</span> <span class="n">s_pwm</span><span class="o">@</span><span class="mi">7020</span><span class="n">c00</span> <span class="p">{</span>
+        <span class="c1">#pwm-cells = &lt;0x3&gt;;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm-v201&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07020c00</span> <span class="mh">0x0</span> <span class="mh">0x3ff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">r_ccu</span> <span class="n">CLK_R_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">r_ccu</span> <span class="n">RST_R_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x14</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">sunxi</span><span class="o">-</span><span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm1</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+    <span class="p">};</span>
+
+<span class="n">s_pwm0</span><span class="p">:</span> <span class="n">s_pwm0</span><span class="o">@</span><span class="mi">7020</span><span class="n">c10</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm20&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07020c10</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x07020c00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+    <span class="p">};</span>
+
+<span class="n">s_pwm1</span><span class="p">:</span> <span class="n">s_pwm1</span><span class="o">@</span><span class="mi">7020</span><span class="n">c11</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm21&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07020c11</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x07020c00</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+    <span class="p">};</span>
+<span class="n">dsp_pwm</span><span class="p">:</span> <span class="n">dsp_pwm</span><span class="o">@</span><span class="mi">7103000</span> <span class="p">{</span>
+        <span class="c1">#pwm-cells = &lt;0x3&gt;;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm-v202&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07103000</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_ccu</span> <span class="n">CLK_DSP_PWM</span><span class="o">&gt;</span><span class="p">,</span><span class="o">&lt;&amp;</span><span class="n">dsp_ccu</span> <span class="n">CLK_BUS_DSP_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;clk_pwm&quot;</span><span class="p">,</span><span class="s2">&quot;clk_bus_pwm&quot;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_ccu</span> <span class="n">RST_BUS_DSP_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">8</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x16</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">sunxi</span><span class="o">-</span><span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm3</span><span class="o">&gt;</span><span class="p">,</span>
+        <span class="o">&lt;&amp;</span><span class="n">dsp_pwm4</span><span class="o">&gt;</span><span class="p">,</span><span class="o">&lt;&amp;</span><span class="n">dsp_pwm5</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm6</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm7</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+    <span class="p">};</span>
+
+<span class="n">dsp_pwm0</span><span class="p">:</span> <span class="n">dsp_pwm0</span><span class="o">@</span><span class="mi">7103010</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm22&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07103010</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x07103000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+    <span class="p">};</span>
+
+<span class="n">dsp_pwm1</span><span class="p">:</span> <span class="n">dsp_pwm1</span><span class="o">@</span><span class="mi">7103020</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm23&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x07103020</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x07103000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+    <span class="p">};</span>	
+
+<span class="o">............../*</span><span class="n">其他dsp_pwm配置</span><span class="o">*/</span>
+
+</pre></div>
+</div>
+<p>其中，s_pwm是带有cpus的平台才有的配置，dsp_pwm是带有dsp的平台才有的配置，不带cpus或dsp的平台不需要配置s_pwm或dsp_pwm。</p>
+<p>pwm的引脚配置放置于板级dts，路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="p">{</span><span class="n">KERNEL_VERSION</span><span class="p">}</span><span class="o">/</span><span class="n">board</span><span class="o">.</span><span class="n">dts</span>
+</pre></div>
+</div>
+<p>CPUX域pwm在板级目录下的配置如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>     <span class="n">a_pwm0_pin_active</span><span class="p">:</span> <span class="n">a_pwm0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+         <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD23&quot;</span><span class="p">;</span>
+         <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;pwm0&quot;</span><span class="p">;</span>
+         <span class="n">drive</span><span class="o">-</span><span class="n">strength</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+         <span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>
+     <span class="p">};</span>
+
+     <span class="n">a_pwm0_pin_sleep</span><span class="p">:</span> <span class="n">a_pwm0</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+         <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD23&quot;</span><span class="p">;</span>
+         <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+     <span class="p">};</span>
+
+    <span class="o">....</span>
+
+<span class="o">&amp;</span><span class="n">a_pwm0</span> <span class="p">{</span>
+     <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+     <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm0_pin_active</span><span class="o">&gt;</span><span class="p">;</span>
+     <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm0_pin_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+     <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+
+</pre></div>
+</div>
+<p>CPUS域pwm在板级目录下的配置如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">r_pio</span> <span class="p">{</span>
+
+    <span class="o">....</span>
+
+	<span class="n">s_pwm0_pin_active</span><span class="p">:</span> <span class="n">s_pwm0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL10&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;s_pwm0&quot;</span><span class="p">;</span>
+		<span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">s_pwm0_pin_sleep</span><span class="p">:</span> <span class="n">s_pwm0</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL10&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">s_pwm1_pin_active</span><span class="p">:</span> <span class="n">s_pwm1</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL9&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;s_pwm1&quot;</span><span class="p">;</span>
+		<span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">s_pwm1_pin_sleep</span><span class="p">:</span> <span class="n">s_pwm1</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL9&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">dsp_pwm0_pin_active</span><span class="p">:</span> <span class="n">dsp_pwm0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL2&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;s_pwm2&quot;</span><span class="p">;</span>
+		<span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">dsp_pwm0_pin_sleep</span><span class="p">:</span> <span class="n">dsp_pwm0</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL2&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">dsp_pwm1_pin_active</span><span class="p">:</span> <span class="n">dsp_pwm1</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL3&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;s_pwm3&quot;</span><span class="p">;</span>
+		<span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>
+	<span class="p">};</span>
+
+    <span class="o">....</span>
+
+<span class="p">}</span>
+
+    <span class="o">....</span>
+
+<span class="o">&amp;</span><span class="n">s_pwm0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm0_pin_active</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm0_pin_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">s_pwm1</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm1_pin_active</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">s_pwm1_pin_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">dsp_pwm0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm0_pin_active</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm0_pin_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">dsp_pwm1</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm1_pin_active</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dsp_pwm1_pin_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+</pre></div>
+</div>
+</section>
+<section id="pwm-sunxi-c-in-v821">
+<h6>pwm-sunxi.c in v821<a class="headerlink" href="#pwm-sunxi-c-in-v821" title="此标题的永久链接"></a></h6>
+<p>v821的有些稍微改动，设备树路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>bsp/configs/{KERNEL_VERSION}/{CHIP}.dtsi
+
+V821: sun300iw1p1.dtsi。
+</pre></div>
+</div>
+<p>PWM模块在SoC级设备树中的配置如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pwm0</span><span class="p">:</span> <span class="n">pwm</span><span class="o">@</span><span class="mi">42000</span><span class="n">c00</span> <span class="p">{</span>
+        <span class="c1">#pwm-cells = &lt;0x3&gt;;</span>
+                <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm-v205&quot;</span><span class="p">;</span>
+              <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x42000c00</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_PWM</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">aon_ccu</span> <span class="n">CLK_DCXO</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;clk_hosc&quot;</span><span class="p">;</span>
+              <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_PWM</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">interrupts</span><span class="o">-</span><span class="n">extended</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">plic0</span> <span class="mi">19</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">12</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">sunxi</span><span class="o">-</span><span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_3</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_4</span><span class="o">&gt;</span><span class="p">,</span>
+                      <span class="o">&lt;&amp;</span><span class="n">pwm0_5</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_6</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_7</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_8</span><span class="o">&gt;</span><span class="p">,</span>
+                      <span class="o">&lt;&amp;</span><span class="n">pwm0_9</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_10</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">pwm0_11</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+        <span class="p">};</span>
+
+        <span class="n">pwm0_0</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">42000</span><span class="n">c10</span> <span class="p">{</span>
+              <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm0&quot;</span><span class="p">;</span>
+              <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+              <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x42000c10</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x42000c00</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+        <span class="p">};</span>
+
+        <span class="n">pwm0_1</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">42000</span><span class="n">c11</span> <span class="p">{</span>
+              <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm1&quot;</span><span class="p">;</span>
+              <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+              <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x42000c11</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x42000c00</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+        <span class="n">pwm0_2</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">42000</span><span class="n">c12</span> <span class="p">{</span>
+              <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm2&quot;</span><span class="p">;</span>
+              <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+              <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x42000c12</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x42000c00</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+        <span class="p">};</span>
+
+        <span class="n">pwm0_3</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">42000</span><span class="n">c13</span> <span class="p">{</span>
+              <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm3&quot;</span><span class="p">;</span>
+              <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+              <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x42000c13</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x42000c00</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+        <span class="p">};</span>
+
+        <span class="n">pwm0_4</span><span class="p">:</span> <span class="n">pwm0</span><span class="o">@</span><span class="mi">42000</span><span class="n">c14</span> <span class="p">{</span>
+              <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm4&quot;</span><span class="p">;</span>
+              <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+              <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x42000c14</span> <span class="mh">0x0</span> <span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">reg_base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x42000c00</span><span class="o">&gt;</span><span class="p">;</span>
+              <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+        <span class="p">};</span>
+<span class="o">........</span>
+</pre></div>
+</div>
+<p>pwm的引脚配置放置于板级dts，路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="p">{</span><span class="n">KERNEL_VERSION</span><span class="p">}</span><span class="o">/</span><span class="n">board</span><span class="o">.</span><span class="n">dts</span>
+</pre></div>
+</div>
+<p>PWM模块引脚配置如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pwm6_pins_active</span><span class="p">:</span> <span class="n">pwm6</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD7&quot;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">lcd</span><span class="o">-</span><span class="n">pwm</span> <span class="o">*/</span>
+        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;pwm0_6&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">pwm6_pins_sleep</span><span class="p">:</span> <span class="n">pwm6</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD7&quot;</span><span class="p">;</span>
+        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+        <span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">down</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">pwm8_pins_active</span><span class="p">:</span> <span class="n">pwm8</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD18&quot;</span><span class="p">;</span>
+        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;pwm0_8&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">pwm8_pins_sleep</span><span class="p">:</span> <span class="n">pwm8</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD18&quot;</span><span class="p">;</span>
+        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+        <span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">down</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">pwm9_pins_active</span><span class="p">:</span> <span class="n">pwm9</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD19&quot;</span><span class="p">;</span>
+        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;pwm0_9&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">pwm9_pins_sleep</span><span class="p">:</span> <span class="n">pwm9</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD19&quot;</span><span class="p">;</span>
+        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+        <span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">down</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">pwm0_6</span> <span class="p">{</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm6_pins_active</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm6_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">pwm0_8</span> <span class="p">{</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm8_pins_active</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm8_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">pwm0_9</span> <span class="p">{</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm9_pins_active</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm9_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+</pre></div>
+</div>
+<p>如果需要配置死区时间，具体配置如下（配置死区时间的时候，需要一对pwm同时输出的，这里用pwm8和pwm9举例）</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;pwm8 {
+pinctrl‑names = &quot;active&quot;, &quot;sleep&quot;;
+pinctrl‑0 = &lt;&amp;pwm8_pins_active&gt;;
+pinctrl‑1 = &lt;&amp;pwm8_pins_sleep&gt;;
+dead_time = &lt;4000&gt;; /*设置死区时间4000ns（4us）*/
+bind_pwm = &lt;9&gt;; /*pwm8和pwm9关联成对pwm输出*/
+status = &quot;okay&quot;;
+};
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="menuconfig">
+<span id="id45"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<p>在tina根目录下，执行make kernel_menuconfig，进行内核驱动的配置。根据不同方案配置不同版本的驱动，配置路径分别如下四小节所示。</p>
+<section id="id46">
+<span id="id47"></span><h5>pwm-sunxi.c<a class="headerlink" href="#id46" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Device Drivers
+└─&gt;Pulse-Width Modulation (PWM) Support
+ 	└─&gt;SUNXI PWM SELECT.
+		└─&gt;Sunxi PWM support
+</pre></div>
+</div>
+</section>
+<section id="id48">
+<span id="id49"></span><h5>pwm-sunxi-new.c<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Device Drivers
+└─&gt;Pulse-Width Modulation (PWM) Support
+ 	└─&gt;SUNXI PWM SELECT.
+ 		└─&gt;Sunxi Enhance PWM Support
+</pre></div>
+</div>
+</section>
+<section id="pwm-sunxi-group-c">
+<span id="id50"></span><h5>pwm-sunxi-group.c<a class="headerlink" href="#pwm-sunxi-group-c" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Device Drivers
+└─&gt;Pulse-Width Modulation (PWM) Support
+ 	└─&gt;SUNXI PWM SELECT.
+ 		└─&gt;Sunxi PWM group support
+</pre></div>
+</div>
+</section>
+<section id="id51">
+<span id="id52"></span><h5>pwm-sunxi.c in BSP<a class="headerlink" href="#id51" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Allwinner BSP
+└─&gt;Device Drivers
+ 	└─&gt;PWM Drivers.
+ 		└─&gt;PWM Support for Allwinner SoCs
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="id53">
+<span id="id54"></span><h2>模块接口说明<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h2>
+<section id="pwm-request">
+<span id="id55"></span><h3>pwm_request<a class="headerlink" href="#pwm-request" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：struct pwm_device *pwm_request(int pwm_id, const char *label);</p></li>
+<li><p>功能：申请pwm</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pwm_id：pwm的索引号，从0开始</p></li>
+<li><p>label: 标签名</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>成功返回pwm句柄</p></li>
+<li><p>失败，则返回NULL</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="devm-pwm-get">
+<span id="id56"></span><h3>devm_pwm_get<a class="headerlink" href="#devm-pwm-get" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：struct pwm_device devm_pwm_get(struct device dev, const char *con_id);</p></li>
+<li><p>功能：申请pwm</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev: 申请pwm资源的设备</p></li>
+<li><p>con_id: 使用方绑定的名称</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>成功返回pwm设备</p></li>
+<li><p>失败，则返回强转为指针类型的错误码</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pwm-free">
+<span id="id57"></span><h3>pwm_free<a class="headerlink" href="#pwm-free" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：void pwm_free(struct pwm_device *pwm);</p></li>
+<li><p>功能：释放pwm</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pwm： pwm句柄</p></li>
+</ul>
+</li>
+<li><p>返回值：无</p></li>
+</ul>
+</section>
+<section id="pwm-config">
+<span id="id58"></span><h3>pwm_config<a class="headerlink" href="#pwm-config" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：int pwm_config(struct pwm_device *pwm, int duty_ns, int period_ns)</p></li>
+<li><p>功能：配置pwm的周期以及占空比</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pwm： pwm句柄</p></li>
+<li><p>duty_ns: 有效区域时间, duty_ns / period_ns = 占空比</p></li>
+<li><p>period_ns: pwm的周期时间，单位为ns</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>成功则返回0</p></li>
+<li><p>失败则返回错误码</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pwm-enable">
+<span id="id59"></span><h3>pwm_enable<a class="headerlink" href="#pwm-enable" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>原型：void pwm_enable(struct pwm_device *pwm);</p></li>
+<li><p>功能：使能pwm</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pwm： pwm句柄</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>成功则返回0</p></li>
+<li><p>失败则返回错误码</p></li>
+</ul>
+</li>
+</ul>
+<p><strong>此处需对两个申请pwm功能的接口使用方法做详细介绍，说明其使用差别及使用限制。</strong></p>
+<p>1.由于内核框架改动，Linux-5.15及以上版本内核在使用pwm_request接口时，需要特别注意一点，要在dts上打开所有的pwm控制器，否则内核注册的pwm id无法与实际pwm id保持一致，打开pwm控制示例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>              <span class="n">b_pwm</span><span class="p">:</span> <span class="n">b_pwm</span><span class="o">@</span><span class="mi">2051000</span> <span class="p">{</span>
+                        <span class="c1">#pwm-cells = &lt;0x3&gt;;</span>
+                        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-pwm-v201&quot;</span><span class="p">;</span>
+                        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02051000</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+                        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_PWM1</span><span class="o">&gt;</span><span class="p">;</span>
+                        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_PWM1</span><span class="o">&gt;</span><span class="p">;</span>
+                        <span class="n">pwm</span><span class="o">-</span><span class="n">number</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+                        <span class="n">pwm</span><span class="o">-</span><span class="n">base</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x10</span><span class="o">&gt;</span><span class="p">;</span>
+                        <span class="n">sunxi</span><span class="o">-</span><span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">b_pwm0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">b_pwm1</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">b_pwm2</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">b_pwm3</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="o">-</span>                       <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="o">+</span>                       <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+                <span class="p">};</span>
+</pre></div>
+</div>
+<p>使用pwm_request接口时，设备树中有两处需要注意，分别是pwm-number和pwm-base。pwm-number表示控制器下有多少个pwm频道，pwm-base表示控制器下频道的起始id号。以pwm16为例，减去pwm-base，则可以知道pwm16为b_pwm控制器下的第0个频道。</p>
+<p>2.使用devm_pwm_get接口时，需要在该设备对应的dts配置中增加pwm信息，示例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="n">sunxi_pwm_test</span><span class="p">:</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">pwm</span><span class="o">-</span><span class="n">test</span> <span class="p">{</span>
+          <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;sunxi-pwm-test&quot;</span><span class="p">;</span>
+          <span class="c1">#pwm-cells = &lt;3&gt;;</span>
+          <span class="n">pwms</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">a_pwm</span> <span class="mi">0</span> <span class="mi">500000</span> <span class="mi">1000000</span> <span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+          <span class="n">pwm</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;pwm-test&quot;</span><span class="p">;</span>
+          <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+    <span class="p">}</span>
+</pre></div>
+</div>
+<p>pwms = &lt;&amp;a_pwm 0 500000 1000000 0&gt;：&amp;a_pwm 表示要引用的 PWM 的控制器（根据需求可引用对应的引脚）；0 表示对应 a_pwm 下的具体通道；500000 表示占空比；1000000 表示周期；0 表示极性。</p>
+<p>pwm‑names =”pwm‑test”：表示索引具体的pwm通道名称，其名称与devm_pwm_get(dev,”pwm‑test”) 的第二个参数保持一致。</p>
+</section>
+</section>
+<section id="id60">
+<span id="id61"></span><h2>功能开发<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h2>
+<section id="id62">
+<span id="id63"></span><h3>驱动层使用流程<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h3>
+<p><strong>步骤1</strong>  申请pwm，两接口选其一使用：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>1．pwm_request： 申请pwm句柄
+2．devm_pwm_get： 请求pwm设备
+</pre></div>
+</div>
+<p><strong>步骤2</strong>  使用pwm时：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>1．pwm_config： 配置pwm period &amp; duty，注意单位是ns
+2．pwm_enable： 使能pwm
+</pre></div>
+</div>
+<p><strong>步骤3</strong>  不使用pwm时：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>1．pwm_disable： 关闭pwm
+2．pwm_free： 释放pwm句柄
+</pre></div>
+</div>
+</section>
+<section id="id64">
+<span id="id65"></span><h3>应用层使用流程<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h3>
+<p>相关调试节点一般在/sys/class/pwm目录下，以R18为例，它分别创建了两个pwmchip, 对应CPUX,CPUs上面的pwm功能：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">pwm</span><span class="c1"># ls</span>
+<span class="n">pwmchip0</span>   <span class="n">pwmchip16</span>
+</pre></div>
+</div>
+<p><strong>步骤1</strong>  要使用pwm，例如使用CPUX的pwm0,则按如下操作，生成pwm0目录：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># echo 0 &gt; /sys/class/pwm/pwmchip0/export</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># ls /sys/class/pwm/pwmchip0/pwm0/</span>
+<span class="n">capture</span>     <span class="n">enable</span>      <span class="n">polarity</span>    <span class="n">uevent</span>
+<span class="n">duty_cycle</span>  <span class="n">period</span>      <span class="n">power</span>
+</pre></div>
+</div>
+<p>如果要使用CPUX的pwm1，则写1进去节点。</p>
+<div class="note docutils">
+<p>如果在驱动(例如lcd背光驱动)中已经申请过该pwm，则这里再次申请(export)会提示”Resource busy”。</p>
+</div>
+<p><strong>步骤2</strong>  通过新增的pwm0目录下的节点来设置pwm：</p>
+<p>Table:pwm节点列表</p>
+<hr class="docutils" />
+<p>节点			      介绍</p>
+<hr class="docutils" />
+<p>period				表示pwm的周期，单位ns</p>
+<p>duty_cycle			表示占空比，单位ns</p>
+<p>enable				表示是否使能pwm</p>
+<p>polarity			表示pwm极性(normal/inversed)</p>
+<p>capture				表示pwm捕获功能</p>
+<hr class="docutils" />
+<p>使能pwm操作节点顺序可如下所示：</p>
+<ul class="simple">
+<li><p>period可通过“echo N &gt; period”写入数据，修改频率。</p></li>
+<li><p>duty_cycle可以通过“echo N &gt; duty_cycle”写入数据，修改占空比。占空比需要设置在频率之后。</p></li>
+<li><p>最后，“echo 1 &gt; enable”来使能该通道的pwm。</p></li>
+</ul>
+<div class="warning docutils">
+<p>1，一定要先配置 “echo N &gt; period”，再配置 “echo N &gt; duty_cycle”. 因为内核的 sysfs 接口中先配置了 pe
+riod，才能配置 duty_cycle。不然配置了 duty_cycle 也是无效的。</p>
+<p>2,如果配置了死区时间的情况下，日志中可能会出现“duty is not configured, set to ten times the dead time” 的提示是因为：设置 pwm 的 period 节点的时候，
+duty_cycle 节点还没配置，所以先使用默认值（dead time 的 10 倍），是因为duty_cycle一定要大于dead time。</p>
+</div>
+<p><strong>步骤3</strong>  通过cat以下节点，可查看pwm使用情况：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># cat sys/kernel/debug/pwm</span>
+<span class="n">platform</span><span class="o">/</span><span class="mi">7020</span><span class="n">c00</span><span class="o">.</span><span class="n">s_pwm</span><span class="p">,</span> <span class="mi">1</span> <span class="n">PWM</span> <span class="n">device</span>
+ <span class="n">pwm</span><span class="o">-</span><span class="mi">0</span>   <span class="p">((</span><span class="n">null</span><span class="p">)</span>              <span class="p">):</span> <span class="n">period</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">duty</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">polarity</span><span class="p">:</span> <span class="n">normal</span>
+
+<span class="n">platform</span><span class="o">/</span><span class="mi">300</span><span class="n">a000</span><span class="o">.</span><span class="n">pwm</span><span class="p">,</span> <span class="mi">2</span> <span class="n">PWM</span> <span class="n">devices</span>
+ <span class="n">pwm</span><span class="o">-</span><span class="mi">0</span>   <span class="p">(</span><span class="n">sysfs</span>               <span class="p">):</span> <span class="n">requested</span> <span class="n">period</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">duty</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">polarity</span><span class="p">:</span> <span class="n">normal</span>
+ <span class="n">pwm</span><span class="o">-</span><span class="mi">1</span>   <span class="p">((</span><span class="n">null</span><span class="p">)</span>              <span class="p">):</span> <span class="n">period</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">duty</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">polarity</span><span class="p">:</span> <span class="n">normal</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>括号里的名称有以下几种方式：</p>
+<ul class="simple">
+<li><p>在驱动层通过API接口pwm_request申请时传入参数标签名label来确定的，比如说lcd背光驱动的pwm节点“lcd”；</p></li>
+<li><p>在应用层通过export节点使能的，显示为“sysfs”；</p></li>
+<li><p>没有使能的pwm通道，显示为“(null)”。</p></li>
+</ul>
+</div>
+<p><strong>步骤4</strong>  通过capture节点，使用pwm捕获功能
+开启pwm捕获功能后，可捕获外部输入脉冲，计算其对应的周期与占空比并在终端打印出来，使用方法如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>进入频道所对应的目录，通过cat操作捕获节点。
+
+root@TinaLinux:/sys/devices/platform/soc@3000000/2000c00.a_pwm/pwm/pwmchip0/pwm0# cat capture
+1000125 499958
+
+分别对应所捕获外部输入脉冲的周期与占空比。
+</pre></div>
+</div>
+<p><strong>步骤5</strong>  通过编写代码来操作pwm：
+操作pwm的节点与上述三小节的节点一样，不过操作的方式变成了：编写代码open/fopen打开pwm节点，write/fwrite来向pwm节点写入数据等等。</p>
+<p>简单的示例如下所示：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>int pwm_setup()
+{
+	int ret, fd;
+	fd = open(&quot;/sys/class/pwm/pwmchip0/export&quot;, O_WRONLY);
+	if (fd &lt; 0) {
+		dbmsg(&quot;open export failed\n&quot;);
+		return -1;
+	}
+
+	ret = write(fd, &quot;0&quot;, strlen(&quot;0&quot;));
+	if(ret &lt; 0) {
+		dbmsg	(&quot;creat pwm0 error\n&quot;);
+		return -1;
+	}
+
+	return 0;
+}
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id66">
+<span id="id67"></span><h2>日志分析<a class="headerlink" href="#id66" title="此标题的永久链接"></a></h2>
+<section id="id68">
+<span id="id69"></span><h3>调试工具<a class="headerlink" href="#id68" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>按以下配置,选上“pwm dynamic debug”</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Allwinner BSP ‑‑‑&gt;
+  Device Drivers ‑‑‑&gt;
+    PWM Drivers ‑‑‑&gt;
+      &lt;*&gt; PWM Support <span class="k">for</span> Allwinner SoCs
+      <span class="o">[</span>*<span class="o">]</span> Enable pwm dynamic debug
+</pre></div>
+</div>
+</section>
+<section id="id70">
+<span id="id71"></span><h3>用例命令和关键日志<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="m">1</span>.指令1
+指令:cd /sys/class/pwm/pwmchip0
+说明:进入pwm设备驱动的目录
+<span class="m">2</span>.指令2
+指令：echo <span class="m">8</span> &gt; <span class="nb">export</span>
+说明：配置使能pwm的通道，比如这里配置pwm8
+<span class="m">3</span>.指令3
+指令：cd pwm8
+说明：进入pwm8的设备节点
+<span class="m">4</span>.指令4
+指令：echo <span class="m">1500000</span> &gt; period<span class="p">;</span><span class="nb">echo</span> <span class="m">900000</span> &gt; duty_cycle<span class="p">;</span><span class="nb">echo</span> normal &gt; polarity
+说明：配置period，duty_cycle，polarity等节点的参数
+其中period是设置周期，单位是ns
+duty_cycle是设置正占空比的时间，单位是ns
+polarity是配置极性，normal是正常模式，inversed设置极性相反（这个时候duty_cycle设置的是负占空比的时间）
+<span class="m">5</span>.指令5
+指令：echo <span class="m">1</span> &gt; <span class="nb">enable</span>
+说明：使能pwm模块（0是失能）
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id72"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id73">
+<span id="id74"></span><h3>一号通FAQ列表<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>FAQ1882</p></li>
+<li><p>FAQ1018</p></li>
+<li><p>FAQ944</p></li>
+<li><p>FAQ893</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_OTA_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_SPI_LCD_调试指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

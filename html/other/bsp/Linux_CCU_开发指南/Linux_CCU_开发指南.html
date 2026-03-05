@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_CCU_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_CE_开发指南" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="音效调优_开发指南" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/%E9%9F%B3%E6%95%88%E8%B0%83%E4%BC%98_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/%E9%9F%B3%E6%95%88%E8%B0%83%E4%BC%98_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_CCU_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1. 前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">1.1 文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">1.2 目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">1.3 适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">1.4 相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">1.4.1 硬件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id13">2 . 模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id15">2.1 模块功能与结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id17">2.1.1 系统时钟结构</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id19">2.1.2 模块时钟结构</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#system-bus">2.1.3 System bus结构</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id22">2.2 模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">2.2.1 Device tree源码结构和路径</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">2.2.2 menuconfig配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dts">2.2.3 dts配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk">2.2.4 CLK子系统使用说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id28">2.3 源码结构</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id30">3. 模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#api">3.1 时钟API定义</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id33">3.2 时钟API说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#clk-get">3.2.1 clk_get</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#devm-clk-get">3.2.2 devm_clk_get(推荐使用)</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-put">3.2.3 clk_put</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#of-clk-get">3.2.4 of_clk_get(推荐使用）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-set-parent">3.2.5 clk_set_parent</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-get-parent">3.2.6 clk_get_parent</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-prepare">3.2.7 clk_prepare</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-enable">3.2.8 clk_enable</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-prepare-enable">3.2.9	clk_prepare_enable（推荐使用）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-disable">3.2.10	clk_disable</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-unprepare">3.2.11	clk_unprepare</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-disable-unprepare">3.2.12	clk_disable_unprepare（推荐使用）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-get-rate">3.2.13	clk_get_rate</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-set-rate">3.2.14	clk_set_rate</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#devm-reset-control-get">3.2.15 devm_reset_control_get</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#reset-control-deassert">3.2.16 reset_control_deassert</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#reset-control-assert">3.2.18 reset_control_assert</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#reset-control-reset">3.2.19 reset_control_reset</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id53">3.3 重要流程介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#set-parent">set_parent</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#get-parent">get_parent</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#set-rate">set_rate</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#get-rate">get_rate</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#round-rate">round_rate</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id60">4 调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#debug">4.1 常用debug方法说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#clk-tree">4.1.1 clk tree</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#clk-debugfs">4.1.2 clk debugfs</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-dump">4.1.3 利用sunxi_dump读写相应寄存器</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id66">5 模块使用范例</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_CCU_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-ccu">
+<h1>Linux_CCU_开发指南<a class="headerlink" href="#linux-ccu" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1. 前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>1.1 文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档对Sunxi平台的操作与配置进行详细的阐述，让用户明确掌握时钟管理接口及其使用方法</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>1.2 目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>本文档适用于所有需要开发驱动设备的人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>1.3 适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>适用于使用bsp独立仓库的所有内核及版本，linux-5.4及以上。</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>1.4 相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>1.4.1 硬件术语<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<p>Table: CCU模块相关术语介绍</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>晶振</td>
+<td>晶体振荡器的简称，晶振有固定的振荡频率，如32K/24MHz等，是芯片所有时钟的源头。</td>
+</tr>
+<tr>
+<td>PLL</td>
+<td>锁相环，利用输入信号和反馈信号的差异提升频率输出。</td>
+</tr>
+<tr>
+<td>时钟</td>
+<td>驱动数字电路运转时的时钟信号，芯片内部的各硬件模块都需要时序控制，因此理解时钟信号很重要。</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="id13">
+<span id="id14"></span><h2>2 . 模块介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h2>
+<p>时钟管理模块是linux系统为统一管理各硬件的时钟而实现的一套管理框架，负责所有模块的时钟调节。</p>
+<section id="id15">
+<span id="id16"></span><h3>2.1 模块功能与结构<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<p>时钟管理模块主要负责处理各硬件模块的工作频率调节及电源切换管理。一个硬件模块要正常工作，必须先配置好硬件的工作频率、打开电源开关、总线访问开关等操作，时钟管理模块为设备驱动提供统一的操作接口，使驱动不用关心时钟硬件实现的具体细节。</p>
+<p>此外，由于sunxi的clk驱动中同时集成了reset相关驱动，因此，在文章中会包含reset子系统的使用说明。</p>
+<div class="note docutils">
+<p>本节中出现的图片仅为示例demo，不同型号会有区别，具体信息请以user manual为准</p>
+</div>
+<section id="id17">
+<span id="id18"></span><h4>2.1.1 系统时钟结构<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h4>
+<p>系统时钟主要是指一些为其他硬件模块提供时钟源输入的时钟源，为其它硬件模块提供时钟源输入。系统时钟一般由多个硬件模块共享，不允许随意调节。如下图所示，该平台有12路PLL作为系统时钟为其它模块提供时钟源，图中是 HOSC，也可以直接作为系统时钟源给给其他硬件模块提供时钟。</p>
+<p><img alt="pic0" src="../../../_images/pic0.png" /></p>
+<p><img alt="pic6" src="../../../_images/pic6.png" /></p>
+<p>系统时钟来源：32k(losc)、16M(iosc)、24M(hosc)，32k时钟也可以从16M分频得来。系统在hosc的基础上，增加一些锁相环电路，实现更高的时钟频率输出。为了便于控制一些模块的时钟频率，系统对时钟源进行了分组，实现较多的锁相环电路，以实现分路独立调节。</p>
+<p>由于CPU、BUS总线的时钟比较特殊，其工作时钟也经常会输出作为某些其它模块的时钟源，因此，我们也将此类时钟归结为系统时钟。其结构图如下：</p>
+<p><img alt="pic1" src="../../../_images/pic1.png" /></p>
+</section>
+<section id="id19">
+<span id="id20"></span><h4>2.1.2 模块时钟结构<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>模块时钟主要是针对一些具体模块（如：pio、de），在时钟频率配置、电源控制、访问控制等方面进行管理。一个典型的模块如下图所示，包含module gating、bus gating、dram gating，以及reset控制。要想一个模块能够正常工作，必须在这几个方面作好相关的配置。</p>
+<p><img alt="模块时钟" src="../../../_images/pic2.png" />{#kernel .class width=300pt height=100pt position=center}</p>
+<p>硬件设计时，为每个硬件模块定义好了可选的时钟源（有些默认使用总线的工作时钟作时钟源），时钟源的定义如上节所述，模块只能在相关可能的时钟源间作选择。</p>
+</section>
+<section id="system-bus">
+<span id="id21"></span><h4>2.1.3 System bus结构<a class="headerlink" href="#system-bus" title="此标题的永久链接"></a></h4>
+<p>系统总线是连接不同模块的桥梁，整个系统中存在不同的总线，不同的总线挂载了不同的硬件IP。需要注意的是，对于某根总线以及其下面挂载的IP，它们的时钟源没有必然联系，即总线时钟源与相应的IP时钟源并不一定为同一个。</p>
+<p>对于bus gate控制功能，我们一般也将其抽象为一个时钟，这个时候，我们会人为的将某些模块时钟挂载在其总线时钟下，这样在通过debug打印时钟树时，可以较为方便的查看其总线结构，对于部分时钟来说，还能够拿到当前模块的真实频率。</p>
+<p><img alt="pic3" src="../../../_images/pic3.png" /></p>
+</section>
+</section>
+<section id="id22">
+<span id="id23"></span><h3>2.2 模块配置<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h3>
+<section id="device-tree">
+<span id="id24"></span><h4>2.2.1 Device tree源码结构和路径<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>驱动使用或应用层开发人员一般不需要修改此文件中clk相关配置；驱动开发人员需要在dtsi文档中配置clk，具体配置方法详见2.2.3章节。</p>
+<p>以linux-5.10内核版本为例：</p>
+<ul>
+<li><p>SoC级设备树路径：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">bsp</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="n">linux</span><span class="o">-</span><span class="mf">5.10</span><span class="o">/</span><span class="n">sun</span><span class="o">*.</span><span class="n">dtsi</span>
+</pre></div>
+</div>
+</li>
+<li><p>板级设备树(board.dts)路径：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">PRODUCT</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">linux</span><span class="o">-</span><span class="mf">5.10</span><span class="o">/</span><span class="n">board</span><span class="o">.</span><span class="n">dts</span>
+</pre></div>
+</div>
+</li>
+<li><p>device tree的源码包含关系如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>board.dts
+`--------sun*.dtsi
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="menuconfig">
+<span id="id25"></span><h4>2.2.2 menuconfig配置<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>SDK开发环境</p></li>
+</ul>
+<p>首先进入SDK开发环境根目录执行：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span> build/envsetup.sh ----配置SDK环境变量。
+./build.sh config        ----选择对应平台。
+./build.sh menuconfig    ----进入内核配置主界面。
+
+-&gt; Allwinner BSP  ---&gt;
+	-&gt; Device Drivers  ---&gt;
+		-&gt; Clock Drivers  ---&gt;
+			-&gt; &lt;*&gt; Clock Support <span class="k">for</span> Allwinner SoCs		/* 选中 */
+			-&gt; /* 选中当前平台对应选项 */
+</pre></div>
+</div>
+<p>进入配置主界面，勾选AW_CCU配置项即可。</p>
+</section>
+<section id="dts">
+<span id="id26"></span><h4>2.2.3 dts配置<a class="headerlink" href="#dts" title="此标题的永久链接"></a></h4>
+<p>各个驱动模块作为CLK的使用者，可以通过CLK子系统配置各自模块需要的时钟。
+通常情况下，各个驱动模块需要在各自的dts节点下配置CLK相关的节点，同时在驱动代码中调用相应的CLK接口，配置各自的时钟。</p>
+<p>说明如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">对于linux</span><span class="o">-</span><span class="mf">5.10</span><span class="p">:</span>
+<span class="n">g2d</span><span class="p">:</span> <span class="n">g2d</span><span class="o">@</span><span class="mi">6480000</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-g2d&quot;</span><span class="p">;</span>
+	<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x06480000</span> <span class="mh">0x0</span> <span class="mh">0x3ffff</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">GIC_SPI</span> <span class="mi">91</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_G2D</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_G2D</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_MBUS_G2D</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;g2d&quot;</span><span class="p">,</span> <span class="s2">&quot;mbus_g2d&quot;</span><span class="p">;</span>
+	<span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_G2D</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">reset</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;g2d&quot;</span>
+	<span class="n">iommus</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">mmu_aw</span> <span class="mi">5</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">assigned</span><span class="o">-</span><span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_G2D</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">指定CLK_G2D这个时钟</span> <span class="o">*/</span>
+	<span class="n">assigned</span><span class="o">-</span><span class="n">clock</span><span class="o">-</span><span class="n">rates</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">300000000</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">指定时钟频率</span> <span class="o">*/</span>
+	<span class="n">assigned</span><span class="o">-</span><span class="n">clock</span><span class="o">-</span><span class="n">parents</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">xxx</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">指定GLK_G2D的父时钟</span> <span class="o">*/</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>dts中配置方式有两种：</p>
+<ul class="simple">
+<li><ol class="arabic simple">
+<li><p>使用 “assigned-clock*” 关键字进行配置：如果使用这种方式配置对应的时钟，那么在模块驱动加载时，内核框架就会帮助模块进行时钟配置。</p></li>
+</ol>
+</li>
+<li><ol class="arabic simple" start="2">
+<li><p>使用”clocks”以及”clock-names”关键字进行配置：模块需要在自己的驱动中调用相应的CLK接口进行时钟配置（对应的时钟接口查看3.2）。</p></li>
+</ol>
+</li>
+</ul>
+<div class="note docutils">
+<p>“resets”与”reset-names”关键字与reset子系统相关，模块在驱动代码中需要调用reset子系统接口进行相应的复位操作（对应的时钟接口查看3.2）。</p>
+</div>
+</section>
+<section id="clk">
+<span id="id27"></span><h4>2.2.4 CLK子系统使用说明<a class="headerlink" href="#clk" title="此标题的永久链接"></a></h4>
+<p>对于大多数模块，时钟与复位单元是必要的硬件资源。时钟单元负责为当前模块提供必要的外部时钟源，复位单元负责为当前模块提供复位信号与解复位信号。</p>
+<p>对于一般的模块驱动来说，都需要进行如下的时钟和复位操作：</p>
+<ol class="arabic simple">
+<li><p>获取当前模块的clk句柄。</p></li>
+<li><p>调整对应时钟的时钟频率并开启对应时钟。</p></li>
+<li><p>获取当前模块的reset句柄。</p></li>
+<li><p>解除当前模块的复位状态（模块在上电后一般都为复位状态，因此需要解复位后才能对模块进行寄存器操作）。</p></li>
+</ol>
+<p>对于以上操作，clk以及reset子系统都已经提供对应的操作接口。</p>
+</section>
+</section>
+<section id="id28">
+<span id="id29"></span><h3>2.3 源码结构<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h3>
+<p>以sun50iw9平台为例，CCU的源码结构如下图所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>.bsp
+├── drivers
+│   ├── clk
+|	|	├── sunxi-ng
+|   │   │   ├── ccu_common.c
+|   │   │   ├── ccu_common.h
+|   │   │   ├── ccu_div.c
+|   │   │   ├── ccu_div.h
+|   │   │   ├── ccu_frac.c
+|   │   │   ├── ccu_frac.h
+|   │   │   ├── ccu_gate.c
+|   │   │   ├── ccu_gate.h
+|   │   │   ├── ccu_mp.c
+|   │   │   ├── ccu_mp.h
+|   │   │   ├── ccu_mult.c
+|   │   │   ├── ccu_mult.h
+|   │   │   ├── ccu_mux.c
+|   │   │   ├── ccu_mux.h
+|   │   │   ├── ccu_nk.c
+|   │   │   ├── ccu_nk.h
+|   │   │   ├── ccu_nkm.c
+|   │   │   ├── ccu_nkm.h
+|   │   │   ├── ccu_nkmp.c
+|   │   │   ├── ccu_nkmp.h
+|   │   │   ├── ccu_nm.c
+|   │   │   ├── ccu_nm.h
+|   │   │   ├── ccu_phase.c
+|   │   │   ├── ccu_phase.h
+|   │   │   ├── ccu_reset.c
+|   │   │   ├── ccu_reset.h
+|   │   │   ├── ccu_sdm.c
+|   │   │   ├── ccu_sdm.h
+|   │   │   ├── ccu-sun50iw9.c		//sun50iw9平台cpux域时钟实现代码
+|   │   │   ├── ccu-sun50iw9.h		//上述文件头文件，定义时钟数量，具体的时钟宏定义在bsp/include/dt-bindings/clock中
+|   │   │   ├── ccu-sun50iw9-r.c	//sun50iw9平台cpus域时钟实现代码
+|   │   │   ├── ccu-sun50iw9-r.h	//上述文件头文件，定义时钟数量，具体的时钟宏定义在bsp/include/dt-bindings/clock中
+|   │   │   ├── ccu-sun50iw9-rtc.c	//sun50iw9平台rtc域时钟实现代码
+|   │   │   ├── ccu-sun50iw9-rtc.h	//上述文件头文件，定义时钟数量，具体的时钟宏定义在bsp/include/dt-bindings/clock中
+|   │   │   ├── ccu-sunxi-rtc.c
+|   │   │   ├── clk-debugfs.c
+|   │   │   ├── clk-debugfs.h
+|   │   │   ├── Kconfig
+|   │   │   └── Makefile
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h2>3. 模块接口说明<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h2>
+<p>Linux系统为时钟管理定义了标准的API，详见内核接口头文件<code class="docutils literal notranslate"><span class="pre">include/linux/clk.h</span></code>。</p>
+<section id="api">
+<span id="id32"></span><h3>3.1 时钟API定义<a class="headerlink" href="#api" title="此标题的永久链接"></a></h3>
+<p>使用系统的时钟操作接口，必须引用Linux系统提供的时钟接口头文件，引用方式为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##include &lt;linux/clk.h&gt;</span>
+</pre></div>
+</div>
+<p>Linux系统为时钟管理定义了一套标准的API，Sunxi平台的时钟API遵循该API规范。</p>
+</section>
+<section id="id33">
+<span id="id34"></span><h3>3.2 时钟API说明<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h3>
+<section id="clk-get">
+<span id="id35"></span><h4>3.2.1 clk_get<a class="headerlink" href="#clk-get" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">clk</span> <span class="pre">*clk_get(struct</span> <span class="pre">device</span> <span class="pre">*dev,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*id)</span></code></p></li>
+<li><p>作用：获取管理时钟的时钟句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:指向申请时钟的设备句柄。</p></li>
+<li><p>id:指向要申请的时钟名，可以为NULL。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回时钟句柄。</p></li>
+<li><p>失败，返回错误指针。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>该接口要与clk_put成对使用。</p>
+</div>
+<div class="note docutils">
+<p>该函数用于申请指定时钟名的时钟句柄，所有的时钟操作都基于该时钟句柄来实现。</p>
+</div>
+</section>
+<section id="devm-clk-get">
+<span id="id36"></span><h4>3.2.2 devm_clk_get(推荐使用)<a class="headerlink" href="#devm-clk-get" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">clk</span> <span class="pre">*devm_clk_get(struct</span> <span class="pre">device</span> <span class="pre">*dev,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*id)</span></code></p></li>
+<li><p>作用：获取管理时钟的时钟句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:指向申请时钟的设备句柄。</p></li>
+<li><p>id:指向要申请的时钟名（字符串），可以为NULL。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回时钟句柄。</p></li>
+<li><p>失败，返回错误指针。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>该函数用于申请指定时钟名的时钟句柄，所有的时钟操作都基于该时钟句柄来实现。
+和clk_get的区别在于：一般用在driver的probe函数里申请时钟句柄，而当driver probe失败或者driver remove时，driver会自动释放对应的时钟句柄（即相当于系统自动调用clk_put)。</p>
+</div>
+</section>
+<section id="clk-put">
+<span id="id37"></span><h4>3.2.3 clk_put<a class="headerlink" href="#clk-put" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">clk_put(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：释放管理时钟的时钟句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:指向申请时钟的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>没有返回值。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>该接口要与clk_get成对使用。</p>
+</div>
+<div class="note docutils">
+<p>该函数用于释放成功申请到的时钟句柄，当不再使用时钟时，需要释放时钟句柄。</p>
+</div>
+</section>
+<section id="of-clk-get">
+<span id="id38"></span><h4>3.2.4 of_clk_get(推荐使用）<a class="headerlink" href="#of-clk-get" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">clk</span> <span class="pre">*of_clk_get(struct</span> <span class="pre">device_node</span> <span class="pre">*np,</span> <span class="pre">int</span> <span class="pre">index)</span></code></p></li>
+<li><p>作用：获取管理时钟的时钟句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>np:指向设备的device_node节点的指针。</p></li>
+<li><p>index:在dts中<clock>属性的索引值。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回时钟句柄。</p></li>
+<li><p>失败，返回错误指针。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="clk-set-parent">
+<span id="id39"></span><h4>3.2.5 clk_set_parent<a class="headerlink" href="#clk-set-parent" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型:<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">clk_set_parent(struct</span> <span class="pre">clk</span> <span class="pre">*clk,</span> <span class="pre">struct</span> <span class="pre">clk</span> <span class="pre">*parent)</span></code></p></li>
+<li><p>作用：用于设定指定时钟的父时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+<li><p>parent:父时钟的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回负值的错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="clk-get-parent">
+<span id="id40"></span><h4>3.2.6 clk_get_parent<a class="headerlink" href="#clk-get-parent" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">clk</span> <span class="pre">*clk_get_parent(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于获取指定时钟的父时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回父时钟句柄。</p></li>
+<li><p>失败，返回NULL。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="clk-prepare">
+<span id="id41"></span><h4>3.2.7 clk_prepare<a class="headerlink" href="#clk-prepare" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">clk_prepare(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于prepare指定的时钟。需要与enable接口联合使用，先prepare再enable。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>旧版本kernel的clk_enable 在新kernel中分解成不可在原子上下文调用的clk_prepare（该函数可能睡眠）和可以在原子上下文调用的clk_enable。而clk_prepare_enable 则同时完成prepare 和enable 的工作，只能在可能睡眠的上下文调用该API。</p>
+</div>
+</section>
+<section id="clk-enable">
+<span id="id42"></span><h4>3.2.8 clk_enable<a class="headerlink" href="#clk-enable" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">clk_enable(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于enable指定的时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>旧版本kernel的clk_enable 在新kernel中分解成不可在原子上下文调用的clk_prepare（该函数可能睡眠）和可以在原子上下文调用的clk_enable。因此在clk_enable之前至少调用了一次clk_prepare，也可用clk_prepare_enable同时完成prepare 和enable 的工作，只能在可以睡眠的上下文调用该API。</p>
+</div>
+</section>
+<section id="clk-prepare-enable">
+<span id="id43"></span><h4>3.2.9	clk_prepare_enable（推荐使用）<a class="headerlink" href="#clk-prepare-enable" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">clk_prepare_enable(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于prepare并使能指定的时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>旧版本kernel的clk_enable 在新kernel中分解成不可在原子上下文调用的clk_prepare（该函数可能睡眠）和可以在原子上下文调用的clk_enable。因此在clk_enable之前至少调用了一次clk_prepare，也可用clk_prepare_enable同时完成prepare 和enable 的工作，只能在可以睡眠的上下文调用该API。</p>
+</div>
+</section>
+<section id="clk-disable">
+<span id="id44"></span><h4>3.2.10	clk_disable<a class="headerlink" href="#clk-disable" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">clk_disable(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于关闭指定的时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>该接口要与clk_enable成对使用。</p>
+</div>
+</section>
+<section id="clk-unprepare">
+<span id="id45"></span><h4>3.2.11	clk_unprepare<a class="headerlink" href="#clk-unprepare" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">clk_unprepare(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于unprepare指定的时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>该接口要与clk_prepare成对使用。</p>
+</div>
+<div class="note docutils">
+<p>旧版本kernel的clk_disable 在新kernel中分解成可以在原子上下文调用的clk_disable和不可在原子上下文调用的clk_unprepare（该函数可能睡眠）和clk_disable_unprepare同时成disable和unprepare的工作，只能在可能睡眠的上下文调用该API。</p>
+</div>
+</section>
+<section id="clk-disable-unprepare">
+<span id="id46"></span><h4>3.2.12	clk_disable_unprepare（推荐使用）<a class="headerlink" href="#clk-disable-unprepare" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">clk_disable_unprepare(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于unprepare和关闭指定的时钟。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>无返回值。</p></li>
+</ul>
+</li>
+</ul>
+<div class="warning docutils">
+<p>该接口要与clk_prepare_enable成对使用。</p>
+</div>
+<div class="note docutils">
+<p>旧版本kernel的clk_disable 在新kernel中分解成可以在原子上下文调用的clk_disable和不可在原子上下文调用的clk_unprepare（该函数可能睡眠），clk_disable_unprepare同时完成disable和unprepare的工作，只能在可睡眠的上下文调用该API。</p>
+</div>
+</section>
+<section id="clk-get-rate">
+<span id="id47"></span><h4>3.2.13	clk_get_rate<a class="headerlink" href="#clk-get-rate" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">clk_get_rate(struct</span> <span class="pre">clk</span> <span class="pre">*clk)</span></code></p></li>
+<li><p>作用：用于获取指定时钟当前的频率，无论时钟是否已经使能。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回指定时钟的频率。</p></li>
+<li><p>失败，返回0。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="clk-set-rate">
+<span id="id48"></span><h4>3.2.14	clk_set_rate<a class="headerlink" href="#clk-set-rate" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：<code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">clk_set_rate(struct</span> <span class="pre">clk</span> <span class="pre">*clk,</span> <span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">rate)</span></code></p></li>
+<li><p>作用：用于设置时钟频率成功，无论时钟是否已经使能。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:待操作的时钟句柄。</p></li>
+<li><p>rate:希望设置的频率。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="devm-reset-control-get">
+<span id="id49"></span><h4>3.2.15 devm_reset_control_get<a class="headerlink" href="#devm-reset-control-get" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：<code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">reset_control</span> <span class="pre">*devm_reset_control_get(struct</span> <span class="pre">device</span> <span class="pre">*dev,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*id)</span></code></p></li>
+<li><p>作用：获取相应的reset句柄。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:指向申请reset资源的设备句柄。</p></li>
+<li><p>id:指向要申请的reset的资源名（字符串），可以为NULL。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回reset句柄。</p></li>
+<li><p>失败，返回错误指针。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="reset-control-deassert">
+<span id="id50"></span><h4>3.2.16 reset_control_deassert<a class="headerlink" href="#reset-control-deassert" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">reset_control_deassert(struct</span> <span class="pre">reset_control</span> <span class="pre">*rstc)</span></code></p></li>
+<li><p>作用：对传入的reset资源进行解复位操作。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:指向申请reset资源的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误指针。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="reset-control-assert">
+<span id="id51"></span><h4>3.2.18 reset_control_assert<a class="headerlink" href="#reset-control-assert" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">reset_control_assert(struct</span> <span class="pre">reset_control</span> <span class="pre">*rstc)</span></code></p></li>
+<li><p>作用：对传入的reset资源进行复位操作。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:指向申请reset资源的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="reset-control-reset">
+<span id="id52"></span><h4>3.2.19 reset_control_reset<a class="headerlink" href="#reset-control-reset" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型: <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">reset_control_reset(struct</span> <span class="pre">reset_control</span> <span class="pre">*rstc)</span></code></p></li>
+<li><p>作用：对传入的reset资源先进行复位操作，然后等待10us，再进行解复位操作。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>dev:指向申请reset资源的设备句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id53">
+<span id="id54"></span><h3>3.3 重要流程介绍<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h3>
+<section id="set-parent">
+<span id="id55"></span><h4>set_parent<a class="headerlink" href="#set-parent" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p><em>set_parent</em>调用过程</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">clk_set_parent</span>
+	<span class="o">-&gt;</span><span class="n">clk_core_set_parent_nolock</span><span class="p">(</span><span class="n">clk</span><span class="p">,</span> <span class="n">parent</span><span class="p">)</span>
+		<span class="o">-&gt;</span><span class="n">__clk_set_parent</span><span class="p">(</span><span class="n">clk</span><span class="p">,</span> <span class="n">parent</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+			<span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">set_parent</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>以上为<em>set_parent</em>的重要接口，接下来介绍每个函数的具体实现：</p>
+<ul class="simple">
+<li><p><em>clk_core_set_parent_nolock</em></p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w"> </span><span class="cm">/* verify ops for multi-parent clks */</span><span class="w"></span>
+<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">num_parents</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">set_parent</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EPERM</span><span class="p">;</span><span class="w"></span>
+
+<span class="w"> </span><span class="cm">/* check that we are allowed to re-parent if the clock is in use */</span><span class="w"></span>
+<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">CLK_SET_PARENT_GATE</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">prepare_count</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EBUSY</span><span class="p">;</span><span class="w"></span>
+
+<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">clk_core_rate_is_protected</span><span class="p">(</span><span class="n">core</span><span class="p">))</span><span class="w"></span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EBUSY</span><span class="p">;</span><span class="w"></span>
+
+<span class="w"> </span><span class="cm">/* try finding the new parent index */</span><span class="w"></span>
+<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">parent</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">         </span><span class="n">p_index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clk_fetch_parent_index</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="p">);</span><span class="w"></span>
+<span class="w">         </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p_index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                 </span><span class="n">pr_debug</span><span class="p">(</span><span class="s">&quot;%s: clk %s can not be parent of clk %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">                                 </span><span class="n">__func__</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">);</span><span class="w"></span>
+<span class="w">                 </span><span class="k">return</span><span class="w"> </span><span class="n">p_index</span><span class="p">;</span><span class="w"></span>
+<span class="w">         </span><span class="p">}</span><span class="w"></span>
+<span class="w">         </span><span class="n">p_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parent</span><span class="o">-&gt;</span><span class="n">rate</span><span class="p">;</span><span class="w"></span>
+<span class="w"> </span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>在此函数中会检查当前时钟是否有父时钟、父时钟个数是否大于1，是否已实现<em>set_parent</em>接口以及是否被设置<em>CLK_SET_PARENT_GATE</em>标志位，并且对特殊情况进行处理。</p>
+<p>利用当前父时钟信息得到父时钟的index</p>
+<ul class="simple">
+<li><p><em>__clk_set_parent</em></p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">old_parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">__clk_set_parent_before</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="p">);</span><span class="w"></span>
+
+<span class="w"> </span><span class="n">trace_clk_set_parent</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="p">);</span><span class="w"></span>
+
+<span class="w"> </span><span class="cm">/* change clock input source */</span><span class="w"></span>
+<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">parent</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">set_parent</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">set_parent</span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">hw</span><span class="p">,</span><span class="w"> </span><span class="n">p_index</span><span class="p">);</span><span class="w"></span>
+
+<span class="w"> </span><span class="n">trace_clk_set_parent_complete</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="p">);</span><span class="w"></span>
+
+<span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">         </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clk_enable_lock</span><span class="p">();</span><span class="w"></span>
+<span class="w">         </span><span class="n">clk_reparent</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">old_parent</span><span class="p">);</span><span class="w"></span>
+<span class="w">         </span><span class="n">clk_enable_unlock</span><span class="p">(</span><span class="n">flags</span><span class="p">);</span><span class="w"></span>
+<span class="w">         </span><span class="n">__clk_set_parent_after</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">old_parent</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+<span class="w"> </span><span class="p">}</span><span class="w"></span>
+<span class="w"> </span><span class="n">__clk_set_parent_after</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">parent</span><span class="p">,</span><span class="w"> </span><span class="n">old_parent</span><span class="p">);</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p><em>__clk_set_parent_before</em>：在这个函数中获取旧的父时钟并赋予新父时钟</p>
+<p><em>__clk_set_parent_after</em>：关闭旧的父时钟</p>
+<ul class="simple">
+<li><p><em>__set_parent</em></p></li>
+</ul>
+<p>接下来是sunxi-ng的框架，在设置父时钟时，所有的类型统一会调到<em>ccu_mux_helper_set_parent</em>，重要流程如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">)</span><span class="w"></span>
+<span class="w">           </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">table</span><span class="p">[</span><span class="n">index</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">   </span><span class="n">spin_lock_irqsave</span><span class="p">(</span><span class="n">common</span><span class="o">-&gt;</span><span class="n">lock</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">   </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readl</span><span class="p">(</span><span class="n">common</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">common</span><span class="o">-&gt;</span><span class="n">reg</span><span class="p">);</span><span class="w"></span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">common</span><span class="o">-&gt;</span><span class="n">features</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">CCU_FEATURE_KEY_FIELD_MOD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">           </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reg</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">common</span><span class="o">-&gt;</span><span class="n">key_value</span><span class="p">;</span><span class="w"></span>
+<span class="w">   </span><span class="p">}</span><span class="w"></span>
+<span class="w">   </span><span class="n">reg</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="n">GENMASK</span><span class="p">(</span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">width</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">shift</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">shift</span><span class="p">);</span><span class="w"></span>
+<span class="w">   </span><span class="n">writel</span><span class="p">(</span><span class="n">reg</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">shift</span><span class="p">),</span><span class="w"> </span><span class="n">common</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">common</span><span class="o">-&gt;</span><span class="n">reg</span><span class="p">);</span><span class="w"></span>
+<span class="w">   </span><span class="cm">/* some clks need set mux reg repeatedly to fix ic bug */</span><span class="w"></span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">common</span><span class="o">-&gt;</span><span class="n">features</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">CCU_FEATURE_REPEAT_SET_MUX</span><span class="p">)</span><span class="w"></span>
+<span class="w">           </span><span class="n">writel</span><span class="p">(</span><span class="n">reg</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">cm</span><span class="o">-&gt;</span><span class="n">shift</span><span class="p">),</span><span class="w"> </span><span class="n">common</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">common</span><span class="o">-&gt;</span><span class="n">reg</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">   </span><span class="n">spin_unlock_irqrestore</span><span class="p">(</span><span class="n">common</span><span class="o">-&gt;</span><span class="n">lock</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>拿出在时钟定义时mux的偏移量以及位宽，写入寄存器。</p>
+</section>
+<section id="get-parent">
+<span id="id56"></span><h4>get_parent<a class="headerlink" href="#get-parent" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>主要逻辑</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>parent = !clk-&gt;core-&gt;parent ? NULL : clk-&gt;core-&gt;parent-&gt;hw-&gt;clk;
+return parent;
+</pre></div>
+</div>
+<p>即之前从core结构体中拿取parent即可。</p>
+</section>
+<section id="set-rate">
+<span id="id57"></span><h4>set_rate<a class="headerlink" href="#set-rate" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>调用过程</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">clk_set_rate</span>
+	<span class="o">-&gt;</span><span class="n">clk_core_set_rate_nolock</span>
+		<span class="o">-&gt;</span><span class="n">clk_core_req_round_rate_nolock</span>
+			<span class="o">-&gt;</span><span class="n">clk_core_round_rate_nolock</span>
+		<span class="o">-&gt;</span><span class="n">clk_change_rate</span>
+</pre></div>
+</div>
+<p>以上为在<em>set_rate</em>过程中比较重要的接口，接下来对重点接口做详细的描述：</p>
+<ul class="simple">
+<li><p><em>clk_change_rate</em></p></li>
+</ul>
+<p>此接口是关键，修改频率的操作在这个接口中进行</p>
+<p>首先会判断当前时钟有没有被赋予新的父时钟，若有，则刷新当前父时钟并将父时钟的频率赋给当前时钟。之后会调到ng框架中的set_rate流程里，在set_rate之后会重新计算当前时钟的频率并刷新core结构体中的rate变量，最后会刷新当前时钟下的所有子时钟频率。</p>
+<p>接下来讲解ng框架中set_rate的具体逻辑，ng框架根据时钟计算公式的不同封装了多种类型，每种类型设置频率的方式都不一致，这里对经常用到的ccu_mp类型做一简单讲解：</p>
+<ul class="simple">
+<li><p><em>set_rate</em></p></li>
+</ul>
+<p>主要逻辑是根据当前需要设置的频率以及时钟的计算过程去推算写入寄存器的具体数值，最后在写入寄存器。</p>
+<p>需要重点注意：<em>CCU_FEATURE_MP_NO_INDEX_MODE</em>这个宏比较常用，用来区分p因子是以指数形式增长还是以整数增长。</p>
+</section>
+<section id="get-rate">
+<span id="id58"></span><h4>get_rate<a class="headerlink" href="#get-rate" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>调用过程</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">clk_get_rate</span>
+	<span class="o">-&gt;</span><span class="n">clk_core_get_rate_recalc</span>
+		<span class="o">-&gt;</span><span class="n">__clk_recalc_rates</span>
+		<span class="o">-&gt;</span><span class="n">clk_core_get_rate_nolock</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>主要逻辑代码如下：</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">core</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">CLK_GET_RATE_NOCACHE</span><span class="p">))</span><span class="w"></span>
+<span class="w">       </span><span class="n">__clk_recalc_rates</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+
+<span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">clk_core_get_rate_nolock</span><span class="p">(</span><span class="n">core</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>CLK_GET_RATE_NOCACHE</em>：此标志位表示每次获取频率的时候不从缓存的结构体中拿取，而是重新根据寄存器的值计算频率。</p></li>
+</ul>
+</section>
+<section id="round-rate">
+<span id="id59"></span><h4>round_rate<a class="headerlink" href="#round-rate" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>调用过程</p></li>
+</ul>
+<div class="highlight-* notranslate"><div class="highlight"><pre><span></span>clk_round_rate
+	-&gt; clk_core_round_rate_nolock
+		-&gt;clk_core_determine_round_nolock
+		-&gt;clk_core_round_rate_nolock
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>clk_core_round_rate_nolock的主要逻辑如下：</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">if</span><span class="p">(</span><span class="n">clk_core_can_round</span><span class="p">(</span><span class="n">core</span><span class="p">))</span><span class="w"></span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="n">clk_core_determine_round_nolock</span><span class="p">(</span><span class="n">core</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">);</span><span class="w"></span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">CLK_SET_RATE_PARENT</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="n">clk_core_round_rate_nolock</span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">parent</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>在round_rate时，如果具体时钟实现了<code class="docutils literal notranslate"><span class="pre">determine_rate</span></code>或者<code class="docutils literal notranslate"><span class="pre">round_rate</span></code>接口，则会继续执行<code class="docutils literal notranslate"><span class="pre">clk_core_determine_round_nolock</span></code>函数。</p>
+<p>若需要计算频率的时钟中设置了<code class="docutils literal notranslate"><span class="pre">CLK_SET_RATE_PARENT</span></code>标志位，则表示在计算频率的时候需要更换父时钟频率，此时会往上查找并重新计算父时钟频率。</p>
+<p>clk_core_determine_round_nolock的主要逻辑如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">clk_core_rate_is_protected</span><span class="p">(</span><span class="n">core</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">req</span><span class="o">-&gt;</span><span class="n">rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">rate</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">determine_rate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">               </span><span class="k">return</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">determine_rate</span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">hw</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">);</span><span class="w"></span>
+<span class="w">       </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">round_rate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">               </span><span class="n">rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="o">-&gt;</span><span class="n">ops</span><span class="o">-&gt;</span><span class="n">round_rate</span><span class="p">(</span><span class="n">core</span><span class="o">-&gt;</span><span class="n">hw</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="o">-&gt;</span><span class="n">rate</span><span class="p">,</span><span class="w"></span>
+<span class="w">                                            </span><span class="o">&amp;</span><span class="n">req</span><span class="o">-&gt;</span><span class="n">best_parent_rate</span><span class="p">);</span><span class="w"></span>
+
+</pre></div>
+</div>
+<p>在ng框架中，nkmp、nk、nm类型的时钟设置了<code class="docutils literal notranslate"><span class="pre">round_rate</span></code>属性，而mp类型的时钟设置了<code class="docutils literal notranslate"><span class="pre">determine_rate</span></code>属性，mp类型为模块时钟最常见的类型。</p>
+</section>
+</section>
+</section>
+<section id="id60">
+<span id="id61"></span><h2>4 调试方法<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h2>
+<section id="debug">
+<span id="id62"></span><h3>4.1 常用debug方法说明<a class="headerlink" href="#debug" title="此标题的永久链接"></a></h3>
+<section id="clk-tree">
+<span id="id63"></span><h4>4.1.1 clk tree<a class="headerlink" href="#clk-tree" title="此标题的永久链接"></a></h4>
+<p>1.需要开启DEBUG_FS：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">kernel_menuconfig</span>
+
+<span class="o">---&gt;</span> <span class="n">Kernel</span> <span class="n">hacking</span>
+  <span class="o">---&gt;</span> <span class="n">Compile</span><span class="o">-</span><span class="n">time</span> <span class="n">checks</span> <span class="ow">and</span> <span class="n">compiler</span> <span class="n">options</span>
+    <span class="o">---&gt;</span> <span class="n">Debug</span> <span class="n">Filesystem</span> <span class="p">(</span><span class="n">选中</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>2.打印clk tree，查看clk频率和父时钟是否正确，按以下步骤操作：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>挂载debug节点<span class="o">)=</span>
+<span class="c1">## 挂载debug节点</span>
+mount -t debugfs none /sys/kernel/debug
+console:/ <span class="c1"># ls sys/kernel/debug/clk/</span>
+clk_dump            clk_orphan_dump     clk_orphan_summary  clk_summary
+console:/ <span class="c1"># cat sys/kernel/debug/clk/clk_summary</span>
+   clock                         enable_cnt  prepare_cnt        rate   accuracy   phase
+----------------------------------------------------------------------------------------
+ pll_periph0div25m                        <span class="m">0</span>            <span class="m">0</span>    <span class="m">25000000</span>          <span class="m">0</span> <span class="m">0</span>
+    ephy_25m                              <span class="m">0</span>            <span class="m">0</span>    <span class="m">25000000</span>          <span class="m">0</span> <span class="m">0</span>
+ hoscdiv32k                               <span class="m">1</span>            <span class="m">1</span>       <span class="m">32768</span>          <span class="m">0</span> <span class="m">0</span>
+    hosc32k                               <span class="m">1</span>            <span class="m">1</span>       <span class="m">32768</span>          <span class="m">0</span> <span class="m">0</span>
+       losc_out                           <span class="m">2</span>            <span class="m">2</span>       <span class="m">32768</span>          <span class="m">0</span> <span class="m">0</span>
+ osc48m                                   <span class="m">0</span>            <span class="m">0</span>    <span class="m">48000000</span>          <span class="m">0</span> <span class="m">0</span>
+    osc48md4                              <span class="m">0</span>            <span class="m">0</span>    <span class="m">12000000</span>          <span class="m">0</span> <span class="m">0</span>
+       usbohci3_12m                       <span class="m">0</span>            <span class="m">0</span>    <span class="m">12000000</span>          <span class="m">0</span> <span class="m">0</span>
+       usbohci2_12m                       <span class="m">0</span>            <span class="m">0</span>    <span class="m">12000000</span>          <span class="m">0</span> <span class="m">0</span>
+       usbohci1_12m                       <span class="m">0</span>            <span class="m">0</span>    <span class="m">12000000</span>          <span class="m">0</span> <span class="m">0</span>
+       usbohci0_12m                       <span class="m">0</span>            <span class="m">0</span>    <span class="m">12000000</span>          <span class="m">0</span> <span class="m">0</span>
+ hosc                                    <span class="m">20</span>           <span class="m">21</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    sdmmc0_mod                            <span class="m">0</span>            <span class="m">0</span>      <span class="m">800000</span>          <span class="m">0</span> <span class="m">0</span>
+    cpurcir                               <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    dcxo_out                              <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    cpurapbs2                             <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+       cpurcan                            <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    cpurcpus                              <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+       cpurahbs                           <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+          cpurapbs1                       <span class="m">2</span>            <span class="m">2</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+             stwi                         <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+             cpurpio                      <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    csi_master1                           <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    csi_master0                           <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    usbphy3                               <span class="m">2</span>            <span class="m">2</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    usbphy2                               <span class="m">2</span>            <span class="m">2</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    usbphy1                               <span class="m">2</span>            <span class="m">2</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    usbphy0                               <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    ths                                   <span class="m">1</span>            <span class="m">1</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    ts                                    <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    gpadc                                 <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    spi1                                  <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    spi0                                  <span class="m">0</span>            <span class="m">0</span>    <span class="m">24000000</span>          <span class="m">0</span> <span class="m">0</span>
+    ...
+</pre></div>
+</div>
+<p>3.Linux-6.6内核clk tree新特性</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>/sys/kernel/debug # cat clk/clk_summary
+		enable  prepare  protect							  	duty  	hardware						connection
+clock 	 count    count    count   rate   	accuracy 	phase   cycle     enable	consumer					id
+-------------------------------------------------------------------------------------------------------------------------------
+rc-16m      0       0          0   16000000 300000000  	0     	50000     Y   		deviceless          no_connection_id
+dcxo24M    40      45     	   0   24000000 0     		0   	50000     Y   		8220000.timestamp   hosc
+																					3000000.pinctrl     hosc
+																					3000000.pinctrl     hosc
+																					timer0@3208000      parent
+说明：
+	deviceless			no_connection_id：	表示没有模块使用rc-16m时钟
+	8220000.timestamp	hosc：				表示timestamp模块在使用dcxo24M时钟，并且该模块将dcxo24M时钟命名为hosc
+	timer0@3208000		parent：				表示timer0模块在时钟在使用dcxo24M时钟，并且该模块将dcxo24M时钟命名为parnet
+</pre></div>
+</div>
+<p>Linux-6.6内核的clk_summary新增了<strong>consumer</strong>和<strong>connection id</strong>两个维度，其中：</p>
+<ul>
+<li><p><strong>consumer</strong>：显示哪些模块获取了当前时钟，即当前时钟的消费者</p>
+<p>模块驱动程序会在probe阶段请求并启用所需的时钟，这通常通过调用 clk_get() 或 devm_clk_get() 函数来实现。如果成功获取到时钟，则说明消费者与提供者之间的连接已经建立，当前时钟的consumer就会显示该模块驱动的名称。</p>
+</li>
+<li><p><strong>connection id</strong>：显示使用当前时钟的模块对该时钟的命名，对应dtsi中的<code class="docutils literal notranslate"><span class="pre">clk-names</span></code>；</p>
+<p>举例，当时钟选择<code class="docutils literal notranslate"><span class="pre">dcxo24M</span></code>时，对应的<code class="docutils literal notranslate"><span class="pre">connection</span> <span class="pre">id</span></code>即为<code class="docutils literal notranslate"><span class="pre">parent</span></code>：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">timer0</span><span class="p">:</span> <span class="n">timer0</span><span class="o">@</span><span class="mi">3208000</span><span class="p">{</span>
+    <span class="o">......</span>
+    <span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;parent&quot;</span><span class="p">,</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;timer0-mod&quot;</span><span class="p">,</span> <span class="s2">&quot;timer1-mod&quot;</span><span class="p">;</span>
+    <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dcxo24M</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_TIMER0_AHB</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_TIMER0_0</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_TIMER0_1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="clk-debugfs">
+<span id="id64"></span><h4>4.1.2 clk debugfs<a class="headerlink" href="#clk-debugfs" title="此标题的永久链接"></a></h4>
+<p>利用debugfs提供的节点测试clk接口是否存在问题，按以下步骤操作：</p>
+<p>1.在内核菜单项打开clk debugfs的配置：AW_CCU_DEBUG。</p>
+<p>2.利用clk debugfs提供的节点测试。</p>
+<p>通过步骤1中在内核菜单项打开<code class="docutils literal notranslate"><span class="pre">CONFIG_AW_CCU_DEBUG</span></code>这个配置项后，挂载上debugfs，可以看到debugfs目录下存在ccudbg目录，则可以进行debug了，如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>mount -t debugfs none /sys/kernel/debug
+console:/ # ls sys/kernel/debug/ccudbg
+command info name param start
+
+/*
+ * debug clk_get_parent()接口。
+ */
+echo getparent &gt; sys/kernel/debug/ccudbg/command
+echo cpuapb &gt; sys/kernel/debug/ccudbg/name     /*cpuapb为需要调试的时钟*/
+echo 1 &gt; sys/kernel/debug/ccudbg/start
+cat sys/kernel/debug/ccudbg/info            /*查看返回的父时钟*/
+结果如下：
+console:/ # cat sys/kernel/debug/ccudbg/info
+cpu
+
+/*
+ * debug clk_set_rate()接口
+ */
+ echo setrate &gt; sys/kernel/debug/ccudbg/command
+ echo pll_csi &gt; sys/kernel/debug/ccudbg/name     /* pll_csi为需要调试的时钟 */
+ echo 600000000 &gt; sys/kernel/debug/ccudbg/param  /* 设置期望设置的频率 */
+ echo 1 &gt; sys/kernel/debug/ccudbg/start
+
+查看结果如下：
+console:/ # cat sys/kernel/debug/ccudbg/info
+600000000
+
+console:/ # cat sys/kernel/debug/clk/clk_summary | grep &quot;pll_csi&quot;
+    pll_csi                               0            0   600000000          0 0
+
+clk debugfs提供的常用测试命令如下所示：
+getparents：获取某个时钟的所有父时钟。
+getparent：获取某个时钟当前的父时钟。
+setparent:设置某个时钟的父时钟。
+getrate：获取某个时钟的频率。
+setrate:设置某个时钟的频率。
+is_enabled:判断某个时钟是否enable。
+enable：使能某个时钟。
+disable：关闭某个时钟。
+</pre></div>
+</div>
+</section>
+<section id="sunxi-dump">
+<span id="id65"></span><h4>4.1.3 利用sunxi_dump读写相应寄存器<a class="headerlink" href="#sunxi-dump" title="此标题的永久链接"></a></h4>
+<p>需要开启SUNXI_DUMP模块：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">kernel_menuconfig</span>
+
+<span class="o">-&gt;</span> <span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>
+	<span class="o">-&gt;</span> <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+		<span class="o">-&gt;</span> <span class="n">Dump</span><span class="o">-</span><span class="n">Reg</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+			<span class="o">-&gt;</span> <span class="o">&lt;*&gt;</span> <span class="n">Dump</span><span class="o">-</span><span class="n">Reg</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">Allwinner</span> <span class="n">SoCs</span>		<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+			<span class="o">-&gt;</span> <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Enable</span> <span class="n">dumpreg</span> <span class="n">dynamic</span> <span class="n">debug</span>			<span class="o">/*</span> <span class="n">选中</span> <span class="o">*/</span>
+</pre></div>
+</div>
+<p>使用方法：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span> /sys/class/sunxi_dump/
+<span class="m">1</span>.查看一个寄存器，如查看DE时钟寄存器，根据spec，看寄存器含义。
+  <span class="nb">echo</span> 0x03001600 &gt; dump <span class="p">;</span>cat dump
+
+结果如下：
+cupid-p1:/sys/class/sunxi_dump <span class="c1"># echo 0x03001600 &gt; dump ;cat dump</span>
+0x80000000
+
+<span class="m">2</span>.写值到寄存器上，如关闭DE时钟。
+  <span class="nb">echo</span> 0x03001600 0x00000000 &gt; write <span class="p">;</span>cat write
+
+结果如下：
+reg                 to_write    after_write
+0x0000000003001600  0x00000000  0x00000000
+
+<span class="m">3</span>.查看一片连续寄存器。
+  <span class="nb">echo</span> 0x03001000,0x03001fff &gt; dump<span class="p">;</span>cat dump
+
+结果如下：
+ccupid-p1:/sys/class/sunxi_dump <span class="c1"># echo 0x03001000,0x03001fff &gt; dump;cat dump</span>
+
+0x0000000003001000: 0x8a003a00 0x00000000 0x00000000 0x00000000
+0x0000000003001010: 0xb8003900 0x00000000 0x08002301 0x00000000
+0x0000000003001020: 0xb8003100 0x00000000 0x89003100 0x00000000
+0x0000000003001030: 0x80003203 0x00000000 0x00000000 0x00000000
+0x0000000003001040: 0x88006203 0x00000000 0x88004701 0x00000000
+0x0000000003001050: 0x88006213 0x00000000 0x80001700 0x00000000
+0x0000000003001060: 0x88001c00 0x00000000 0x00000000 0x00000000
+0x0000000003001070: 0x00000000 0x00000000 0x89021501 0x00000000
+0x0000000003001080: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000003001090: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030010a0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030010b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030010c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000030010d0: 0x00000000 0x00000000 0x00000000 0x00000000
+...
+</pre></div>
+</div>
+<p>通过上述方式，可以查看寄存器值，从而发现问题所在。</p>
+</section>
+</section>
+</section>
+<section id="id66">
+<span id="id67"></span><h2>5 模块使用范例<a class="headerlink" href="#id66" title="此标题的永久链接"></a></h2>
+<p>以spi模块的时钟处理部分作为demo分析：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>dtsi配置：
+    spi0: spi@4025000 {
+        #address-cells = &lt;1&gt;;
+        #size-cells = &lt;0&gt;;
+        compatible = &quot;allwinner,sun8i-spi&quot;;
+        device_type = &quot;spi0&quot;;
+        reg = &lt;0x0 0x04025000 0x0 0x1000&gt;;
+        interrupts = &lt;GIC_SPI 15 IRQ_TYPE_LEVEL_HIGH&gt;;
+        clocks = &lt;&amp;clk_pll_periph0300m&gt;, &lt;&amp;clk_spi0&gt;;
+        status = &quot;disabled&quot;;
+    };
+
+dts配置：
+	spi0_pins_default: spi0@0 {
+		pins = &quot;PC12&quot;, &quot;PC2&quot;, &quot;PC4&quot;; /* clk, mosi, miso */
+		function = &quot;spi0&quot;;
+		drive-strength = &lt;10&gt;;
+	};
+	spi0_pins_cs: spi0@1 {
+		pins = &quot;PC3&quot;, &quot;PC15&quot;, &quot;PC16&quot;; /* cs, hold, wp */
+		function = &quot;spi0&quot;;
+		drive-strength = &lt;10&gt;;
+		bias-pull-up;
+	};
+	spi0_pins_sleep: spi0@2 {
+		pins = &quot;PC12&quot;, &quot;PC2&quot;, &quot;PC4&quot;, &quot;PC3&quot;, &quot;PC15&quot;, &quot;PC16&quot;;
+		function = &quot;io_disabled&quot;;
+	};
+
+struct sunxi_spi {
+  ...
+	struct clk *pclk;  /* PLL clock */
+	struct clk *mclk;  /* spi module clock */
+	struct clk *bus_clk; /*spi bus clock*/
+	struct reset_control *reset; /*reset clock*/
+  ...
+};
+
+static int sunxi_spi_clk_init(struct sunxi_spi *sspi, u32 mod_clk)
+{
+	int ret = 0;
+	long rate = 0;
+
+    /* 获取index = 0的clk句柄,即上述设备树节点定义的clk_pll_periph0300m */
+	sspi-&gt;pclk = of_clk_get(sspi-&gt;pdev-&gt;dev.of_node, 0);
+    /* 判断clk句柄的有效性 */
+	if (IS_ERR_OR_NULL(sspi-&gt;pclk)) {
+		SPI_ERR(&quot;[spi-%d] Unable to acquire module clock &#39;%s&#39;, return %x\n&quot;,
+			sspi-&gt;master-&gt;bus_num, sspi-&gt;dev_name, PTR_RET(sspi-&gt;pclk));
+		return -1;
+	}
+    /* 获取index = 1的clk句柄并判断有效性,即上述设备树节点定义的clk_spi0 */
+	sspi-&gt;mclk = of_clk_get(sspi-&gt;pdev-&gt;dev.of_node, 1);
+	if (IS_ERR_OR_NULL(sspi-&gt;mclk)) {
+		SPI_ERR(&quot;[spi-%d] Unable to acquire module clock &#39;%s&#39;, return %x\n&quot;,
+			sspi-&gt;master-&gt;bus_num, sspi-&gt;dev_name, PTR_RET(sspi-&gt;mclk));
+		return -1;
+	}
+    /* 设置clk的父时钟并判断有效性 */
+	ret = clk_set_parent(sspi-&gt;mclk, sspi-&gt;pclk);
+	if (ret != 0) {
+		SPI_ERR(&quot;[spi-%d] clk_set_parent() failed! return %d\n&quot;,
+			sspi-&gt;master-&gt;bus_num, ret);
+		return -1;
+	}
+
+	rate = clk_round_rate(sspi-&gt;mclk, mod_clk);
+    /* 设置clk的频率并判断有效性 */
+	if (clk_set_rate(sspi-&gt;mclk, rate)) {
+		SPI_ERR(&quot;[spi-%d] spi clk_set_rate failed\n&quot;, sspi-&gt;master-&gt;bus_num);
+		return -1;
+	}
+
+	SPI_INF(&quot;[spi-%d] mclk %u\n&quot;, sspi-&gt;master-&gt;bus_num, (unsigned)clk_get_rate(sspi-&gt;mclk));
+    /* 使能clk并判断有效性 */
+	if (clk_prepare_enable(sspi-&gt;mclk)) {
+		SPI_ERR(&quot;[spi-%d] Couldn&#39;t enable module clock &#39;spi&#39;\n&quot;, sspi-&gt;master-&gt;bus_num);
+		return -EBUSY;
+	}
+    /* 获取clk的频率值 */
+	return clk_get_rate(sspi-&gt;mclk);
+}
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/%E9%9F%B3%E6%95%88%E8%B0%83%E4%BC%98_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/%E9%9F%B3%E6%95%88%E8%B0%83%E4%BC%98_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="音效调优_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_CE_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

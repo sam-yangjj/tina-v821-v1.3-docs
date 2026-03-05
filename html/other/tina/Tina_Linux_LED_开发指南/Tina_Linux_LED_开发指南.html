@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEDC brightness调节说明 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_OTA_开发指南" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_LCD_调试指南" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">LEDC brightness调节说明</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <p>#1 概述</p>
+<p>##1.1 编写目的
+介绍全志LEDC模块驱动和GPIO-LED驱动的使用方法，方便Tina Linux LED驱动维护和应用开发。</p>
+<p>##1.2 适用范围</p>
+<p>Table:LEDC模块适用产品列表</p>
+<p>+—————-+———————+————————+
+| 产品名称       | 内核版本            | 驱动文件               |
++================+=====================+========================+
+| R328           | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| R328           | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| R818           | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| R818B          | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| MR813          | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| R528           | Linux-5.4           | leds-sunxi.c           |
++—————-+———————+————————+
+| H133           | Linux-5.4           | leds-sunxi.c           |
++—————-+———————+————————+
+| V853           | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| R853           | Linux-4.9           | leds-sunxi.c           |
++—————-+———————+————————+
+| MR527          | Linux-5.15          | ledc-sunxi.c           |
++—————-+———————+————————+
+| MR536          | Linux-5.15          | ledc-sunxi.c           |
++—————-+———————+————————+</p>
+<p>tips:::
+如果不在适用范围内的芯片平台，则是不支持LEDC。可查阅gpio-led等章节了解更多LED用法。</p>
+<div class="docutils">
+<p>##1.3 相关人员
+LED驱动和应用开发人员。</p>
+<p>#2 模块介绍</p>
+<p>##2.1 相关术语说明</p>
+<p>Table:术语说明表</p>
+<p>+—————-+———————————+
+| 术语           | 说明                            |
++================+=================================+
+| LED            | Light Emitting Diode            |
++—————-+———————————+
+| LEDC           | Light Emitting Diode Controller |
++—————-+———————————+</p>
+<p>##2.2 源码结构说明
+本模块借助于标准Linux LED子系统。其代码路径为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>tina/lichee/${KERNEL_VERSION}/drivers/leds/
+如果存在tina/bsp目录,那么：
+全志LEDC相关驱动存放在tina/bsp/drivers/led目录下
+其他LED驱动实现代码在原生内核目录下：tina/kernel/${KERNEL_VERSION}/drivers/leds/
+
+</pre></div>
+</div>
+<p>主要包含以下部分代码：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>led-core.c：为led子系统的核心文件。
+
+ledtrigger-xxx.c：为trigger相关的文件。
+
+leds-sunxi.c/ledc-sunxi.c：LEDC驱动实现代码。
+
+leds-sunxi.h/ledc-sunxi.c：定义全志LEDC驱动数据结构。
+
+leds-gpio.c：标准的gpio-led驱动实现代码
+</pre></div>
+</div>
+<p>##2.3 模块配置说明</p>
+<h3 class="rubric" id="id2"><span id="id1"></span>内核配置</h3>
+<p>全志LEDC驱动，在tina根目录下，执行make kernel_menuconfig，配置路径如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>在linux-5.4内核以前按照以下配置：
+Device Drivers
+└─&gt;LED_Support
+ 	└─&gt;LED support for  Allwinner platforms
+
+在linux-5.10以上内核按照以下配置：
+Allwinner BSP
+└─&gt;Device Drivers
+	└─&gt;LED_Support
+		└─&gt;LEDC Support for Allwinner SoCs
+</pre></div>
+</div>
+<p>操作图示：</p>
+<p><img alt="ledc 配置界面" src="../../../_images/ledc.png" /></p>
+<p>GPIO-LED驱动是内核原生的，在tina根目录下，执行make kernel_menuconfig，配置路径如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Device Drivers
+└─&gt;LED_Support
+ 	└─&gt;LED Support for GPIO connected LEDs
+</pre></div>
+</div>
+<p>操作图示:</p>
+<p><img alt="GPIO-LED 配置界面" src="../../../_images/gpio-led.png" /></p>
+<p>如果需要用到trigger的话，需要选择相对应的配置项。配置路径如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Device Drivers
+└─&gt;LED_Support
+	└─&gt;LED Trigger support
+</pre></div>
+</div>
+<p>操作图示：</p>
+<p><img alt="trigger 配置界面" src="../../../_images/trigger.png" /></p>
+<h3 class="rubric" id="id3"><span id="dts"></span>DTS配置</h3>
+<h4 class="rubric" id="id5"><span id="id4"></span>DTS路径</h4>
+<p>通过cdts命令可跳转到平台dts路径，</p>
+<p>对于Linux-4.9来说：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">lichee</span><span class="o">/</span><span class="n">linux</span><span class="o">-</span><span class="mf">4.9</span><span class="o">/</span><span class="n">arch</span><span class="o">/</span><span class="n">arm</span><span class="o">/</span><span class="n">boot</span><span class="o">/</span><span class="n">dts</span><span class="o">/&lt;</span><span class="n">平台代号</span><span class="o">.</span><span class="n">dtsi</span><span class="o">&gt;</span>
+<span class="n">tina</span><span class="o">/</span><span class="n">lichee</span><span class="o">/</span><span class="n">linux</span><span class="o">-</span><span class="mf">4.9</span><span class="o">/</span><span class="n">arch</span><span class="o">/</span><span class="n">arm64</span><span class="o">/</span><span class="n">boot</span><span class="o">/</span><span class="n">dts</span><span class="o">/</span><span class="n">sunxi</span><span class="o">/&lt;</span><span class="n">平台代号</span><span class="o">.</span><span class="n">dtsi</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>对于Linux-5.4及之后的内核：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>如果存在tina/bsp目录：
+tina/bsp/configs/${KERNEL_VERSION}/&lt;平台代号.dtsi&gt;
+否则:
+tina/lichee/${KERNEL_VERSION}/arch/arm/boot/dts/&lt;平台代号.dtsi&gt;
+</pre></div>
+</div>
+<p>板极相关配置dts路径：</p>
+<p>通过cconfigs命令可跳转到板级linux配置路径，</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>tina/device/config/chips/${CHIP}/configs/${BOARD}/board.dts
+或者
+tina/device/config/chips/${CHIP}/configs/${BOARD}/linux/board.dts
+tina/device/config/chips/${CHIP}/configs/${BOARD}/${KERNEL_VERSION}/board.dts
+</pre></div>
+</div>
+<h4 class="rubric" id="id7"><span id="id6"></span>DTS文件</h4>
+<p>Linux-4.9：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>ledc@06700000 {
+		compatible = &quot;allwinner,sunxi-leds&quot;;
+		reg = &lt;0x0 0x06700000 0x0 0x50&gt;;
+		interrupts = &lt;GIC_SPI 60 IRQ_TYPE_LEVEL_HIGH&gt;;
+		interrupt-names = &quot;ledcirq&quot;;
+		clocks = &lt;&amp;clk_ledc&gt;, &lt;&amp;clk_cpuapb&gt;;
+		clock-names = &quot;clk_ledc&quot;, &quot;clk_cpuapb&quot;;
+		pinctrl-names = &quot;default&quot;;
+		pinctrl-0 = &lt;&amp;ledc_pins_a&gt;;
+		led_count     = &lt;32&gt;;       -&gt; LED的数量
+		output_mode    = &quot;GRB&quot;;      -&gt; 输出模式，默认为GRB
+		trans_mode     = &quot;DMA&quot;;      -&gt; 数据传输模式，默认为DMA
+		reset_ns      = &lt;42&gt;;       -&gt; LED reset时间
+		t1h_ns       = &lt;42&gt;;       -&gt; 1码高电平时间
+		t1l_ns       = &lt;42&gt;;       -&gt; 1码低电平时间
+		t0h_ns       = &lt;42&gt;;       -&gt; 0码高电平时间
+		t0l_ns       = &lt;42&gt;;       -&gt; 0码低电平时间
+		wait_time0_ns    = &lt;42&gt;;       -&gt; 相邻两个LED数据之间等待的时间
+		wait_time1_ns    = &lt;42&gt;;       -&gt; 相邻两帧数据之间等待的时间
+		wait_data_time_ns = &lt;20000000&gt;; -&gt; LEDC内部FIFO等待数据的时间容忍度
+};
+</pre></div>
+</div>
+<p>Linux-5.4中，clk和dma配置有所变化。并且，代码编写文件区分明确，属于LEDC的固定配置写在平台dts里，而由LEDC所控制的LED灯的详细参数、PIN脚等设置则写在板级dts里。</p>
+<p>平台dts：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ledc</span><span class="p">:</span> <span class="n">ledc</span><span class="o">@</span><span class="mi">2008000</span> <span class="p">{</span>
+        <span class="c1">#address-cells = &lt;1&gt;;</span>
+        <span class="c1">#size-cells = &lt;0&gt;;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-leds&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02008000</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">GIC_SPI</span> <span class="mi">20</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">interrupt</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;ledcirq&quot;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_LEDC</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_LEDC</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;clk_ledc&quot;</span><span class="p">,</span> <span class="s2">&quot;clk_cpuapb&quot;</span><span class="p">;</span>
+        <span class="n">dmas</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dma</span> <span class="mi">42</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dma</span> <span class="mi">42</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">dma</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;rx&quot;</span><span class="p">,</span> <span class="s2">&quot;tx&quot;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_LEDC</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reset</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;ledc_reset&quot;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Linux-5.15中，dts与5.4内核没有差别。</p>
+<p>平台dts：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ledc</span><span class="p">:</span> <span class="n">ledc</span><span class="o">@</span><span class="mi">2008000</span> <span class="p">{</span>
+        <span class="c1">#address-cells = &lt;1&gt;;</span>
+        <span class="c1">#size-cells = &lt;0&gt;;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-leds&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02008000</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">GIC_SPI</span> <span class="mi">28</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_LEDC</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_LEDC</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;clk_ledc&quot;</span><span class="p">,</span> <span class="s2">&quot;clk_cpuapb&quot;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_LEDC</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">reset</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;ledc_reset&quot;</span><span class="p">;</span>
+        <span class="n">dmas</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">dma</span> <span class="mi">42</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">dma</span> <span class="mi">42</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">dma</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;rx&quot;</span><span class="p">,</span> <span class="s2">&quot;tx&quot;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>板级dts:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">pio</span> <span class="p">{</span>
+<span class="o">....................//</span><span class="n">省略</span>
+	<span class="n">ledc_pins_a</span><span class="p">:</span> <span class="n">ledc</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+	        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PF2&quot;</span><span class="p">;</span>
+	        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;ledc&quot;</span><span class="p">;</span>
+	        <span class="n">drive</span><span class="o">-</span><span class="n">strength</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">ledc_pins_b</span><span class="p">:</span> <span class="n">ledc</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+	        <span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PF2&quot;</span><span class="p">;</span>
+	        <span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="o">...................//</span><span class="n">省略</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">ledc</span> <span class="p">{</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ledc_pins_a</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ledc_pins_b</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">led_count</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">12</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">output_mode</span> <span class="o">=</span> <span class="s2">&quot;GRB&quot;</span><span class="p">;</span>
+        <span class="n">reset_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">84</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">t1h_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">800</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">t1l_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">320</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">t0h_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">300</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">t0l_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">800</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wait_time0_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">84</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wait_time1_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">84</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wait_data_time_ns</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">600000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span>  <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">soc</span> <span class="p">{</span>
+<span class="o">....................//</span><span class="n">省略</span>
+	<span class="n">gpio_led</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;gpio-leds&quot;</span><span class="p">;</span>
+		<span class="n">led0</span> <span class="p">{</span>
+			<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;ir-led&quot;</span><span class="p">;</span>
+			<span class="n">label</span> <span class="o">=</span> <span class="s2">&quot;ir-led0&quot;</span><span class="p">;</span>
+			<span class="n">gpios</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">0</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+		<span class="p">};</span>
+
+		<span class="n">led1</span> <span class="p">{</span>
+			<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;ir-led&quot;</span><span class="p">;</span>
+			<span class="n">label</span> <span class="o">=</span> <span class="s2">&quot;ir-led1&quot;</span><span class="p">;</span>
+			<span class="n">gpios</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">1</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+		<span class="p">};</span>
+	<span class="p">};</span>
+<span class="o">....................//</span><span class="n">省略</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Linux-4.9、Linux-5.4和Linux-5.15的dts配置含义基本一致，详细说明如下所示：</p>
+<ul class="simple">
+<li><p>pinctrl-names: 用于表示0和1的pinctrl哪个是默认和休眠状态。</p></li>
+<li><p>pinctrl-0: 引脚配置，这里是默认使用的时候配置。</p></li>
+<li><p>pinctrl-1: 同上，这里是休眠时的配置。</p></li>
+<li><p>led_count: LED灯的数目，根据硬件配置。</p></li>
+<li><p>output_mode: LED灯输出模式，根据LED灯的datasheet进行配置。</p></li>
+<li><p>reset_ns: LED灯reset时间控制。</p></li>
+<li><p>t1h_ns: 1码高电平时间，根据LED灯的datasheet进行配置。</p></li>
+<li><p>t1l_ns: 1码低电平时间，根据LED灯的datasheet进行配置。</p></li>
+<li><p>t0h_ns: 0码高电平时间，根据LED灯的datasheet进行配置。</p></li>
+<li><p>t0l_ns: 0码低电平时间，根据LED灯的datasheet进行配置。</p></li>
+<li><p>wait_time0_ns: 两个LED数据之间的等待时间，根据LED灯的datasheet进行配置。</p></li>
+<li><p>wait_time1_ns: 帧数据之间的等待时间，根据LED灯的datasheet进行配置。</p></li>
+<li><p>wait_data_time_ns: 内部FIFO等待数据时间，超过时间触发异常中断。</p></li>
+<li><p>status: 设备状态。</p></li>
+</ul>
+<p>通常，如果想要使用一款新的LEDC灯，需要确认上述全部配置项都配置正确，比如说引脚配置以及LED灯的参数配置（包括01码高低电平时间、reset时间以及wait时间），全部配置正确才能成功点亮。</p>
+<h3 class="rubric" id="id8"><span id="sys-config-fex"></span>sys_config.fex配置</h3>
+<p>sys_config.fex路径：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>tina/device/config/chips/${CHIP}/configs/${BOARD}/sys_config.fex
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[ledc]
+ledc_used       = 1            -&gt;是否使用LEDC
+ledc            = port:PE02&lt;2&gt;&lt;default&gt;&lt;default&gt;&lt;default&gt;   -&gt;LEDC对应的引脚
+led_count       = 1            -&gt;LED数量
+output_mode     = &quot;RGB&quot;      -&gt; 输出模式，默认为GRB
+t1h_ns          = 800          -&gt; 1码高电平时间
+t1l_ns          = 450          -&gt; 1码低电平时间
+t0h_ns          = 400          -&gt; 0码高电平时间
+t0l_ns          = 850          -&gt; 0码低电平时间
+</pre></div>
+</div>
+<p>sys_config的配置含义参考上诉dts的。</p>
+<div class="note docutils">
+<p>sys_config的配置优先级高于dts的配置。</p>
+<p>另外，Linux-5.4和Linux-5.15中不继续使用sys_config来配置LEDC了。</p>
+</div>
+</div>
+<p>#3 接口描述</p>
+<p>##3.1 内部接口</p>
+<p>LEDC驱动主要的内部接口如下表所示：</p>
+<p>Table:LEDC驱动内部接口功能列表</p>
+<hr class="docutils" />
+<p>内部接口                      功能</p>
+<hr class="docutils" />
+<p>sunxi_ledc_set_length         设置LED的数量</p>
+<p>sunxi_ledc_set_output_mode    设置LEDC的输出模式（R、G、B的排布顺序）</p>
+<p>sunxi_ledc_set_cpu_mode       设置CPU的传输模式</p>
+<p>sunxi_ledc_set_dma_mode       设置DMA的传输模式</p>
+<p>sunxi_ledc_enable             使能LEDC</p>
+<p>sunxi_ledc_trans_data         设置LEDC相关寄存器；将RGB数据搬到LEDC FIFO中，启动LEDC</p>
+<p>sunxi_ledc_set_time           模块初始化时设置reset_ns、t1h_ns、t1l_ns等的时间</p>
+<p>sunxi_ledc_reset              将transmitted_data置为0；释放系统资源；对LEDC做soft reset操作</p>
+<p>sunxi_set_led_brightness      设置LED亮度，范围为0~255</p>
+<p>sunxi_register_led_classdev   模块初始化时注册led_classdev设备</p>
+<p>sunxi_unregister_led_classdev 模块卸载时注销led_classdev设备</p>
+<hr class="docutils" />
+<p>GPIO-LED驱动主要的内部接口如下表所示：</p>
+<p>Table:GPIO-LED内部接口功能列表</p>
+<hr class="docutils" />
+<p>内部接口                      功能</p>
+<hr class="docutils" />
+<p>gpio_led_set                            打开或关闭GPIO-LED</p>
+<p>gpio_blink_set                        设置GPIO-LED的闪烁时间</p>
+<p>gpio_leds_create                     配置GPIO-LED各项参数，注册led_classdev设备</p>
+<hr class="docutils" />
+<p>##3.2 外部接口</p>
+<section id="ledc-brightness">
+<span id="id9"></span><h1>LEDC brightness调节说明<a class="headerlink" href="#ledc-brightness" title="此标题的永久链接"></a></h1>
+<p>每个RGB LED在/sys/class/leds目录下对应有3个led_classdev设备目录，分别如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="n">r</span>
+
+<span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="n">g</span>
+
+<span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="n">b</span>
+</pre></div>
+</div>
+<p>其中n表示LED的编号，n最小值为0。</p>
+<div class="note docutils">
+<p>注意：从LEDC PIN端开始数，第一个LED的编号为0，沿着远离PIN端的方向LED的编号依次递增。</p>
+</div>
+<p>例如，调节第0个LED的颜色为白光且最亮，操作如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">255</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led0r</span><span class="o">/</span><span class="n">brightness</span>
+
+<span class="n">echo</span> <span class="mi">255</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led0g</span><span class="o">/</span><span class="n">brightness</span>
+
+<span class="n">echo</span> <span class="mi">255</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led0b</span><span class="o">/</span><span class="n">brightness</span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-led-brightness">
+<span id="id10"></span><h1>GPIO-LED brightness调节说明<a class="headerlink" href="#gpio-led-brightness" title="此标题的永久链接"></a></h1>
+<p>每个GPIO-LED在/sys/class/leds目录下根据设备树中的“label”属性生成设备目录，分别如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">ir_led0</span>
+
+<span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">ir_led1</span>
+</pre></div>
+</div>
+<p>GPIO-LED无法直接调节亮度，仅可设置亮起或关闭，操作如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">ir_led0</span><span class="o">/</span><span class="n">brightness</span>
+
+<span class="n">echo</span> <span class="mi">0</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">ir_led0</span><span class="o">/</span><span class="n">brightness</span>
+</pre></div>
+</div>
+</section>
+<section id="led-trigger">
+<span id="id11"></span><h1>led trigger使用说明<a class="headerlink" href="#led-trigger" title="此标题的永久链接"></a></h1>
+<p>通过“/sys/class/leds/[device]/trigger”来设置trigger类型。</p>
+<p>Trigger类型有：backlight、camera、cpu、default-on、disk、gpio、heartbeat、mtd、oneshot、panic、timer、transient。</p>
+<p>例如设置trigger类型为timer，操作如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">timer</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">sunxi_led0r</span><span class="o">/</span><span class="n">trigger</span>
+</pre></div>
+</div>
+<div class="tip docutils">
+<p>注意：trigger类型为timer时，默认亮500ms，灭500ms。可通过以下节点设置亮和灭持续的时间。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="p">[</span><span class="n">device</span><span class="p">]</span><span class="o">/</span><span class="n">delay_on</span>
+
+<span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="p">[</span><span class="n">device</span><span class="p">]</span><span class="o">/</span><span class="n">delay_off</span>
+</pre></div>
+</div>
+</section>
+<section id="debugfs">
+<span id="id12"></span><h1>debugfs使用说明<a class="headerlink" href="#debugfs" title="此标题的永久链接"></a></h1>
+<p>LEDC相关的debugfs文件节点所在目录为/sys/kernel/debug/sunxi_leds，节点说明如下：</p>
+<ul class="simple">
+<li><p>reset_ns：通过该节点可设置和读取LED的reset时间，范围为80ns-327us。</p></li>
+<li><p>t1h_ns：通过该节点可设置和读取1码高电平时间，范围为80ns-2560ns。</p></li>
+<li><p>t1l_ns：通过该节点可设置和读取1码低电平时间，范围为80ns-1280ns。</p></li>
+<li><p>t0h_ns：通过该节点可设置和读取0码高电平时间，范围为80ns-1280ns。</p></li>
+<li><p>t0l_ns：通过该节点可设置和读取1码低电平时间，范围为80ns-2560ns。</p></li>
+<li><p>wait_time0_ns：通过该节点可设置和读取相邻两个LED数据之间等待的时间，范围为80ns-10us。</p></li>
+<li><p>wait_time1_ns：通过该节点可设置和读取相邻两帧数据之间等待的时间，范围为80ns-85s。</p></li>
+<li><p>wait_data_time_ns：通过该节点可设置和读取LEDC内部FIFO等待数据的时间容忍度，范围为80ns-655us。</p></li>
+<li><p>data：通过该节点可读取data buffer中的数据，即所有LED对应的数据。</p></li>
+<li><p>output_mode：通过该节点可设置和读取当前输出的模式，输出模式有GRB、GBR、RGB、RBG、BGR和BRG。</p></li>
+<li><p>trans_mode：通过该节点可设置和读取当前的数据传输模式（CPU或DMA）。</p></li>
+<li><p>hwversion：通过该节点可查看当前LEDC的硬件版本。</p></li>
+</ul>
+<div class="warning docutils">
+<p>（1）设置的时间必须在所说明的时间范围内，否则不会做任何操作。</p>
+<p>（2）最终设置寄存器之后得到的时间均为42ns的整数倍，若通过节点设置的时间不遵循42ns的整数倍，则实际所设置的时间为小于该值的最大能够被42ns整除的数。例如通过reset_ns设置90ns，则设置成功之后的LED reset时间为84ns。</p>
+</div>
+<p>debugfs使用举例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">84</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">sunxi_leds</span><span class="o">/</span><span class="n">reset_ns</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">sunxi_leds</span><span class="o">/</span><span class="n">data</span>
+<span class="n">echo</span> <span class="n">RGB</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">sunxi_leds</span><span class="o">/</span><span class="n">output_mode</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">sunxi_leds</span><span class="o">/</span><span class="n">hwversion</span>
+</pre></div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_LCD_调试指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_OTA_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

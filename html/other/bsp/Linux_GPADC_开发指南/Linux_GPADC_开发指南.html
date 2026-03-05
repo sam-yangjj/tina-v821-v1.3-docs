@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_GPADC_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_GPIO_开发指南" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_EMAC_开发指南" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_GPADC_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">软件框架介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id29">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id31">设备树配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#keypad">keypad配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id34">工作模式配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pinmux">pinmux配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#only-used-for-gpadc">only used for gpadc</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig 配置</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">源码结构</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id41">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id43">内部接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#evdev-open">evdev_open</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#evdev-read">evdev_read</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#evdev-write">evdev_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#evdev-ioctl">evdev_ioctl</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id49">外部接口</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#gpadc">GPADC功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id52">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id54">开发流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id56">注意事项</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id58">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id60">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#event">EVENT接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id63">调试节点</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id65">gpadc通道开关</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id67">gpadc采样率</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id69">按键电压值</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id71">滤波阈值</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id74">按键出现误报问题</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_GPADC_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-gpadc">
+<h1>Linux_GPADC_开发指南<a class="headerlink" href="#linux-gpadc" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍GPADC模块的使用方法，方便开发人员使用。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>GPADC模块的驱动开发/维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table: 适用产品列表</p>
+<hr class="docutils" />
+<p><strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>Linux-5.10               {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c</p>
+<p>Linux-5.15               {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c</p>
+<p>Linux-5.4                {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c</p>
+<p>Linux-6.6                {SDK}/bsp/drivers/gpadc/sunxi_gpadc.c</p>
+<hr class="docutils" />
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>GPADC                   高精度模数转换</p>
+<hr class="docutils" />
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<p>Table: 软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>Sunxi                   指Allwinner的一系列SOC硬件平台。</p>
+<p>分辨率                   分辨率越高，能够采集到更小的电压，是衡量ADC采样准确度的间接标准。</p>
+<p>采样率                   指每秒进行AD转换的次数，采样率越高，对信号的还原度越高。</p>
+<p>SDK                      指longan或tina的根目录</p>
+<hr class="docutils" />
+</section>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块功能介绍<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>GPADC是12bit分辨率，10位采集精度的模数转换模块，具体精度和通道数可以参考芯片手册，模拟输入范围0～1.8V，最高采样率1MHz，并且支持数据比较，自校验功能，同时工作于可配置以下工作模式：</p>
+<ol class="arabic simple">
+<li><p>Single mode： 在指定的通道完成一次转换并将数据放在对应数据寄存器中；</p></li>
+<li><p>Single-cycle mode： 在指定的通道完成一个周期转换并将数据放在响应数据寄存器中(注：该模式在R528中没有)；</p></li>
+<li><p>Continuous mode： 在指定的通道持续转换并将数据放在响应数据寄存器中；</p></li>
+<li><p>Burst mode： 边采样边转换并将数据放入32字节的FIFO，支持中断控制。</p></li>
+</ol>
+<p><img alt="GPADC0" src="../../../_images/28.png" /></p>
+<p>部分GPADC接口也开始慢慢用于KEY模块按键的读取，一般包括 VOL+、VOL-、HOME、MENU、ENTER 等等，GPADC0用于KEY的电路如上图。</p>
+<p>AVCC-AP为1.8V的供电，不同的按键按下，GPADC0口的电压不同，CPU通过对这个电压的采样来确定具体是那一个按键按下。如上图， VOL+、VOL-、MENU、ENTER、HOME/UBOOT 对应的电压分别为 0.21V、0.41V、0.59V、0.75V、0.88V。</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>软件框架介绍<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<p><img alt="结构框图" src="../../../_images/71.png" /></p>
+<p>当GPADC模块中断触发之后，驱动会对数据进行采集。采集到的数据转换成相应的键值后通过input子系统将数据上传到/dev/input/event节点，应用程序可从相应的节点获取数据。</p>
+</section>
+<section id="id29">
+<span id="id30"></span><h3>模块配置介绍<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<section id="id31">
+<span id="id32"></span><h4>设备树配置<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h4>
+<p>在 soc 级的 dtsi 文件中提炼了内存基地址、中断控制、时钟等共性信息，是该类芯片所有平台的模块配置，
+soc 级的 dtsi 文件的路径为：sdk/bsp/configs/{linux‑ver}/{CHIP}.dtsi(CHIP 为研发代号,如 sun50iw10p1 等)
+下面为gpadc0配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">gpadc0</span><span class="p">:</span> <span class="n">gpadc0</span><span class="o">@</span><span class="mi">2009000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-gpadc&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x02009000</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">GIC_SPI</span> <span class="mi">61</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_GPADC0</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clock</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;bus&quot;</span><span class="p">;</span>
+        <span class="n">resets</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">RST_BUS_GPADC0</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="keypad">
+<span id="id33"></span><h4>keypad配置<a class="headerlink" href="#keypad" title="此标题的永久链接"></a></h4>
+<p>gpadc驱动支持多个keypad功能，支持最大keypad个数为channel_num数，具体配置哪几个
+通道为keypad功能如下gpadc0:gpadc节点所示， keypad配置多个按键功能见keyadc0和keyadc1配置</p>
+<p>若要配置GPADC为keypad功能，需要在sdk/device/config/chips/{IC}/config
+/{BOARD}/{linux-x}/board.dts里面配置相关参数，参考如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>/*
+*channel_num:   Max number of channels supported on the platform.
+*channel_select:   channel enable slection. channel0:0x01  channel1:0x02 channel2:0x04 channel3:0x08
+*channel_data_select:  channel data enable.  channel0:0x01  channel1:0x02 channel2:0x04 channel3:0x08.
+*channel_compare_select:   compare function enable channel0:0x01
+*               channel1:0x02 channel2:0x04 channel3:0x08.
+*channel_cld_select:  compare function low data enable setection: channel0:0x01
+*               channel1:0x02 channel2:0x04 channel3:0x08.
+*channel_chd_select:  compare function hig data enable setection: channel0:0x01
+*               channel1:0x02 channel2:0x04 channel3:0x08.
+*/
+       gpadc0:gpadc{
+        channel_num = &lt;10&gt;;                    //最大通道数（即最大keypad数）
+        channel_select = &lt;0x3&gt;;                //通道选择 （选择0 1 通道）
+        channel_data_select = &lt;0x3&gt;;           //使能通道数据
+        channel_compare_select = &lt;0x3&gt;;        //使用通道比较功能
+        channel_cld_select = &lt;0x3&gt;;            //使用数据小于比较功能
+        channel_chd_select = &lt;0x3&gt;;            //使用数据大于比较功能
+        channel0_compare_lowdata = &lt;1700000&gt;;  //channel0数据小于该值触发中断
+        channel0_compare_higdata = &lt;200000&gt;;   //channel0数据大于该值触发中断
+        channel1_compare_lowdata = &lt;1700000&gt;;  //channel1数据小于该值触发中断
+        channel1_compare_higdata = &lt;200000&gt;;   //channel1数据大于该值触发中断
+        status = &quot;okay&quot;;
+        //支持多个adc通道作按键，按键配置方式如下：
+        keyadc0 {
+                key_cnt = &lt;5&gt;; //按键个数
+                key0_vol = &lt;115&gt;; //按键按下时电压值，单位为毫伏
+                key0_val = &lt;115&gt;;
+                key1_vol = &lt;240&gt;;
+                key1_val = &lt;114&gt;;
+                key2_vol = &lt;360&gt;;
+                key2_val = &lt;139&gt;;
+                key3_vol = &lt;480&gt;;
+                key3_val = &lt;28&gt;;
+                key4_vol = &lt;600&gt;;
+                key4_val = &lt;102&gt;;
+        };
+        keyadc1 {
+                key_cnt = &lt;5&gt;;
+                key0_vol = &lt;115&gt;;
+                key0_val = &lt;115&gt;;
+                key1_vol = &lt;240&gt;;
+                key1_val = &lt;114&gt;;
+                key2_vol = &lt;360&gt;;
+                key2_val = &lt;139&gt;;
+                key3_vol = &lt;480&gt;;
+                key3_val = &lt;28&gt;;
+                key4_vol = &lt;600&gt;;
+                key4_val = &lt;102&gt;;
+        };
+        ................
+}；
+</pre></div>
+</div>
+<p>注意： channel_compare_lowdata、channel_compare_higdata、keyadc中的数字编号必须和channel_select对应
+如 channel_select = 0x300 即选择通道8 9为keypad，相应上述编号必须对应为 channel8_compare_lowdata、channel8_compare_higdata、keyadc8、keyadc9</p>
+</section>
+<section id="id34">
+<span id="id35"></span><h4>工作模式配置<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h4>
+<p>GPADC支持不同工作模式的配置，支持模式如下：</p>
+<ul class="simple">
+<li><p><strong>单次模式</strong>：GPADC 在这种模式下只进行一次采样，然后停止。</p></li>
+<li><p><strong>单周期模式</strong>：GPADC 在每个采样周期内进行一次采样。</p></li>
+<li><p><strong>连续模式</strong>：GPADC 连续的进行采样。</p></li>
+<li><p><strong>突发模式</strong>：GPADC 在短时间内快速进行多次采样，然后停止。</p></li>
+</ul>
+<p>默认GPADC采用连续模式。</p>
+<p>若要配置GPADC为不同工作模式，需要在sdk/device/config/chips/{IC}/config/{BOARD}/{linux-x}/board.dts里面配置相关参数，参考如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="o">&amp;</span><span class="n">gpadc0</span> <span class="p">{</span>
+		<span class="n">gpadc_mode_select</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x2</span><span class="o">&gt;</span><span class="p">;</span>
+   		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>gpadc_mode_select配置值参考如下:</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: center;"><strong>工作模式</strong></th>
+<th style="text-align: center;">gpadc_mode_select值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">单次模式</td>
+<td style="text-align: center;">0x0</td>
+</tr>
+<tr>
+<td style="text-align: center;">单周期模式</td>
+<td style="text-align: center;">0x1</td>
+</tr>
+<tr>
+<td style="text-align: center;">连续模式</td>
+<td style="text-align: center;">0x2</td>
+</tr>
+<tr>
+<td style="text-align: center;">突发模式</td>
+<td style="text-align: center;">0x3</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pinmux">
+<span id="id36"></span><h4>pinmux配置<a class="headerlink" href="#pinmux" title="此标题的永久链接"></a></h4>
+<p><strong>适用范围</strong></p>
+<p>Table:适用产品列表</p>
+<ul class="simple">
+<li><p>MR536</p></li>
+<li><p>T536</p></li>
+</ul>
+<p>若gpadc支持pinmux，则需要在dts中进行pinmux配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">pio</span> <span class="p">{</span>
+	<span class="o">................</span>
+	<span class="n">gpadc0_pins_default</span><span class="p">:</span> <span class="n">gpadc0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PA0&quot;</span><span class="p">,</span> <span class="s2">&quot;PA1&quot;</span><span class="p">,</span> <span class="s2">&quot;PA2&quot;</span><span class="p">,</span> <span class="s2">&quot;PA3&quot;</span><span class="p">,</span> <span class="s2">&quot;PA4&quot;</span><span class="p">,</span> <span class="s2">&quot;PA5&quot;</span><span class="p">,</span> <span class="s2">&quot;PA6&quot;</span><span class="p">,</span> <span class="s2">&quot;PA7&quot;</span><span class="p">,</span> <span class="s2">&quot;PA8&quot;</span><span class="p">,</span> <span class="s2">&quot;PA9&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpadc0&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">gpadc0_pins_sleep</span><span class="p">:</span> <span class="n">gpadc0</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PA0&quot;</span><span class="p">,</span> <span class="s2">&quot;PA1&quot;</span><span class="p">,</span> <span class="s2">&quot;PA2&quot;</span><span class="p">,</span> <span class="s2">&quot;PA3&quot;</span><span class="p">,</span> <span class="s2">&quot;PA4&quot;</span><span class="p">,</span> <span class="s2">&quot;PA5&quot;</span><span class="p">,</span> <span class="s2">&quot;PA6&quot;</span><span class="p">,</span> <span class="s2">&quot;PA7&quot;</span><span class="p">,</span> <span class="s2">&quot;PA8&quot;</span><span class="p">,</span> <span class="s2">&quot;PA9&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+	<span class="o">................</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">gpadc0</span> <span class="p">{</span>
+	<span class="o">................</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">gpadc0_pins_default</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">gpadc0_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">................</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="only-used-for-gpadc">
+<span id="id37"></span><h4>only used for gpadc<a class="headerlink" href="#only-used-for-gpadc" title="此标题的永久链接"></a></h4>
+<p><strong>适用范围</strong></p>
+<p>Table:适用产品列表</p>
+<ul class="simple">
+<li><p>MR536</p></li>
+<li><p>T536</p></li>
+</ul>
+<p>部分平台存在gpadc和tpadc共用通道情况，例如MR536 gpadc1 channel0-3与tpadc channel0-3共用</p>
+<p>若需配置通道仅用作gpadc功能，则需在dts添加only_used_for_gpadc属性：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">gpadc1</span> <span class="p">{</span>
+	<span class="n">channel_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">the</span> <span class="n">value</span> <span class="nb">range</span> <span class="ow">is</span> <span class="mi">4</span> <span class="n">to</span> <span class="mi">10</span> <span class="o">*/</span>
+	<span class="n">only_used_for_gpadc</span><span class="p">;</span> <span class="o">/*</span> <span class="n">gapdc1</span> <span class="n">channel0</span><span class="o">~</span><span class="mi">3</span> <span class="n">only</span> <span class="n">used</span> <span class="k">for</span> <span class="n">gpadc</span><span class="p">,</span> <span class="n">can</span><span class="s1">&#39;t open is when tpadc used */</span>
+	<span class="o">................</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>添加only_used_for_gpadc属性后，需要禁用RTP功能，在dts中将rtp的status设置为disabled：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">rtp</span> <span class="p">{</span>
+	<span class="n">allwinner</span><span class="p">,</span><span class="n">tp</span><span class="o">-</span><span class="n">sensitive</span><span class="o">-</span><span class="n">adjust</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x2</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">allwinner</span><span class="p">,</span><span class="nb">filter</span><span class="o">-</span><span class="nb">type</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x3</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="kernel-menuconfig">
+<span id="id38"></span><h4>kernel menuconfig 配置<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>在根目录中执行./build.sh menuconfig，选择Allwinner BSP选项进入下一级配置，如下图所示：</p>
+<p><img alt="Allwinner BSP" src="../../../_images/bsp1.png" /></p>
+<p>选择Device Drivers选项进入下一级配置，如下图所示：</p>
+<p><img alt="Device Drivers" src="../../../_images/bsp2.png" /></p>
+<p>选择General Purpose ADC Drivers选项，进入下一级配置，如下图所示：</p>
+<p><img alt="General Purpose ADC Drivers" src="../../../_images/bsp3.png" /></p>
+<p>选择GPADC Support for Allwinner SoCs选项，可选择直接编译进内核，也可编译成模块。如下图所示：</p>
+<p><img alt="GPADC Support for Allwinner SoCs" src="../../../_images/bsp4.png" /></p>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>源码结构<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<p>GPADC驱动的源代码位于内核在drivers/gpadc目录下，具体的路径如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>drivers/gpadc/
+    ├── sunxi_gpadc.c  // Sunxi平台的GPADC驱动代码
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id41">
+<span id="id42"></span><h2>模块接口说明<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h2>
+<section id="id43">
+<span id="id44"></span><h3>内部接口<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h3>
+<p>GPADC模块在Linux内核中是作为字符设备使用，所以可以使用相关字符设备接口来对GPADC模块进行相应的读写和配置操作。相关定义在evdev.c文件里面。下面介绍几个比较有用的函数：</p>
+<section id="evdev-open">
+<span id="id45"></span><h4>evdev_open<a class="headerlink" href="#evdev-open" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：static int evdev_open(struct inode *inode, struct file *file)；</p></li>
+<li><p>功能描述：程序（C语言等）使用open(file)时调用的函数。打开一个gpadc设备，可以像文件读写的方式往gpadc设备中读写数据;</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>inode：inode节点</p></li>
+<li><p>file：file结构体</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>文件描述符</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="evdev-read">
+<span id="id46"></span><h4>evdev_read<a class="headerlink" href="#evdev-read" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：static ssize_t evdev_read(struct file *file, char __user *buffer, size_t count, loff_t *ppos)；</p></li>
+<li><p>功能描述：程序（C语言等）调用read()时调用的函数。像往文件里面读数据一样从gpadc设备中读数据。底层调用gpadc_xfer传输数据;</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>file: file结构体</p></li>
+<li><p>buf: 写数据buf</p></li>
+<li><p>ppos: 文件偏移</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>成功返回读取的字节数，失败返回负数</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="evdev-write">
+<span id="id47"></span><h4>evdev_write<a class="headerlink" href="#evdev-write" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：static ssize_t evdev_write(struct file *file, const char __user *buffer, size_t count, loff_t *ppos)；</p></li>
+<li><p>功能描述：程序（C语言等）调用write()时调用的函数。像往文件里面写数据一样往gpadc设备中写数据。底层调用gpadc_xfer传输数据;</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>file: file结构体</p></li>
+<li><p>buf: 读数据buf</p></li>
+<li><p>ppos: 文件偏移</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0: 成功</p></li>
+<li><p>负数：失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="evdev-ioctl">
+<span id="id48"></span><h4>evdev_ioctl<a class="headerlink" href="#evdev-ioctl" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：static long evdev_ioctl(struct file *file, unsigned int cmd, unsigned long arg)；</p></li>
+<li><p>功能描述：程序（C语言等）调用ioctl()时调用的函数。像对文件管理i/o一样对gpadc设备管理。该功能比较强大，可以修改gpadc设备的地址，往i2设备里面读写数据，使用smbus等等，详细的可以查阅该函数;</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>file: file结构体</p></li>
+<li><p>cmd: 指令</p></li>
+<li><p>arg: 其他参数</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>0: 成功</p></li>
+<li><p>负数：失败</p></li>
+</ul>
+</li>
+</ul>
+<p>找到GPADC模块对应的eventX(如dev/input/event0)文件，就可以使用C语言的文件读写，控制函数来调用上述的接口。</p>
+</section>
+</section>
+<section id="id49">
+<span id="id50"></span><h3>外部接口<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>函数原型：u32 sunxi_gpadc_read_channel_data(u32 controller_num, u8 channel)；</p></li>
+<li><p>功能描述：获取某个gpadc控制器具体通道的电压值</p></li>
+<li><p>参数说明：</p>
+<ul>
+<li><p>controller_num：具体的gpadc控制器</p></li>
+<li><p>channel：具体的gpadc控制器的通道</p></li>
+</ul>
+</li>
+<li><p>返回值：</p>
+<ul>
+<li><p>获取到的电压</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="gpadc">
+<span id="id51"></span><h2>GPADC功能开发<a class="headerlink" href="#gpadc" title="此标题的永久链接"></a></h2>
+<section id="id52">
+<span id="id53"></span><h3>功能概述<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h3>
+<p>GPADC功能主要用于获取输入的电压，可用于电压获取、按键等场景。</p>
+</section>
+<section id="id54">
+<span id="id55"></span><h3>开发流程<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>步骤1：调用open打开文件路径，获取文件描述符。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">gpadc_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">input</span><span class="o">/</span><span class="n">event3</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDONLY</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤2：调用read读取gpadc数据。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">read</span><span class="p">(</span><span class="n">gpadc_fd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">data</span><span class="p">));</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤3：判断上报事件</p></li>
+</ul>
+<p>如果是按键，调用以下接口:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">if</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_KEY</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;key %d pressed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">code</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_KEY</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;key %d releaseed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">code</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>如果是adc，调用以下接口:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">if</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_MSC</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;adc data %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="p">);</span><span class="w"> </span><span class="c1">//接收到的数据</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;adc vol: %d mv</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">18000</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4096</span><span class="w"> </span><span class="p">);</span><span class="w"> </span><span class="c1">//电压值，单位mv</span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤4：使用完毕后，关闭设备。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">close</span><span class="p">(</span><span class="n">gpadc_fd</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id56">
+<span id="id57"></span><h3>注意事项<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>确保open的路径正确，确认event编号正确。</p></li>
+<li><p>进行电压换算时，确认参考电压，通常是1.8V。</p></li>
+</ul>
+</section>
+<section id="id58">
+<span id="id59"></span><h3>编程示例<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h3>
+<p>下面是一个用来读取GPADC的按键输入的一个Demo。代码如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;stdio.h&gt;</span>
+<span class="cp">##include &lt;linux/input.h&gt;</span>
+<span class="cp">##include &lt;stdlib.h&gt;</span>
+<span class="cp">##include &lt;sys/types.h&gt;</span>
+<span class="cp">##include &lt;sys/stat.h&gt;</span>
+<span class="cp">##include &lt;fcntl.h&gt;</span>
+<span class="cp">##include &lt;sys/time.h&gt;</span>
+<span class="cp">##include &lt;limits.h&gt;</span>
+<span class="cp">##include &lt;unistd.h&gt;</span>
+<span class="cp">##include &lt;signal.h&gt;</span>
+
+<span class="cp">##define DEV_PATH &quot;/dev/input/event3&quot;   </span><span class="cm">/* 查看devices节点下Handlers时间编号，不同gpadc修改event编号，如event1 */</span><span class="cp"></span>
+<span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">key_exit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">102</span><span class="p">;</span><span class="w"></span>
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">gpadc_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">test_gpadc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">event_file</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">input_event</span><span class="w"> </span><span class="n">data</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">gpadc_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">event_file</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDONLY</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="n">gpadc_fd</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;open %s error!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">event_file</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="cm">/* 读10次 */</span><span class="w"></span>
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">read</span><span class="p">(</span><span class="n">gpadc_fd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">data</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="cm">/* 如果是按键，调用用以下接口 */</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_KEY</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="cm">/* 按键按下判断 */</span><span class="w"></span>
+<span class="w">        </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;key %d pressed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">code</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_KEY</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="cm">/* 按键释放判断 */</span><span class="w"></span>
+<span class="w">        </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;key %d releaseed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">code</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="cm">/* 如果是adc，调用以下接口 */</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">EV_MSC</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;adc data %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="p">);</span><span class="w"> </span><span class="cm">/* 接收到的数据 */</span><span class="w"></span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;adc vol: %d mv</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">18000</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4096</span><span class="w"> </span><span class="p">);</span><span class="w"> </span><span class="cm">/* 电压值，单位mv */</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">close</span><span class="p">(</span><span class="n">gpadc_fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">argv</span><span class="p">[])</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">test_gpadc</span><span class="p">(</span><span class="n">DEV_PATH</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>该 Demo 用来读取GPADC模块用于KEY的按键上报事件（其他类似）。其循环10次读取按键上报事件输入，并且显示出相应按键的值。</p>
+</section>
+</section>
+<section id="id60">
+<span id="id61"></span><h2>调试方法<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h2>
+<section id="event">
+<span id="id62"></span><h3>EVENT接口<a class="headerlink" href="#event" title="此标题的永久链接"></a></h3>
+<p>在内核中，查看 /proc/bus/input/devices，确认GPADC的数据上报节点。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span> <span class="c1"># cat /proc/bus/input/devices</span>
+<span class="n">I</span><span class="p">:</span> <span class="n">Bus</span><span class="o">=</span><span class="mi">0019</span> <span class="n">Vendor</span><span class="o">=</span><span class="mi">0001</span> <span class="n">Product</span><span class="o">=</span><span class="mi">0001</span> <span class="n">Version</span><span class="o">=</span><span class="mi">0100</span>
+<span class="n">N</span><span class="p">:</span> <span class="n">Name</span><span class="o">=</span><span class="s2">&quot;sunxi-gpadc0/channel1/input0&quot;</span>
+<span class="n">P</span><span class="p">:</span> <span class="n">Phys</span><span class="o">=</span><span class="n">sunxi</span><span class="o">-</span><span class="n">gpadc0</span><span class="o">/</span><span class="n">channel1</span><span class="o">/</span><span class="n">input0</span>
+<span class="n">S</span><span class="p">:</span> <span class="n">Sysfs</span><span class="o">=/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">@</span><span class="mi">3000000</span><span class="o">/</span><span class="mf">2009000.</span><span class="n">gpadc0</span><span class="o">/</span><span class="nb">input</span><span class="o">/</span><span class="n">input3</span>
+<span class="n">U</span><span class="p">:</span> <span class="n">Uniq</span><span class="o">=</span>
+<span class="n">H</span><span class="p">:</span> <span class="n">Handlers</span><span class="o">=</span><span class="n">event3</span>
+<span class="n">B</span><span class="p">:</span> <span class="n">PROP</span><span class="o">=</span><span class="mi">0</span>
+<span class="n">B</span><span class="p">:</span> <span class="n">EV</span><span class="o">=</span><span class="mi">11</span>
+<span class="n">B</span><span class="p">:</span> <span class="n">MSC</span><span class="o">=</span><span class="mi">10</span>
+</pre></div>
+</div>
+<p>然后直接在内核中 hexdump 相应的 event 节点，当GPADC模块采集到数据的时候，可以看到GPADC模块上报的数据。</p>
+<p>注：不同的板子event 节点的顺序不同。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span> <span class="c1"># hexdump /dev/input/event3</span>
+<span class="mi">0000000</span> <span class="n">bcc6</span> <span class="mi">0000</span> <span class="mi">3</span><span class="n">dbd</span> <span class="mi">0009</span> <span class="mi">0001</span> <span class="mi">008</span><span class="n">b</span> <span class="mi">0001</span> <span class="mi">0000</span>
+<span class="mi">0000010</span> <span class="n">bcc6</span> <span class="mi">0000</span> <span class="mi">3</span><span class="n">dbd</span> <span class="mi">0009</span> <span class="mi">0000</span> <span class="mi">0000</span> <span class="mi">0000</span> <span class="mi">0000</span>
+<span class="mi">0000020</span> <span class="n">bcc6</span> <span class="mi">0000</span> <span class="mf">0e1</span><span class="n">d</span> <span class="mi">000</span><span class="n">b</span> <span class="mi">0001</span> <span class="mi">008</span><span class="n">b</span> <span class="mi">0000</span> <span class="mi">0000</span>
+<span class="mi">0000030</span> <span class="n">bcc6</span> <span class="mi">0000</span> <span class="mf">0e1</span><span class="n">d</span> <span class="mi">000</span><span class="n">b</span> <span class="mi">0000</span> <span class="mi">0000</span> <span class="mi">0000</span> <span class="mi">0000</span>
+</pre></div>
+</div>
+</section>
+<section id="id63">
+<span id="id64"></span><h3>调试节点<a class="headerlink" href="#id63" title="此标题的永久链接"></a></h3>
+<p>gpadc_chipX代表的是某套控制器的资源,如查看gpadc的第一套资源gpadc_chip0,
+内核进入 /sys/class/gpadc/gpadc_chip0 目录下面，可调试GPADC的相关状态。</p>
+<p><img alt="GPADC_CHIP资源" src="../../../_images/gpadc_chipdeziyuan.jpg" /></p>
+</section>
+<section id="id65">
+<span id="id66"></span><h3>gpadc通道开关<a class="headerlink" href="#id65" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">gpadc0</span><span class="p">,</span><span class="mi">0</span> <span class="o">&gt;</span> <span class="n">status</span> <span class="c1">#关闭gpadc0，&#39;，&#39;后可以为0或1， 0表示关闭，1表示开启；</span>
+<span class="n">cat</span> <span class="n">status</span> <span class="c1">#查看gpadc各通道开关状态；</span>
+</pre></div>
+</div>
+</section>
+<section id="id67">
+<span id="id68"></span><h3>gpadc采样率<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">5000</span> <span class="o">&gt;</span> <span class="n">sr</span> <span class="c1">#设置gpadc采样率为10000，gpadc采样率范围为400~100000；</span>
+<span class="n">cat</span> <span class="n">sr</span> <span class="c1">#查看gpadc当前采样率。</span>
+</pre></div>
+</div>
+</section>
+<section id="id69">
+<span id="id70"></span><h3>按键电压值<a class="headerlink" href="#id69" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">vol0</span><span class="p">,</span><span class="mi">125</span> <span class="o">&gt;</span> <span class="n">vol</span> <span class="c1">#设置gpad按键0的采样电压为125；</span>
+<span class="n">cat</span> <span class="n">vol</span> <span class="c1">#查看所有按键的采样电压值与按键索引映射；</span>
+</pre></div>
+</div>
+</section>
+<section id="id71">
+<span id="id72"></span><h3>滤波阈值<a class="headerlink" href="#id71" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">6</span> <span class="o">&gt;</span> <span class="nb">filter</span> <span class="c1">#设置滤波阈值为6；</span>
+<span class="n">cat</span> <span class="nb">filter</span> <span class="c1">#查看滤波阈值。</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id73"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id74">
+<span id="id75"></span><h3>按键出现误报问题<a class="headerlink" href="#id74" title="此标题的永久链接"></a></h3>
+<p>常见的问题为按键出现误报问题，是由于硬件抖动过于频繁导致的，可以把滤波次数调大，调到一个可以接受的范围，然后到sunxi_gpadc.c下修改filter_cnt数值。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_EMAC_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_GPIO_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

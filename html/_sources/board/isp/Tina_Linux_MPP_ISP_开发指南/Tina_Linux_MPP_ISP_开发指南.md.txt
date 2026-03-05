@@ -1,0 +1,4315 @@
+---
+title: Tina Linux MPP ISP
+subtitle: 开发指南
+author: AWA1606
+changelog:
+- ver: 1.0
+  date: 2023.10.23
+  author: AWA1606
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2023.12.12
+  author: AWA1606
+  desc: |
+        更新faceAE、MIPI SWITCH相关内容
+- ver: 1.2
+  date: 2024.10.12
+  author: AWA1606
+  desc: |
+        更新内容
+---
+
+
+
+
+
+# Tina_Linux_MPP_ISP_开发指南
+
+
+(前  言)=
+## 前  言
+
+
+(概述)=
+### 概述
+
+Tina Linux MPP ISP 开发指南，主要介绍MPP ISP接口API的使用方法。
+
+
+(读者对象)=
+### 读者对象
+
+本文档（本指南）主要适用于以下工程师：
+
+* 技术支持工程师
+
+* 软件开发工程师
+
+
+(适用范围)=
+### 适用范围
+
+适用的产品型号：
+
+- V85X
+- V837S
+- V821
+
+
+
+
+
+
+
+
+(ISP功能概述)=
+## ISP功能概述
+
+
+(ISP简介)=
+### ISP简介
+
+ISP模块主要用于处理 image sensor 输出的 RAW 数据，其主要功能包括：黑电平校正、坏点校正、镜头阴影校正、2D/3D 降噪、色彩增强、数字宽动态、3A等。
+
+ISP算法包含硬件算法和软件算法库两部分：硬件算法集成在 SOC 中，称为 Tiger ISP；软件算法服务于 ISP 硬件算法，故称为 ISP Server。
+
+
+
+
+(ISP Server 简介)=
+### ISP Server 简介
+
+ISP Server 模块主要包括 ISP 算法库和 ISP 中间件部分：
+
+- ISP 算法库部分，其主要用于在 ISP 运行时图像效果的处理，包括 3A 算法以及一系列 ISP 正常运行所需的基本算法。
+- ISP 中间件部分，其主要用于控制 ISP 以及 Sensor 驱动、响应 Camera 应用以及 Tuning 工具命令、调度 ISP 相关算法等，包括事件管理、Pipeline 管理、Buffer 管理以及算法调度等模块。
+
+ISP 算法库、中间件、驱动以及 Camera 应用相互关系如下图所示。
+
+![ISP Server框架](figures/ISP_Serverkuangjia.png)
+
+
+
+(ISP 算法库模块简介)=
+### ISP 算法库模块简介
+
+
+(AE 简介)=
+#### AE 简介
+
+Tiger ISP AE 实现的功能是：通过测光系统获取的统计信息计算出图像亮度，并与目标亮度对比得出 sensor 的曝光时间和模拟增益以及镜头的光圈值以及 ISP 数字增益，并配置给对应的硬件模块，从而获得期望的图像亮度；AE 算法支持快门优先、增益优先三种模式，同时 AE 算法也支持去工频闪烁。
+
+![AE模块流程](figures/AEmokuailiucheng.png)
+
+
+
+(AWB 简介)=
+#### AWB 简介
+
+Tiger ISP AWB 实现的功能是：通过 ISP 获取的统计信息计算出 Rgain 和 Bgain，并与调试工具测量的色温曲线进行对比得到对应的色温以及当前色温下的 RGB 各自的增益，从而获取标准日光下的图像颜色；AWB 算法支持色调的偏好设置，支持蓝天、草地、肤色等特殊场景的处理。
+
+![AWB模块流程](figures/AWBmokuailiucheng.png)
+
+
+
+(AF 简介)=
+#### AF 简介
+
+Tiger ISP AF 实现的功能是：通过 ISP 获取的统计信息计算出 focus value，并通过搜索算法找到 focus value 最大的位置，即为最佳对焦位置，从而获取最清晰的图像，AF 算法支持场景变换自动对焦。
+
+![AF模块流程](figures/AFmokuailiucheng.png)
+
+
+
+(其它模块简介)=
+#### 其它模块简介
+
+其它模块介绍，请见 Tiger ISP 工具目录的 《图像质量调优(ISP6xx)_操作指南.pdf》、《TigerISP_使用指南.pdf》。
+
+
+
+
+(配置ISP效果参数)=
+### 配置ISP效果参数
+
+详情请阅读一号通 FAQ834 《V系列 Camera ISP 效果配置指南.pdf》和下文 AW_MPI_ISP_ReadIspBin / AW_MPI_ISP_ReadIspCfgBin API 介绍。
+
+
+
+
+(MPP ISP DEBUGFS)=
+### MPP ISP DEBUGFS
+
+mpp可以为若干硬件驱动生成proc节点，挂载在debugfs文件系统下，供使用者在系统运行过程中实时查看驱动的运行信息。
+
+```
+配置内核 `make kernel_menuconfig` ，打开配置 CONFIG_SUNXI_MPP 和 CONFIG_DEBUG_FS
+配置tina `make menuconfig` ，打开配置 CONFIG_KERNEL_DEBUG_FS
+```
+
+系统启动后，在终端执行命令：mount -t debugfs none /sys/kernel/debug，挂载debugfs文件系统（默认自动挂载）。然后通过cat指令查看mpp节点信息。
+
+
+(查看ISP状态)=
+#### 查看ISP状态
+
+```
+
+(指令)=
+## 指令
+cat /sys/kernel/debug/mpp/isp
+
+*****************************************************
+VIN hardware feature list:
+CSI_VERSION: CSI300_200, ISP_VERSION: ISP600_100
+CSI_CLK: 300000000, ISP_CLK: 24000000
+vipp0, isp_dode: NORMAL
+*****************************************************
+ISP0 debug param list:
+===> exp: 12000, gain: 23, lum_idx: 184, coms_temp: -1073195258
+===> color_temp: 5830, rgain: 564, bgain: 501
+===> contrast: 256, sharp: 256, bright: 256
+===> satur: 256, tdnf: 256, bdnf: 256, pltm: 0
+*****************************************************
+[ISP Colorspace]
+====> REC709_PART
+[ISP Cfg Version Name]
+====> gc4663_mipi_isp600_20220706_155211_day
+[ISP Libs Commit Version]
+====> commit: 14df8348718d093707641fea73eba7db962885f5
+*****************************************************
+```
+
+【参数说明】
+
+| 类别        | 参数                    | 描述                                    |
+| :---------- | :---------------------- | :-------------------------------------- |
+| VIN硬件功能 | CSI_VERSION             | CSI的版本                               |
+|             | ISP_VERSION             | ISP的版本                               |
+|             | CSI_CLK                 | CSI的时钟频率，单位：Hz                 |
+|             | ISP_CLK                 | ISP的时钟频率，单位：Hz                 |
+|             | vipp                    | VIPP设备号                              |
+|             | isp_mode                | 当前ISP功能模式，NORMAL为线性模式，     |
+|             |                         | DOL_WDR为WDR模式                        |
+| ISP调试参数 | exp                     | 曝光行                                  |
+|             | gain                    | 增益（16为一倍）                        |
+|             | lum_idx                 | AE亮度索引                              |
+|             | coms_temp               | sensor 温度（需要 sensor 驱动实现回调） |
+|             | color_temp              | 色温                                    |
+|             | rgain                   | 白平衡RGain分量增益                     |
+|             | bgain                   | 白平衡BGain分量增益                     |
+|             | contrast                | ISP特效接口结点--对比度                 |
+|             | sharp                   | ISP特效接口结点--锐度                   |
+|             | bright                  | ISP特效接口结点--亮度                   |
+|             | satur                   | ISP特效接口结点--饱和度                 |
+|             | tdnf                    | ISP特效接口结点--3D降噪强度             |
+|             | bdnf                    | ISP特效接口结点--2D降噪强度             |
+|             | pltm                    | ISP特效接口结点--数字宽动态强度         |
+| ISP版本参数 | ISP Colorspace          | 颜色空间类型                            |
+|             | ISP Cfg Version Name    | ISP效果文件版本信息                     |
+|             | ISP Libs Commit Version | ISP库的版本commit信息                   |
+
+
+(获取ISP寄存器状态)=
+#### 获取ISP寄存器状态
+
+执行下述指令，驱动会生成 /tmp/isp_reg_debugfs-0.h 保存ISP寄存器状态
+
+```
+
+(指令)=
+## 指令
+cat /sys/kernel/debug/mpp/isp_reg
+
+root@(none):/# cat /sys/kernel/debug/mpp/isp_reg
+[   45.036564]
+[   45.036564] ------ save ISP REG to file: /tmp/isp_reg_debugfs-0.h -------
+[   45.101961]
+[   45.101961] ------ save ISP REG to /tmp/isp_reg_debugfs-0.h success. ------
+root@(none):/#
+```
+
+
+
+
+(关于 LDCI（局部对比度增强）算法占用VIPP通道（video12）说明)=
+### 关于 LDCI（局部对比度增强）算法占用VIPP通道（video12）说明
+
+ISP GTM模块可以通过在效果文件配置gtm_type=4来使能LDCI（局部对比度增强）算法，以gc2053效果文件为例，将gtm_type配置为4即可开启，
+
+如果video12需要用于多媒体业务，那么可以将gtm_type配置为3即可，但是图像对比度表现可能相比于gtm_type=4要稍差一些。
+
+```
+//目录：external/eyesee-mpp/middleware/sun8iw21/media/LIBRARY/libisp/isp_cfg/SENSOR_H/gc2053/gc2053_mipi_isp600_20220511_164617_vlc4_day.h
+//gc2053效果文件片段
+struct isp_tunning_param gc2053_mipi_v853_isp_tuning_settings = {
+.......
+	.gtm_type = 4,
+.......
+```
+
+注意：LDCI默认打开，开启LDCI时，ISP会默认占用video12/13/14结点（单/双/三目）。
+
+![LDCI_占用_video12_说明](figures/LDCI_zhanyong_video12_shuoming.png)
+
+
+
+
+
+(API 接口)=
+### API 接口
+
+MPI ISP 接口控制着 ISP 模块的初始化、功能设置等。
+
+ISP 目前对外支持的 API 接口：
+
+- AW_MPI_ISP_Init                             ：初始化 ISP，展示ISP版本
+- AW_MPI_ISP_Run                           ：初始化 ISP，创建 ISP 线程
+- AW_MPI_ISP_Stop                          ：停止 ISP 工作
+- AW_MPI_ISP_Exit                            ：退出 ISP
+- AW_MPI_ISP_EventsStop                ：暂停 ISP 事件处理
+- AW_MPI_ISP_EventsRestart            ：重新开始处理 ISP 事件
+- AW_MPI_ISP_SetModuleOnOff        ：设置 ISP 模块开关状态
+- AW_MPI_ISP_GetModuleOnOff        ：获取 ISP 模块开关状态
+- AW_MPI_ISP_SetSaveCTX               ：保存 ISP 关键模块状态参数
+- AW_MPI_ISP_SetAe                          ：设置 AE 动态参数
+- AW_MPI_ISP_GetAe                          ：获取 AE 动态参数
+- AW_MPI_ISP_AE_SetMode               ：设置 AE 工作模式
+- AW_MPI_ISP_AE_GetMode              ：获取 AE 工作模式
+- AW_MPI_ISP_AE_SetExposure        ：设置 AE 曝光行（时间），AE 手动模式下支持
+- AW_MPI_ISP_AE_GetExposure        ：获取 AE 曝光行（时间）
+- AW_MPI_ISP_AE_SetExposureBias ：设置 AE 曝光补偿（偏移）
+- AW_MPI_ISP_AE_GetExposureBias ：获取 AE 曝光补偿（偏移）
+- AW_MPI_ISP_AE_SetISOSensitiveMode                   ：设置 ISP 感光度模式
+- AW_MPI_ISP_AE_GetISOSensitiveMode                   ：获取 ISP 感光度模式
+- AW_MPI_ISP_AE_SetISOSensitive                             ：设置 ISP 感光度
+- AW_MPI_ISP_AE_GetISOSensitive                             ：获取 ISP 感光度
+- AW_MPI_ISP_AE_SetMetering                                    ：设置 AE 测光模式
+- AW_MPI_ISP_AE_GetMetering                                    ：获取 AE 测光模式
+- AW_MPI_ISP_AE_SetGain                                           ：设置 AE 增益（模拟增益），AE 手动模式下支持
+- AW_MPI_ISP_AE_GetGain                                           ：获取 AE 增益（模拟增益）
+- AW_MPI_ISP_AE_SetEvIdx                                          ：设置 AE 曝光索引
+- AW_MPI_ISP_AE_GetEvIdx                                          ：获取 AE 曝光索引
+- AW_MPI_ISP_AE_GetMaxEvIdx                                   ：获取 AE 最大曝光索引
+- AW_MPI_ISP_AE_SetLock                                            ：设置 AE 锁状态
+- AW_MPI_ISP_AE_GetAeLock                                       ：获取 AE 锁状态
+- AW_MPI_ISP_AE_GetISOLumIdx                                 ：获取 AE 亮度索引
+- AW_MPI_ISP_GetAeWeightLum                                   ：获取 AE 权重亮度
+- AW_MPI_ISP_GetEvDigitalGain                                    ：获取 AE DigitalGain
+- AW_MPI_ISP_GetEvTotalGain                                       ：获取 AE TotalGain
+- AW_MPI_ISP_AE_SetTable                                           ：设置 AE Table
+- AW_MPI_ISP_AE_SetRoiArea / AW_MPI_ISP_SetLocalExposureArea   ：设置 AE ROI 区域
+- AW_MPI_ISP_AE_SetFaceAeCfg                                    ：配置人脸快速收敛算法属性
+- AW_MPI_ISP_AE_GetFaceAeCfg                                    ：获取人脸快速收敛算法属性
+- AW_MPI_ISP_ReadIspBin / AW_MPI_ISP_ReadIspCfgBin：读取 ISP 效果 bin 文件
+- AW_MPI_ISP_SwitchIspConfig                                       ：切换图像效果头文件
+- AW_MPI_ISP_GetIrStatus                                               ：获取 ISP IR 模式状态
+- AW_MPI_ISP_AWB_SetMode                                         ：设置 AWB 模式
+- AW_MPI_ISP_AWB_GetMode                                         ：获取 AWB 模式
+- AW_MPI_ISP_AWB_SetColorTemp                                 ：设置 AWB 色温
+- AW_MPI_ISP_AWB_GetColorTemp / AW_MPI_ISP_AWB_GetCurColorT             ：获取 AWB 色温
+- AW_MPI_ISP_AWB_SetRGain                                        ：设置 AWB RGain
+- AW_MPI_ISP_AWB_GetRGain                                        ：获取 AWB RGain
+- AW_MPI_ISP_AWB_SetBGain                                         ：设置 AWB BGain
+- AW_MPI_ISP_AWB_GetBGain                                        ：获取 AWB BGain
+- AW_MPI_ISP_AWB_SetGrGain                                       ：设置 AWB GrGain
+- AW_MPI_ISP_AWB_GetGrGain                                       ：获取 AWB GrGain
+- AW_MPI_ISP_AWB_SetGbGain                                      ：设置 AWB GbGain
+- AW_MPI_ISP_AWB_GetGbGain                                      ：获取 AWB GbGain
+- AW_MPI_ISP_GetAwbStatsAvg                                       ：获取 AWB RGB 统计值均值
+- AW_MPI_ISP_GetAwbGainIr                                           ：获取红外模式下 AWB RGain、BGain 软光敏参数
+- AW_MPI_ISP_AWB_SetStatsSyncMode                         ：设置AWB拼接模式
+- AW_MPI_ISP_SetFlicker                                                  ：设置 Flicker 模式
+- AW_MPI_ISP_GetFlicker：                                              ：获取 Flicker 模式
+- AW_MPI_ISP_SetMirror                                                   ：设置图像镜像翻转
+- AW_MPI_ISP_GetMirror                                                  ：获取图像镜像翻转状态
+- AW_MPI_ISP_SetFlip                                                      ：设置图像垂直翻转
+- AW_MPI_ISP_GetFlip                                                      ：获取图像垂直翻转状态
+- AW_MPI_ISP_SetBrightness                                           ：设置图像亮度叠加系数
+- AW_MPI_ISP_GetBrightness                                           ：获取图像亮度叠加系数
+- AW_MPI_ISP_SetContrast                                               ：设置图像对比度叠加系数
+- AW_MPI_ISP_GetContrast                                              ：获取图像对比度叠加系数
+- AW_MPI_ISP_SetSaturation                                            ：设置图像饱和度叠加系数
+- AW_MPI_ISP_GetSaturation                                            ：获取图像饱和度叠加系数
+- AW_MPI_ISP_SetHue                                                      ：设置图像色调叠加系数
+- AW_MPI_ISP_GetHue                                                      ：获取图像色调叠加系数
+- AW_MPI_ISP_SetSharpness                                            ：设置图像锐化强度叠加系数
+- AW_MPI_ISP_GetSharpness                                           ：获取图像锐化强度叠加系数
+- AW_MPI_ISP_SetPltmWDR                                             ：设置图像数字宽动态强度叠加系数
+- AW_MPI_ISP_GetPltmWDR                                             ：获取图像数字宽动态强度叠加系数
+- AW_MPI_ISP_SetNRAttr                                                  ：设置图像2D降噪强度叠加系数
+- AW_MPI_ISP_GetNRAttr                                                  ：获取图像2D降噪强度叠加系数
+- AW_MPI_ISP_Set3NRAttr                                                ：设置图像3D降噪强度叠加系数
+- AW_MPI_ISP_Get3NRAttr                                                ：获取图像3D降噪强度叠加系数
+- AW_MPI_ISP_SetD3dLbcRatio                                        ：设置 D3D LBC 压缩系数
+- AW_MPI_ISP_SetAiIsp                                                     ：设置AI-ISP模式
+- AW_MPI_ISP_SetSensorFps                                           ：设置Sensor帧率
+- AW_MPI_ISP_SetSensorMipiSwitch                                ：设置Sensor MIPI Switch
+- AW_MPI_ISP_GetSensorMipiSwitch                                ：获取Sensor MIPI Switch属性
+- AW_MPI_ISP_SetVe2IspParam                                       ：设置VE2ISP联动参数
+- AW_MPI_ISP_GetVe2IspParam                                       ：获取VE2ISP联动参数
+- AW_MPI_ISP_RegisterTdmBufDoneCallback                  ：注册TDM取帧callback
+- AW_MPI_ISP_ReturnTdmBuf                                           ：归还TDM帧数据
+- AW_MPI_ISP_GetTdmData                                              ：拷贝TDM单帧数据到用户态
+- AW_MPI_ISP_SetLdciSource                                           ：设置LDCI算法输入图来源
+- AW_MPI_ISP_SetLdciFrame                                            ：设置LDCI算法输入图像
+
+
+
+
+
+(AW_MPI_ISP_Init)=
+#### AW_MPI_ISP_Init
+
+【描述】
+
+初始化 ISP 模块，打印当前ISP库版本。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_Init();
+```
+
+【参数】
+
+| 参数名称 | 描述 | 输入/输出 |
+| -------- | ---- | --------- |
+| 无       | 无   | 无        |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+
+
+
+(AW_MPI_ISP_Run)=
+#### AW_MPI_ISP_Run
+
+【描述】
+
+初始化 ISP 模块、创建 ISP 线程。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_Run(ISP_DEV IspDev);
+```
+
+【参数】
+
+| 参数名称 | 描述      | 输入/输出 |
+| -------- | --------- | --------- |
+| IspDev   | ISP通道号 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+在使用此 API 前，需要提前将 VI 组件完成初始化，确保有图像数据输入ISP。
+
+
+
+
+(AW_MPI_ISP_Stop)=
+#### AW_MPI_ISP_Stop
+
+【描述】
+
+停止 ISP 模块工作，销毁 ISP 线程。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_Stop(ISP_DEV IspDev);
+```
+
+【参数】
+
+| 参数名称 | 描述      | 输入/输出 |
+| -------- | --------- | --------- |
+| IspDev   | ISP通道号 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+只有在调用 AW_MPI_ISP_Run 函数使得 ISP 处于工作状态后，才可调用此函数停止ISP模块，否则会失败。
+
+
+
+
+(AW_MPI_ISP_Exit)=
+#### AW_MPI_ISP_Exit
+
+【描述】
+
+完整退出 ISP 模块。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_Exit();
+```
+
+【参数】
+
+| 参数名称 | 描述 | 输入/输出 |
+| -------- | ---- | --------- |
+| 无       | 无   | 无        |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Stop 成功后才能调用此API。
+
+
+
+
+(AW_MPI_ISP_EventsStop)=
+#### AW_MPI_ISP_EventsStop
+
+【描述】
+
+暂停 ISP 模块工作。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_EventsStop(ISP_DEV IspDev);
+```
+
+【参数】
+
+| 参数名称 | 描述      | 输入/输出 |
+| -------- | --------- | --------- |
+| IspDev   | ISP通道号 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API将 ISP 模块暂停，需要与 AW_MPI_ISP_EventsRestart 成对使用。
+
+
+
+
+(AW_MPI_ISP_EventsRestart)=
+#### AW_MPI_ISP_EventsRestart
+
+【描述】
+
+将 ISP 模块重新启动。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_EventsRestart(ISP_DEV IspDev);
+```
+
+【参数】
+
+| 参数名称 | 描述      | 输入/输出 |
+| -------- | --------- | --------- |
+| IspDev   | ISP通道号 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_EventsStop 成功后才能调用此API将 ISP 模块重启，且需要成对使用。
+
+
+
+
+(AW_MPI_ISP_SetModuleOnOff)=
+#### AW_MPI_ISP_SetModuleOnOff
+
+【描述】
+
+动态设置当前 ISP 所有模块开关状态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetModuleOnOff(ISP_DEV IspDev, ISP_MODULE_ONOFF *pstIspModuleOnOff);
+```
+
+【参数】
+
+| 参数名称          | 描述            | 输入/输出 |
+| ----------------- | --------------- | --------- |
+| IspDev            | ISP通道         | 输入      |
+| pstIspModuleOnOff | ISP模块开关指针 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API设置 ISP 模块开关的状态。
+
+
+
+
+(AW_MPI_ISP_GetModuleOnOff)=
+#### AW_MPI_ISP_GetModuleOnOff
+
+【描述】
+
+动态获取当前 ISP 所有模块开关状态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetModuleOnOff(ISP_DEV IspDev, ISP_MODULE_ONOFF *pstIspModuleOnOff);
+```
+
+【参数】
+
+| 参数名称          | 描述                | 输入/输出 |
+| ----------------- | ------------------- | --------- |
+| IspDev            | ISP通道             | 输入      |
+| pstIspModuleOnOff | ISP模块开关状态指针 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API获取 ISP 模块开关的状态。
+
+
+
+
+
+(AW_MPI_ISP_SetSaveCTX)=
+#### AW_MPI_ISP_SetSaveCTX
+
+【描述】
+
+保存当前 ISP 关键模块的动态参数状态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetSaveCTX(ISP_DEV IspDev);
+```
+
+【参数】
+
+| 参数名称 | 描述      | 输入/输出 |
+| -------- | --------- | --------- |
+| IspDev   | ISP通道号 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API，保存的默认目录：/mnt/extsd/，目录定义位于：external/eyesee-mpp/middleware/sun8iw21/media/LIBRARY/libisp/isp_manage/isp_helper.c 。
+
+
+
+
+
+(AW_MPI_ISP_SetAe)=
+#### AW_MPI_ISP_SetAe
+
+【描述】
+
+动态设置 AE 动态参数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetAe(ISP_DEV IspDev, ISP_AE_S *pAe);
+```
+
+【参数】
+
+| 参数名称 | 描述           | 输入/输出 |
+| -------- | -------------- | --------- |
+| IspDev   | ISP通道号      | 输入      |
+| *pAe     | AE动态参数指针 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API，设置 AE 动态参数时，是一次性设置和更新所有档位（总共14档）的动态参数，注意不要遗漏。
+
+AE动态参数：
+```
+enum exposure_cfg_type {
+	ANTI_EXP_WIN_OVER     = 0,
+	ANTI_EXP_WIN_UNDER = 1,
+	ANTI_EXP_HIST_OVER = 2,
+	ANTI_EXP_HIST_UNDER = 3,
+
+	AE_PREVIEW_SPEED = 4,
+	AE_CAPTURE_SPEED = 5,
+	AE_VIDEO_SPEED = 6,
+	AE_TOUCH_SPEED = 7,
+	AE_TOLERANCE = 8,
+	AE_TARGET = 9,
+
+	AE_HIST_DARK_WEIGHT_MIN = 10,
+	AE_HIST_DARK_WEIGHT_MAX = 11,
+	AE_HIST_BRIGHT_WEIGHT_MIN = 12,
+	AE_HIST_BRIGHT_WEIGHT_MAX = 13,
+
+	ISP_EXP_CFG_MAX,
+};
+```
+
+
+
+
+
+(AW_MPI_ISP_GetAe)=
+#### AW_MPI_ISP_GetAe
+
+【描述】
+
+动态获取 AE 动态参数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetAe(ISP_DEV IspDev, ISP_AE_S *pAe);
+```
+
+【参数】
+
+| 参数名称 | 描述           | 输入/输出 |
+| -------- | -------------- | --------- |
+| IspDev   | ISP通道号      | 输入      |
+| *pAe     | AE动态参数指针 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API 获取  AE 动态参数。
+
+AE动态参数：
+```
+enum exposure_cfg_type {
+	ANTI_EXP_WIN_OVER     = 0,
+	ANTI_EXP_WIN_UNDER = 1,
+	ANTI_EXP_HIST_OVER = 2,
+	ANTI_EXP_HIST_UNDER = 3,
+
+	AE_PREVIEW_SPEED = 4,
+	AE_CAPTURE_SPEED = 5,
+	AE_VIDEO_SPEED = 6,
+	AE_TOUCH_SPEED = 7,
+	AE_TOLERANCE = 8,
+	AE_TARGET = 9,
+
+	AE_HIST_DARK_WEIGHT_MIN = 10,
+	AE_HIST_DARK_WEIGHT_MAX = 11,
+	AE_HIST_BRIGHT_WEIGHT_MIN = 12,
+	AE_HIST_BRIGHT_WEIGHT_MAX = 13,
+
+	ISP_EXP_CFG_MAX,
+};
+```
+
+
+
+
+
+(AW_MPI_ISP_AE_SetMode)=
+#### AW_MPI_ISP_AE_SetMode
+
+【描述】
+
+设置 ISP-AE 曝光模式，其中包括自动曝光、手动曝光。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetMode(ISP_DEV IspDev, int onOff);
+```
+
+【参数】
+
+| 参数名称 | 描述                                   | 输入/输出 |
+| -------- | -------------------------------------- | --------- |
+| IspDev   | ISP通道号                              | 输入      |
+| onOff    | AE模式【0，1】0：自动曝光、1：手动曝光 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API 设置 AE 曝光模式，0：自动曝光、1：手动曝光。
+
+当设置 AE 为手动曝光模式时，需要调用 AW_MPI_ISP_AE_SetExposure 和 AW_MPI_ISP_AE_SetGain 来设置期望的曝光和增益。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetMode)=
+#### AW_MPI_ISP_AE_GetMode
+
+【描述】
+
+获取 ISP-AE 曝光模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetMode(ISP_DEV IspDev, int *onOff);
+```
+
+【参数】
+
+| 参数名称 | 描述                                   | 输入/输出 |
+| -------- | -------------------------------------- | --------- |
+| IspDev   | ISP通道号                              | 输入    |
+| *onOff   | AE模式 | 输出     |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此API 获取 AE 曝光模式。
+
+
+
+
+
+
+(AW_MPI_ISP_AE_SetExposure)=
+#### AW_MPI_ISP_AE_SetExposure
+
+【描述】
+
+设置AE的曝光行（时间）。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetExposure(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                              | 输入/输出 |
+| -------- | --------------------------------- | --------- |
+| IspDev   | ISP通道号                         | 输入      |
+| Value    | 曝光行（ISP的曝光行是以16为一行） | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置曝光行，ISP 设置的曝光行和 Sensor 的曝光行对应关系为 16：1，也就是 16 为一行（Sensor的一行）。
+
+曝光时间与曝光行的换算关系：
+
+（1）Sensor 配置帧率为 30fps，HTS = 2200，VTS = 1125，PCLK = 74250000，其中 PCLK = HTS * VTS * FPS（Sensor 曝光等式，必须满足，如果没有满足，需要检查 Sensor 寄存器配置是否有误）。
+
+（2）假设需要设置曝光时间为20ms，即需要填入设置的曝光行 （Value） = 20 / （HTS / PCLK）* 16 。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetExposure)=
+#### AW_MPI_ISP_AE_GetExposure
+
+【描述】
+
+获取当前AE的曝光行（时间）。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetExposure(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                              | 输入/输出 |
+| -------- | --------------------------------- | --------- |
+| IspDev   | ISP通道号                         | 输入      |
+| *Value   | 曝光行（ISP的曝光行是以16为一行） | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取当前设置的曝光行。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetExposureBias)=
+#### AW_MPI_ISP_AE_SetExposureBias
+
+【描述】
+
+设置 AE 的曝光偏移（补偿）。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetExposureBias(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                               | 输入/输出 |
+| -------- | ---------------------------------- | --------- |
+| IspDev   | ISP通道号                          | 输入      |
+| Value    | 曝光偏移（补偿）档位，范围【0，8】 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置曝光偏移（补偿）。
+
+设置曝光偏移（补偿），是指在当前正常曝光的基础上，往左（降低曝光档位）或往右（提高曝光档位）来调整曝光档位达到降低/提高亮度的目的。
+
+其中偏移档位范围：【-4, -3, -2, -1, 0, 1, 2, 3, 4】，Value（范围：【0，8】） 设置4，表示当前曝光偏移（补偿）为0档，即不做任何偏移（补偿），以此类推。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetExposureBias)=
+#### AW_MPI_ISP_AE_GetExposureBias
+
+【描述】
+
+获取 AE 的曝光偏移（补偿）档位。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetExposureBias(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                               | 输入/输出 |
+| -------- | ---------------------------------- | --------- |
+| IspDev   | ISP通道号                          | 输入      |
+| *Value   | 曝光偏移（补偿）档位 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取曝光偏移（补偿）档位。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetISOSensitiveMode)=
+#### AW_MPI_ISP_AE_SetISOSensitiveMode
+
+【描述】
+
+ISP感光度模式设置。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetISOSensitiveMode(ISP_DEV IspDev, int Mode);
+```
+
+【参数】
+
+| 参数名称   | 描述                           | 输入/输出 |
+| ---------- | ------------------------------ | --------- |
+| IspDev     | ISP通道号                      | 输入      |
+| Value      | 感光度模式，范围【0，1】       | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置感光度模式。
+
+在自动曝光模式下调用该接口设置 0 时，相当于开启 ISO 优先模式，此时需要调用 AW_MPI_ISP_AE_SetISOSensitive 设置感光度。
+
+ISO 优先模式和增益优先模式，对于 ISP 来说是同一个模式，两者不能同时使用。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetISOSensitiveMode)=
+#### AW_MPI_ISP_AE_GetISOSensitiveMode
+
+【描述】
+
+获取ISP感光度模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetISOSensitiveMode(ISP_DEV IspDev, int *Mode);
+```
+
+【参数】
+
+| 参数名称   | 描述                           | 输入/输出 |
+| ---------- | ------------------------------ | --------- |
+| IspDev | ISP通道号 | 输入      |
+| *Value | 感光度模式，范围【0，1】 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取感光度模式。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetISOSensitive)=
+#### AW_MPI_ISP_AE_SetISOSensitive
+
+【描述】
+
+设置感光度。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetISOSensitive(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                 | 输入/输出 |
+| -------- | -------------------- | --------- |
+| IspDev   | ISP通道号            | 输入      |
+| Value    | 感光度，范围【0，7】 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须调用 AW_MPI_ISP_Run 成功后 ，与此同时先调用 AW_MPI_ISP_AE_SetISOSensitiveMode 设置感光度的模式为 0，才可调用该接口完成设置。
+
+增益与 ISO 关系：1x = ISO100，2x = ISO200，4x = ISO400，以此类推。
+
+感光度范围【100， 200， 400， 800， 1600， 3200， 6400】，Value 范围【0，6】与之对应。
+
+更加推荐使用 AW_MPI_ISP_AE_SetGain 设置增益。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetISOSensitive)=
+#### AW_MPI_ISP_AE_GetISOSensitive
+
+【描述】
+
+获取感光度。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetISOSensitive(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                 | 输入/输出 |
+| -------- | -------------------- | --------- |
+| IspDev   | ISP通道号            | 输入      |
+| *Value   | 感光度，范围【0，7】 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取感光度。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetMetering)=
+#### AW_MPI_ISP_AE_SetMetering
+
+【描述】
+
+设置 AE 的测光模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetMetering(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                   | 输入/输出 |
+| -------- | ---------------------- | --------- |
+| IspDev   | ISP通道号              | 输入      |
+| Value    | 测光模式，范围【0，3】 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE 测光模式。
+
+- 0：平均测光
+- 1：中央权重测光
+- 2：点测光
+- 3：矩阵区域测光
+
+
+
+
+
+(AW_MPI_ISP_AE_GetMetering)=
+#### AW_MPI_ISP_AE_GetMetering
+
+【描述】
+
+获取 AE 的测光模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetMetering(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述                   | 输入/输出 |
+| -------- | ---------------------- | --------- |
+| IspDev   | ISP通道号              | 输入      |
+| *Value   | 测光模式，范围【0，3】 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AE 测光模式。
+
+- 0：平均测光
+- 1：中央权重测光
+- 2：点测光
+- 3：矩阵区域测光
+
+
+
+
+
+
+(AW_MPI_ISP_AE_SetGain)=
+#### AW_MPI_ISP_AE_SetGain
+
+【描述】
+
+设置 AE Gain。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetGain(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数  | 描述                           | 输入/输出                      |
+| ----- | ------------------------------ | ----- |
+| IspDev | ISP通道号 | 输入 |
+| Value | 增益值（模拟增益） | 输入 |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE Gain，这个 API 设置的是 Sensor 的模拟增益（again），以16为一倍。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetGain)=
+#### AW_MPI_ISP_AE_GetGain
+
+【描述】
+
+获取 AE Gain。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetGain(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数  | 描述                           | 输入/输出                      |
+| ----- | ------------------------------ | ----- |
+| IspDev | ISP通道号 | 输入 |
+| *Value | 增益值（模拟增益） | 输出 |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AE Gain。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetEvIdx)=
+#### AW_MPI_ISP_AE_SetEvIdx
+
+【描述】
+
+设置 AE 曝光索引。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetEvIdx(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | AE曝光索引 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置曝光索引，EvIdx 索引的是细分的 AE Table。
+
+
+
+
+
+
+
+(AW_MPI_ISP_AE_GetEvIdx)=
+#### AW_MPI_ISP_AE_GetEvIdx
+
+【描述】
+
+获取当前 AE 曝光索引。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetEvIdx(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | AE曝光索引 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取当前曝光索引。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetMaxEvIdx)=
+#### AW_MPI_ISP_AE_GetMaxEvIdx
+
+【描述】
+
+获取当前 AE 曝光表的最大索引。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetMaxEvIdx(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+| *Value   | AE曝光表索引 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取当前曝光表的最大索引。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetLock)=
+#### AW_MPI_ISP_AE_SetLock
+
+【描述】
+
+设置 AE 锁。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetLock(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+| Value    | AE锁开关状态 | 输入      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE 锁，当 AE 锁开关被使能，当前 AE 将被锁定，拍摄的环境照度变化时，AE 将不会自动调节亮度。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetAeLock)=
+#### AW_MPI_ISP_AE_GetAeLock
+
+【描述】
+
+获取 AE 锁开关状态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetAeLock(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+| *Value   | AE锁开关状态 | 输入      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE 锁开关的状态。
+
+
+
+
+
+(AW_MPI_ISP_AE_GetISOLumIdx)=
+#### AW_MPI_ISP_AE_GetISOLumIdx
+
+【描述】
+
+获取 AE 亮度索引，用于判断当前处于哪个亮度档位。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetISOLumIdx(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+| *Value   | AE亮度索引 | 输出      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE 亮度索引，ISP档位总共14档，当前处于亮度档位 = ISOLumIdx / 25 - 1 。
+
+
+
+
+
+(AW_MPI_ISP_GetAeWeightLum)=
+#### AW_MPI_ISP_GetAeWeightLum
+
+【描述】
+
+获取 AE 权重亮度。
+
+【语法】
+
+```
+int AW_MPI_ISP_GetAeWeightLum(ISP_DEV IspDev);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| 非0 |  AE 权重亮度               |
+| 负值  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AE 权重亮度。
+
+
+
+
+
+
+
+(AW_MPI_ISP_GetEvDigitalGain)=
+#### AW_MPI_ISP_GetEvDigitalGain
+
+【描述】
+
+获取 AE DigitalGain。
+
+【语法】
+
+```
+int AW_MPI_ISP_GetEvDigitalGain(ISP_DEV IspDev, AW_U32 *EvDigitalGain);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+| *EvDigitalGain   | AE DigitalGain | 输出      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AE DigitalGain。
+
+
+
+
+
+(AW_MPI_ISP_GetEvTotalGain)=
+#### AW_MPI_ISP_GetEvTotalGain
+
+【描述】
+
+获取 AE TotalGain。
+
+【语法】
+
+```
+int AW_MPI_ISP_GetEvTotalGain(ISP_DEV IspDev, AW_U32 *EvTotalGain);
+```
+
+【参数】
+
+| 参数名称 | 描述         | 输入/输出 |
+| -------- | ------------ | --------- |
+| IspDev   | ISP通道号    | 输入      |
+| *EvTotalGain   | AE TotalGain | 输出      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AE TotalGain。
+
+
+
+
+
+
+
+(AW_MPI_ISP_AE_SetTable)=
+#### AW_MPI_ISP_AE_SetTable
+
+【描述】
+
+设置 AE Table。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetTable(ISP_DEV IspDev, struct ae_table_info *ae_table);
+```
+
+【参数】
+
+| 参数名称  | 描述                     | 输入/输出 |
+| --------- | ------------------------ | --------- |
+| IspDev    | ISP通道号                | 输入      |
+| *ae_table | AE Table Info 结构体指针 | 输入      |
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE Table。
+```
+struct ae_table {
+	unsigned int min_exp;	// 最小曝光时间（倒数）
+	unsigned int max_exp;	// 最大曝光时间（倒数）
+	unsigned int min_gain;	// 最小增益
+	unsigned int max_gain;	// 最大增益
+	unsigned int min_iris;	// 最小光圈
+	unsigned int max_iris;	// 最大光圈
+};
+
+struct ae_table_info {
+	struct ae_table ae_tbl[10];	// ae table，最大只支持7组
+	HW_S32 length;	// ae table 长度
+	HW_S32 ev_step;	// ev 步进单位
+	HW_S32 shutter_shift;
+};
+```
+
+AE Table：AE 曝光表，AE 曝光的规则。
+
+如图所示，AE Table 设定的规则解释如下：
+
+![AE Table1](figures/AE_Table1.png)
+
+如图所示，Min Fno 表示最小光圈，Max Fno 表示最大光（例如200表示 F2.0 光圈），Min Exp 代表最小曝光时间（倒数）—— 1/4000s，Max Exp 代表最大曝光时间（倒数）—— 1/10s，Min Gain 代表最小增益、Max Gain 代表最大增益（均以 256 为一倍）。
+
+如图所示，AE 调整亮度的逻辑：第0档为起始档位，AE 会保持一倍增益的前提下，优先提高曝光时间来达到提升亮度的目的，曝光时间的可调范围为【1/4000s，1/10s】，如果曝光时间提高到 1/10s 的状态还没有达到期望亮度，那么会开始向下顺延执行第1档的设定：维持曝光时间为 1/10s 的前提，开始提高增益的倍数，增益的可调范围【256，8192】（也就是 1x - 32x），以此类推，直到达到最大曝光时间和最大增益。
+
+![AE Table2](figures/AE_Table2.png)
+
+如图所示，AE 调整亮度的逻辑：第0档为起始档位，AE 会保持一倍增益的前提下，优先提高曝光时间来达到提升亮度的目的，曝光时间的可调范围为【1/4000s，1/20s】，如果曝光时间提高到 1/20s 的状态还没有达到期望亮度，那么会开始向下顺延执行第1档的设定：维持曝光时间为 1/20s 的前提，开始提高增益的倍数，增益的可调范围【256，1024】，如果当前状态还是没有达到期望亮度，那么继续向下顺延执行第2档的设定；维持增益 = 1024 的状态，开始提高曝光时间，可调范围【1/20s，1/10s】，以此类推，直到达到最大曝光时间和最大增益。
+
+
+
+
+
+(AW_MPI_ISP_AE_SetRoiArea)=
+#### AW_MPI_ISP_AE_SetRoiArea
+
+
+(AW_MPI_ISP_SetLocalExposureArea)=
+#### AW_MPI_ISP_SetLocalExposureArea
+
+【描述】
+
+设置 AE ROI 区域（调整图像中 AE 测光的区域）。（更加推荐使用 AW_MPI_ISP_AE_SetFaceAeCfg 来实现此功能）
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetRoiArea(ISP_DEV IspDev, SIZE_S Res, RECT_S RoiRgn, AW_U16 ForceAeTarget, AW_U16 Enable);
+AW_S32 AW_MPI_ISP_SetLocalExposureArea(ISP_DEV IspDev, SIZE_S Res, RECT_S RoiRgn, AW_U16 ForceAeTarget, AW_U16 Enable)
+```
+
+ 【参数】
+
+| 参数名称    | 描述             | 输入/输出 |
+| ----------- | ---------------- | --------- |
+| IspDev      | ISP通道号        | 输入      |
+| Res         | 图像源分辨率信息 | 输入      |
+| RoiRgn      | 目标区域信息     | 输入      |
+| ForAeTarget | 期望亮度         | 输入      |
+| Enable      | 使能开关         | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 AE ROI 区域，需要注意：
+
+（1）设置的 ROI 区域不可以超过图像源分辨率大小。
+
+（2）这个 API 设置的频率也不宜过高。
+
+（3）ForceAeTarget 设置范围【1，255】，当前 API 只是改变测光的区域，做到精确测光，使得这块区域尽量处于正常曝光水平，强制提高/降低 ForceAeTarget 也会使得整个图像的亮度提高/降低，所以建议小幅度拉升即可。
+
+```
+typedef struct SIZE_S {
+    unsigned int Width;	// 图像宽度
+    unsigned int Height;	// 图像高度
+} SIZE_S;
+
+typedef struct RECT_S {
+    int X;	// 方块区域顶点的横轴坐标值
+    int Y;	// 方块区域顶点的纵轴坐标值
+    unsigned int Width;	// 方块区域的宽度
+    unsigned int Height;	// 方块区域的高度
+} RECT_S;
+```
+
+![AE ROI](figures/AE_ROI.png)
+
+【举例】
+
+```
+参考上图所示，如果图像源分辨率为 1920*1080 ，目标 ROI 区域为接近图像中心区域，期望亮度120，可以简单地如下设置：
+Res.Width = 1920；
+Res.Height = 1080；
+RoiRgn.X = 640；
+RoiRgn.Y = 360；
+RoiRgn.Width = 640；
+RoiRgn.Height = 360；
+AW_MPI_ISP_AE_SetRoiArea(IspDev, Res, RoiRgn， 120， 1);
+```
+
+
+
+
+
+
+(AW_MPI_ISP_AE_SetFaceAeCfg)=
+#### AW_MPI_ISP_AE_SetFaceAeCfg
+
+【描述】
+
+配置人脸快速收敛算法（faceAE）功能属性。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_SetFaceAeCfg(ISP_DEV IspDev, struct isp_face_ae_attr_info FaceAeInfo, SIZE_S Res);
+```
+
+【参数】
+
+| 参数名称   | 描述                     | 输入/输出 |
+| ---------- | ------------------------ | --------- |
+| IspDev     | ISP通道号                | 输入      |
+| FaceAeInfo | 人脸曝光快速收敛算法属性 | 输入      |
+| Res        | 图像源分辨率大小         | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 配置人脸快速收敛算法（faceAE）功能属性。
+
+```
+//源图像分辨率数据结构
+typedef struct SIZE_S {
+    unsigned int Width;
+    unsigned int Height;
+} SIZE_S;
+【注意】
+源图像分辨率指的是Sensor输入到ISP的分辨率大小
+```
+
+| 成员名称 | 描述             |
+| -------- | ---------------- |
+| Width    | 源图像分辨率宽度 |
+| Height   | 源图像分辨率高度 |
+
+```
+//人脸框坐标数据结构
+typedef struct RECT_S {
+    int X;
+    int Y;
+    unsigned int Width;
+    unsigned int Height;
+} RECT_S;
+```
+
+| 成员名称 | 描述               |
+| -------- | ------------------ |
+| X        | 人脸框左上角横坐标 |
+| Y        | 人脸框左上角纵坐标 |
+| Width    | 人脸框宽度         |
+| Height   | 人脸框高度         |
+
+```
+//人脸曝光快速收敛算法属性
+struct isp_face_ae_attr_info {
+	RECT_S face_roi_rgn[AE_FACE_MAX_NUM];
+	HW_U8 enable;
+	HW_U8 vaild_face_num;
+	HW_S16 face_ae_tolerance;
+	HW_S16 face_ae_speed;
+	HW_S16 face_ae_target;
+	HW_S16 face_ae_delay_cnt;
+	HW_U16 face_up_percent;
+	HW_U16 face_down_percent;
+	HW_U16 ae_face_block_num_thrd;
+	HW_U16 ae_face_block_weight;
+	HW_U16 ae_over_face_max_exp_control;
+	HW_U16 ae_face_win_weight[16];
+	HW_S32 ae_face_pos_weight[64];
+};
+```
+| 成员名称                     | 描述                                                         |
+| :--------------------------- | :----------------------------------------------------------- |
+| face_roi_rgn                 | 人脸坐标，源分辨率图像中的绝对坐标，最多支持传入8个人脸坐标  |
+| enable                       | 人脸快速收敛算法使能开关                                     |
+| vaild_face_num               | 本次传入有效人脸坐标的个数，检测不到人脸时需要配置为0        |
+| face_ae_tolerance            | 人脸亮度的容忍偏差，范围【0，20】，默认值为2                 |
+| face_ae_speed                | 人脸收敛速度，范围【1，31】，默认值为27，值越小收敛速度越快  |
+| face_ae_target               | 人脸期望亮度，范围【0，255】，默认值为55                     |
+| face_ae_delay_cnt            | 人脸消失后曝光延迟恢复帧数，范围【0，100】，默认值为20 |
+| face_up_percent              | 人脸期望亮度向上偏移百分比，范围【0，100】，默认值为20（推荐） |
+| face_down_percent            | 人脸期望亮度向下偏移百分比，范围【0，100】，默认值为50（推荐） |
+| ae_face_block_num_thrd       | 人脸坐标占AE分块阈值，范围【0，432】，默认值为4（推荐）      |
+| ae_face_block_weight         | 多人脸的人脸块数权重大小，范围【0，100】，默认值为70（推荐） |
+| ae_over_face_max_exp_control | 多人脸过亮抑制权重，范围【0，100】，默认值为20（推荐）       |
+| ae_face_win_weight           | 人脸框位置（4*4）权重                                        |
+| ae_face_pos_weight           | 多人脸场景的人脸位置权重（8*8）                              |
+
+```
+//使用说明
+（1）配置isp_face_ae_attr_info数据结构；
+（2）isp_face_ae_attr_info，除了人脸坐标信息、有效人脸个数、使能开关这三个参数之外，其它参数初始化为0时，表示使用其默认值；
+（3）vaild_face_num个数要和face_roi_rgn有效个数保持一致，例如识别到3个人脸，那么有3个face_roi_rgn需要填入坐标信息（剩余的face_roi_rgn要清0），vaild_face_num需要配置为3；
+（3）enable表示开启faceAE功能，当识别不到人脸时，需要将vaild_face_num配置为0，faceAE会维持一定帧数（face_ae_delay_cnt）后过渡回默认AE的状态，直到下一次触发faceAE，当不再需要打开faceAE功能时，则可以enable配置为false；
+
+//示例代码
+SIZE_S srcRes;
+RECT_S faceRoiRgn[8];
+struct isp_face_ae_attr_info FaceAeInfo;
+memset(&srcRes, 0, sizeof(SIZE_S));
+memset(&faceRoiRgn, 0, 8 * sizeof(RECT_S));
+memset(&FaceAeInfo, 0, sizeof(struct isp_face_ae_attr_info));
+
+// 如下图所示，人脸坐标为图像位置中的绝对坐标
+// 配置有效人脸框坐标
+face_roi_rgn[0].X = xxx;
+face_roi_rgn[0].Y = xxx;
+face_roi_rgn[0].Width = xxx;
+face_roi_rgn[0].Height = xxx;
+//【注意】当前人脸框坐标无效时，需要将坐标清零后再传入
+face_roi_rgn[0].X = 0;
+face_roi_rgn[0].Y = 0;
+face_roi_rgn[0].Width = 0;
+face_roi_rgn[0].Height = 0;
+
+FaceAeInfo.enable = true;	// 使能算法
+FaceAeInfo.vaild_face_num = real_face_num;	// 配置本次传入的有效人脸坐标个数，【注意】：无人脸时需要配置0，标志人脸消失
+memcpy(&FaceAeInfo.face_roi_rgn, &faceRoiRgn, 8 * sizeof(RECT_S));	// 传入人脸坐标，最多8个
+FaceAeInfo.face_ae_target = 55;	//配置当前场景的人脸期望亮度
+FaceAeInfo.face_ae_speed = 31;	// 配置收敛速度
+FaceAeInfo.face_ae_delay_cnt = 40;	// 配置延迟恢复帧数
+FaceAeInfo.face_down_percent = 55;	//配置人脸期望亮度向下偏移百分比，百分比越低效果越明显，越容易过曝
+FaceAeInfo.face_up_percent = 20;	//配置人脸期望亮度向上偏移百分比，百分比越低效果越明显
+FaceAeInfo.ae_face_block_weight = 70;//配置多人脸场景下，人脸块数数量权重大小
+FaceAeInfo.ae_over_face_max_exp_control = 20;//配置多人脸过亮抑制权重
+//配置人脸框位置权重
+unsigned short ae_face_weight_win[16] = {
+    1,     1,     1,     1,
+    1,     2,     2,     1,
+    1,     2,     2,     1,
+    1,     1,     1,     1
+};
+memcpy(&FaceAeInfo.ae_face_win_weight, ae_face_weight_win, 16 * sizeof(unsigned short));
+//配置多人脸场景的人脸位置权重
+HW_S32 ae_face_pos_weight_win[64] = {
+    1, 1, 1, 1, 1, 1, 1, 1,
+    1, 3, 3, 3, 3, 3, 3, 1,
+    1, 3, 6, 6, 6, 6, 3, 1,
+    1, 3, 6, 8, 8, 6, 3, 1,
+    1, 3, 6, 8, 8, 6, 3, 1,
+    1, 3, 6, 6, 6, 6, 3, 1,
+    1, 3, 3, 3, 3, 3, 3, 1,
+    1, 1, 1, 1, 1, 1, 1, 1
+};
+memcpy(&FaceAeInfo.ae_face_pos_weight, ae_face_pos_weight_win, 64 * sizeof(HW_S32));
+//触发faceAE功能
+AW_MPI_ISP_AE_SetFaceAeCfg(nIspId, FaceAeInfo, srcRes);
+```
+
+![faceAE-人脸坐标示例](figures/faceAE-renlianzuobiaoshili.png)
+
+
+
+
+
+(AW_MPI_ISP_AE_GetFaceAeCfg)=
+#### AW_MPI_ISP_AE_GetFaceAeCfg
+
+【描述】
+
+获取人脸快速收敛算法（faceAE）功能属性。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AE_GetFaceAeCfg(ISP_DEV IspDev, struct isp_face_ae_attr_info *FaceAeInfo);
+```
+
+【参数】
+
+| 参数名称    | 描述                     | 输入/输出 |
+| ----------- | ------------------------ | --------- |
+| IspDev      | ISP通道号                | 输入      |
+| *FaceAeInfo | 人脸曝光快速收敛算法属性 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取人脸快速收敛算法（faceAE）功能属性。
+
+
+
+
+
+(AW_MPI_ISP_ReadIspBin)=
+#### AW_MPI_ISP_ReadIspBin
+
+
+(AW_MPI_ISP_ReadIspCfgBin)=
+#### AW_MPI_ISP_ReadIspCfgBin
+
+【描述】
+
+读取 ISP 效果bin文件，动态切换图像效果，常用于不同场景切换图像效果，如 IPC 白天彩色模式、红外黑白模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_ReadIspBin(ISP_DEV IspDev, ISP_CFG_BIN_MODE ModeFlag, char *IspCfgBinPath);
+AW_S32 AW_MPI_ISP_ReadIspCfgBin(ISP_DEV IspDev, ISP_CFG_BIN_MODE ModeFlag, char *isp_cfg_bin_path)
+```
+
+【参数】
+
+| 参数名称       | 描述                             | 输入/输出 |
+| -------------- | -------------------------------- | --------- |
+| IspDev         | ISP通道号                        | 输入      |
+| ModeFlag       | 模式标志位（彩色模式、黑白模式） | 输入      |
+| *IspCfgBinPath | ISP图像效果bin所在的目录路径     | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 切换图像效果，此 API 实际上支持读取三种图像效果文件（集成bin、拆分bin、.ini），推荐使用集成bin文件，文件量少，转换方便。
+
+（强烈推荐）集成bin：在拆分bin的基础上，将转换bin的过程集成在 Tiger ISP（图像调优工具），简单介绍获取方式：如图所示，使用 Tiger ISP 工具（4.2.1以上）点击工具栏中的转换工具，按照图示选择需要转换成图像效果bin的 .dat文件，填写 Sensor 信息，选择 “Config to Bin” 选项，点击 “Convert” 完成转换，转换成功后会在 .dat 文件的同个目录下生成一个 isp_param_config.bin，推荐使用集成bin文件，方便高效。
+
+使用方式：将 `isp_param_config.bin` 放在固件中用户指定的目录路径， isp_param_config.bin 的命名要保持不变，不能修改。
+
+![ISP效果bin获取方式](figures/ISPxiaoguobinhuoqufangshi.png)
+
+
+
+拆分bin：由 V83x 沿用至今的图像效果bin文件，获取方式请参考：
+
+```
+external/eyesee-mpp/middleware/sun8iw21/media/LIBRARY/libisp/isp_cfg/SENSOR_H/Readme.txt
+external/eyesee-mpp/middleware/sun8iw21/media/LIBRARY/libisp/isp_cfg/SENSOR_H/creat_bin.sh
+```
+
+creat_bin.sh 会将图像效果 .h 转换成四个bin文件 + bin_version，其中四个bin文件包括：isp_3a_settings.bin、isp_iso_settings.bin、isp_test_settings.bin、isp_tuning_settings.bin，如果是习惯了 V83x 这种方式的用户可以继续使用这种类型的图像效果bin，缺点是需要依赖 SDK 的脚本来转换bin文件，大多数情况下不是很方便。
+
+使用方式：将这五个文件一起放在固件个用户的指定目录路径，一般是固件的 rootfs 、SD 卡。
+
+
+
+.ini：如图所示，使用 Tiger ISP 工具（4.2.1以上）点击工具栏中的转换工具，按照图示选择需要转换成图像效果bin的 .dat文件，填写 Sensor 信息，选择 “Config to Ini” 选项，点击 “Convert” 完成转换，转换成功后会在 .dat 文件的同个目录下生成新的文件夹（命名一般为 Sensor 项填写的信息，如下图的 gc2053_mipi），其中包括：isp_3a_param.ini、isp_dynamic_param.ini、isp_test_param.ini、isp_tuning_param.ini、bin目录，.ini生成的文件较多、较为繁琐，不推荐。
+
+使用方式：将生成的文件夹中所有问津放在固件中用户指定的目录路径，一般是固件的 rootfs 、SD 卡。
+
+![ISP效果ini获取方式](figures/ISPxiaoguoinihuoqufangshi.png)
+
+模式标志位：用于标志导入的效果文件使用彩色模式输出、还是黑白模式输出，一般情况下，红外黑白场景，需要设置成黑白模式（LINEAR_IR_CFG），彩色模式则是（LINEAR_COLOR_CFG）。
+
+```
+typedef enum __ISP_CFG_BIN_MODE
+{
+	LINEAR_COLOR_CFG = 0, // linear day config
+	LINEAR_IR_CFG = 1, // linear ir config
+	WDR_COLOR_CFG = 2, // wdr day config
+	WDR_IR_CFG = 3, // wdr ir config
+}ISP_CFG_BIN_MODE;
+```
+
+【举例】
+```
+用户已获取图像效果bin文件，放置在固件中的 /etc/init/isp_bin/，且这份效果为彩色场景的彩色效果，需要设置成彩色模式，调用方式如下：
+AW_MPI_ISP_ReadIspBin(IspDev, LINEAR_COLOR_CFG, "/etc/init/isp_bin/");
+```
+
+
+
+
+
+
+(AW_MPI_ISP_SwitchIspConfig)=
+#### AW_MPI_ISP_SwitchIspConfig
+
+【描述】
+
+切换图像效果（彩色、黑白），切换编译进固件的ISP效果参数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SwitchIspConfig(ISP_DEV IspDev, ISP_CFG_MODE ModeFlag);
+```
+
+ 【参数】
+
+| 参数名称 | 描述                                   | 输入/输出 |
+| -------- | -------------------------------------- | --------- |
+| IspDev   | ISP通道号                              | 输入      |
+| ModeFlag    | 模式标志位（彩色模式、黑白模式） | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 切换图像效果（彩色、黑白），区别于 AW_MPI_ISP_ReadIspBin 或 AW_MPI_ISP_ReadIspCfgBin API，AW_MPI_ISP_SwitchIspConfig 需要先将效果.h编译进固件，并配置好当前效果为彩色效果还是黑白效果，AW_MPI_ISP_SwitchIspConfig 是加载编译进固件的ISP效果参数。
+
+
+
+
+
+(AW_MPI_ISP_GetIrStatus)=
+#### AW_MPI_ISP_GetIrStatus
+
+【描述】
+
+获取 ISP IR标志位状态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetIrStatus(ISP_DEV IspDev, int *Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述                                   | 输入/输出 |
+| -------- | -------------------------------------- | --------- |
+| IspDev   | ISP通道号                              | 输入      |
+| *Value   | IR标志位状态 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API ISP IR标志位状态，1：表示当前工作于黑白模式，0：表示工作于彩色模式。
+
+
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_SetMode)=
+#### AW_MPI_ISP_AWB_SetMode
+
+【描述】
+
+设置 AWB 白平衡模式（手动模式、自动模式）。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetMode(ISP_DEV IspDev, int Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述                                   | 输入/输出 |
+| -------- | -------------------------------------- | --------- |
+| IspDev   | ISP通道号                              | 输入      |
+| Value    | 白平衡模式（0：手动模式、1：自动模式） | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置白平衡模式，如果设置手动模式，需要同步调用 AW_MPI_ISP_AWB_SetColorTemp 、AW_MPI_ISP_AWB_SetRGain 、AW_MPI_ISP_AWB_SetBGain、AW_MPI_ISP_AWB_SetGrGain、AW_MPI_ISP_AWB_SetGbGain 设置色温和白平衡增益。
+
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_GetMode)=
+#### AW_MPI_ISP_AWB_GetMode
+
+【描述】
+
+获取 AWB 白平衡模式（手动模式、自动模式）。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_GetMode(ISP_DEV IspDev, int *Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述                                   | 输入/输出 |
+| -------- | -------------------------------------- | --------- |
+| IspDev   | ISP通道号                              | 输入      |
+| *Value   | 白平衡模式（0：手动模式、1：自动模式） | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+ 【需求】
+
+```
+头文件：mpi_vi.h
+库文件：libmpp_vi.so
+```
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取白平衡模式。
+
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_SetColorTemp)=
+#### AW_MPI_ISP_AWB_SetColorTemp
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetColorTemp(ISP_DEV IspDev, int Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 白平衡色温 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API，且需要先调用 AW_MPI_ISP_AWB_SetMode 设置白平衡为手动模式后，再手动设置 AWB 色温。
+
+
+
+
+
+(AW_MPI_ISP_AWB_GetColorTemp)=
+#### AW_MPI_ISP_AWB_GetColorTemp
+
+
+(AW_MPI_ISP_AWB_GetCurColorT)=
+#### AW_MPI_ISP_AWB_GetCurColorT
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_GetColorTemp(ISP_DEV IspDev, int *Value);
+AW_S32 AW_MPI_ISP_AWB_GetCurColorT(ISP_DEV IspDev, int *Value)
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 白平衡色温 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取当前 AWB 色温。
+
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_SetRGain)=
+#### AW_MPI_ISP_AWB_SetRGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetRGain(ISP_DEV IspDev, int Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 白平衡 RGain | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API，且需要先调用 AW_MPI_ISP_AWB_SetMode 设置白平衡为手动模式后，再手动设置 AWB RGain。
+
+
+
+
+
+(AW_MPI_ISP_AWB_GetRGain)=
+#### AW_MPI_ISP_AWB_GetRGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_GetRGain(ISP_DEV IspDev, int *Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 白平衡 RGain | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AWB RGain。
+
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_SetBGain)=
+#### AW_MPI_ISP_AWB_SetBGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetBGain(ISP_DEV IspDev, int Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 白平衡BGain | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API，且需要先调用 AW_MPI_ISP_AWB_SetMode 设置白平衡为手动模式后，再手动设置 AWB BGain。
+
+
+
+
+
+(AW_MPI_ISP_AWB_GetBGain)=
+#### AW_MPI_ISP_AWB_GetBGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_GetBGain(ISP_DEV IspDev, int *Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述        | 输入/输出 |
+| -------- | ----------- | --------- |
+| IspDev   | ISP通道号   | 输入      |
+| *Value   | 白平衡BGain | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 BGain。
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_SetGrGain)=
+#### AW_MPI_ISP_AWB_SetGrGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetGrGain(ISP_DEV IspDev, int Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 白平衡 GrGain | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API，且需要先调用 AW_MPI_ISP_AWB_SetMode 设置白平衡为手动模式后，再手动设置 AWB GrGain，一般设置为 256。
+
+
+
+
+
+(AW_MPI_ISP_AWB_GetGrGain)=
+#### AW_MPI_ISP_AWB_GetGrGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_GetGrGain(ISP_DEV IspDev, int *Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 白平衡 GrGain | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AWB GrGain。
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_SetGbGain)=
+#### AW_MPI_ISP_AWB_SetGbGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetGbGain(ISP_DEV IspDev, int Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 白平衡 GbGain | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API，且需要先调用 AW_MPI_ISP_AWB_SetMode 设置白平衡为手动模式后，再手动设置 AWB GbGain，一般设置为 256。
+
+
+
+
+
+
+(AW_MPI_ISP_AWB_GetGbGain)=
+#### AW_MPI_ISP_AWB_GetGbGain
+
+【描述】
+
+设置 AWB 色温。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_GetGbGain(ISP_DEV IspDev, int *Value);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 白平衡 GbGain | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 AWB GbGain。
+
+
+
+
+
+(AW_MPI_ISP_GetAwbStatsAvg)=
+#### AW_MPI_ISP_GetAwbStatsAvg
+
+【描述】
+
+获取 AWB RGB 统计值均值。
+
+【语法】
+
+```
+int AW_MPI_ISP_GetAwbStatsAvg(ISP_DEV IspDev, AW_U32 *awb_stats_ravg, AW_U32 *awb_stats_gavg, AW_U32 *awb_stats_bavg);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *awb_stats_ravg   | R分量统计值均值 | 输出      |
+| *awb_stats_gavg   | G分量统计值均值 | 输出      |
+| *awb_stats_bavg   | B分量统计值均值 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取红外模式下 AWB RGB 统计值均值。
+
+
+
+
+
+
+(AW_MPI_ISP_GetAwbGainIr)=
+#### AW_MPI_ISP_GetAwbGainIr
+
+【描述】
+
+获取红外模式下 AWB RGain、BGain 等软光敏参数值。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetAwbGainIr(ISP_DEV IspDev, int *RgainIr, int *BgainIr);
+```
+
+ 【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *RgainIr   | 红外模式下 RGain | 输出      |
+| *BgainIr   | 红外模式下 BGain | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取红外模式下 AWB 的 RGain 和 BGain，一般用于软光敏策略中评估红外光分量的占比，详情请见一号通 FAQ781 中的《V系列Camera-IPC产品软光敏方案开发指南.pdf》。
+
+
+
+
+(AW_MPI_ISP_AWB_SetStatsSyncMode)=
+#### AW_MPI_ISP_AWB_SetStatsSyncMode
+
+【描述】
+
+设置AWB拼接模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_AWB_SetStatsSyncMode(ISP_DEV IspDev, ISP_AWB_STATS_MODE IspAwbStatsMode);
+```
+
+ 【参数】
+
+| 参数名称        | 描述            | 输入/输出 |
+| --------------- | --------------- | --------- |
+| IspDev          | ISP通道号       | 输入      |
+| IspAwbStatsMode | AWB拼接模式类型 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置AWB拼接模式。
+
+```
+// AWB拼接模式类型
+typedef enum __ISP_AWB_STATS_MODE
+{
+	ISP_AWB_DEFAULT    = 0,
+	ISP0_AWB_MAINLY    = 1,
+	ISP1_AWB_MAINLY    = 2,
+	ISP0_ISP1_COMBINE  = 3,
+	ISP2_AWB_MAINLY    = 4,
+	ISP0_ISP2_COMBINE  = 5,
+	AWB_STATS_MODE_MAX = 6,
+}ISP_AWB_STATS_MODE;
+```
+
+| 成员名称          | 描述                                                       |
+| ----------------- | ---------------------------------------------------------- |
+| ISP_AWB_DEFAULT   | AWB默认模式，不做拼接                                      |
+| ISP0_AWB_MAINLY   | 以ISP0通道的AWB统计值为主，不参考其它通道                  |
+| ISP1_AWB_MAINLY   | 以ISP1通道的AWB统计值为主，不参考其它通道                  |
+| ISP0_ISP1_COMBINE | ISP0和ISP1的AWB统计值拼接融合，作为最终的统计值计算AWB增益 |
+| ISP2_AWB_MAINLY   | 以ISP22通道的AWB统计值为主，不参考其它通道                 |
+| ISP0_ISP2_COMBINE | ISP0和ISP2的AWB统计值拼接融合，作为最终的统计值计算AWB增益 |
+
+
+
+
+(AW_MPI_ISP_SetFlicker)=
+#### AW_MPI_ISP_SetFlicker
+
+【描述】
+
+启用VIPP物理设备。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetFlicker(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | Flicker模式（关闭、自动、50Hz、60Hz） | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 Flicker 模式，模式列表如下：
+
+```
+enum v4l2_power_line_frequency {
+	V4L2_CID_POWER_LINE_FREQUENCY_DISABLED	= 0,
+	V4L2_CID_POWER_LINE_FREQUENCY_50HZ	= 1,
+	V4L2_CID_POWER_LINE_FREQUENCY_60HZ	= 2,
+	V4L2_CID_POWER_LINE_FREQUENCY_AUTO	= 3,
+};
+```
+
+
+
+
+
+
+
+(AW_MPI_ISP_GetFlicker)=
+#### AW_MPI_ISP_GetFlicker
+
+【描述】
+
+设置图像垂直翻转。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetFlicker(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | Flicker模式状态 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取 Flicker 模式状态。
+
+
+
+
+
+
+
+(AW_MPI_ISP_SetMirror)=
+#### AW_MPI_ISP_SetMirror
+
+【描述】
+
+设置图像镜像。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetMirror(VI_DEV ViDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 镜像翻转使能开关 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像镜像翻转，设置图像翻转有两种方案实现（ AW_MPI_ISP_SetFlip 同理）：
+
+（1） VIPP 在输出图像时完成翻转（直接调用该API即可），这种方案下不能使能 VIPP 的 LBC 压缩模式，如果需要开启 LBC 模式节省内存，可考虑第二种方案。
+
+（2）使用 Sensor 驱动完成翻转，需要实现 Sensor 驱动翻转的回调API，在 SDK 执行 m kernel_menuconfig 打开内核配置中 Sensor 驱动翻转的选项。
+
+注意：Sensor 驱动翻转功能实现，可在一号通搜索 FAQ398，参考《V系列平台Camera图像翻转指南.pdf》。
+
+![Sensor驱动翻转选项](figures/Sensorqudongfanzhuanxuanxiang.png)
+
+
+
+
+
+(AW_MPI_ISP_GetMirror)=
+#### AW_MPI_ISP_GetMirror
+
+【描述】
+
+获取图像翻转状态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetMirror(VI_DEV ViDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述             | 输入/输出 |
+| -------- | ---------------- | --------- |
+| IspDev   | ISP通道号        | 输入      |
+| *Value   | 图像镜像翻转开关状态 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取图像镜像翻转状态。
+
+
+
+
+
+
+
+(AW_MPI_ISP_SetFlip)=
+#### AW_MPI_ISP_SetFlip
+
+【描述】
+
+设置图像垂直翻转。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetFlip(VI_DEV ViDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 垂直翻转使能开关 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像垂直翻转。
+
+
+
+
+
+
+
+(AW_MPI_ISP_GetFlip)=
+#### AW_MPI_ISP_GetFlip
+
+【描述】
+
+设置图像垂直翻转。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetFlip(VI_DEV ViDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述             | 输入/输出 |
+| -------- | ---------------- | --------- |
+| IspDev   | ISP通道号        | 输入      |
+| *Value   | 垂直翻转开关状态 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取图像垂直翻转状态。
+
+
+
+
+
+
+
+(AW_MPI_ISP_SetBrightness)=
+#### AW_MPI_ISP_SetBrightness
+
+【描述】
+
+设置图像亮度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetBrightness(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | Brightness 亮度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像亮度叠加系数，用于快速提升图像亮度。
+
+Brightness 范围【0,512】，默认值 = 256，设置小于256，为降低亮度，大于256为提高亮度，以此类推。
+
+
+
+
+
+
+
+(AW_MPI_ISP_GetBrightness)=
+#### AW_MPI_ISP_GetBrightness
+
+【描述】
+
+获取图像亮度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetBrightness(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | Brightness 亮度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取图像亮度叠加系数。
+
+Brightness 范围【0,512】，默认值 = 256，设置小于256，为降低亮度，大于256为提高亮度，以此类推。
+
+
+
+
+
+
+
+(AW_MPI_ISP_SetContrast)=
+#### AW_MPI_ISP_SetContrast
+
+【描述】
+
+设置图像对比度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetContrast(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | Contrast 对比度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像对比度叠加系数，用于快速提升图像亮度。
+
+Contrast 范围【0,512】，默认值 = 256，设置小于256，为降低对比度，大于256为提高对比度，以此类推。
+
+
+
+
+
+
+
+(AW_MPI_ISP_GetContrast)=
+#### AW_MPI_ISP_GetContrast
+
+【描述】
+
+获取图像对比度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetContrast(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | Contrast 对比度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取图像对比度叠加系数。
+
+Contrast 范围【0,512】，默认值 = 256，设置小于256，为降低对比度，大于256为提高对比度，以此类推。
+
+
+
+
+
+
+
+(AW_MPI_ISP_SetSaturation)=
+#### AW_MPI_ISP_SetSaturation
+
+【描述】
+
+设置图像饱和度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetSaturation(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | Saturation 饱和度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像饱和度叠加系数，用于快速提升图像饱和度。
+
+Saturation 范围【0,768】，默认值 = 256，设置小于256，为降低饱和度，大于256为提高饱和度，以此类推。
+
+
+
+
+
+
+
+(AW_MPI_ISP_GetSaturation)=
+#### AW_MPI_ISP_GetSaturation
+
+【描述】
+
+获取图像饱和度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetSaturation(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | Saturation 饱和度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取饱和度叠加系数。
+
+Saturation 范围【0,768】，默认值 = 256，设置小于256，为降低饱和度，大于256为提高饱和度，以此类推。
+
+
+
+
+
+
+
+(AW_MPI_ISP_SetHue)=
+#### AW_MPI_ISP_SetHue
+
+【描述】
+
+设置图像饱和度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetHue(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | Hue 色调叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像色调叠加系数，用于快速调整图像色调。
+
+Hue 范围【0,255】，默认值 = 0。
+
+
+
+
+
+
+(AW_MPI_ISP_GetHue)=
+#### AW_MPI_ISP_GetHue
+
+【描述】
+
+获取图像色调叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetHue(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | Hue 色调叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取色调叠加系数。
+
+Hue 范围【0,255】，默认值 = 0。
+
+
+
+
+
+(AW_MPI_ISP_SetSharpness)=
+#### AW_MPI_ISP_SetSharpness
+
+【描述】
+
+设置图像锐化强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetSharpness(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 锐化强度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像锐化强度叠加系数，用于快速增强/减弱锐化强度。
+
+锐化强度系数范围【1,4095】，默认值 = 256，设置小于 256，为降低锐化强度，大于 256 提高锐化强度，以此类推。
+
+
+
+
+
+(AW_MPI_ISP_GetSharpness)=
+#### AW_MPI_ISP_GetSharpness
+
+【描述】
+
+获取图像锐化强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetSharpness(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述             | 输入/输出 |
+| -------- | ---------------- | --------- |
+| IspDev   | ISP通道号        | 输入      |
+| *Value   | 锐化强度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取锐化强度叠加系数。
+
+锐化强度叠加系数范围【1,4095】，默认值 = 256。
+
+
+
+
+
+
+(AW_MPI_ISP_SetPltmWDR)=
+#### AW_MPI_ISP_SetPltmWDR
+
+【描述】
+
+设置图像数字宽动态强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetPltmWDR(ISP_DEV IspDev, int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 数字宽动态强度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像数字宽动态强度叠加系数，用于快速增强/减弱数字宽动态效果。
+
+锐化强度系数范围【-2500,2500】，默认值 = 0，设置小于0，为降低数字宽动态强度，大于0提高数字宽动态强度，以此类推。
+
+
+
+
+
+(AW_MPI_ISP_GetPltmWDR)=
+#### AW_MPI_ISP_GetPltmWDR
+
+【描述】
+
+获取图像数字宽动态强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetPltmWDR(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 数字宽动态强度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取数字宽动态强度叠加系数。
+
+锐化强度叠加系数范围【-2500,2500】，默认值 = 0。
+
+
+
+
+
+
+(AW_MPI_ISP_SetNRAttr)=
+#### AW_MPI_ISP_SetNRAttr
+
+【描述】
+
+设置图像2D降噪强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetNRAttr(ISP_DEV IspDev,  int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 2D降噪强度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像2D降噪强度叠加系数，用于快速增强/减弱2D降噪效果。
+
+2D降噪强度叠加系数范围【1,4095】，默认值 = 256，设置小于256，为降低2D降噪强度，大于256提高2D降噪强度，以此类推。
+
+
+
+
+
+(AW_MPI_ISP_GetNRAttr)=
+#### AW_MPI_ISP_GetNRAttr
+
+【描述】
+
+获取图像2D降噪强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetNRAttr(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 2D降噪强度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取2D降噪强度叠加系数。
+
+2D降噪强度叠加系数范围【1,4095】，默认值 = 256。
+
+
+
+
+
+(AW_MPI_ISP_Set3NRAttr)=
+#### AW_MPI_ISP_Set3NRAttr
+
+【描述】
+
+设置图像3D降噪强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_Set3NRAttr(ISP_DEV IspDev,int Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | 3D降噪强度叠加系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置图像3D降噪强度叠加系数，用于快速增强/减弱3D降噪效果。
+
+2D降噪强度叠加系数范围【1,4095】，默认值 = 256，设置小于256，为降低3D降噪强度，大于256提高3D降噪强度，以此类推。
+
+
+
+
+
+(AW_MPI_ISP_Get3NRAttr)=
+#### AW_MPI_ISP_Get3NRAttr
+
+【描述】
+
+获取图像3D降噪强度叠加系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_Get3NRAttr(ISP_DEV IspDev, int *Value);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| *Value   | 3D降噪强度叠加系数 | 输出      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取3D降噪强度叠加系数。
+
+2D降噪强度叠加系数范围【1,4095】，默认值 = 256。
+
+
+
+
+(AW_MPI_ISP_SetD3dLbcRatio)=
+#### AW_MPI_ISP_SetD3dLbcRatio
+
+【描述】
+
+设置 D3D LBC 压缩系数。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetD3dLbcRatio(ISP_DEV IspDev, unsigned int ratio);
+```
+
+【参数】
+
+| 参数名称 | 描述       | 输入/输出 |
+| -------- | ---------- | --------- |
+| IspDev   | ISP通道号  | 输入      |
+| Value    | D3D LBC压缩系数 | 输入      |
+
+
+ 【返回值】
+
+| 返回值  | 描述               |
+| ------- | ------------------ |
+| SUCCESS | 成功               |
+| 错误码  | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 D3D LBC 压缩系数。
+
+
+
+
+(AW_MPI_ISP_SetAiIsp)=
+#### AW_MPI_ISP_SetAiIsp
+
+【描述】
+
+设置ISP库的AI-ISP模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetAiIsp(ISP_DEV IspDev, isp_ai_isp_info *ai_isp_info_entity);
+```
+
+【参数】
+
+| 参数名称            | 描述                         | 输入/输出 |
+| ------------------- | ---------------------------- | --------- |
+| IspDev              | ISP通道号。                  | 输入      |
+| ai_isp_info_entity  | AI-ISP配置。静态属性。        | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【举例】
+
+```
+awaiisp_common.c
+更多内容请参考《Tina_Linux_AI-ISP_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_SetSensorFps)=
+#### AW_MPI_ISP_SetSensorFps
+
+【描述】
+
+动态设置Sensor帧率。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetSensorFps(ISP_DEV IspDev, int fps);
+```
+
+【参数】
+
+| 参数名称            | 描述                         | 输入/输出 |
+| ------------------- | ---------------------------- | --------- |
+| IspDev              | ISP通道号。                  | 输入      |
+| fps | Sensor目标帧率 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置 Sensor 帧率，Sensor驱动需要实现sensor_s_fps函数才可以正常设置，详情请参考《Tina_Linux_Camera_降帧_指南》。
+
+
+
+
+(AW_MPI_ISP_SetSensorMipiSwitch)=
+#### AW_MPI_ISP_SetSensorMipiSwitch
+
+【描述】
+
+设置Sensor MIPI Switch。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetSensorMipiSwitch(ISP_DEV IspDev, AW_U16 switch_choice);
+```
+
+【参数】
+
+| 参数名称            | 描述                         | 输入/输出 |
+| ------------------- | ---------------------------- | --------- |
+| IspDev              | ISP通道号。                  | 输入      |
+| *switch_entity | MIPI SWITCH结构体属性 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置MIPI Switch。
+
+```
+// MIPI SWITCH 切换动作属性
+typedef enum _switch_ctrl_type {
+	GET_SWITCH = 0,	//获取MIPI SWITCH结构体属性状态
+	SET_SWITCH = 1,	//设置MIPI SWITCH结构体属性状态
+	CTRL_MAX,
+} switch_ctrl_type;
+
+// MIPI SWITCH 目标Sensor，目前仅支持切换两个Sensor
+typedef enum _switch_choice_type {
+	SWITCH_A = 0,	// SensorA，表示MIPI SWITCH默认状态下连接的Sensor实体，以原理图为主
+	SWITCH_B = 1,	// SensorB，表示MIPI SWITCH连接的另外一个Sensor（驱动需要实现GPIO操作）
+	SWITCH_MAX,
+} switch_choice_type;
+// MIPI SWITCH结构体属性
+struct sensor_mipi_switch_entity {
+	switch_ctrl_type switch_ctrl;
+	unsigned int mipi_switch_status;
+	unsigned int comp_ratio;	//	补偿系数基数，推荐值10000
+	unsigned int exp_comp;		// 参考SensorA与SensorB（同一光源、相同曝光和增益）的实际亮度差值来配置
+	unsigned int gain_comp;		// 参考SensorA与SensorB（同一光源、相同曝光和增益）的实际亮度差值来配置，建议与exp_comp保持一致
+	unsigned int drop_frame_num;
+	unsigned long long time_stamp;
+};
+```
+
+| 成员名称           | 描述                                                         |
+| ------------------ | ------------------------------------------------------------ |
+| switch_ctrl        | MIPI SWITCH控制属性                                          |
+| mipi_switch_status | MIPI SWITCH目标选择，参考使用switch_choice_type配置          |
+| comp_ratio         | 补偿百分比基数，例如10000，表示1.0                           |
+| exp_comp           | AE曝光补偿百分比，例如8000，表示0.8，以实际Sensor亮度差异为准 |
+| gain_comp          | AE增益补偿百分比，例如12000，表示1.2，建议与exp_comp保持一致 |
+| drop_frame_num     | 切换时底层强制丢帧数，底层在切换时丢弃切换出现的异常帧       |
+| time_stamp         | Switch切换时间戳，用于上层区分画面来自SensorA还是SensorB     |
+
+```
+// 使用示例
+// 设置MIPI SWITCH结构体属性
+struct sensor_mipi_switch_entity switch_entity;
+memset(&switch_entity, 0, sizeof(struct sensor_mipi_switch_entity));
+set_info.switch_ctrl = SET_SWITCH;
+set_info.mipi_switch_status = SWITCH_B;
+set_info.comp_ratio = 10000;
+set_info.exp_comp = 12000;	//同一光源及曝光增益下，SensorB比SensorA要亮20%，那么从A切到B需要让曝光在切换时做20%的补偿
+set_info.gain_comp = 12000;	// 与exp_comp保持一致
+set_info.drop_frame_num = 3;
+AW_MPI_ISP_SetSensorMipiSwitch(IspDevId, &switch_entity);
+// 更多内容请参考《Tina_Linux_Camera_MIPI_SWITCH_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_GetSensorMipiSwitch)=
+#### AW_MPI_ISP_GetSensorMipiSwitch
+
+【描述】
+
+获取Sensor MIPI Switch属性。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetSensorMipiSwitch(ISP_DEV IspDev, struct sensor_mipi_switch_entity *switch_entity);
+```
+
+【参数】
+
+| 参数名称       | 描述                   | 输入/输出 |
+| -------------- | ---------------------- | --------- |
+| IspDev         | ISP通道号。            | 输入      |
+| *switch_entity | Sensor MIPI Switch属性 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取Sensor MIPI Switch属性。
+
+```
+//Switch动作属性
+typedef enum _switch_ctrl_type {
+	GET_SWITCH = 0,
+	SET_SWITCH = 1,
+	CTRL_MAX,
+}switch_ctrl_type;
+
+```
+
+| 成员名称   | 描述                         |
+| ---------- | ---------------------------- |
+| GET_SWITCH | 表示当前Switch操作为获取属性 |
+| SET_SWITCH | 表示当前Switch操作为设置属性 |
+
+```
+//MIPI Switch属性
+struct sensor_mipi_switch_entity {
+	switch_ctrl_type switch_ctrl;
+	unsigned int mipi_switch_status;
+	unsigned int comp_ratio;
+	unsigned int exp_comp;
+	unsigned int gain_comp;
+	unsigned int drop_frame_num;
+	unsigned long long time_stamp;
+};
+```
+
+| 成员名称           | 描述                                                         |
+| ------------------ | ------------------------------------------------------------ |
+| switch_ctrl        | MIPI SWITCH控制属性                                          |
+| mipi_switch_status | 当前MIPI Switch状态                                          |
+| comp_ratio         | 补偿百分比基数，例如100，表示1.0                             |
+| exp_comp           | AE曝光补偿百分比，例如8000，表示0.8，以实际Sensor亮度差异为准 |
+| gain_comp          | AE增益补偿百分比，例如12000，表示1.2，建议与exp_comp保持一致 |
+| drop_frame_num     | 切换时底层强制丢帧数，底层在切换时丢弃切换出现的异常帧       |
+| time_stamp         | Switch切换时间戳，用于上层区分画面来自SensorA还是SensorB     |
+
+```
+// 使用示例
+// 获取MIPI SWITCH结构体属性
+struct sensor_mipi_switch_entity switch_entity;
+memset(&switch_entity, 0, sizeof(struct sensor_mipi_switch_entity));
+set_info.switch_ctrl = GET_SWITCH;
+AW_MPI_ISP_GetSensorMipiSwitch(IspDevId, &switch_entity);
+// 更多内容请参考《Tina_Linux_Camera_MIPI_SWITCH_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_SetVe2IspParam)=
+#### AW_MPI_ISP_SetVe2IspParam
+
+【描述】
+
+设置VE2ISP联动参数，用于编码器在特定场景下（运动、转动）自适应调整ISP参数来节省码率消耗。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetVe2IspParam(ISP_DEV IspDev, struct enc_VencVe2IspParam *pVe2IspParam);
+```
+
+【参数】
+
+| 参数名称      | 描述        | 输入/输出 |
+| ------------- | ----------- | --------- |
+| IspDev        | ISP通道号。 | 输入      |
+| *pVe2IspParam | Ve2Isp参数  | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 设置VE2ISP联动参数。
+
+```
+// 运动场景VE2ISP参数
+struct enc_MovingLevelInfo {
+	unsigned char is_overflow;
+	unsigned short moving_level_table[484];
+};
+```
+
+| 成员名称           | 描述           |
+| ------------------ | -------------- |
+| is_overflow        | 码率溢出标志位 |
+| moving_level_table | nr_msc降噪强度 |
+
+```
+//VE2ISP参数
+struct enc_VencVe2IspParam {
+	int d2d_level; //[1,1024], 256 means 1X
+	int d3d_level; //[1,1024], 256 means 1X
+	struct enc_MovingLevelInfo mMovingLevelInfo;
+};
+```
+
+| 成员名称         | 描述                        |
+| ---------------- | --------------------------- |
+| d2d_level        | ISP 2D降噪强度，默认值：256 |
+| d3d_level        | ISP 3D降噪强度，默认值：256 |
+| mMovingLevelInfo | 运动场景VE2ISP参数          |
+
+
+
+
+(AW_MPI_ISP_GetIsp2VeParam)=
+#### AW_MPI_ISP_GetIsp2VeParam
+
+【描述】
+
+设置VE2ISP联动参数，用于编码器在特定场景下（运动、转动）自适应调整ISP参数来节省码率消耗。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetIsp2VeParam(ISP_DEV IspDev, struct enc_VencIsp2VeParam *pIsp2VeParam);
+```
+
+【参数】
+
+| 参数名称      | 描述        | 输入/输出 |
+| ------------- | ----------- | --------- |
+| IspDev        | ISP通道号。 | 输入      |
+| *pVe2IspParam | Ve2Isp参数  | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+必须先调用 AW_MPI_ISP_Run 成功后才能调用此 API 获取VE2ISP联动参数。
+
+
+
+
+(AW_MPI_ISP_RegisterTdmBufDoneCallback)=
+#### AW_MPI_ISP_RegisterTdmBufDoneCallback
+
+【描述】
+
+注册TDM取帧callback函数。该接口仅适用于ISP离线模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_RegisterTdmBufDoneCallback(ISP_DEV IspDev, void *func);
+```
+
+【参数】
+
+| 参数名称 | 描述                         | 输入/输出 |
+| -------- | ---------------------------- | --------- |
+| IspDev   | ISP通道号。                  | 输入      |
+| func     | callback函数指针。静态属性。 | 输入      |
+
+【注意】
+
+如果用户不注册TDM取帧callback函数给ISP库，则ISP库内部默认调用TDM还帧接口。
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【举例】
+
+```
+awaiisp_common.c，更多内容请参考《Tina_Linux_AI-ISP_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_ReturnTdmBuf)=
+#### AW_MPI_ISP_ReturnTdmBuf
+
+【描述】
+
+TDM还帧接口。该接口仅适用于ISP离线模式。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_ReturnTdmBuf(ISP_DEV IspDev, struct vin_isp_tdm_event_status *status);
+```
+
+【参数】
+
+| 参数名称 | 描述                              | 输入/输出 |
+| -------- | --------------------------------- | --------- |
+| IspDev   | ISP通道号。                       | 输入      |
+| status   | TDM event数据结构指针。静态属性。 | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+该接口需在libawaiisp库中被调用，因此，需在库外面实现一个callback函数，在这个callback函数中调用该接口，
+然后通过awaiisp_register_return_tdm_buffer_callback注册给libawaiisp库。
+
+【举例】
+
+```
+awaiisp_common.c，更多内容请参考《Tina_Linux_AI-ISP_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_GetTdmData)=
+#### AW_MPI_ISP_GetTdmData
+
+【描述】
+
+调试接口。拷贝TDM单帧数据到用户态。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_GetTdmData(ISP_DEV IspDev, struct vin_isp_tdm_data *data);
+```
+
+【参数】
+
+| 参数名称 | 描述                             | 输入/输出 |
+| -------- | -------------------------------- | --------- |
+| IspDev   | ISP通道号。                      | 输入      |
+| data     | TDM data数据结构指针。静态属性。 | 输出      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【注意】
+
+该接口需用户申请内存，调用后TDM单帧数据会拷贝到这块内存中。内存大小与分辨率有关。
+
+【举例】
+
+```
+awaiisp_common.c，更多内容请参考《Tina_Linux_AI-ISP_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_SetLdciSource)=
+#### AW_MPI_ISP_SetLdciSource
+
+【描述】
+
+设置LDCI算法输入图来源。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetLdciSource(int mode, int width, int height);
+```
+
+【参数】
+
+| 参数名称 | 描述                                                    | 输入/输出 |
+| -------- | ------------------------------------------------------- | --------- |
+| mode     | 0为默认模式，ISP内部处理，1为外部模式，需要外部传入图像 | 输入      |
+| width    | mode=1时，传入的图像宽度                                | 输入      |
+| height   | mode=1时，传入的图像高度                                | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【举例】
+
+```
+gtm_ldci_common.c，更多内容请参考《Tina_Linux_AI-ISP_开发指南》
+```
+
+
+
+
+(AW_MPI_ISP_SetLdciFrame)=
+#### AW_MPI_ISP_SetLdciFrame
+
+【描述】
+
+设置LDCI算法输入图像。
+
+【语法】
+
+```
+AW_S32 AW_MPI_ISP_SetLdciFrame(ISP_DEV IspDev, ldci_frame_config_t *frame_params);
+```
+
+【参数】
+
+| 参数名称     | 描述                                                    | 输入/输出 |
+| ------------ | ------------------------------------------------------- | --------- |
+| IspDev       | 0为默认模式，ISP内部处理，1为外部模式，需要外部传入图像 | 输入      |
+| frame_params | VI图像buffer                                            | 输入      |
+
+【返回值】
+
+| 返回值 | 描述               |
+| ------ | ------------------ |
+| 0      | 成功               |
+| 非0    | 失败，参见错误码。 |
+
+【举例】
+
+```
+gtm_ldci_common.c，更多内容请参考《Tina_Linux_AI-ISP_开发指南》
+```
+
+
+
+
+
+
+(错误码)=
+#### 错误码
+
+| 错误码 | 宏定义 | 描述 |
+| - | - | - |
+| 0xA01E0002 | ERR_UVC_INVALID_CHNID | 无效的通道号 |
+| 0xA01E0003 | ERR_UVC_ILLEGAL_PARAM| 无效的参数 |
+| 0xA01E0004 | ERR_UVC_EXIST | UVC设备已经存在 |
+| 0xA01E0005 | ERR_UVC_UNEXIST | UVC设备不存在 |
+| 0xA01E0006 | ERR_UVC_NULL_PTR | 空指针错误 |
+| 0xA01E0007 | ERR_UVC_NOT_CONFIG | 模块未配置 |
+| 0xA01E0008 | ERR_UVC_NOT_SUPPORT | 模块不支持 |
+| 0xA01E0009 | ERR_UVC_NOT_PERM | 不允许 |
+| 0xA01E000C | ERR_UVC_NOMEM | 无可用的内存 |
+| 0xA01E000D | ERR_UVC_NOBUF| 无可用的缓存buffer |
+| 0xA01E000E | ERR_UVC_BUF_EMPTY | 缓冲区为空 |
+| 0xA01E000F | ERR_UVC_BUF_FULL | 缓冲区为满 |
+| 0xA01E0010 | ERR_UVC_SYS_NOTREADY | 系统未准备完毕 |
+| 0xA01E0012 | ERR_UVC_BUSY | 设备忙 |
+| 0xA01E0014 | ERR_UVC_SAMESTATE | 状态相同（常见于状态转换） |
+| 0xA01E0015 | ERR_UVC_INVALIDSTATE | 无效的状态 |
+| 0xA01E0016 | ERR_UVC_INCORRECT_STATE_TRANSITION | 不正确的状态转换 |
+| 0xA01E0017 | ERR_UVC_INCORRECT_STATE_OPERATION | 不正确的状态操作 |
+
+
+
+
+(API测试用例)=
+#### API测试用例
+
+
+(测试代码)=
+##### 测试代码
+
+ISP API 测试用例源码目录如下，测试用例提供大部分 ISP API 的使用方法及测试方法。
+
+```
+
+(V821)=
+## V821
+platform/allwinner/eyesee-mpp/middleware/sun300iw1/sample/common/sample_common_isp.c
+
+
+(V85X)=
+## V85X
+external/eyesee-mpp/middleware/sun8iw21/sample/common/sample_common_isp.c
+```
+
+
+(数据结构)=
+##### 数据结构
+
+```
+
+(ISP API 测试任务结构体)=
+## ISP API 测试任务结构体
+typedef struct IspApiTestCtrlConfig {
+    unsigned int mTestIntervalMs;		// 测试间隔（ms）
+    unsigned int mTetstIspChannelId;	// 测试通道号（ISP）
+    pthread_t ispTestThreadId;		    // 测试线程，sample_common_isp会自行创建
+    IspApiTaskConfig mIspApiTask;
+    IspAeTestCfg mTestAeCfg;
+    IspAwbTestCfg mTetstAwbCfg;
+    IspSpecEffectTestCfg mTestSpecEffectCfg;
+} IspApiTestCtrlConfig;
+
+
+(ISP API 测试使能接口)=
+## ISP API 测试使能接口
+int ispApiTestInit(IspApiTestCtrlConfig *pIspTestContext);
+int ispApiTestExit(IspApiTestCtrlConfig *pIspTestContext);
+
+
+(API测试类型)=
+## API测试类型
+typedef enum {
+    ISP_AE_MDOE = 1 << 0,
+    ISP_AE_EXP_BAIS = 1 << 1,
+    ISP_AE_ISO_SENSITIVE = 1 << 2,
+    ISP_AE_METERING = 1 << 3,
+    ISP_AE_EV_IDX = 1 << 4,
+    ISP_AE_LOCK = 1 << 5,
+    ISP_AE_TABLE = 1 << 6,
+    ISP_AE_SCENE = 1 << 7,
+    ISP_AE_FLICKER = 1 << 8,
+    ISP_AE_FACE_AE = 1 << 9,
+    ISP_AWB_MODE = 1 << 10,
+    ISP_SPEC_BRIGHTNESS = 1 << 11,
+    ISP_SPEC_CONTRAST = 1 << 12,
+    ISP_SPEC_SATURATION = 1 << 13,
+    ISP_SPEC_SHARPNESS = 1 << 14,
+    ISP_SPEC_HUE = 1 << 15,
+    ISP_SPEC_PLTM = 1 << 16,
+    ISP_SPEC_2DNR = 1 << 17,
+    ISP_SPEC_3DNR = 1 << 18,
+    ISP_SPEC_COLOR_EFFECT = 1 << 19,
+    ISP_SPEC_MIRROR = 1 << 20,
+    ISP_SPEC_FLIP = 1 << 21,
+    TEST_ISP_ALL = (1 << 22) - 1,
+    TEST_TOTAL = 22
+} TestType;
+
+
+(常见的API测试类型组，TEST_ISP_ALL表示测试全部 ISP API)=
+## 常见的API测试类型组，TEST_ISP_ALL表示测试全部 ISP API
+typedef enum {
+	// AE测试
+    TEST_ISP_AE = ISP_AE_MDOE | ISP_AE_EXP_BAIS | ISP_AE_ISO_SENSITIVE | ISP_AE_METERING |
+                    ISP_AE_METERING | ISP_AE_EV_IDX | ISP_AE_LOCK | ISP_AE_TABLE |
+                    ISP_AE_SCENE | ISP_AE_FLICKER |ISP_AE_FACE_AE,
+    // AWB测试
+    TEST_ISP_AWB = ISP_AWB_MODE,
+    // 特效测试
+    TEST_ISP_SPEC = ISP_SPEC_BRIGHTNESS | ISP_SPEC_CONTRAST | ISP_SPEC_SATURATION |
+                    ISP_SPEC_SHARPNESS | ISP_SPEC_HUE | ISP_SPEC_PLTM | ISP_SPEC_COLOR_EFFECT,
+    // 降噪测试
+    TEST_ISP_NR = ISP_SPEC_2DNR | ISP_SPEC_3DNR,
+    // 翻转测试
+    TEST_ISP_FLIP = ISP_SPEC_MIRROR | ISP_SPEC_FLIP,
+} TestGroupType;
+```
+
+
+
+
+(测试方法)=
+##### 测试方法
+
+sample_common_isp 提供现成的测试程序，测试方法如下：
+
+```
+
+(关键代码片段如下，更多具体代码请参考 sample_virvi.c)=
+## 关键代码片段如下，更多具体代码请参考 sample_virvi.c
+
+
+(包含头文件)=
+## 包含头文件
+##include "sample_common_isp.h"
+
+
+(在sample中初始化IspApiTestCtrlConfig结构体)=
+## 在sample中初始化IspApiTestCtrlConfig结构体
+memset(&pCap->mIspTestCfg, 0, sizeof(IspApiTestCtrlConfig));
+// 配置需要测试ISP通道号
+pCap->mIspTestCfg.mTetstIspChannelId = pCap->mIspDev;
+// 配置API测试间隔（ms），推荐值：1000
+pCap->mIspTestCfg.mTestIntervalMs = pConfig->mIspTestIntervalMs;
+// 配置需要测试的API类型，TEST_ISP_ALL表示测试全部 ISP API
+pCap->mIspTestCfg.mIspApiTask.mtaskSchedule = TEST_ISP_ALL;
+// 配置当前VIPP通道的源分辨率（Sensor实际输出的分辨率）
+pCap->mIspTestCfg.mTestAeCfg.mRes.Width = pCap->mConfig.PicWidth;
+pCap->mIspTestCfg.mTestAeCfg.mRes.Height = pCap->mConfig.PicHeight;
+// 初始化 ISP Test Task，调用此接口之后 sample_common_isp 会自动创建线程开始测试
+// （注意）一定要在执行完 AW_MPI_ISP_Run 和 AW_MPI_VI_EnableVipp，才可开启测试！！！
+ispApiTestInit(&pCap->mIspTestCfg);
+
+.....
+// 在关闭通路前，关闭 ISP Test Task
+ispApiTestExit(&pCap->mIspTestCfg);
+```
+

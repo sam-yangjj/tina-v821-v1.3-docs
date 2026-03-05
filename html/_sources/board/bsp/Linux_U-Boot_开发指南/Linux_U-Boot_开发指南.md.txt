@@ -1,0 +1,2098 @@
+---
+title: Linux U-Boot
+subtitle: 开发指南
+author: AWA1538
+changelog:
+- ver: 1.0
+  date: 2020.7.19
+  author: AWA1538
+  desc: |
+    添加基础模板
+- ver: 1.1
+  date: 2020.7.21
+  author: AWA1538
+  desc: |
+    添加快速编译boot0及U-Boot
+
+- ver: 2.0
+  date: 2020.11.10
+  author: AWA1538
+  desc: |
+    添加U-Boot配置参数文件介绍，重点介绍内部fdt使用
+
+- ver: 3.0
+  date: 2021.05.24
+  author: AWA1538
+  desc: |
+    增加LICHEE配置宏信息
+- ver: 3.1
+  date: 2023.11.27
+  author: XAA0249
+  desc: |
+    仅修改标点
+- ver: 3.2
+  date: 2024.9.1
+  author: AWA2256
+  desc: |
+    仅修改部分表述
+- ver: 3.3
+  date: 2025.1.14
+  author: XAA0329
+  desc: |
+    增加组合按键烧录功能描述
+- ver: 3.4
+  date: 2025.3.18
+  author: XAA0312
+  desc: |
+    更新文档描述
+---
+
+
+
+# Linux_U-Boot_开发指南
+
+
+(前言)=
+## 前言
+
+(编写目的)=
+### 编写目的
+介绍U-Boot的编译打包、基本配置、常用命令的使用、基本调试方法等，为U-BOOT的移植及应用开发提供了基础。
+
+
+(适用范围)=
+### 适用范围
+本文档适用于brandy-2.0，即U-Boot-2018平台。
+
+
+(相关人员)=
+### 相关人员
+U-Boot开发/维护人员，内核开发人员。
+
+
+(相关术语介绍)=
+## 相关术语介绍
+
+Table:术语介绍
+
+| 术语   | 解释说明                        |
+| ------ | ------------------------------- |
+| Sunxi  | 指Allwinner的一系列SOC硬件平台  |
+| U-Boot | Universal Boot Loader           |
+| FDT    | flatted device tree，扁平设备树 |
+
+
+(LICHEE类宏关键字解释)=
+## LICHEE类宏关键字解释
+longan目录下的.buildconfig文件里定义了LICHEE类宏，LICHEE类宏具体的解释如下:
+```
+LICHEE_IC		——>	IC名
+LICHEE_CHIP		——>	平台名
+LICHEE_BOARD		——>	板级名
+LICHEE_ARCH		——>	所属架构
+LICHEE_BOARD_CONFIG_DIR	——>	板级目录
+LICHEE_BRANDY_OUT_DIR	——>	bin文件所在目录
+LICHEE_PLAT_OUT		——>	平台临时bin所在目录
+LICHEE_CHIP_CONFIG_DIR	——>	IC目录
+```
+
+
+(编译方法介绍)=
+## 编译方法介绍
+
+(准备编译工具链)=
+### 准备编译工具链
+准备编译工具链接执行步骤如下：
+```
+      1）cd longan/brandy/brandy-2.0/
+      2）./build.sh -t
+```
+
+若有以下警告打印，则说明当前编译版本不支持通过命令解压工具链，会在编译前自动解压工具链。
+
+```
+This command is not supported, the toolchain will be unpacked during building
+```
+
+
+(快速编译boot0及U-Boot)=
+### 快速编译boot0及U-Boot
+
+ 在longan/brandy/brandy-2.0/目录下，执行 ./build.sh -p 平台名称，可以快速完成整个boot编译动作。这个平台名称是指，LICHEE_CHIP。
+```
+	./build.sh -p {LICHEE_CHIP}		//快速编译spl/U-Boot
+	./build.sh -o spl-pub -p {LICHEE_CHIP}	//快速编译spl-pub
+	./build.sh -o uboot -p {LICHEE_CHIP}	//快速编译U-Boot
+```
+
+
+(编译U-Boot)=
+### 编译U-Boot
+cd longan/brandy/brandy-2.0/u-boot-2018/进入u-boot-2018目录。以{LICHEE_CHIP}为例，依次执行如下操作即可。
+
+```
+      1）make {LICHEE_CHIP}_defconfig
+      2）make -j
+```
+
+
+(编译boot0/fes/sboot)=
+### 编译boot0/fes/sboot
+cd longan/brandy/brandy-2.0/spl-pub进入spl-pub目录，需设置平台和要编译的模块参数。
+以{LICHEE_CHIP}为例，编译nand/emmc的方法如下：
+
+1. 编译**boot0**
+
+```
+      make distclean
+      make p={LICHEE_CHIP} m=nand
+      make boot0
+
+      make distclean
+      make p={LICHEE_CHIP} m=emmc
+      make boot0
+```
+
+2. 编译**fes**
+
+```
+      make distclean
+      make p={LICHEE_CHIP} m=fes
+      make fes
+```
+
+3. 编译**sboot**
+
+```
+      make distclean
+      make p={LICHEE_CHIP} m=sboot
+      make sboot
+```
+
+注：目前我司部分平台已不提供spl-pub，而是直接提供镜像，此章节仅做参考。
+
+
+(U-Boot功能及其配置方法/文件介绍)=
+## U-Boot功能及其配置方法/文件介绍
+
+
+(U-Boot功能介绍)=
+### U-Boot功能介绍
+在嵌入式操作系统中，BootLoader/U-Boot是在操作系统内核运行之前运行。可以初始化硬件设备、建立内存空间映射图，从而将系统的软硬件环境带到一个合适状态，以便为最终调用操作系统内核准备好正确的环境。在sunxi 平台中，除了必须的引导系统启动功能外，BOOT系统还提供烧写、升级等其它功能。
+
+U-Boot主要功能可以分为以下几类
+
+1. 引导内核\
+	能从存储介质（nand/mmc/spinor）上加载内核镜像到DRAM指定位置并运行\
+2. 量产&升级\
+	包括卡量产，USB量产，私有数据烧录，固件升级\
+3. 开机提示信息\
+	开机能显示启动logo图片（BMP格式)\
+4. Fastboot功能\
+	实现fastboot的标准命令，能使用fastboot刷机\
+
+
+(U-Boot功能配置方法介绍)=
+### U-Boot功能配置方法介绍
+U-Boot中的各项功能可以通过defconfig或配置菜单menuconfig进行开启或关闭，具体配置方法如下:
+
+
+(通过defconfig方式配置（不推荐）)=
+#### 通过defconfig方式配置（不推荐）
+1. defconfig文件所在目录为/longan/brandy/brandy-2.0/u-boot-2018/configs/，默认的defconfig文件为{LICHEE_CHIP}_defconfig。
+
+2. 具体使用的defconfig文件可以通过longan目录下的.buildconfig目录下查看获得，LICHEE_BRANDY_DEFCONF参数描述具体使用了哪一个defconfig文件。
+
+   ![uboot阶段deconfig文件获取图](figures/ubootjieduandefconfigwenjianhuoqu.png)
+
+
+3. 打开xxx_defconfig文件（指正在使用的defconfig文件），在相应的宏定义前去掉或添加"#"即可将相应功能开启或关闭。如下图，只要将CONFIG_SUNXI_NAND前的#去掉即可支持NAND相关功能，其他宏定义的开启关闭也类似。修改后需要运行make xxx_defconfig使修改后的配置生效。
+
+![defconfig配置图](figures/defconfig.png)
+
+
+
+
+(通过menuconfig方式配置（推荐）)=
+#### 通过menuconfig方式配置（推荐）
+通过menuconfig方式配置的方法步骤如下：
+
+1. cd brandy/brandy-2.0/u-boot-2018/
+2. 执行make menuconfig命令，会弹出menuconfig配置菜单窗口，如下图所示。此时即可对各模块功能进行配置，配置方法menuconfig配置菜单窗口中有说明。
+3. 修改后配置已经生效，直接make即可生成对应bin。如果重新运行make xxx_defconfig，通过menuconfig方式修改的配置会在运行make xxx_defconfig后被xxx_defconfig中的配置覆盖。
+
+![menuconfig](figures/menuconfig.png)
+
+
+(U-Boot配置参数文件介绍)=
+### U-Boot配置参数文件介绍
+U-Boot自linux-5.4以后不再使用sysconfig和内核dts作为配置文件，而是使用U-Boot自带的dts来配置参数。kernel-dts与U-Boot-dts完全独立。
+
+
+(U-Boot-dts路径)=
+#### U-Boot-dts路径
+U-Boot-dts路径为：longan/brandy/brandy-2.0/u-boot-2018/arch/arm/dts
+
+
+(U-Boot-dts相关defconfig配置)=
+#### U-Boot-dts相关defconfig配置
+| 配置项             | 配置项含义                         |
+|--------------------|-------------------------------|
+| CONFIG_OF_SEPARATE | 构建U-Boot设备树成为U-Boot的一部分 |
+| CONFIG_OF_BOARD|关闭使用外部dts|
+| CONFIG_DEFAULT_DEVICE_TREE           | 选择构建的dts文件文件名             |
+| CONFIG_SUNXI_NECESSARY_REPLACE_FDT   | 开启选项，实现内部dts换成外部dts    |
+
++------------------------------------------------+-----------------------------------+
+| 配置项                                         | 选项                              |
++================================================+===================================+
+| CONFIG_OF_SEPARATE                             | y                                 |
++------------------------------------------------+-----------------------------------+
+| CONFIG_OF_BOARD                                | n                                 |
++------------------------------------------------+-----------------------------------+
+| CONFIG_DEFAULT_DEVICE_TREE                     | "{LICHEE_CHIP}-soc-system"        |
++------------------------------------------------+-----------------------------------+
+| CONFIG_SUNXI_NECESSARY_REPLACE_FDT             | y                                 |
++------------------------------------------------+-----------------------------------+
+
+
+(U-Boot-dts注意事项)=
+#### U-Boot-dts注意事项
+
+(编译注意事项)=
+##### 编译注意事项
+1.dts分为板级dts，和系统dts
+&emsp;&emsp;系统dts由CONFIG_DEFAULT_DEVICE_TREE决定，可以在$(CONFIG_SYS_CONFIG_NAME)_defconfig找到该宏的定义。
+&emsp;&emsp;系统dts最终会include板级dts，文件路径{LICHEE_BOARD_CONFIG_DIR}，文件名:uboot-board.dts。
+
+2.我们可以通过编译时的打印判断启动的dts
+
+```
+  OBJCOPY examples/standalone/hello_world.srec
+  OBJCOPY examples/standalone/hello_world.bin
+  LD      u-boot
+  OBJCOPY u-boot.srec
+  OBJCOPY u-boot-nodtb.bin
+‘{LICHEE_BOARD_CONFIG_DIR}/uboot-board.dts’ -> ‘~/longan/brandy/brandy-2.0/u-boot-2018/arch/{LICHEE_ARCH}/dts/.board-uboot.dts’
+  DTC     arch/{LICHEE_ARCH}/dts/{LICHEE_CHIP}-soc-system.dtb
+  SYM     u-boot.sym
+  SHIPPED dts/dt.dtb
+  FDTGREP dts/dt-spl.dtb
+  COPY    u-boot.dtb
+  CAT     u-boot-dtb.bin
+  COPY    u-boot.bin
+‘u-boot.bin’ -> ‘{LICHEE_CHIP}.bin’
+‘u-boot-g{LICHEE_CHIP}.bin’ -> ‘{LICHEE_BRANDY_OUT_DIR}/bin/u-boot-g{LICHEE_CHIP}.bin’
+‘u-boot-g{LICHEE_CHIP}.bin’ -> ‘{LICHEE_PLAT_OUT}/u-boot-g{LICHEE_CHIP}.bin’
+  CFGCHK  u-boot.cfg
+```
+
+
+(语法注意事项)=
+##### 语法注意事项
+当系统dts与板级dts存在同路径下同名节点时，板级dts将会覆盖系统dts。
+
+
+(运行时注意事项)=
+##### 运行时注意事项
+1. 为了在启动内核前更新参数到内核dts和可以在U-Boot控制台查看修改dts。按阶段划分可以分为使用内部dts阶段和使用内核dts阶段，如下图所示。
+
+![dts变化图](figures/dts.png)
+
+2. 可以通过命令set_working_fdt来切换当前生效的fdt。
+
+```
+[04.562]update bootcmd
+[04.576]change working_fdt 0x7bebee58 to 0x7be8ee58
+[04.587]update dts
+Hit any key to stop autoboot:  0
+=> set
+  set_working_fdt setenv setexpr
+=> set_working_fdt 0x7bebee58
+change working_fdt 0x7be8ee58 to 0x7bebee58
+=>
+```
+
+
+(U-Boot常用命令介绍)=
+## U-Boot常用命令介绍
+
+(env命令说明)=
+### env命令说明
+通过env命令可以对{LICHEE_CHIP_CONFIG_DIR}/configs/default/env.cfg中的环境变量进行查看及更改。在小机启动过程中按任意键进入U-Boot shell命令状态，输入命令"env"即可查看命令帮助信息。具体示例如下：
+
+1. 输入命令"env print"，可查看当前所有的环境变量信息，如下：
+
+```
+=> pri
+ab_partition_list=bootloader,env,boot,vendor_boot,dtbo,vbmeta,vbmeta_system,vbmeta_vendor
+android_trust_chain=true
+boot_fastboot=fastboot
+boot_normal=sunxi_flash read 45000000 boot;bootm 45000000
+boot_recovery=sunxi_flash read 45000000 recovery;bootm 45000000
+bootcmd=run setargs_mmc boot_normal
+bootdelay=0
+bootreason=charger
+bt_mac=20:A1:11:12:13:44
+cma=8M
+console=ttyAS0,115200
+earlyprintk=sunxi-uart,0x05000000
+fdtcontroladdr=7bed0e60
+fileaddr=40000000
+filesize=15cf6
+force_normal_boot=1
+init=/init
+initcall_debug=0
+keybox_list=widevine,ec_key,ec_cert1,ec_cert2,ec_cert3,rsa_key,rsa_cert1,rsa_cert2,rsa_cert3
+loglevel=8
+mac=10:14:15:15:9A:CA
+mmc_root=/dev/mmcblk0p4
+nand_root=/dev/nand0p4
+partitions=bootloader_a@mmcblk0p1:bootloader_b@mmcblk0p2:env_a@mmcblk0p3:env_b@mmcblk0p4:boot_a@mmcblk0p5:boot_b@mmcblk0p6:vendor_boot_a@mmcblk0p7:vendor_boot_b@mmcblk0p8:super@mmcblk0p9:misc@mmcblk0p10:vbmeta_a@mmcblk0p11:vbmeta_b@mmcblk0p12:vbmeta_system_a@mmcblk0p13:vbmeta_system_b@mmcblk0p14:vbmeta_vendor_a@mmcblk0p15:vbmeta_vendor_b@mmcblk0p16:frp@mmcblk0p17:empty@mmcblk0p18:metadata@mmcblk0p19:private@mmcblk0p20:dtbo_a@mmcblk0p21:dtbo_b@mmcblk0p22:media_data@mmcblk0p23:UDISK@mmcblk0p24
+rotpk_status=0
+setargs_mmc=setenv  bootargs earlyprintk=${earlyprintk} clk_ignore_unused initcall_debug=${initcall_debug} console=${console} loglevel=${loglevel} root=${mmc_root}  init=${init} cma=${cma} snum=${snum} mac_addr=${mac} wifi_mac=${wifi_mac} bt_mac=${bt_mac} specialstr=${specialstr} gpt=1 androidboot.force_normal_boot=${force_normal_boot} androidboot.slot_suffix=${slot_suffix}
+setargs_nand=setenv bootargs earlyprintk=${earlyprintk} clk_ignore_unused initcall_debug=${initcall_debug} console=${console} loglevel=${loglevel} root=${nand_root} init=${init} cma=${cma} snum=${snum} mac_addr=${mac} wifi_mac=${wifi_mac} bt_mac=${bt_mac} specialstr=${specialstr} gpt=1 androidboot.force_normal_boot=${force_normal_boot} androidboot.slot_suffix=${slot_suffix}
+slot_suffix=_a
+snum=A100B3N041
+wifi_mac=10:A1:11:12:13:44
+
+Environment size: 2078/131068 bytes
+=>
+```
+
+2. 输入命令"env set bootdelay 3"，可更改环境变量bootdelay（即boot启动时log中的倒计时延迟时间）值的大小。
+3. 输入命令"env save"，即可将上述更改进行保存，保存后重新上电，或输入命令"reset"，即可看到上述更改bootdelay的延时时间被更改生效。
+4. 其他env命令请查看env帮助信息。
+
+
+(sunxi_flash read命令说明)=
+### sunxi_flash read命令说明
+
+
+(使用方法)=
+#### 使用方法
+
+用以下命令将flash指定地址中数据读到DRAM的指定地址处：
+
+```
+sunxi_flash read dram_addr flash_addr
+```
+
+
+(使用示例)=
+#### 使用示例
+
+```
+sunxi_flash read 0x45000000 env—将env分区数据读到DRAM的0x45000000地址处
+sunxi_flash read 45000000 boot;bootm 45000000—将flash中boot分区数据读到DRAM的0x45000000地址，并从0x45000000处启动。
+```
+
+(fastboot命令说明)=
+### fastboot命令说明
+fastboot是Android平台上一个通用的刷机工具，也是一个很好的开发调试工具，以下介绍fastboot的基本使用方法。
+
+
+(使用前提)=
+#### 使用前提
+fastboot PC端工具可以从Google Android SDK(`Android-sdk-windows/tools`)中获得，也可以在Android源代码编译过后的生成文件获得(`out/host/linux-x86/bin`)。
+
+在Linux系统中，使用fastboot不需要安装驱动。但在Windows系统中，使用fastboot前需安装fastboot相关驱动。adb的驱动在fastboot模式下也可以安装成功，但是无法使用，请使用我们提供的驱动，并手动安装。
+
+
+(使用步骤)=
+#### 使用步骤
+1. 小机上电启动，按任意键进入U-Boot命令状态；
+2. 串口端输入**\"fastboot\"**命令；
+3. 打开PC端fastboot工具，并输入**\"fastboot devices\"**命令，看是否有fastboot设备显示；
+4. 在正确获取fastboot设备的前提下，输入命令**\"fastboot flash env /path/to/env.fex\"**，将**env.fex**写到**env**分区（**/path/to/**目录下的**env.fex**中**\"bootdelay\"**值应该与flash中原有**env**中**\"bootdelay\"**值不同，这样可根据**\"bootdelay\"**值不同来确定fastboot烧写是否成功），同下载**env.fex**分区一样， 输入命令"\"fastboot flash boot /path/to/boot.img\"**将内核下载到内存中；
+5. 输入**\"fastboot reboot\"**命令重启，查看启动倒计时即**bootdelay**的值是否改变；
+
+
+(fastboot基本命令使用示例)=
+#### fastboot基本命令使用示例
+1. fastboot几个基本命令示例如下:
+	**fastboot devices** ：显示fastboot的设备。
+	**fastboot erase** ：擦除分区，例如**fastboot erase boot**，擦除boot分区。
+	**fastboot flash**： 旧分区（待写分区），例如**fastboot flash boot/path/to/boot.img**，将boot.img写到boot分区。
+
+2. 注意事项: \
+	&emsp;&emsp;fastboot中使用的分区和sys_partition.fex中分区一致，具体的分区信息可以从小机上电启动进入U-Boot shell 命令状态，输入命令**\"part list sunxi_flash 0\"**中获取，分区信息如下：
+
+```
+=> part list sunxi_flash 0
+
+Partition Map for UNKNOWN device 0  --   Partition Type: EFI
+
+Part    Start LBA       End LBA         Name
+        Attributes
+        Type GUID
+        Partition GUID
+  1     0x00008000      0x00017fff      "bootloader"
+        attrs:  0x8000000000000000
+        type:   ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+        guid:   a0085546-4166-744a-a353-fca9272b8e45
+  2     0x00018000      0x0001ffff      "env"
+        attrs:  0x8000000000000000
+        type:   ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+        guid:   a0085546-4166-744a-a353-fca9272b8e46
+  3     0x00020000      0x0002ffff      "boot"
+        attrs:  0x8000000000000000
+        type:   ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+        guid:   a0085546-4166-744a-a353-fca9272b8e47
+  4     0x00030000      0x0032ffff      "super"
+        attrs:  0x8000000000000000
+        type:   ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+        guid:   a0085546-4166-744a-a353-fca9272b8e48
+  5     0x00330000      0x00337fff      "misc"
+        attrs:  0x8000000000000000
+        type:   ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+        guid:   a0085546-4166-744a-a353-fca9272b8e49
+  6     0x00338000      0x00347fff      "recovery"
+        attrs:  0x8000000000000000
+        type:   ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+        guid:   a0085546-4166-744a-a353-fca9272b8e4a
+
+```
+
+
+(fat命令说明)=
+### fat命令说明
+**fat**命令可以对FAT文件系统的相关存储设备进行查询及文件读写操作， 在打包固件的时候，我们会制作启动资源分区镜像， 把指定的目录下的文件按照文件系统的格式排布，文件中包括了原来目录中的所有文件，并完全按照目录结构排列。当把这个镜像文件烧写到存储设备上的某一个分区的时候，可以看到这个分区和原有目录的内容一样。使用`fat`可以方便地以文件和目录的方式对小机flash进行数据访问，如显示logo。这些指令基本上要和U盘或者SD卡同时使用，主要用于读取这些移动存储器上的FAT分区。其相关操作命令如下：
+
+1. **fatls** : 列出相应设备目录上的所有文件，示例如下图：
+
+![fatls命令执行示例图](figures/fatls.png)
+
+:::note
+补充说明，**fatls mmc 2:2** 中的第一个2表示的是emmc设备，2表示其分区号，其说明如下图：
+:::
+
+![fatls命令参数说明图](figures/fatls_para_descrip.png)
+
+2. **fatinfo**: 打印出相应设备目录的文件系统信息，示例如下图：
+
+![fatinfo命令执行示例图](figures/fatinfo.png)
+
+3. **fatload**: 从FAT文件系统中读取二进制文件到RAM存储中，示例如下：
+
+```
+sunxi#usb start
+(Re)start USB...
+USB0: start sunxi ehci1...
+config usb pin success
+config usb clk ok
+sunxi ehci1 init ok...
+USB EHCI 1.00
+scanning bus 0 for devices... 3 USB Device(s) found
+scanning usb for storage devices... 1 Storage Device(s) found
+sunxi#fatls usb 0:1 /
+16024600 sandisksecureaccessv3_win.exe
+sandisk secureaccess/
+lost.dir/
+Android/
+test/
+video test/
+amapauto/
+0 vid_20161017_160818.ts
+phoenixsuit/
+system volume information/
+0 vid_20161017_160919.ts
+video/
+156672 wifi pro_com su.exe
+495 sys.ini
+1035 pr_80211g_all.ini
+config/
+158208 wifi pro_new.exe
+158208 wifi pro.exe
+0 vid_20161017_164822.ts
+0 vid_20161017_164906.ts
+sunxi-tvd/
+71149 sys_config.fex
+vga/
+397836884 system.img
+14180352 boot.img
+13 file(s), 13 dir(s)
+sunxi#fatload usb 0:1 0x42000000 boot.img
+reading boot.img
+14180352 bytes read in 1149 ms (11.8 MiB/s)
+sunxi#mmc dev 2
+mmc2(part 0) is current device
+sunxi#mmc write 0x42000000 0x15000 5000
+MMC write: dev # 2, block # 86016, count 20480 ... 20480 blocks written: OK
+```
+说明：以上操作即将U盘的boot.img写到对应的mmc分区地址处。
+
+4. **fatwrite**: 从内存中将对应的文件写到设备文件系统中。
+
+
+(md命令说明)=
+### md命令说明
+**md**命令可以对指定内存的数据进行查看，方便了解内存的数据情况及调试工作。其使用方法如下：
+
+```
+md 0xF0000000： 即用md命令查看内存DRAM 0xF0000000处内容。
+```
+
+
+(FDT命令说明)=
+### FDT命令说明
+FDT：flattened device tree的缩写
+在U-Boot控制台停下后，输入**fdt**，可以查看**fdt**命令帮助。
+
+```
+sunxi#fdt
+fdt - flattened device tree utility commands
+Usage:
+fdt addr [-c]  <addr> [<length>]   - Set the [control] fdt location to <addr>
+fdt move   <fdt> <newaddr> <length> - Copy the fdt to <addr> and make it active
+fdt resize                          - Resize fdt to size + padding to 4k addr
+fdt print  <path> [<prop>]          - Recursive print starting at <path>
+fdt list   <path> [<prop>]          - Print one level starting at <path>
+fdt get value <var> <path> <prop>   - Get <property> and store in <var>
+fdt get name <var> <path> <index>   - Get name of node <index> and store in <var>
+fdt get addr <var> <path> <prop>    - Get start address of <property> and store in <var>
+fdt get size <var> <path> [<prop>]  - Get size of [<property>] or num nodes and store in <var>
+fdt set    <path> <prop> [<val>]    - Set <property> [to <val>]
+fdt mknode <path> <node>            - Create a new node after <path>
+fdt rm     <path> [<prop>]          - Delete the node or <property>
+fdt header                          - Display header info
+fdt bootcpu <id>                    - Set boot cpuid
+fdt memory <addr> <size>            - Add/Update memory node
+fdt rsvmem print                    - Show current mem reserves
+fdt rsvmem add <addr> <size>        - Add a mem reserve
+fdt rsvmem delete <index>           - Delete a mem reserves
+fdt chosen [<start> <end>]          - Add/update the /chosen branch in the tree
+                                        <start>/<end> - initrd start/end addr
+NOTE: Dereference aliases by omiting the leading '/', e.g. fdt print ethernet0。
+sunxi#
+```
+:::note
+其中常用的命令就是**fdt list** 和 **fdt set**， **fdt list** 用来查询节点配置， **fdt set** 用来修改节点配置。
+:::
+
+
+(查询配置)=
+#### 查询配置
+首先确定要查询的字段在device tree的路径，如果不知道路径，则需要用**fdt**命令按以下步骤进行查询。
+1. 在根目录下查找。
+
+```
+sunxi#fdt list
+/ {
+        model = "{LICHEE_CHIP}";
+        compatible = "arm,{LICHEE_CHIP}", "arm,{LICHEE_CHIP}";
+        interrupt-parent = <0x00000001>;
+        #address-cells = <0x00000002>;
+        #size-cells = <0x00000002>;
+        ......................
+        cpuscfg {
+        };
+        ion {
+        };
+        dram {
+        };
+        memory@40000000 {
+        };
+        interrupt-controller@1c81000 {
+        };
+        sunxi-chipid@1c14200 {
+        };
+        timer {
+        };
+        pmu {
+        };
+        dvfs_table {
+        };
+        dramfreq {
+        };
+        gpu@0x01c40000 {
+        };
+        wlan {
+        };
+        bt {
+        };
+        btlpm {
+        };
+};
+```
+如果找到需要的配置，比如wlan的配置，运行如下命令即可。
+```
+sunxi#fdt list /wlan                //注意路径中的 /
+wlan {
+        compatible = "allwinner,sunxi-wlan";
+        clocks = <0x00000096>;
+        wlan_power = "vcc-wifi";
+        wlan_io_regulator = "vcc-wifi-io";
+        wlan_busnum = <0x00000001>;
+        status = "okay";
+        device_type = "wlan";
+        wlan_regon = <0x00000077 0x0000000b 0x00000002 0x00000001 0xffffffff 0xffffffff 0x00000000>;
+        wlan_hostwake = <0x00000077 0x0000000b 0x00000003 0x00000006 0xffffffff 0xffffffff 0x00000000>;
+};
+```
+2. 在 soc目录下找。如果在第一步中没有发现要找的配置，比如nand0的配置，则该配置可能在soc目录下。
+
+```
+sunxi#fdt list /soc
+soc@01c00000 {
+        compatible = "simple-bus";
+        #address-cells = <0x00000002>;
+        #size-cells = <0x00000002>;
+        ranges;
+        device_type = "soc";
+       ......................
+        hdmi@01ee0000 {
+        };
+        tr@01000000 {
+        };
+        pwm@01c21400 {
+        };
+        nand0@01c03000 {
+        };
+        thermal_sensor {
+        };
+        cpu_budget_cool {
+        };
+        .......................
+};
+```
+然后用如下命令显示即可:
+```
+sunxi#fdt list /soc/nand0
+nand0@01c03000 {
+        compatible = "allwinner,sun50i-nand";
+        device_type = "nand0";
+        reg = <0x00000000 0x01c03000 0x00000000 0x00001000>;
+        interrupts = <0x00000000 0x00000046 0x00000004>;
+        clocks = <0x00000004 0x0000007e>;
+        pinctrl-names = "default", "sleep";
+        pinctrl-1 = <0x00000081>;
+        nand0_regulator1 = "vcc-nand";
+        nand0_regulator2 = "none";
+        nand0_cache_level = <0x55aaaa55>;
+        nand0_flush_cache_num = <0x55aaaa55>;
+        nand0_capacity_level = <0x55aaaa55>;
+        nand0_id_number_ctl = <0x55aaaa55>;
+        nand0_print_level = <0x55aaaa55>;
+        nand0_p0 = <0x55aaaa55>;
+        nand0_p1 = <0x55aaaa55>;
+        nand0_p2 = <0x55aaaa55>;
+        nand0_p3 = <0x55aaaa55>;
+        status = "disabled";
+        nand0_support_2ch = <0x00000000>;
+        pinctrl-0 = <0x000000a9 0x000000aa>;
+};
+```
+3. 使用路径别名查找。别名是device tree中完整路径的一个简写，有一个专门的节点( `/aliases` )来表示别名的相关信息，用如下命令可以查看系统中别名的配置情况：
+
+```
+sunxi#fdt list /aliases
+aliases {
+        serial0 = "/soc@01c00000/uart@01c28000";
+       ..............
+        mmc0 = "/soc@01c00000/sdmmc@01c0f000";
+        mmc2 = "/soc@01c00000/sdmmc@01C11000";
+        nand0 = "/soc@01c00000/nand0@01c03000";
+        disp = "/soc@01c00000/disp@01000000";
+        lcd0 = "/soc@01c00000/lcd0@01c0c000";
+        hdmi = "/soc@01c00000/hdmi@01ee0000";
+        pwm = "/soc@01c00000/pwm@01c21400";
+        boot_disp = "/soc@01c00000/boot_disp";
+};
+sunxi#
+```
+由于配置了nand0节点的路径别名，因此可以用如下命令来显示nand0的配置信息。
+```
+sunxi#fdt list nand0
+nand0@01c03000 {
+        compatible = "allwinner,sun50i-nand";
+        device_type = "nand0";
+        reg = <0x00000000 0x01c03000 0x00000000 0x00001000>;
+        ..................
+        pinctrl-names = "default", "sleep";
+        pinctrl-1 = <0x00000081>;
+};
+```
+注：在fdt的所有命令中，alias可以用作path参数。
+```
+fdt list   <path> [<prop>]          - Print one level starting at <path>
+fdt set   <path> <prop> [<val>]    - Set <property> [to <val>]
+```
+
+
+(修改配置)=
+#### 修改配置
+
+(修改整数配置)=
+##### 修改整数配置
+命令格式：`fdt  set  path  prop  <xxx>`
+示例：    `fdt  set  /wlan  wlan_busnum  <0x2>`
+
+```
+sunxi#fdt list /wlan
+wlan {
+        compatible = "allwinner,sunxi-wlan";
+        clocks = <0x00000096>;
+        wlan_power = "vcc-wifi";
+        wlan_io_regulator = "vcc-wifi-io";
+        wlan_busnum = <0x00000001>;
+        status = "disable";
+        device_type = "wlan";
+};
+sunxi#fdt set /wlan wlan_busnum <0x2>
+sunxi#fdt list /wlan
+wlan {
+        compatible = "allwinner,sunxi-wlan";
+        clocks = <0x00000096>;
+        wlan_power = "vcc-wifi";
+        wlan_io_regulator = "vcc-wifi-io";
+        wlan_busnum = <0x00000002>;    //修改后
+        status = "disable";
+        device_type = "wlan";
+};
+```
+注：修改整数时，根据需要也可配置为数组形式，需要用空格来分隔。
+命令格式：**\"fdt  set  path  prop  <0x1 0x2 0x3>\"**
+
+
+(修改字符串配置)=
+##### 修改字符串配置
+命令格式：**\"fdt  set  path   prop   "xxxxx"\"**
+示例：    **\"fdt  set  /wlan  status  "disable"\"**
+
+```
+sunxi#fdt list /wlan
+wlan {
+        compatible = "allwinner,sunxi-wlan";
+        clocks = <0x00000096>;
+        wlan_power = "vcc-wifi";
+        wlan_io_regulator = "vcc-wifi-io";
+        wlan_busnum = <0x00000001>;
+        status = "okay";
+        device_type = "wlan";
+};
+sunxi#fdt set /wlan status "disable"
+sunxi#fdt list /wlan
+wlan {
+        compatible = "allwinner,sunxi-wlan";
+        clocks = <0x00000096>;
+        wlan_power = "vcc-wifi";
+        wlan_io_regulator = "vcc-wifi-io";
+        wlan_busnum = <0x00000001>;
+        status = "disable";              //修改后
+        device_type = "wlan";
+};
+sunxi#
+```
+注：修改字符串时，根据需要也可配置为数组形式，需要用空格来分隔。
+命令格式：**\"fdt set path prop "string1" "string2"\"**
+
+
+(GPIO或者PIN配置特殊说明)=
+#### GPIO或者PIN配置特殊说明
+接口对应的数字编号说明如下：
+
+```
+##define  PA  0
+##define  PB  1
+##define  PC  2
+##define  PD  3
+##define  PE  4
+##define  PF  5
+##define  PG  6
+##define  PH  7
+##define  PI  8
+##define  PJ  9
+##define  PK  10
+##define  PL  11
+##define  PM  12
+##define  PN  13
+##define  PO  14
+##define  PP  15
+##define  default 0xffffffff
+```
+
+Sysconfig中描述gpio的形式如下：
+Port:端口+组内序号<功能分配><内部电阻状态><驱动能力><输出电平状态>
+
+
+(Pin配置说明)=
+##### Pin配置说明
+Pinctrl节点分为cpux和cpus，对应的节点路径如下：
+Cpux :   "/soc/pinctrl@01c20800"
+Cpus:    "/soc/pinctrl@01f02c00"
+
+
+(查看PIN配置)=
+##### 查看PIN配置
+PIN配置属性字段说明:
+
+| 属性字段           | 含义                                    |
+|--------------------|---------------------------------------|
+| allwinner,function | 对应于sysconfig中的主键名               |
+| allwinner,pins     | 对应于sysconfig中每个gpio配置中的端口名 |
+| allwinner,pname    | 对应于sysconfig中主键下面子键名字       |
+| allwinner,muxsel   | 功能分配                                |
+| allwinner,pull     | 内部电阻状态                            |
+| allwinner,drive    | 驱动能力                                |
+| allwinner,data     | 输出电平状态                            |
+
+:::note
+其中**0xffffffff**表示使用默认值。
+:::
+
+按以下方法查看cpux的PIN配置。
+
+```
+sunxi#fdt list /soc/pinctrl@01c20800/lcd0
+lcd0@0 {
+        linux,phandle = <0x000000ab>;
+        phandle = <0x000000ab>;
+        allwinner,pins = "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", "PD18", "PD19", "PD20", "PD21";
+        allwinner,function = "lcd0";
+        allwinner,pname = "lcdd0", "lcdd1", "lcdd2", "lcdd3", "lcdd4", "lcdd5", "lcdd6", "lcdd7", "lcdd8", "lcdd9";
+        allwinner,muxsel = <0x00000003>;
+        allwinner,pull = <0x00000000>;
+        allwinner,drive = <0xffffffff>;
+        allwinner,data = <0xffffffff>;
+};
+sunxi#
+```
+
+按以下方法查看cpus的PIN配置。
+```
+sunxi#fdt list /soc/pinctrl@01f02c00/s_uart0
+s_uart0@0 {
+        linux,phandle = <0x000000b4>;
+        phandle = <0x000000b4>;
+        allwinner,pins = "PL2", "PL3";
+        allwinner,function = "s_uart0";
+        allwinner,pname = "s_uart0_tx", "s_uart0_rx";
+        allwinner,muxsel = <0x00000002>;
+        allwinner,pull = <0xffffffff>;
+        allwinner,drive = <0xffffffff>;
+        allwinner,data = <0xffffffff>;
+};
+sunxi#
+```
+
+
+(修改PIN配置)=
+##### 修改PIN配置
+使用**fdt set**命令可以修改PIN中相关属性字段
+```
+sunxi#fdt set /soc/pinctrl@01c20800/lcd0 allwinner,drive <0x1>
+sunxi#fdt list /soc/pinctrl@01c20800/lcd0
+lcd0@0 {
+        linux,phandle = <0x000000ab>;
+        phandle = <0x000000ab>;
+        allwinner,pins = "PD12", "PD13", "PD14", "PD15", "PD16", "PD17", "PD18", "PD19", "PD20", "PD21";
+        allwinner,function = "lcd0";
+        allwinner,pname = "lcdd0", "lcdd1", "lcdd2", "lcdd3", "lcdd4", "lcdd5", "lcdd6", "lcdd7", "lcdd8", "lcdd9";
+        allwinner,muxsel = <0x00000003>;
+        allwinner,pull = <0x00000000>;
+        allwinner,drive = <0x00000001>;
+        allwinner,data = <0xffffffff>;
+};
+```
+:::note
+示例中该处修改会影响**\"allwinner,pins\"**表示的所有端口的驱动能力配置，修改**\"allwinner,muxsel\"**,  **\"allwinner,pull\"**, **\"allwinner,data\"**的值也会产生类似效果。
+:::
+
+
+(GPIO配置说明)=
+##### GPIO配置说明
+Device tree中GPIO对应关系，以usb中usb_id_gpio为例
+```
+sunxi#fdt list /soc/usbc0
+usbc0@0 {
+        test = <0x00000002 0x00000003 0x12345678>;
+        device_type = "usbc0";
+        compatible = "allwinner,sun50i-otg-manager";
+        ........
+        usb_serial_unique = <0x00000000>;
+        usb_serial_number = "20080411";
+        rndis_wceis = <0x00000001>;
+        status = "okay";
+        usb_id_gpio = <0x00000030 0x00000007 0x00000009 0x00000000 0x00000001 0xffffffff 0xffffffff>;
+};
+```
+对应于device tree中
+**\"usb_id_gpio = <0x00000030 0x00000007 0x00000009 0x00000000 0x00000001 0xffffffff 0xffffffff>\"**，解释如下：
+
+| 属性数值   | 含义                                           |
+| ---------- | ---------------------------------------------- |
+| 0x00000030 | device tree 内部一个节点相关信息，这里可以略过 |
+| 0x00000007 | 端口PH， 即#define PH 7                        |
+| 0x00000009 | 组内序号，即PH09                               |
+| 0x00000000 | 功能分配，即将PH09 配为输入                    |
+| 0x00000001 | 内部电阻状态， 即配为上拉                      |
+| 0xffffffff | 驱动能力，默认值                               |
+| 0xffffffff | 输出电平，默认值                               |
+
+如果需要修改 usb_id_gpio的配置，可按如下方式（示例修改了驱动能力，输出电平两项）：
+
+```
+sunxi#fdt set /soc/usbc0 usb_id_gpio <0x00000030 0x00000007 0x00000009 0x00000000 0x00000001 0x2 0x1>
+sunxi#fdt list
+usbc0@0 {
+        test = <0x00000002 0x00000003 0x12345678>;
+        device_type = "usbc0";
+        compatible = "allwinner,sun50i-otg-manager";
+         ........
+        usb_serial_unique = <0x00000000>;
+        usb_serial_number = "20080411";
+        rndis_wceis = <0x00000001>;
+        status = "okay";
+        usb_id_gpio = <0x00000030 0x00000007 0x00000009 0x00000000 0x00000001 0x00000002 0x00000001>;   //修改ok
+};
+sunxi#
+```
+
+
+(其他命令说明（boot， reset， efex）)=
+### 其他命令说明（boot， reset， efex）
+1. boot : 启动内核
+2. reset: 复位重启系统
+3. efex: 进入烧录状态
+
+:::note
+注：其他更多U-Boot命令介绍，请进入U-Boot shell命令状态后输入**\"help\"**进行了解。
+:::
+
+
+
+(基本调试方法介绍)=
+## 基本调试方法介绍
+debug调试信息介绍如下：
+
+1. debug_mode
+
+    debug_mode可以控制Boot0的打印等级，打开文件
+    {LICHEE_BOARD_CONFIG_DIR}/sys_config.fex，在主键[platform]下添加子键**\"debug_mode = 8\"即表示开启所有打印，debug_mode=0表示关闭启动时Boot0的打印log，未显式配置debug_mode时，按debug_mode=8处理。目前常用的打印等级有0（关闭所有打印）、1（只显示关键节点打印）、4（打印错误信息）、8（打印所有log信息）。
+
+    debug_mode可以控制U-Boot的打印等级，打开文件
+    {LICHEE_BOARD_CONFIG_DIR}/b3/uboot-board.dts，在platform节点下添加子键**\"debug_mode = 8\"**即表示开启所有打印，debug_mode=0表示关闭启动时U-Boot的打印log，未显式配置debug_mode时，按debug_mode=8处理。目前常用的打印等级有0（关闭所有打印）、1（只显示关键节点打印）、4（打印错误信息）、8（打印所有log信息）。
+
+2. usb_debug
+    在烧录或启动过程中，若遇到烧录失败或启动失败大致挂死在usb相关模块，但又不确定具体位置，这时可以打开usb_debug进行调试，开启usb_debug后有关usb相关的运行信息会被较详细打印出来。打开usb_debug的方式：打开usb_base.h文件，将其中的#defineSUNXI_USB_DEBUG宏定义打开，打开后重新编译U-Boot并打包烧录即可。
+
+
+(烧录方法)=
+## 烧录方法
+
+目前提供以下几种烧录方法，请按照情况选择：
+
+1. 开机时按住fel 键。
+
+2. 开机时打开串口按住键盘数字"2"。
+
+3. 进入U-Boot控制台输入"efex"。
+
+4. 进入Android 控制台输入 :"reboot efex"。
+
+5. 长按phy key键，当出现volume key pressed打印后，在3秒内按3次电源键
+
+   第五种烧写方法需确定板子使用的是何种硬件phy key，不同phy key，在设备树下的修改不同，具体如下：
+
+​       gpio key
+
+```
+uboot-board.dts:
+&soc {
+	key_detect_en: key_detect_en {
+		key_type = "gpiokey"; /* 填写phy key类型 */
+		/* 需指明两个音亮键的gpio */
+		volume-down-gpios = <&pio 0x1 0x0 0xe 0xffffffff 0xffffffff 0x1>;/* 注，仅需关注前3个参数 ：&pio 代表pio节点，0x1 代表 PB, 0x0 代表 PB 中的port 0。其余参数是为了补齐格式，按当前设置即可 */
+		volume-up-gpios = <&pio 0x1 0x1 0xe 0xffffffff 0xffffffff 0x1>;/* 注，仅需关注前3个参数 ：&pio 代表pio节点，0x1 代表 PB, 0x1 代表 PB 中的port 0。其余参数是为了补齐格式，按当前设置即可 */
+		active-level = <0>; /* 写0无需修改 */
+	};
+};
+```
+
+​       lradc key
+
+```
+uboot-board.dts:
+&soc {
+	key_detect_en: key_detect_en {
+		key_type = "lrkey";  /* 填写phy key类型 */
+		adc_channel = <0>;   /* 根据实际情况配置adc通道 */
+		keyen_flag = <1>;    /* 写1无需修改 */
+	};
+};
+```
+
+​        gpadc key
+
+```
+uboot-board.dts:
+&soc {
+	key_detect_en: key_detect_en {
+		key_type = "gpkey";  /* 填写phy key类型 */
+		adc_channel = <0>;   /* 根据实际情况配置adc通道 */
+		keyen_flag = <1>;    /* 写1无需修改 */
+	};
+};
+```
+
+
+(常用接口函数)=
+## 常用接口函数
+
+
+(fdt相关接口)=
+### fdt相关接口
+1. `const void *fdt_getprop(const void *fdt, int nodeoffset, const char *name, int *lenp)`
+
+* 作用：检索指定属性的值
+* 参数：
+	- fdt:工作flattened device tree
+	- nodeoffset:待修改节点的偏移
+	- name:待检索的属性名
+	- lenp:检索属性值的长度（会被覆盖）或者为NULL
+* 返回：
+	- 非空（属性值的指针）：成功
+	- NULL（lenp为空）：失败
+	- 失败代码（lenp非空）：失败
+
+2. `int fdt_set_node_status(void *fdt, int nodeoffset, enum fdt_status status, unsigned int error_code)`
+
+* 作用：设置节点状态
+* 参数：
+	- fdt: 工作flattened device tree
+	- nodeoffset:待修改节点的偏移
+	- status:`FDT_STATUS_OKAY`,  `FDT_STATUS_DISABLED`, `FDT_STATUS_FAIL`, `FDT_STATUS_FAIL_ERROR_CODE`
+	- error_code:optional, only used if status is `FDT_STATUS_FAIL_ERROR_CODE`
+* 返回：
+	- 0:成功
+	- 非0:失败
+
+3. `int fdt_path_offset(const void *fdt, const char *path)`
+
+* 作用：通过全路径查找节点的偏移量
+* 参数：
+	- fdt:工作fdt
+	- path:全路径名称
+* 返回：
+	- \>=0(节点的偏移量):成功
+	- <0:失败代码
+
+4. `static inline int fdt_setprop_u32(void *fdt, int nodeoffset, const char *name, uint32_t val)`
+
+* 作用：将属性值设置为一个32位整型数值，如果属性值不存在，则新建该属性
+* 参数：
+	- fdt:工作flattened device tree
+	- nodeoffset:待修改节点的偏移
+	- name:待修改的属性名
+	- val:32位目标值
+* 返回：
+	- 0:成功
+	- <0:失败代码
+
+5. `static inline int fdt_setprop_u64(void *fdt, int nodeoffset, const char *name, uint64_t val)`
+
+* 作用：与`fdt_setprop_u32`类似，将属性值设置为一个64位整型数值，如果属性值不存在，则新建该属性
+* 参数：
+	- fdt:工作flattened device tree
+	- nodeoffset:待修改节点的偏移
+	- name:待修改的属性名
+	- val:64位目标值
+* 返回：
+	- 0:成功
+	- <0:失败代码
+
+6. `#define fdt_setprop_string(fdt, nodeoffset, name, str)  fdt_setprop((fdt), (nodeoffset), (name), (str), strlen(str)+1)`
+
+* 作用：将属性值设置为一个字符串，如果属性值不存在，则新建该属性
+* 参数：
+	- fdt:工作flattened device tree
+	- nodeoffset:待修改节点的偏移
+	- name:待修改的属性名
+	- str:目标值
+* 返回：
+	- 0:成功
+	- <0:失败代码
+
+注意：在`sys_config.fex`的配置中，节点的启用状态为0或1。转换到fdt中对应的status属性为`disable`或`okay`。
+
+7. `int save_fdt_to_flash(void *fdt_buf, size_t fdt_size)`
+
+* 作用：保存修改到flash
+* 参数：
+	- fdt_buf:当前工作flattened device tree
+	- fdt_size:当前工作flattened device tree的大小，可以通过`fdt_totalsize(fdt_buf )`获取
+* 返回：
+	- 0:成功
+	- <0:失败
+
+8. 应用参考
+
+U-Boot中fdt命令行的实现：`cmd/fdt.c`
+
+<!-- -->
+
+
+(env相关接口函数)=
+### env相关接口函数
+1. `int env_set(const char *varname, const char *varvalue)`
+
+* 作用：将环境变量varname的值设置为varvalue，重启失效
+* 参数：
+	- varname:待设置环境变量的名称
+	- varvalue:将指定的环境变量修改为该值
+* 返回：
+	- 0:成功
+	- 非0:失败
+
+2. `char *env_get(const char *name)`
+
+* 作用：获取指定环境变量的值
+* 参数：
+	- name:变量名称
+* 返回：
+	- NULL:失败
+	- 非空（环境变量的值）：成功
+
+3. `int env_save(void)`
+
+* 作用：保存环境变量，重启仍保存
+* 参数: 无
+* 返回：
+	- 0:成功
+	- 非0:失败
+
+4. 应用参考
+
+`board/sunxi/sunxi_bootargs.c  update_bootargs`通过cmdline向kernel提供信息，主要是通过更新`bootargs`变量实现`env_set("bootargs", cmdline)`。
+
+
+(调用U-Boot命令行)=
+### 调用U-Boot命令行
+1. `int run_command_list(const char *cmd, int len, int flag)`
+
+* 作用：执行U-Boot命令行
+* 参数：
+	- cmd:命令字符指针
+	- len:命令行长度，设置为-1则自动获取
+	- flag:任意，因为sunxi中没有用到
+* 返回：
+	- 0:成功
+	- 非0:失败
+
+2. 应用参考：
+
+`common/autoboot.c  autoboot_command`实现了U-Boot的自动启动命令
+
+`s = env_get("bootcmd")`;
+
+`run_command_list(s, -1, 0)`。
+
+
+(Flash的读写)=
+### Flash的读写
+1. `int sunxi_flash_read(uint start_block, uint nblock, void *buffer)`
+
+* 作用：将指定起始位置`start_block`的`nblock`读取到`buffer`
+* 参数：
+	- start_block:起始地址
+	- nblock:block个数
+	- buffer:内存地址
+* 返回：
+	- 0:成功
+	- 非0:失败
+
+2. `int sunxi_flash_write(uint start_block, uint nblock, void *buffer)`
+
+* 作用：将`buffer`写入指定起始位置`start_block`的`nblock`中
+* 参数：
+	- start_block:起始地址
+	- nblock:block个数
+	- buffer:内存地址
+* 返回：
+	- 0:成功
+	- 非0:失败
+
+3. `int sunxi_sprite_read(uint start_block, uint nblock, void *buffer)`
+
+* 作用与`sunxi_flash_read`相似
+
+4. `int sunxi_sprite_write(uint start_block, uint nblock, void *buffer)`
+
+* 作用与`sunxi_flash_write`相似
+
+5. 应用参考
+
+`common/sunxi/board_helper.c sunxi_set_bootcmd_from_mis`实现了对misc分区的读写操作
+
+
+(获取分区信息)=
+### 获取分区信息
+1. `int sunxi_partition_get_partno_byname(const char *part_name)`
+
+* 作用：根据分区名称获取分区号
+* 参数：
+	- part_name:分区名称
+* 返回：
+	- <0: 失败
+	- \>0（分区号）：成功
+
+2. `int sunxi_partition_get_info_byname(const char *part_name, uint *part_offset, uint *part_size)`
+
+* 作用：根据分区名称获取分区的偏移量和大小
+* 参数：
+	- part_name:分区名称
+	- part_offset:分区的偏移量
+	- part_size:分区的大小
+* 返回：
+	- 0:成功
+	- -1:失败
+
+3. `uint sunxi_partition_get_offset_byname(const char *part_name)`
+
+* 作用：根据分区名称获取偏移量
+* 参数：
+	- part_name:分区名称
+* 返回：
+	- <=0 :失败
+	- \>0 :成功
+
+
+4. `int sunxi_partition_get_info(const char *part_name, disk_partition_t *info)`
+
+* 作用：根据`part_name`获取分区信息
+* 参数：
+	- part_name:分区名称
+	- info:分区信息
+* 返回：
+	- 非0:失败
+	- 0: 成功
+
+5. `lbaint_t sunxi_partition_get_offset(int part_index)`
+
+* 作用：card sprite模式下获取分区的偏移量
+* 参数：
+	- part_index:分区号
+* 返回：
+	- \>=0（偏移量）：成功
+	- -1:失败
+
+6. 应用参考
+
+启动时加载图片：`drivers/video/sunxi/logo_display/sunxi_load_bmp.c`
+
+
+(GPIO相关操作)=
+### GPIO相关操作
+1. `int fdt_get_one_gpio(const char* node_path, const char* prop_name,user_gpio_set_t* gpio_list)`
+
+* 作用：根据路径`node_path`和gpio名称`prop_name`获取gpio配置
+* 参数：
+	- node_path：fdt路径
+	- prop_name：gpio名称
+	- gpio_list：待获取的gpio信息
+* 返回：
+	- 0：成功
+	- -1：失败
+
+2. `ulong sunxi_gpio_request(user_gpio_set_t *gpio_list, __u32 group_count_max)`
+
+* 作用：根据gpio配置获取gpio操作句柄
+* 参数：
+	- gpio_list：gpio配置列表，可以由`fdt_get_one_gpio`获得
+	- group_count_max: `gpio_list`中最大的gpio配置个数
+* 返回：
+	- 0：失败
+	- \>0（gpio操作句柄）：成功
+
+3. `__s32  gpio_write_one_pin_value(ulong p_handler, __u32 value_to_gpio, const char *gpio_name)`
+
+* 作用：根据gpio操作句柄写数据
+* 参数：
+	- p_handler：gpio操作句柄，可由`sunxi_gpio_request`获取
+	- value_to_gpio：待写入数据，0或1
+	- gpio_name：gpio名称
+* 返回：
+	- EGPIO_SUCCESS：成功
+	- EGPIO_FAIL：失败
+
+4. 应用参考
+
+操作led状态：
+
+```
+ssprite/sprite_led.c
+
+user_gpio_set_t gpio_init;
+
+fdt_get_one_gpio("/soc/card_boot", "sprite_gpio0", &gpio_init);  //获取/soc/card_boot中sprite_gpio0的gpio配置
+
+sprite_led_hd = sunxi_gpio_request(&gpio_init, 1);  //获取gpio操作句柄
+
+gpio_write_one_pin_value(sprite_led_hd, sprite_led_status, "sprite_gpio0");  //操作led状态
+```
+
+
+
+
+(常用资源的初始化阶段)=
+## 常用资源的初始化阶段
+* `env` ： 环境变量初始化后可以访问
+
+* `fdt` ： 在U-Boot运行开始即可访问
+
+* `malloc` ： 在重定位后才能访问
+
+
+(FAQ)=
+## FAQ
+
+
+(Erase flag注意事项)=
+### Erase flag注意事项
+
+(具体表现)=
+#### 具体表现
+在uboot_board.dts中的platform下，有一个eraseflag字段。
+
+```dts
+&platform {
+	eraseflag = <1>;
+	debug_mode = <4>;
+};
+```
+该字段会决定是否执行烧写是是否执行擦除操作。
+```c
+0x0：不进行擦除。
+0x01：进行擦除，private，secure storage、user data、mbr分区保留，其他擦除。
+0x11：进行擦除，private，secure storage分区保留，其他擦除。
+0x12：强制擦除(整个flash)。
+```
+
+(erase flag对量产工具的影响)=
+#### erase flag对量产工具的影响
+1. PhoenixSuit工具。
+> - 单或多分区下载（只下载所选分区）：该按钮一旦勾选，并在下拉菜单中选择对应分区，烧录操作只会覆盖对应分区，不会影响其他分区。
+此时erase flag = 0，不进行擦除操作。
+> - 保留数据升级：勾选该按钮，则升级前不进行格式化.
+此时erase flag = 0x1,private，secure storage、user data、mbr分区保留，其他擦除。
+> - 分区擦除升级：勾选该按钮，则升级前只格式化普通分区。
+此时erase flag = 0x11,private，secure storage分区保留，其他擦除。
+> - 全盘擦除升级：勾选该按钮，则升级前格式化全盘，包括 SN等数据。
+此时erase flag = 0x12，整块flash全部擦除。
+2. PhoenixCard工具。
+erase flag的值取决于sysconfig.fex得erase flag字段。
+3. PhoenixUsbPro工具。
+存在两中情况:
+> - 不勾选工具得全盘擦除。
+erase flag的值取决于sysconfig.fex的erase flag字段。
+> - 勾选工具得全盘擦除。
+此时erase flag = 0x12，整块flash全部擦除。
+
+
+(sunxi uboot平台在uboot-board.dts增加一个节点报错)=
+### sunxi uboot平台在uboot-board.dts增加一个节点报错
+
+(问题背景)=
+#### 问题背景
+产品：
+
+硬件：v853 + perf1 （型号）
+
+软件：uboot
+
+其他：用户需要在uboot-board.dts上增加一个节点，增加后编译报错
+
+
+(问题描述)=
+##### 问题描述
+1. 复现步骤
+在板级目录下的uboot增加boot_init_gpio节点。
+```diff
+diff --git a/configs/perf1/uboot-board.dts b/configs/perf1/uboot-board.dts
+index f954a99..2a94a32 100755
+--- a/configs/perf1/uboot-board.dts
++++ b/configs/perf1/uboot-board.dts
+@@ -56,6 +56,13 @@
+        };
+ };
++&boot_init_gpio {
++               device_type = "boot_init_gpio";
++               logical_start = <40960>;
++               /* sprite_gpio0 = <&pio PH 6 1 0xffffffff 0xffffffff 1>; */
++               gpio0 = <&pio 0xb 0x1 0x1 0x1 0x0 0x1>;
++};
++
+ &power_sply {
+        dcdc1_vol = <1003300>;
+        dcdc2_vol = <1000900>;
+```
+2. 具体表现
+重新编译uboot后报如下错误。
+```make
+ DTC     arch/arm/dts/sun8iw21p1-soc-system.dtb
+  SYM     u-boot.sym
+Error: arch/arm/dts/.board-uboot.dts:59.1-16 Label or path boot_init_gpio not found
+FATAL ERROR: Syntax error parsing input tree
+make[2]: *** [arch/arm/dts/sun8iw21p1-soc-system.dtb] Error 1
+make[1]: *** [arch/arm/dts/sun8iw21p1-soc-system.dtb] Error 2
+make: *** [dts/dt.dtb] Error 2
+make: *** Waiting for unfinished jobs....
+make: *** wait: No child processes.  Stop.
+ERROR: build brandy Failed
+```
+
+
+(问题分析)=
+#### 问题分析
+根据打印可以看出为设备树找不到boot_init_gpio 节点。
+
+(根本原因)=
+#### 根本原因
+uboot的dts是通过源码中芯片的soc-system.dts和device仓库中的uboot-board.dts两个文件组成，如果需要增加一个不存在的节点，首先要在uboot源码中soc-system.dts文件里面添加。
+
+
+(解决办法)=
+#### 解决办法
+根据打印可以找到uboot源码中的dts是arch/arm/dts/sun8iw21p1-soc-system.dts，在此文件添加boot_init_gpio 即可通过编译。
+
+```diff
+diff --git a/arch/arm/dts/sun8iw21p1-soc-system.dts b/arch/arm/dts/sun8iw21p1-soc-system.dts
+index 195c6fc7ef..1ce7f93fa6 100644
+--- a/arch/arm/dts/sun8iw21p1-soc-system.dts
++++ b/arch/arm/dts/sun8iw21p1-soc-system.dts
+@@ -31,6 +31,8 @@
+                        device_type = "platform";
+                };
++               boot_init_gpio:boot_init_gpio@4 {
++               };
+
+                target:target@45000008 {
+                        device_type = "target";
+```
+
+
+(如何关闭检测烧写key提高启动时间)=
+### 如何关闭检测烧写key提高启动时间
+
+(问题背景)=
+#### 问题背景
+产品：
+硬件：H618 + P1
+软件：uboot2018
+其他：如何关闭uboot中的烧key流程，从而提高启动时间
+
+key用于保存设备硬件相关的信息，在量产是不会被擦除根据，根据存储位置的不同，主要有以下几种：
+
+- 安全key(secure storage)：
+
+> 保存在flash上，使用的扇区未映射到逻辑扇区。通常的flash操作无法访问。正常量产不会被擦除。
+- 私有key
+
+> 保存在private分区。量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容保留的目的。
+key保存到文件名为key名称的文件中，可以通过文件系统访问到key的内容。
+
+(问题描述)=
+#### 问题描述
+1. 打开和关闭检测usb key时间对比
+
+打开方式
+
+![打开方式启动时间](figures/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-open.png)
+
+关闭方式
+
+![关闭方式启动时间](figures/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-close.png)
+
+2. 具体表现
+
+以上可以看出当打开始启动时间为4.337秒，打开时log有打印do_burn_from_boot usb字段，关闭方式的启动时间为1.090秒。
+
+
+(解决办法)=
+#### 解决办法
+1. 方式一：打开dragonSN工具，点击配置key，在跳出来的界面当中点击全局配置，在跳出来的界面当中设置烧写位为1，点击确定。
+
+根据需要写添加一些key。
+
+![添加key界面](figures/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-tianjiakey.png)
+
+在界面中写一些key的值，点击烧写key，烧写成功后便生效了。
+
+
+![烧写成功界面](figures/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-shaoxiekey.png)
+
+2. 方式二：在uboot shell 擦除key_burned_flagl关闭烧key流程。
+进入uboot shell，在命令行界面输入：
+```
+=> pst erase key_burned_flag
+```
+此方式是将secure storage中的key_burned_flag擦除避免下次还进烧key流程。
+3. 方式三：使用环境变量关闭烧key流程。
+
+进入uboot shell，在命令行界面输入：
+
+```
+=> setenv burn_key 0
+```
+4. 方式四：更改uboot dts关闭烧key流程。
+
+打开SDK，找到在device目录下找到芯片对应的板级目录。
+将target节点下的burn_key的属性改成0即可。
+
+```dts
+&target {
+	advert_enable = <1>;
+	burn_key = <1>;
+	auto_fel = <0>;
+};
+```
+5. 总结
+
+sunxi平台的启动流程中有一个烧key流程，此过程占其启动时间1-3秒，关闭方式有四种，其中第一种和第二种针对安全key方案，第三种和第四种无论安全key方案还是私有key方案都支持。
+
+
+(缺失私有分区导致的烧key失败)=
+### 缺失私有分区导致的烧key失败
+
+(问题背景)=
+#### 问题背景
+产品：
+
+硬件：v853 + perf1 （型号）
+
+软件：uboot2018
+
+其他：烧写私有key失败
+
+key用于保存设备硬件相关的信息，在量产是不会被擦除根据，根据存储位置的不同，主要有以下几种：
+
+安全key(secure storage)
+
+保存在flash上，使用的扇区未映射到逻辑扇区。通常的flash操作无法访问。正常量产不会被擦除。
+私有key
+
+保存在private分区。量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容保留的目的。
+key保存到文件名为key名称的文件中，可以通过文件系统访问到key的内容。
+
+背景：
+
+在当前nor方案上默认不支持secure storage分区，即不支持安全key，用户如果需要key功能，可以使用私有key，一般非安卓方案是没有私有分区的，容易引发错误。
+
+(问题描述)=
+#### 问题描述
+1. 复现步骤。
+> - 样机烧录正确的固件。
+> - 打开dragonSN，全局配置中选择私有key，添加snum和mac的key，key type为flash。
+> - usb连接PC上电，识别到样机后烧写。
+2. 具体表现。
+烧写失败，样机端出现报错log private partition is not exist。
+
+
+(问题分析)=
+#### 问题分析
+私有key保存在private分区中，量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容仍存在的目的。
+
+(根本原因)=
+#### 根本原因
+没有建立私有分区
+
+(解决办法)=
+#### 解决办法
+建立私有分区，找到此芯片对应的device仓库中的sys_partition.fex文件，添加如下内容即可。
+
+```diff
+diff --git a/configs/default/sys_partition.fex b/configs/default/sys_partition.fex
+index 50e11c7..e0bc8ae 100644
+--- a/configs/default/sys_partition.fex
++++ b/configs/default/sys_partition.fex
+@@ -52,6 +52,12 @@ size = 16384
+     downloadfile = "boot.fex"
+     user_type    = 0x8000
+
++[partition]
++    name         = private
++    size         = 32768
++    ro           = 0
++    user_type    = 0x8000
++
+ [partition]
+     name         = rootfs
+     size         = 40320
+```
+
+
+(如何通过启动log判断卡启动和emmc启动)=
+### 如何通过启动log判断卡启动和emmc启动
+
+
+(问题描述)=
+#### 问题描述
+当前有一台emmc介质的样机和SD卡，在测试卡启动时分辨系统是不是真的从SD卡引导系统。
+
+
+(解决办法)=
+#### 解决办法
+- 将固件直接烧录样机后观察boot0打印，出现card no is 2。
+- 制作启动卡，插入卡槽，观察boot0打印，出现card no is 0。
+
+
+(emmc方案 如何将uboot的备份分区作为第一个引导分区)=
+### emmc方案 如何将uboot的备份分区作为第一个引导分区
+
+(问题背景)=
+#### 问题背景
+产品：
+
+硬件：T507 + deme2.0（型号）。
+
+软件：uboot 2018（版本)。
+
+其他：特有版本信息添加自由描述 （如固件版本，复现概率，特定环境）。
+
+
+(问题分析)=
+#### 问题分析
+uboot emmc方案默认存在两份uboot，默认使用物理32800扇区开始的uboot，如何更改使用顺序。
+
+
+(解决办法)=
+#### 解决办法
+uboot是由boot0引导的，在boot0的代码打下如下补丁即可改变引导顺序。
+
+- sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC)是获取uboot分区的起始物理扇区。
+- sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC)是获取uboot_b分区的起始物理扇区。
+
+```diff
+diff --git a/nboot/load_image_mmc/load_image_sdmmc.c b/nboot/load_image_mmc/load_image_sdmmc.c
+index 966b2356..f1ac6cea 100644
+--- a/nboot/load_image_mmc/load_image_sdmmc.c
++++ b/nboot/load_image_mmc/load_image_sdmmc.c
+@@ -101,8 +101,8 @@ int load_toc1_from_sdmmc(char *buf)
+                goto __ERROR_EXIT;;
+        }
+
+-       start_sectors[0] = sunxi_flashmap_toc1_start(FLASHMAP_SDMMC);
+-       start_sectors[1] = sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC);
++       start_sectors[0] = sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC);
++       start_sectors[1] = sunxi_flashmap_toc1_start(FLASHMAP_SDMMC);
+
+        for(i=0; i < 4; i++)
+        {
+```
+
+
+(无法烧录安全固件)=
+### 无法烧录安全固件
+
+
+(问题背景)=
+#### 问题背景
+
+产品：扫地机
+
+硬件：MR122
+
+软件：tina3.5.1
+
+
+(问题描述)=
+#### 问题描述
+
+MR112 无法烧录安全固件
+
+
+(根本原因)=
+#### 根本原因
+
+出现空板MR112无法烧录安全固件问题，是因为sys_config.fex中没有配置 burn_secure_mode=1 和 secure_without_OS=0这两个配置，从而导致空板无法烧录安全固件，这两配置就是使能非安全空间烧录安全固件。
+
+
+(解决办法)=
+#### 解决办法
+
+配置 burn_secure_mode=1 和 secure_without_OS=0，通过 “pack -s”命令将会往 sys_config.fex增加该配置。可以在当前出现问题的环境进行确认，为什么打包脚本没有设置生效。
+确认打包脚本中有以下配置的内容：
+
+```
+\```
+if [ "x${PACK_SECURE}" = "xsecure" -o "x${PACK_SIG}" = "xsecure" ] ; then
+printf "add burn_secure_mode in target in sys config\n"
+sed -i -e '/^\[target\]/a\burn_secure_mode=1' ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+sed -i -e '/^\[platform\]/a\secure_without_OS=0' ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+elif [ "x${PACK_SIG}" = "xprev_refurbish" ] ; then
+printf "add burn_secure_mode in target in sys config\n"
+sed -i -e '/^\[target\]/a\burn_secure_mode=1' ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+sed -i -e '/^\[platform\]/a\secure_without_OS=1' ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+else
+sed -i '/^burn_secure_mod/d' ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+sed -i '/^secure_without_OS/d' ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+fi
+\```
+```
+
+这个确认后续的sys_config.fex有这两配置生效即可。
+
+
+(插上电源是否开机配置)=
+### 插上电源是否开机配置
+
+
+(问题背景)=
+#### 问题背景
+
+产品：H700投影
+
+硬件:H616
+
+软件系统：H616 AndroidQ
+
+
+(问题描述)=
+#### 问题描述
+
+插入电源，板子立即开机，需要不会立即开机，需要按电源键（也包括遥控器的power键）之后才开机
+
+
+(问题分析)=
+#### 问题分析
+
+需要PMU重新烧码
+
+
+(解决办法)=
+#### 解决办法
+
+如图所示，需要配置对应的参数start_type和pmukey_uesd
+
+![开机电源配置项介绍](figures/peizhi.jpg)
+
+修改start_type 配置成0，pmukey_uesd配置成1
+
+start_type的修改位置如下
+
+![start_type修改示意图](figures/start_type.png)
+
+
+(spl读取adc的值)=
+### spl读取adc的值
+
+
+(问题背景)=
+#### 问题背景
+
+软件：V85X_ARTMOS
+
+硬件：V85X
+
+
+(问题描述)=
+#### 问题描述
+
+spl阶段获取adc的值
+
+
+(解决办法)=
+#### 解决办法
+
+在相应的配置宏文件的地方添加
+
+```
++CFG_SUNXI_PHY_KEY=y
++CFG_GPADC_KEY=y
+```
+
+在需要spl相应的代码添加sunxi_read_gpadc_vol函数获取adc的值。
+
+参考如下
+
+```c
+diff --git a/board/sun8iw21p1/commonfastboot.mk b/board/sun8iw21p1/commonfastboot.mk
+index 6e5d1e2c..ab955f6c 100644
+--- a/board/sun8iw21p1/commonfastboot.mk
++++ b/board/sun8iw21p1/commonfastboot.mk
+@@ -13,6 +13,10 @@ CFG_SBOOT_RUN_ADDR=0x20480
+ CFG_SUNXI_GPIO_V2=y
+ CFG_SUNXI_FDT=y
+
++CFG_SUNXI_PHY_KEY=y
++CFG_GPADC_KEY=y
++
++
+ #LOGO
+ CFG_BOOT0_LOGO_TO_KERNEL=y
+
+diff --git a/board/sun8iw21p1/board.c b/board/sun8iw21p1/board.c
+index b252a7bd..59edc09e 100644
+--- a/board/sun8iw21p1/board.c
++++ b/board/sun8iw21p1/board.c
+@@ -146,6 +146,12 @@ uint8_t audioldo_check(void)
+ uint8_t sunxi_board_late_init(void)
+ {
+        audioldo_check();
++#ifdef CFG_SUNXI_PHY_KEY
++#ifdef CFG_GPADC_KEY
++       int sunxi_read_gpadc_vol(int channel);
++       printf("gpadc val:0x%x\n", sunxi_read_gpadc_vol(0));
++#endif
++#endif
+        return 0;
+ }
+
+```
+
+
+(替换开机logo)=
+### 替换开机logo
+
+
+(问题背景)=
+#### 问题背景
+
+产品：扫描笔
+
+硬件：R818
+
+软件： R818 Tina
+
+
+(问题描述)=
+#### 问题描述
+
+替换开机logo
+
+
+(问题分析)=
+#### 问题分析
+
+替换开机logo的方法，并且可以通过OTA对已售机器进行升级
+
+
+(解决方法)=
+#### 解决方法
+
+1.把新的logo放到target/allwinner/generic/boot-resource/boot-resource目录，并重命名为bootlogo.bmp。注意图片格式要bmp的
+
+2.在target/allwinner/generic/swupdate打上补丁0001-OTA-support-upgrade-logo.patch
+
+补丁的内容如下
+
+```c
+new file mode 100644
+index 00000000..4481bfa2
+--- /dev/null
++++ b/allwinner/generic/swupdate/sw-description-logo
+@@ -0,0 +1,61 @@
++software =
++{
++    version = "0.1.0";
++    description = "Firmware update for Tina Project";
++
++    stable = {
++
++        /* upgrade boot-resource for new logo ==> reboot */
++        upgrade_logo = {
++            /* upgrade boot-resource */
++            images: (
++                {
++                    filename = "new_logo";
++                    device = "/dev/by-name/boot-resource";
++                    installed-directly = true;
++                }
++            );
++            /* clean & reboot*/
++            bootenv: (
++                {
++                    name = "swu_param";
++                    value = "";
++                },
++                {
++                    name = "swu_software";
++                    value = "";
++                },
++                {
++                    name = "swu_mode";
++                    value = "";
++                },
++                {
++                    name = "swu_next";
++                    value = "reboot";
++                }
++            );
++        };
++
++    };
++
++    /* when not call with -e xxx,xxx    just clean */
++    bootenv: (
++        {
++            name = "swu_param";
++            value = "";
++        },
++        {
++            name = "swu_software";
++            value = "";
++        },
++        {
++            name = "swu_mode";
++            value = "";
++        },
++        {
++            name = "swu_version";
++            value = "";
++        }
++    );
++
++}
+diff --git a/allwinner/generic/swupdate/sw-subimgs-logo.cfg b/allwinner/generic/swupdate/sw-subimgs-logo.cfg
+new file mode 100644
+index 00000000..90c2db63
+--- /dev/null
++++ b/allwinner/generic/swupdate/sw-subimgs-logo.cfg
+@@ -0,0 +1,10 @@
++swota_file_list=(
++target/allwinner/generic/swupdate/sw-description-logo:sw-description
++out/${TARGET_BOARD}/image/boot-resource.fex:new_logo
++#out/${TARGET_BOARD}/boot_initramfs_recovery.img:recovery
++#out/${TARGET_BOARD}/uboot.img:uboot
++#out/${TARGET_BOARD}/boot0.img:boot0
++#out/${TARGET_BOARD}/boot.img:kernel
++#out/${TARGET_BOARD}/rootfs.img:rootfs
++#out/${TARGET_BOARD}/usr.img:usr
++)
+--
+2.29.0
+
+```
+
+3.重新编译打包
+
+4.打包OTA包：swupdate_pack_swu -logo
+
+5.小机端升级命令：swupdate_cmd.sh -i /mnt/UDISK/tina-r818-evb1-logo.swu -e stable,upgrade_logo
+
+
+
+
+(UDISK分区如何重命名)=
+### UDISK分区如何重命名
+
+
+(问题背景)=
+#### 问题背景
+
+硬件：t113
+
+软件：u-boot-2018
+
+
+(问题描述)=
+#### 问题描述
+
+UDISK分区如何重命名
+
+
+(问题分析)=
+#### 问题分析
+
+* UDISK分区是SUNXI平台的最后一个分区，当FLASH充足，给所用分区都分配好了大小，剩余的FLASH空间默认分配给UDISK分区。
+* 满足烧录器烧录，卡烧录和USB烧录的要求
+
+
+(解决方法)=
+#### 解决方法
+
+USB烧录和卡烧录方案：
+
+在SDK的/brandy/brandy-2.0/u-boot-2018/configs/xxxx_defconfig中新增CONFIG_LAST_PARTITION_NAME="last_partition_name"配置项进行命名，last_partition_name为最后一个分区的分区名，参考补丁如下：
+
+```
+diff --git a/configs/sun8iw20p1_auto_nand_defconfig b/configs/sun8iw20p1_auto_nand_defconfig
+index 35c57f0..9ffd3f7 100644
+--- a/configs/sun8iw20p1_auto_nand_defconfig
++++ b/configs/sun8iw20p1_auto_nand_defconfig
+@@ -209,3 +209,5 @@
+ # CONFIG_CONFIG_LCD_CHECK_SKIP_OPEN is not set
+ # CONFIG_BOOT_GUI_DOUBLE_BUF is not set
+ # CONFIG_BOOT_GUI_TEST is not set
++
++CONFIG_LAST_PARTITION_NAME="last_partition_name"
+```
+
+烧录器方案：
+
+1. 修改update_mbr的工具，源码需通过FAE提供
+2. 修改#define  LAST_PARTITION  "aw_last_partition"
+3. 重新编译生成update_mbr
+4. 重新打包后生成的GPT分区表和MBR分区表的最后一个表项即为aw_last_partition
+
+参考补丁如下
+
+```diff
+---
+ pack_tools/create_mbr/update_mbr.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/pack_tools/create_mbr/update_mbr.c b/pack_tools/create_mbr/update_mbr.c
+index 5e58774..2851805 100644
+--- a/pack_tools/create_mbr/update_mbr.c
++++ b/pack_tools/create_mbr/update_mbr.c
+@@ -21,6 +21,7 @@
+ #define ERR(fmt, arg...) printf("ERROR: "fmt, ##arg)
+ 
+ #define  MAX_PATH  260
++#define  LAST_PARTITION  "aw_last_partition"
+ 
+ int IsFullName(const char *FilePath);
+ __s32  update_mbr_crc(sunxi_mbr_t *mbr_info, __s32 mbr_count, FILE *mbr_file);
+@@ -416,7 +417,7 @@ __s32 update_for_part_info(sunxi_mbr_t *mbr_info, sunxi_download_info *dl_map, _
+ 		if(!script_parser_fetch_mainkey_sub("name", part_handle, value))
+ 		{
+ 			DBG("disk name=%s\n", (char *)value);
+-			if(!strcmp((char *)value, "UDISK"))
++			if(!strcmp((char *)value, LAST_PARTITION))
+ 			{
+ 				udisk_exist = 1;
+ 				is_udisk    = 1;
+@@ -605,7 +606,7 @@ __s32 update_for_part_info(sunxi_mbr_t *mbr_info, sunxi_download_info *dl_map, _
+ 		mbr_info->array[part_index].addrhi = (__u32)((start_sector >>32) & 0xffffffff);
+ 
+ 		strcpy((char *)mbr_info->array[part_index].classname, "DISK");
+-		strcpy((char *)mbr_info->array[part_index].name, "UDISK");
++		strcpy((char *)mbr_info->array[part_index].name, LAST_PARTITION);
+ 
+ 		mbr_info->array[part_index].sig_erase = 0x8000;
+ 
+-- 
+```
+
+
+
+
+(OPTEE是否是必须的？)=
+### OPTEE是否是必须的？
+
+
+(问题背景)=
+#### 问题背景
+
+硬件：t113
+
+软件：u-boot-2018
+
+
+(问题描述)=
+#### 问题描述
+
+分析optee系统模块是否有保留的必要性？
+
+
+(问题解答)=
+#### 问题解答
+
+optee是必须的，原因如下：
+
+* 安全系统的初始化和安全密钥的烧写
+
+* 实现ARM标准的PSCI接口，例如CPU on/off，suspend/resume
+

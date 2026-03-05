@@ -1,0 +1,556 @@
+---
+title: Tina Linux LED
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2019.03.13
+  author: AWA1526
+  desc: |
+		初始版本
+
+- ver: 1.1
+  date: 2020.06.10
+  author: AWA1526
+  desc: |
+		支持R329，R818，MR813
+
+- ver: 1.2
+  date: 2021.03.15
+  author: AWA1611
+  desc: |
+		支持Linux-5.4内核，R528平台
+
+- ver: 1.3
+  date: 2022.07.07
+  author: AWA1811
+  desc: |
+		支持V853、R853平台，增加GPIO-LED描述
+
+- ver: 1.4
+  date: 2023.04.30
+  author: AWA2046
+  desc: |
+		支持Linux-5.15内核，MR527平台
+
+- ver: 1.5
+  date: 2024.04.09
+  author: AWA2046
+  desc: |
+		支持MR536平台
+
+- ver: 1.6
+  date: 2024.10.18
+  author: AWA0985
+  desc: |
+		支持V821平台
+---
+
+
+
+#1 概述
+
+##1.1 编写目的
+介绍全志LEDC模块驱动和GPIO-LED驱动的使用方法，方便Tina Linux LED驱动维护和应用开发。
+
+##1.2 适用范围
+
+Table:LEDC模块适用产品列表
+
++----------------+---------------------+------------------------+
+| 产品名称       | 内核版本            | 驱动文件               |
++================+=====================+========================+
+| R328           | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| R328           | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| R818           | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| R818B          | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| MR813          | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| R528           | Linux-5.4           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| H133           | Linux-5.4           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| V853           | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| R853           | Linux-4.9           | leds-sunxi.c           |
++----------------+---------------------+------------------------+
+| MR527          | Linux-5.15          | ledc-sunxi.c           |
++----------------+---------------------+------------------------+
+| MR536          | Linux-5.15          | ledc-sunxi.c           |
++----------------+---------------------+------------------------+
+
+tips:::
+如果不在适用范围内的芯片平台，则是不支持LEDC。可查阅gpio-led等章节了解更多LED用法。
+:::
+
+##1.3 相关人员
+LED驱动和应用开发人员。
+
+#2 模块介绍
+
+##2.1 相关术语说明
+
+Table:术语说明表
+
++----------------+---------------------------------+
+| 术语           | 说明                            |
++================+=================================+
+| LED            | Light Emitting Diode            |
++----------------+---------------------------------+
+| LEDC           | Light Emitting Diode Controller |
++----------------+---------------------------------+
+
+##2.2 源码结构说明
+本模块借助于标准Linux LED子系统。其代码路径为：
+```
+tina/lichee/${KERNEL_VERSION}/drivers/leds/
+如果存在tina/bsp目录,那么：
+全志LEDC相关驱动存放在tina/bsp/drivers/led目录下
+其他LED驱动实现代码在原生内核目录下：tina/kernel/${KERNEL_VERSION}/drivers/leds/
+
+```
+
+主要包含以下部分代码：
+
+```
+led-core.c：为led子系统的核心文件。
+
+ledtrigger-xxx.c：为trigger相关的文件。
+
+leds-sunxi.c/ledc-sunxi.c：LEDC驱动实现代码。
+
+leds-sunxi.h/ledc-sunxi.c：定义全志LEDC驱动数据结构。
+
+leds-gpio.c：标准的gpio-led驱动实现代码
+```
+
+##2.3 模块配置说明
+
+(内核配置)=
+### 内核配置
+
+全志LEDC驱动，在tina根目录下，执行make kernel\_menuconfig，配置路径如下：
+```
+在linux-5.4内核以前按照以下配置：
+Device Drivers
+└─>LED_Support
+ 	└─>LED support for  Allwinner platforms
+
+在linux-5.10以上内核按照以下配置：
+Allwinner BSP
+└─>Device Drivers
+	└─>LED_Support
+		└─>LEDC Support for Allwinner SoCs
+```
+操作图示：
+
+![ledc 配置界面](figures/ledc.png)
+
+GPIO-LED驱动是内核原生的，在tina根目录下，执行make kernel\_menuconfig，配置路径如下：
+
+```
+Device Drivers
+└─>LED_Support
+ 	└─>LED Support for GPIO connected LEDs
+```
+
+操作图示:
+
+![GPIO-LED 配置界面](figures/gpio-led.png)
+
+如果需要用到trigger的话，需要选择相对应的配置项。配置路径如下：
+
+```
+Device Drivers
+└─>LED_Support
+	└─>LED Trigger support
+```
+操作图示：
+
+![trigger 配置界面](figures/trigger.png)
+
+
+(DTS配置)=
+### DTS配置
+
+
+(DTS路径)=
+#### DTS路径
+
+通过cdts命令可跳转到平台dts路径，
+
+对于Linux-4.9来说：
+```
+tina/lichee/linux-4.9/arch/arm/boot/dts/<平台代号.dtsi>
+tina/lichee/linux-4.9/arch/arm64/boot/dts/sunxi/<平台代号.dtsi>
+```
+
+对于Linux-5.4及之后的内核：
+```
+如果存在tina/bsp目录：
+tina/bsp/configs/${KERNEL_VERSION}/<平台代号.dtsi>
+否则:
+tina/lichee/${KERNEL_VERSION}/arch/arm/boot/dts/<平台代号.dtsi>
+```
+
+板极相关配置dts路径：
+
+通过cconfigs命令可跳转到板级linux配置路径，
+
+```
+tina/device/config/chips/${CHIP}/configs/${BOARD}/board.dts
+或者
+tina/device/config/chips/${CHIP}/configs/${BOARD}/linux/board.dts
+tina/device/config/chips/${CHIP}/configs/${BOARD}/${KERNEL_VERSION}/board.dts
+```
+
+
+
+(DTS文件)=
+#### DTS文件
+Linux-4.9：
+```
+ledc@06700000 {
+		compatible = "allwinner,sunxi-leds";
+		reg = <0x0 0x06700000 0x0 0x50>;
+		interrupts = <GIC_SPI 60 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "ledcirq";
+		clocks = <&clk_ledc>, <&clk_cpuapb>;
+		clock-names = "clk_ledc", "clk_cpuapb";
+		pinctrl-names = "default";
+		pinctrl-0 = <&ledc_pins_a>;
+		led_count     = <32>;       -> LED的数量
+		output_mode    = "GRB";      -> 输出模式，默认为GRB
+		trans_mode     = "DMA";      -> 数据传输模式，默认为DMA
+		reset_ns      = <42>;       -> LED reset时间
+		t1h_ns       = <42>;       -> 1码高电平时间
+		t1l_ns       = <42>;       -> 1码低电平时间
+		t0h_ns       = <42>;       -> 0码高电平时间
+		t0l_ns       = <42>;       -> 0码低电平时间
+		wait_time0_ns    = <42>;       -> 相邻两个LED数据之间等待的时间
+		wait_time1_ns    = <42>;       -> 相邻两帧数据之间等待的时间
+		wait_data_time_ns = <20000000>; -> LEDC内部FIFO等待数据的时间容忍度
+};
+```
+
+Linux-5.4中，clk和dma配置有所变化。并且，代码编写文件区分明确，属于LEDC的固定配置写在平台dts里，而由LEDC所控制的LED灯的详细参数、PIN脚等设置则写在板级dts里。
+
+平台dts：
+```
+ledc: ledc@2008000 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        compatible = "allwinner,sunxi-leds";
+        reg = <0x0 0x02008000 0x0 0x400>;
+        interrupts = <GIC_SPI 20 IRQ_TYPE_LEVEL_HIGH>;
+        interrupt-names = "ledcirq";
+        clocks = <&ccu CLK_LEDC>, <&ccu CLK_BUS_LEDC>;
+        clock-names = "clk_ledc", "clk_cpuapb";
+        dmas = <&dma 42>, <&dma 42>;
+        dma-names = "rx", "tx";
+        resets = <&ccu RST_BUS_LEDC>;
+        reset-names = "ledc_reset";
+        status = "disabled";
+};
+```
+
+Linux-5.15中，dts与5.4内核没有差别。
+
+平台dts：
+```
+ledc: ledc@2008000 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        compatible = "allwinner,sunxi-leds";
+        reg = <0x0 0x02008000 0x0 0x400>;
+        interrupts = <GIC_SPI 28 IRQ_TYPE_LEVEL_HIGH>;
+        clocks = <&ccu CLK_LEDC>, <&ccu CLK_BUS_LEDC>;
+        clock-names = "clk_ledc", "clk_cpuapb";
+        resets = <&ccu RST_BUS_LEDC>;
+        reset-names = "ledc_reset";
+        dmas = <&dma 42>, <&dma 42>;
+        dma-names = "rx", "tx";
+        status = "disabled";
+};
+```
+
+
+板级dts:
+```
+&pio {
+....................//省略
+	ledc_pins_a: ledc@0 {
+	        pins = "PF2";
+	        function = "ledc";
+	        drive-strength = <10>;
+	};
+
+	ledc_pins_b: ledc@1 {
+	        pins = "PF2";
+	        function = "gpio_in";
+	};
+...................//省略
+};
+
+&ledc {
+        pinctrl-names = "default", "sleep";
+        pinctrl-0 = <&ledc_pins_a>;
+        pinctrl-1 = <&ledc_pins_b>;
+        led_count = <12>;
+        output_mode = "GRB";
+        reset_ns = <84>;
+        t1h_ns = <800>;
+        t1l_ns = <320>;
+        t0h_ns = <300>;
+        t0l_ns = <800>;
+        wait_time0_ns = <84>;
+        wait_time1_ns = <84>;
+        wait_data_time_ns = <600000>;
+        status  = "disabled";
+};
+
+&soc {
+....................//省略
+	gpio_led {
+		compatible = "gpio-leds";
+		led0 {
+			device_type = "ir-led";
+			label = "ir-led0";
+			gpios = <&pio PB 0 GPIO_ACTIVE_HIGH>;
+			status = "okay";
+		};
+
+		led1 {
+			device_type = "ir-led";
+			label = "ir-led1";
+			gpios = <&pio PB 1 GPIO_ACTIVE_HIGH>;
+			status = "okay";
+		};
+	};
+....................//省略
+};
+```
+
+Linux-4.9、Linux-5.4和Linux-5.15的dts配置含义基本一致，详细说明如下所示：
+
+- pinctrl-names: 用于表示0和1的pinctrl哪个是默认和休眠状态。
+- pinctrl-0: 引脚配置，这里是默认使用的时候配置。
+- pinctrl-1: 同上，这里是休眠时的配置。
+- led_count: LED灯的数目，根据硬件配置。
+- output_mode: LED灯输出模式，根据LED灯的datasheet进行配置。
+- reset_ns: LED灯reset时间控制。
+- t1h_ns: 1码高电平时间，根据LED灯的datasheet进行配置。
+- t1l_ns: 1码低电平时间，根据LED灯的datasheet进行配置。
+- t0h_ns: 0码高电平时间，根据LED灯的datasheet进行配置。
+- t0l_ns: 0码低电平时间，根据LED灯的datasheet进行配置。
+- wait_time0_ns: 两个LED数据之间的等待时间，根据LED灯的datasheet进行配置。
+- wait_time1_ns: 帧数据之间的等待时间，根据LED灯的datasheet进行配置。
+- wait_data_time_ns: 内部FIFO等待数据时间，超过时间触发异常中断。
+- status: 设备状态。
+
+通常，如果想要使用一款新的LEDC灯，需要确认上述全部配置项都配置正确，比如说引脚配置以及LED灯的参数配置（包括01码高低电平时间、reset时间以及wait时间），全部配置正确才能成功点亮。
+
+
+(sys_config.fex配置)=
+### sys_config.fex配置
+
+sys_config.fex路径：
+```
+tina/device/config/chips/${CHIP}/configs/${BOARD}/sys_config.fex
+```
+
+```
+[ledc]
+ledc_used       = 1            ->是否使用LEDC
+ledc            = port:PE02<2><default><default><default>   ->LEDC对应的引脚
+led_count       = 1            ->LED数量
+output_mode     = "RGB"      -> 输出模式，默认为GRB
+t1h_ns          = 800          -> 1码高电平时间
+t1l_ns          = 450          -> 1码低电平时间
+t0h_ns          = 400          -> 0码高电平时间
+t0l_ns          = 850          -> 0码低电平时间
+```
+
+sys_config的配置含义参考上诉dts的。
+
+::: note
+sys_config的配置优先级高于dts的配置。
+
+另外，Linux-5.4和Linux-5.15中不继续使用sys_config来配置LEDC了。
+:::
+
+#3 接口描述
+
+##3.1 内部接口
+
+LEDC驱动主要的内部接口如下表所示：
+
+Table:LEDC驱动内部接口功能列表
+
+---------------------------------------------------------------------------------
+内部接口                      功能
+----------------------------- -----------------------------------------------------
+sunxi_ledc_set_length         设置LED的数量
+
+sunxi_ledc_set_output_mode    设置LEDC的输出模式（R、G、B的排布顺序）
+
+sunxi_ledc_set_cpu_mode       设置CPU的传输模式
+
+sunxi_ledc_set_dma_mode       设置DMA的传输模式
+
+sunxi_ledc_enable             使能LEDC
+
+sunxi_ledc_trans_data         设置LEDC相关寄存器；将RGB数据搬到LEDC FIFO中，启动LEDC
+
+sunxi_ledc_set_time           模块初始化时设置reset_ns、t1h_ns、t1l_ns等的时间
+
+sunxi_ledc_reset              将transmitted_data置为0；释放系统资源；对LEDC做soft reset操作
+
+sunxi_set_led_brightness      设置LED亮度，范围为0~255
+
+sunxi_register_led_classdev   模块初始化时注册led_classdev设备
+
+sunxi_unregister_led_classdev 模块卸载时注销led_classdev设备
+
+---------------------------------------------------------------------------------
+
+GPIO-LED驱动主要的内部接口如下表所示：
+
+Table:GPIO-LED内部接口功能列表
+
+---------------------------------------------------------------------------------
+内部接口                      功能
+----------------------------- -----------------------------------------------------
+gpio_led_set                            打开或关闭GPIO-LED
+
+gpio_blink_set                        设置GPIO-LED的闪烁时间
+
+gpio_leds_create                     配置GPIO-LED各项参数，注册led_classdev设备
+
+---------------------------------------------------------------------------------
+
+##3.2 外部接口
+
+
+(LEDC brightness调节说明)=
+### LEDC brightness调节说明
+
+每个RGB LED在/sys/class/leds目录下对应有3个led_classdev设备目录，分别如下：
+
+```
+/sys/class/leds/sunxi_led[n]r
+
+/sys/class/leds/sunxi_led[n]g
+
+/sys/class/leds/sunxi_led[n]b
+```
+
+其中n表示LED的编号，n最小值为0。
+
+::: note
+注意：从LEDC PIN端开始数，第一个LED的编号为0，沿着远离PIN端的方向LED的编号依次递增。
+:::
+
+例如，调节第0个LED的颜色为白光且最亮，操作如下：
+
+```
+echo 255 > /sys/class/leds/sunxi_led0r/brightness
+
+echo 255 > /sys/class/leds/sunxi_led0g/brightness
+
+echo 255 > /sys/class/leds/sunxi_led0b/brightness
+```
+
+
+(GPIO-LED brightness调节说明)=
+### GPIO-LED brightness调节说明
+
+每个GPIO-LED在/sys/class/leds目录下根据设备树中的“label”属性生成设备目录，分别如下：
+
+```
+/sys/class/leds/ir_led0
+
+/sys/class/leds/ir_led1
+```
+
+GPIO-LED无法直接调节亮度，仅可设置亮起或关闭，操作如下：
+
+```
+echo 1 > /sys/class/leds/ir_led0/brightness
+
+echo 0 > /sys/class/leds/ir_led0/brightness
+```
+
+
+(led trigger使用说明)=
+### led trigger使用说明
+
+通过“/sys/class/leds/[device]/trigger”来设置trigger类型。
+
+Trigger类型有：backlight、camera、cpu、default-on、disk、gpio、heartbeat、mtd、oneshot、panic、timer、transient。
+
+例如设置trigger类型为timer，操作如下：
+
+```
+echo timer > /sys/class/leds/sunxi_led0r/trigger
+```
+
+::: tip
+注意：trigger类型为timer时，默认亮500ms，灭500ms。可通过以下节点设置亮和灭持续的时间。
+:::
+
+```
+/sys/class/leds/[device]/delay_on
+
+/sys/class/leds/[device]/delay_off
+```
+
+
+(debugfs使用说明)=
+### debugfs使用说明
+
+LEDC相关的debugfs文件节点所在目录为/sys/kernel/debug/sunxi_leds，节点说明如下：
+
+- reset_ns：通过该节点可设置和读取LED的reset时间，范围为80ns-327us。
+
+- t1h_ns：通过该节点可设置和读取1码高电平时间，范围为80ns-2560ns。
+
+- t1l_ns：通过该节点可设置和读取1码低电平时间，范围为80ns-1280ns。
+
+- t0h_ns：通过该节点可设置和读取0码高电平时间，范围为80ns-1280ns。
+
+- t0l_ns：通过该节点可设置和读取1码低电平时间，范围为80ns-2560ns。
+
+- wait_time0_ns：通过该节点可设置和读取相邻两个LED数据之间等待的时间，范围为80ns-10us。
+
+- wait_time1_ns：通过该节点可设置和读取相邻两帧数据之间等待的时间，范围为80ns-85s。
+
+- wait_data_time_ns：通过该节点可设置和读取LEDC内部FIFO等待数据的时间容忍度，范围为80ns-655us。
+
+- data：通过该节点可读取data buffer中的数据，即所有LED对应的数据。
+
+- output_mode：通过该节点可设置和读取当前输出的模式，输出模式有GRB、GBR、RGB、RBG、BGR和BRG。
+
+- trans_mode：通过该节点可设置和读取当前的数据传输模式（CPU或DMA）。
+
+- hwversion：通过该节点可查看当前LEDC的硬件版本。
+
+::: warning
+
+（1）设置的时间必须在所说明的时间范围内，否则不会做任何操作。
+
+（2）最终设置寄存器之后得到的时间均为42ns的整数倍，若通过节点设置的时间不遵循42ns的整数倍，则实际所设置的时间为小于该值的最大能够被42ns整除的数。例如通过reset_ns设置90ns，则设置成功之后的LED reset时间为84ns。
+:::
+
+debugfs使用举例如下：
+```
+echo 84 > /sys/kernel/debug/sunxi_leds/reset_ns
+cat /sys/kernel/debug/sunxi_leds/data
+echo RGB > /sys/kernel/debug/sunxi_leds/output_mode
+cat /sys/kernel/debug/sunxi_leds/hwversion
+```
+

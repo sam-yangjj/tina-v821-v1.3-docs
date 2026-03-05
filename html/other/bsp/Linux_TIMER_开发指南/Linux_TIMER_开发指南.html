@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_TIMER_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_TWI_开发指南" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_Standby_开发指南" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_TIMER_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1 引言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">1.1 编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">1.2 适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">1.3 相关术语介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">2 模块描述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">2.1 模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">2.2 模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#dts">2.2.1 dts配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">2.2.2 menuconfig配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#bsp-sdk">bsp SDK</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#tina-sdk">tina SDK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">2.3 源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id21">2.4 软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">3 模块设计</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">3.1 关键数据定义</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">3.2 关键数据结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id29">3.3 模块流程设计</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id31">3.3.1 初始化流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">3.3.2 中断处理流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id35">3.3.3 休眠/唤醒处理流程</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id37">4 模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id39">4.1 内核态接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sun50i-clkevt-time-setup">4.1.1 sun50i_clkevt_time_setup</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sun50i-clkevt-time-start">4.1.2 sun50i_clkevt_time_start</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sun50i-clkevt-time-stop">4.1.3 sun50i_clkevt_time_stop</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id44">4.2 用户态接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#time">4.2.1 time</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gettimeofday">4.2.2 gettimeofday</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#settimeofday">4.2.3 settimeofday</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#adjtime">4.2.4 adjtime</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id50">5 功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id52">5.1 内核态定时器开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id54">5.1.1 内核态定时器开发流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id56">5.1.2 内核态定时器开发示例代码</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id58">5.2 用户态定时开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id60">5.2.1 用户态定时器开发流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id62">5.2.2 用户态定时器开发示例代码</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_TIMER_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-timer">
+<h1>Linux_TIMER_开发指南<a class="headerlink" href="#linux-timer" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1 引言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>1.1 编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍Linux内核中Timer驱动的适配和使用方法，为Timer设备的使用者和维护者提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>1.2 适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>适用于allwinnertech全系列平台。</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th></th>
+<th>支持版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>linux</td>
+<td>5.4、5.10、5.15、6.1、6.6</td>
+<td></td>
+</tr>
+<tr>
+<td>硬件平台</td>
+<td>allwinner全平台</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>1.3 相关术语介绍<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>序号</th>
+<th>术语或缩略</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sunxi</td>
+<td>指 Allwinner 的一系列 SOC 硬件平台。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Timer</td>
+<td>内核定时器，到规定数值后，产生中断标志Timer任务的完成</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>2 模块描述<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>2.1 模块功能<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>Timer（定时器/计数器）以一定的频率计数；到规定数值后，产生中断标志Timer任务的完成。（如：Timer为子系统产生内部中断，实现精准有效的系统时间管理。）</p>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>2.2 模块配置<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<section id="dts">
+<span id="id15"></span><h4>2.2.1 dts配置说明<a class="headerlink" href="#dts" title="此标题的永久链接"></a></h4>
+<p>在不同的Sunxi硬件平台中，Timer控制器的数目也不同，但对于每一个Timer控制器来说，
+在dtsi中配置参数相似，如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>soc_timer0: timer@3009000 {
+	compatible = &quot;allwinner,hstimer-v100&quot;;
+	device_type = &quot;soc_timer&quot;;
+	reg = &lt;0x0 0x03009000 0x0 0x400&gt;;
+	interrupt-parent = &lt;&amp;gic&gt;;
+	interrupts = &lt;GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH&gt;;
+	clock-names = &quot;parent&quot;, &quot;bus&quot;, &quot;timer0-mod&quot;, &quot;timer1-mod&quot;;
+	clocks = &lt;&amp;sys24M&gt;, &lt;&amp;ccu CLK_BUS_TIMER&gt;, &lt;&amp;ccu CLK_TIMER0&gt;, &lt;&amp;ccu CLK_TIMER1&gt;;
+	resets = &lt;&amp;ccu RST_BUS_TIMER0&gt;;
+};
+</pre></div>
+</div>
+<p>其中：</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>compatible:表征具体的设备,用于驱动和设备的绑定;</p></li>
+<li><p>device_type：表征是soc级timer</p></li>
+<li><p>reg:设备使用的地址;</p></li>
+<li><p>interrupt-parent:设备引用的中断节点;</p></li>
+<li><p>interrupts:设备使用的中断号;</p></li>
+<li><p>clocks:设备使用的时钟;</p></li>
+<li><p>resets:设备使用的复位时钟;</p></li>
+</ol>
+</div></blockquote>
+</section>
+<section id="menuconfig">
+<span id="id16"></span><h4>2.2.2 menuconfig配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<section id="bsp-sdk">
+<span id="id17"></span><h5>bsp SDK<a class="headerlink" href="#bsp-sdk" title="此标题的永久链接"></a></h5>
+<p>在命令行中进入SDK根目录,执行 ./build.sh menuconfig 进入配置主界面,并按以下步骤操
+作。
+首先,选择 Allwinner BSP 选项进入下一级配置,如下图所示:</p>
+<p><img alt="Device-Drivers配置" src="../../../_images/Device-Driverspeizhi.png" /></p>
+<p>然后,选择 Device Drivers 选项,进入下一级配置,如下图所示:</p>
+<p><img alt="clock-source配置" src="../../../_images/clock-sourcepeizhi.png" /></p>
+<p>接着选择 Timer Drivers 选项,进入下一级配置,如图4所示:</p>
+<p><img alt="timer配置选项" src="../../../_images/timerpeizhixuanxiang.png" /></p>
+<p>具体是选择sun4i还是sun50i需要结合ic设计决定</p>
+</section>
+<section id="tina-sdk">
+<span id="id18"></span><h5>tina SDK<a class="headerlink" href="#tina-sdk" title="此标题的永久链接"></a></h5>
+<p>首先运行 source build/envsetup.sh;</p>
+<p>第二步运行 lunch 命令选择具体方案</p>
+<p>第三步运行 make kernel_menuconfig 命令进入配置页面，参考BSP SDK的配置主页面步骤完成配置。</p>
+</section>
+</section>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>2.3 源码结构介绍<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<p>Timer驱动的源代码位于内核在SDK/bsp/drivers/timer目录下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>SDK/bsp/drivers/timer
+
+├── Makefile
+├── Kconfig
+├── timer-sun50i.c     // 使用sun5i 平台的 Timer 控制器驱动代码
+├── timer-sun4i.c     // 使用suni 平台的 Timer 控制器驱动代码
+</pre></div>
+</div>
+</section>
+<section id="id21">
+<span id="id22"></span><h3>2.4 软件框架<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>Timer驱动模块内部的功能可划分如下所示：</p>
+<p>1.驱动注册，向Core注册Timer驱动，驱动注册后会跟Device Tree中描述的Timer控制器进行匹配，匹配成功后会调用init函数，初始化Timer控制器；</p>
+<p>2.Timer操作集，提供一套标准的接口集，内核可以通过这些接口控制Timer控制器完成计时功能；</p>
+<p>3.中断处理，Timer控制器在计时结束时会触发中断；</p>
+<p>4.休眠处理，在timer被shutdown时会保存寄存器；</p>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>3 模块设计<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>3.1 关键数据定义<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##define TIMER_SYNC_TICKS    3</span>
+</pre></div>
+</div>
+<p>TIMER_SYNC_TICKS用于同步时钟</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="n">u32</span><span class="w"> </span><span class="n">regs_backup</span><span class="p">[</span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">regs_offset</span><span class="p">)];</span><span class="w">  </span>
+</pre></div>
+</div>
+<p>用于在shutdown时保存寄存器信息</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>3.2 关键数据结构<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<p>regs_offset结构体</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/*</span> <span class="n">Registers</span> <span class="n">which</span> <span class="n">needs</span> <span class="n">to</span> <span class="n">be</span> <span class="n">saved</span> <span class="ow">and</span> <span class="n">restored</span> <span class="n">before</span> <span class="ow">and</span> <span class="n">after</span> <span class="n">sleeping</span> <span class="o">*/</span>
+<span class="n">static</span> <span class="n">u32</span> <span class="n">regs_offset</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">TIMER_IRQ_REG</span><span class="p">,</span>
+    <span class="n">TIMER_STA_REG</span><span class="p">,</span>
+    <span class="n">TIMER_CTL_REG</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+    <span class="n">TIMER_IVL_REG</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+    <span class="n">TIMER_CVL_REG</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+    <span class="n">TIMER_IVH_REG</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+    <span class="n">TIMER_CVH_REG</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+    <span class="n">TIMER_CTL_REG</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+    <span class="n">TIMER_IVL_REG</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+    <span class="n">TIMER_CVL_REG</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+    <span class="n">TIMER_IVH_REG</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+    <span class="n">TIMER_CVH_REG</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>休眠唤醒时需要保存的寄存器信息</p>
+</section>
+<section id="id29">
+<span id="id30"></span><h3>3.3 模块流程设计<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<section id="id31">
+<span id="id32"></span><h4>3.3.1 初始化流程<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h4>
+<div class="highlight-flow notranslate"><div class="highlight"><pre><span></span>flowchat
+st=&gt;start: 开始
+e=&gt;end: 结束
+op=&gt;operation: timer of init
+op1=&gt;operation: 获取并设置时钟
+op2=&gt;operation: 注册timer
+op3=&gt;operation: 注册中断
+
+st-&gt;op-&gt;op1-&gt;op2-&gt;op3-&gt;e
+</pre></div>
+</div>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>3.3.2 中断处理流程<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<div class="highlight-flow notranslate"><div class="highlight"><pre><span></span>flowchat
+st=&gt;start: 开始
+e=&gt;end: 结束
+op=&gt;operation: 清除中断标志位
+op1=&gt;operation: 执行中断注册的回调函数
+
+
+st-&gt;op-&gt;op1-&gt;e
+</pre></div>
+</div>
+</section>
+<section id="id35">
+<span id="id36"></span><h4>3.3.3 休眠/唤醒处理流程<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<div class="highlight-flow notranslate"><div class="highlight"><pre><span></span>flowchat
+st=&gt;start: 开始
+e=&gt;end: 结束
+op=&gt;operation: 获取timer_of
+op1=&gt;operation: 保存指定的寄存器信息
+op2=&gt;operation: 停止timer计时
+
+st-&gt;op-&gt;op1-&gt;op2-&gt;e
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id37">
+<span id="id38"></span><h2>4 模块接口说明<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h2>
+<section id="id39">
+<span id="id40"></span><h3>4.1 内核态接口<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<section id="sun50i-clkevt-time-setup">
+<span id="id41"></span><h4>4.1.1 sun50i_clkevt_time_setup<a class="headerlink" href="#sun50i-clkevt-time-setup" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">void</span> <span class="n">sun50i_clkevt_time_setup</span><span class="p">(</span><span class="n">void</span> <span class="n">__iomem</span> <span class="o">*</span><span class="n">base</span><span class="p">,</span> <span class="n">u8</span> <span class="n">timer</span><span class="p">,</span> <span class="n">unsigned</span> <span class="n">long</span> <span class="n">delay</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：timer参数设置</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:Timer基地址</p></li>
+<li><p>参数2:Timer号</p></li>
+<li><p>参数3:延迟时长</p></li>
+</ul>
+</li>
+<li><p>返回：无返回值</p></li>
+</ul>
+</section>
+<section id="sun50i-clkevt-time-start">
+<span id="id42"></span><h4>4.1.2 sun50i_clkevt_time_start<a class="headerlink" href="#sun50i-clkevt-time-start" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">void</span> <span class="n">sun50i_clkevt_time_start</span><span class="p">(</span><span class="n">void</span> <span class="n">__iomem</span> <span class="o">*</span><span class="n">base</span><span class="p">,</span> <span class="n">u8</span> <span class="n">timer</span><span class="p">,</span> <span class="nb">bool</span> <span class="n">periodic</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：开始timer计时</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:Timer基地址</p></li>
+<li><p>参数2:Timer号</p></li>
+<li><p>参数3:是否周期计数</p></li>
+</ul>
+</li>
+<li><p>返回：无返回值</p></li>
+</ul>
+</section>
+<section id="sun50i-clkevt-time-stop">
+<span id="id43"></span><h4>4.1.3 sun50i_clkevt_time_stop<a class="headerlink" href="#sun50i-clkevt-time-stop" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="n">void</span> <span class="n">sun50i_clkevt_time_stop</span><span class="p">(</span><span class="n">void</span> <span class="n">__iomem</span> <span class="o">*</span><span class="n">base</span><span class="p">,</span> <span class="n">u8</span> <span class="n">timer</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：停止timer计时</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:Timer基地址</p></li>
+<li><p>参数2:Timer号</p></li>
+</ul>
+</li>
+<li><p>返回：无返回值</p></li>
+</ul>
+</section>
+</section>
+<section id="id44">
+<span id="id45"></span><h3>4.2 用户态接口<a class="headerlink" href="#id44" title="此标题的永久链接"></a></h3>
+<section id="time">
+<span id="id46"></span><h4>4.2.1 time<a class="headerlink" href="#time" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>time_t time(time_t *t)；
+</pre></div>
+</div>
+</li>
+<li><p>作用：返回当前时间点到Linux纪元的秒数</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1:time_t  类型变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>大于0: 成功返回当前时间点到Linux纪元的秒数</p></li>
+<li><p>-1:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="gettimeofday">
+<span id="id47"></span><h4>4.2.2 gettimeofday<a class="headerlink" href="#gettimeofday" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">int</span> <span class="n">gettimeofday</span><span class="p">(</span><span class="n">struct</span> <span class="n">timeval</span> <span class="o">*</span><span class="n">tv</span><span class="p">,</span> <span class="n">struct</span> <span class="n">timezone</span> <span class="o">*</span><span class="n">tz</span><span class="p">);</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：获取当前时间，包括秒和微秒</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1：用于存储秒数和微妙</p></li>
+<li><p>参数2：用于存储时区</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>-1:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="settimeofday">
+<span id="id48"></span><h4>4.2.3 settimeofday<a class="headerlink" href="#settimeofday" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">int</span> <span class="n">settimeofday</span><span class="p">(</span><span class="n">const</span> <span class="n">struct</span> <span class="n">timeval</span> <span class="o">*</span><span class="n">tv</span><span class="p">,</span> <span class="n">const</span> <span class="n">struct</span> <span class="n">timezone</span> <span class="o">*</span><span class="n">tz</span><span class="p">);</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：设置当前时间戳</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1：用于存储秒数和微妙</p></li>
+<li><p>参数2：用于存储时区</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>-1:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="adjtime">
+<span id="id49"></span><h4>4.2.4 adjtime<a class="headerlink" href="#adjtime" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">int</span> <span class="n">adjtime</span><span class="p">(</span><span class="n">const</span> <span class="n">struct</span> <span class="n">timeval</span> <span class="o">*</span><span class="n">delta</span><span class="p">,</span> <span class="n">struct</span> <span class="n">timeval</span> <span class="o">*</span><span class="n">olddelta</span><span class="p">);</span>
+</pre></div>
+</div>
+</li>
+<li><p>作用：调整系统时间</p></li>
+<li><p>参数：</p>
+<ul class="simple">
+<li><p>参数1：指定时间调整量</p></li>
+<li><p>参数2：返回实际调整量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul class="simple">
+<li><p>0: 成功</p></li>
+<li><p>-1:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id50">
+<span id="id51"></span><h2>5 功能开发<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h2>
+<section id="id52">
+<span id="id53"></span><h3>5.1 内核态定时器开发<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h3>
+<section id="id54">
+<span id="id55"></span><h4>5.1.1 内核态定时器开发流程<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong> 创建hrtimer定时器结构体</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="n">struct</span> <span class="n">hrtimer</span> <span class="n">timer</span><span class="p">;</span> <span class="o">/*</span> <span class="n">创建hrtimer定时器</span> <span class="o">*/</span>
+</pre></div>
+</div>
+<p><strong>步骤2</strong> 初始化hrimter结构体</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">hrtimer_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">timer</span><span class="p">,</span> <span class="n">CLOCK_MONOTONIC</span><span class="p">,</span> <span class="n">HRTIMER_MODE_REL_HARD</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>使用CLOCK_MONOTONIC时间，HRTIMER_MODE_REL_HARD表示在硬中断环境下处理</p>
+</div>
+<p><strong>步骤3</strong> 创建超时处理函数</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">timer</span><span class="o">.</span><span class="n">function</span> <span class="o">=</span> <span class="n">hrtimer_handler</span><span class="p">;</span> <span class="o">/*</span> <span class="n">设置超时处理函数</span> <span class="o">*/</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>到设置的超时时间后，在超时处理函数进行超时后相应的操作</p>
+</div>
+<p><strong>步骤4</strong>  取消定时器</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">hrtimer_cancel</span><span class="p">(</span><span class="o">&amp;</span><span class="n">timer</span><span class="p">);</span>  <span class="o">/*</span> <span class="n">取消定时器</span> <span class="o">*/</span>
+</pre></div>
+</div>
+</section>
+<section id="id56">
+<span id="id57"></span><h4>5.1.2 内核态定时器开发示例代码<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h4>
+<p>在内核中直接使用hrtimer示例代码如下，每8ms周期性触发并打印log。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>static struct hrtimer timer; /* 创建hrtimer定时器 */
+
+/* 定时器到期处理函数 */
+static enum hrtimer_restart hrtimer_handler(struct hrtimer *hrt)
+{
+        printk(&quot;hrtimer_handler&quot;);
+        hrtimer_forward_now(hrt, 8000000);  /* 将超时时间向后移8000000ns=8ms */
+        return HRTIMER_RESTART;  /* 返回重新启动标志，无需再次调用hrtimer_start */
+}
+
+static int __init hrtimer_test_init(void)
+{
+        /* 初始化hrtimer，使用CLOCK_MONOTONIC时间，HRTIMER_MODE_REL_HARD表示在硬中断环境下处理 */
+        hrtimer_init(&amp;timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL_HARD);
+        timer.function = hrtimer_handler; /* 设置超时处理函数 */
+        /* 启动定时器 */
+        hrtimer_start(&amp;timer, 8000000, HRTIMER_MODE_REL_HARD);
+}
+
+static void __exit hrtimer_test_exit(void)
+{
+        hrtimer_cancel(&amp;timer);  /* 取消定时器 */
+}
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id58">
+<span id="id59"></span><h3>5.2 用户态定时开发<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h3>
+<section id="id60">
+<span id="id61"></span><h4>5.2.1 用户态定时器开发流程<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong> 创建timer_t 时间戳变量</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>time_t timestamp；
+</pre></div>
+</div>
+<p><strong>步骤2</strong> 创建struct timeval结构体变量用于存储时间</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">struct</span> <span class="n">timeval</span> <span class="n">tv</span><span class="p">;</span>
+</pre></div>
+</div>
+<p><strong>步骤3</strong> 调用标准接口设置或获取时间</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>settimeofday(&amp;tv, NULL)；
+
+gettimeofday(&amp;tv1, NULL);
+</pre></div>
+</div>
+</section>
+<section id="id62">
+<span id="id63"></span><h4>5.2.2 用户态定时器开发示例代码<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>##include &lt;stdio.h&gt; 
+##include &lt;stdlib.h&gt;
+##include &lt;time.h&gt; 
+##include &lt;sys/time.h&gt;
+
+int main() {
+    /*
+    * 假设你有一个时间戳，这里以秒为单位
+    * 注意：这里的时间戳应该是自1970年1月1日以来的秒数
+    * 你可能需要将时间戳转换为struct timeval需要的微秒精度
+    */
+    time_t timestamp = 1609459200; /* 示例时间戳，比如2021年1月1日 */
+    /* 转换为struct timeval，因为settimeofday需要这个结构体 */
+    struct timeval tv;
+    struct timeval tv1;
+    tv.tv_sec = timestamp;
+    tv.tv_usec = 0; /* 微秒部分设置为0 */
+    /* 调用settimeofday设置系统时间 */
+    if (settimeofday(&amp;tv, NULL) == -1) {
+        perror(&quot;settimeofday&quot;);
+        exit(EXIT_FAILURE);
+    }
+    printf(&quot;System time set successfully\n&quot;);  /* 打印成功信息 */
+    
+    gettimeofday(&amp;tv1, NULL); /* 获取当前时间 */
+    printf(&quot;Seconds: %ld\n&quot;, tv1.tv_sec); /* 打印秒数 */
+    printf(&quot;Microseconds: %ld\n&quot;, tv1.tv_usec); /* 打印微秒数 */
+    printf(&quot;System time get successfully\n&quot;);  /* 打印成功信息 */
+    
+    return 0;
+}
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_Standby_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_TWI_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

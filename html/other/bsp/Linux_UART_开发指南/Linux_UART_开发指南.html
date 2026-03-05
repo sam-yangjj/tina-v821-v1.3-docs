@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_UART_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_USB2_开发指南" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_Thermal_开发指南" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_UART_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">软件驱动版本介绍</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id15">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id17">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">模块流程介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id21">驱动框架介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">源码结构介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#aw-uart">AW_UART</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#aw-uart-ng">AW_UART_NG</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id29">AW_UART</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id32">设备树配置说明</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#soc"><strong>soc设备树配置</strong></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#id34"><strong>板级设备树配置</strong></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id35">AW_UART_NG</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id37">menuconfig 配置说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id39">设备树配置说明</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#id41"><strong>soc设备树配置</strong></a></li>
+<li class="toctree-l8"><a class="reference internal" href="#id42"><strong>板级设备树配置</strong></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id43">模块特殊功能配置方法</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id45">AW_UART</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#dma">dma模式配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id48">485模式配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id50">AW_UART_NG</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id52">dma模式配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id54">485模式</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id56">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id58">打开/关闭串口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id60">读/写串口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id62">设置串口属性</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#tcgetattr">tcgetattr</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#tcsetattr">tcsetattr</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#cfgetispeed">cfgetispeed</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#cfgetospeed">cfgetospeed</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#cfsetispeed">cfsetispeed</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#cfsetospeed">cfsetospeed</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#cfsetspeed">cfsetspeed</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#tcflush">tcflush</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id72">模块使用范例</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id74">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id76">调试工具</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id78">调试节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sys-devices-platform-soc-uart-dev-info">/sys/devices/platform/soc*/*uart*/dev_info</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sys-devices-platform-soc-uart-status">/sys/devices/platform/soc*/*uart*/status</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sys-devices-platform-soc-uart-ctrl-info">/sys/devices/platform/soc*/*uart*/ctrl_info</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#uartconole">如何切换uart口为打印conole</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id85">如何确认当前平台支持哪些波特率</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#uart">关于uart波特率</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id88">波特率计算公式与大致原理</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id90">如何计算当前配置下的误码率</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id92">如何设置当前平台支持某个特定波特率</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id94">判断默认配置是否满足波特率要求</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#dtsi">修改dtsi中的时钟配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id97">如何设置不同的波特率</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id99">如何测试UART回环功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id101">接收数据时为何分段</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_UART_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-uart">
+<h1>Linux_UART_开发指南<a class="headerlink" href="#linux-uart" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍<code class="docutils literal notranslate"><span class="pre">Linux</span></code>内核中<code class="docutils literal notranslate"><span class="pre">UART</span></code>驱动的接口及使用方法，为UART设备的使用者提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">UART</span></code> 驱动、及应用层的开发/维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th><strong>内核版本</strong></th>
+<th>驱动文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux-5.4</td>
+<td>sunxi-uart.c或sunxi-uart-ng-core.c</td>
+</tr>
+<tr>
+<td>Linux-5.10</td>
+<td>sunxi-uart.c或sunxi-uart-ng-core.c</td>
+</tr>
+<tr>
+<td>Linux-5.15</td>
+<td>sunxi-uart.c或sunxi-uart-ng-core.c</td>
+</tr>
+<tr>
+<td>Linux-6.1</td>
+<td>sunxi-uart.c或sunxi-uart-ng-core.c</td>
+</tr>
+<tr>
+<td>Linux-6.6</td>
+<td>sunxi-uart.c或sunxi-uart-ng-core.c</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>硬件术语<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th><strong>解释说明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sunxi</td>
+<td>指Allwinner的一系列SOC硬件平台</td>
+</tr>
+<tr>
+<td>UART</td>
+<td>Universal Asynchronous Receiver/Transmitter，通用异步收发传输器</td>
+</tr>
+<tr>
+<td>Console</td>
+<td>控制台，Linux内核中用于输出调试信息的 TTY 设备</td>
+</tr>
+<tr>
+<td>TTY</td>
+<td>TeleType/TeleTypewriters的一个老缩写，原来指的是电传打字机，现在泛指和计算机串行端口连接的终端设备。TTY设备还包括虚拟控制台，串口以及伪终端设备</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>软件驱动版本介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>在SDK中根据IC设计不同有两种驱动版本，可以将其称为<code class="docutils literal notranslate"><span class="pre">AW_UART</span></code>与<code class="docutils literal notranslate"><span class="pre">AW_UART_NG</span></code>，在代码发布时已经做好配置，不需要用户自行修改所用的软件驱动版本。</p>
+<p>用户想使用特殊功能时：</p>
+<ul class="simple">
+<li><p>需要先确认自己使用的是哪一种驱动版本，详细区分方法见章节“menuconfig 配置说明”或“设备树配置说明”，两种方法均可区分驱动版本</p></li>
+<li><p>再按照“模块特殊功能配置方法”中对应章节的描述进行配置即可</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id15">
+<span id="id16"></span><h2>模块介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h2>
+<section id="id17">
+<span id="id18"></span><h3>模块功能介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<p>通用异步收发器（<code class="docutils literal notranslate"><span class="pre">Universal</span> <span class="pre">Asynchronous</span> <span class="pre">Receiver/Transmitter)</span></code>，通常称作<code class="docutils literal notranslate"><span class="pre">UART</span></code>，是一种串行、异步、全双工的通信协议，在嵌入式领域应用非常广泛。在19世纪60年代，为了解决计算机和电传打字机通信，Bell发明了<code class="docutils literal notranslate"><span class="pre">UART</span></code>协议，将并行输入信号转换成串行输出信号。因为UART简单实用的特性，其已经成为一种使用非常广泛的通讯协议。全志的uart控制器支持以下功能：</p>
+<ul class="simple">
+<li><p>兼容标准<code class="docutils literal notranslate"><span class="pre">16550</span></code>串口</p></li>
+<li><p>支持发送接收<code class="docutils literal notranslate"><span class="pre">FIFO</span></code>（不同平台FIFO大小有差异，具体情况见user manual/datasheet）</p></li>
+<li><p>支持<code class="docutils literal notranslate"><span class="pre">DMA</span></code>控制接口</p></li>
+<li><p>支持软件/硬件流控配置</p></li>
+<li><p>支持<code class="docutils literal notranslate"><span class="pre">2/4/8</span></code>线串口接口</p></li>
+<li><p>支持<code class="docutils literal notranslate"><span class="pre">5-8</span></code>数据位和<code class="docutils literal notranslate"><span class="pre">1/1.5/2</span></code>停止位</p></li>
+<li><p>支持奇偶校验，无校验位</p></li>
+</ul>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>模块流程介绍<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<p>下图为UART模块初始化流程介绍：</p>
+<p><img alt="初始化流程" src="../../../_images/101.png" /></p>
+</section>
+<section id="id21">
+<span id="id22"></span><h3>驱动框架介绍<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>Linux 内核中，UART 驱动的结构可以分为三个层次:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">TTY</span> <span class="n">core</span>
+   <span class="o">|</span>
+<span class="n">UART</span> <span class="n">Core</span>
+   <span class="o">|</span>
+<span class="n">Sunxi</span> <span class="n">UART</span> <span class="n">Driver</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Sunxi</span> <span class="pre">UART</span> <span class="pre">Driver</span></code>，负责 SUNXI 平台 UART 控制器的初始化、数据通信等，也是我们要实现的部分。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UART</span> <span class="pre">Core</span></code>，为 UART 驱动提供了一套 API,完成设备和驱动的注册等。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TTY</span> <span class="pre">core</span></code>，实现了内核中所有 TTY 设备的注册和管理。</p></li>
+</ol>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>源码结构介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<section id="aw-uart">
+<span id="id25"></span><h4>AW_UART<a class="headerlink" href="#aw-uart" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">|--</span> <span class="n">bsp</span>
+<span class="o">|</span>    <span class="o">|--</span> <span class="n">drivers</span>
+<span class="o">|</span>    <span class="o">|</span>    <span class="o">|--</span> <span class="n">uart</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">early_printk</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">Kconfig</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">Makefile</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">uart</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">uart</span><span class="o">.</span><span class="n">h</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">early_printk.c</span></code>：<code class="docutils literal notranslate"><span class="pre">earlyprintk</span></code>功能，一般打开。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi-uart.c</span></code>：<code class="docutils literal notranslate"><span class="pre">sunxi</span></code>平台驱动核心文件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi-uart.h</span></code>：<code class="docutils literal notranslate"><span class="pre">sunxi</span></code>头文件，用来描述硬件信息。</p></li>
+</ul>
+</section>
+<section id="aw-uart-ng">
+<span id="id26"></span><h4>AW_UART_NG<a class="headerlink" href="#aw-uart-ng" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">|--</span> <span class="n">bsp</span>
+<span class="o">|</span>    <span class="o">|--</span> <span class="n">drivers</span>
+<span class="o">|</span>    <span class="o">|</span>    <span class="o">|--</span> <span class="n">uart</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">early_printk</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">Kconfig</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">Makefile</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">uart</span><span class="o">-</span><span class="n">ng</span><span class="o">-</span><span class="n">core</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">uart</span><span class="o">-</span><span class="n">ng</span><span class="o">-</span><span class="n">dma</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|</span>    <span class="o">|</span>          <span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">uart</span><span class="o">-</span><span class="n">ng</span><span class="o">.</span><span class="n">h</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">early_printk.c</span></code>：<code class="docutils literal notranslate"><span class="pre">earlyprintk</span></code>功能，一般打开。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi-uart-ng-core.c</span></code>：<code class="docutils literal notranslate"><span class="pre">sunxi</span></code>平台驱动核心文件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi-uart-ng-dma.c</span></code>：<code class="docutils literal notranslate"><span class="pre">sunxi</span></code>平台驱动dma部分核心文件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi-uart-ng.h</span></code>：<code class="docutils literal notranslate"><span class="pre">sunxi</span></code>头文件，用来描述硬件信息。</p></li>
+</ul>
+</section>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>模块配置介绍<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="id29">
+<span id="id30"></span><h4>AW_UART<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h4>
+<section id="menuconfig">
+<span id="id31"></span><h5>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h5>
+<p>在SDK 顶层目录，执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>(需要先执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">config</span></code>) 进入配置主界面，并按以下步骤操作：</p>
+<ul class="simple">
+<li><p>首先，选择Allwinner BSP选项进入下一级配置，如下图所示。</p></li>
+</ul>
+<p><img alt="内核menuconfig根菜单" src="../../../_images/2-1.jpg" /></p>
+<ul class="simple">
+<li><p>选择Device Drivers进入下级配置，如下图所示：</p></li>
+</ul>
+<p><img alt="Allwinner BSP菜单" src="../../../_images/2-2.jpg" /></p>
+<ul class="simple">
+<li><p>选择UART Drivers进入下级配置，如下图所示：</p></li>
+</ul>
+<p><img alt="Device Drivers菜单" src="../../../_images/2-3.jpg" /></p>
+<ul class="simple">
+<li><p>选择UART Support for Allwinner SoCs和Enable Console on UART选项，如下图：</p>
+<ul>
+<li><p>注意如果想使用AW_UART的dma功能，需要打开Enable DMA for UART</p></li>
+</ul>
+</li>
+</ul>
+<p><img alt="UART Drivers配置菜单" src="../../../_images/2-4.jpg" /></p>
+</section>
+<section id="id32">
+<span id="id33"></span><h5>设备树配置说明<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>设备树文件的配置是该<code class="docutils literal notranslate"><span class="pre">SoC</span></code>所有方案的通用配置，soc设备树的路径为内核目录下： <code class="docutils literal notranslate"><span class="pre">bsp/configs/linux/sun*.dtsi</span></code>。</p></li>
+<li><p>板级设备树路径：<code class="docutils literal notranslate"><span class="pre">device/config/chips/{IC}/configs/{BOARD}/linux-{kernel-ver}/board.dts</span></code>。</p></li>
+</ul>
+<section id="soc">
+<h6><strong>soc设备树配置</strong><a class="headerlink" href="#soc" title="此标题的永久链接"></a></h6>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>uart0: uart@1c28000 {
+	compatible = &quot;allwinner,sun8i-uart&quot;;
+	device_type = &quot;uart0&quot;;
+	reg = &lt;0x0 0x01c28000 0x0 0x400&gt;;
+	interrupts = &lt;GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH&gt;;
+	clocks = &lt;&amp;ccu CLK_BUS_UART0&gt;;		/* 设备使用的时钟 */
+	resets = &lt;&amp;ccu RST_BUS_UART0&gt;;		/* 设备reset时钟 */
+	uart0_port = &lt;0&gt;;					/* 端口号 */
+	uart0_type = &lt;2&gt;;					/* 该串口支持的模式，通常有2/4/8 */
+	sunxi,uart-fifosize = &lt;64&gt;;			/* 模块FIFO深度 */
+	status = &quot;disabled&quot;;
+};
+</pre></div>
+</div>
+<ol class="arabic">
+<li><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code>表征具体的设备,用于驱动和设备的绑定；（<strong>注：客户无需关注</strong>）</p>
+<p>注意当驱动版本为AW_UART时，可选的compatible目前只有以下几种</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun8i-uart&quot;</span><span class="p">,</span> <span class="p">},</span>
+	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun50i-uart&quot;</span><span class="p">,</span> <span class="p">},</span>
+	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun55i-uart&quot;</span><span class="p">,</span> <span class="p">},</span>
+	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun20i-uart&quot;</span><span class="p">,</span> <span class="p">},</span>
+	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun251i-uart&quot;</span><span class="p">,</span> <span class="p">},</span>
+</pre></div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reg</span></code>设备使用的地址；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interrupts</span></code>设备使用的中断；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clocks/reset</span></code>设备使用的时钟；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uart0_port</span></code>端口号；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uart0_type</span></code>表示当前为几线模式；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi,uart-fifosize</span></code>表示<code class="docutils literal notranslate"><span class="pre">fifo</span></code>深度；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span></code>是否使能该设备节点；（<strong>注：客户无需关注</strong>）</p></li>
+</ol>
+<p>为了在<code class="docutils literal notranslate"><span class="pre">UART</span></code> 驱动代码中区分每一个<code class="docutils literal notranslate"><span class="pre">UART</span></code> 控制器，需要在<code class="docutils literal notranslate"><span class="pre">Device</span> <span class="pre">Tree</span></code> 中的aliases 节点中为每一个<code class="docutils literal notranslate"><span class="pre">UART</span></code> 节点指定别名。别名形式为字符串“serial”加连续编号的数字，在UART 驱动程序中可以通过<code class="docutils literal notranslate"><span class="pre">of_alias_get_id</span></code>()函数获取对应的UART 控制器的数字编号，从而区分每一个UART 控制器。如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">aliases</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">serial0</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart0</span><span class="p">;</span>
+	<span class="n">serial1</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart1</span><span class="p">;</span>
+	<span class="n">serial2</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart2</span><span class="p">;</span>
+	<span class="n">serial3</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart3</span><span class="p">;</span>
+	<span class="n">serial4</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart4</span><span class="p">;</span>
+	<span class="n">serial5</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart5</span><span class="p">;</span>
+	<span class="n">serial6</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart6</span><span class="p">;</span>
+	<span class="n">serial7</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart7</span><span class="p">;</span>
+	<span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id34">
+<h6><strong>板级设备树配置</strong><a class="headerlink" href="#id34" title="此标题的永久链接"></a></h6>
+<p>board.dts用于保存每个板级平台的设备信息(如demo板、demo2.0板等等)，board.dts路径如下：</p>
+<p><code class="docutils literal notranslate"><span class="pre">/device/config/chips/{IC}/configs/{BOARD}/board.dts</span></code>。</p>
+<p>在board.dts中的配置信息如果在*.dtsi(如sun50iw9p1.dtsi等)存在，则遵循以下规则：</p>
+<ol class="arabic simple">
+<li><p>相同属性和结点，board.dts的配置信息会覆盖*.dtsi中的配置信息。</p></li>
+<li><p>新增加的属性和结点，会添加到编译生成的dtb文件中。</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">board.dts</span></code>配置示例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">pio</span> <span class="p">{</span>
+	<span class="n">uart0_pins_a</span><span class="p">:</span> <span class="n">uart0_pins</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PB22&quot;</span><span class="p">,</span> <span class="s2">&quot;PB23&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;uart0&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">uart0_pins_b</span><span class="p">:</span> <span class="n">uart0_pins</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PB22&quot;</span><span class="p">,</span> <span class="s2">&quot;PB23&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">uart0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">uart0_pins_a</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">uart0_pins_b</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">“pinctrl-0”</span></code>设备使用状态下的GPIO配置，<code class="docutils literal notranslate"><span class="pre">“pinctrl-1”</span></code>设备休眠状态下的GPIO配置；（<strong>注：客户需关注，需与真正使用的GPIO引脚一致</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">=</span> <span class="pre">&quot;okay&quot;</span></code>当前<code class="docutils literal notranslate"><span class="pre">uart</span></code>的状态；（<strong>注：客户需关注，当使用uart时需要打开</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pins</span></code>当前uart使用的硬件<code class="docutils literal notranslate"><span class="pre">pin</span></code>脚；<strong>（注：若开启硬件流控时，需要添加<code class="docutils literal notranslate"><span class="pre">rts</span></code>及<code class="docutils literal notranslate"><span class="pre">cts</span></code>引脚，具体的引脚号需查看芯片手册）</strong></p></li>
+</ol>
+</section>
+</section>
+</section>
+<section id="id35">
+<span id="id36"></span><h4>AW_UART_NG<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h4>
+<section id="id37">
+<span id="id38"></span><h5>menuconfig 配置说明<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h5>
+<p>在SDK 顶层目录，执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>(需要先执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">config</span></code>) 进入配置主界面，并按以下步骤操作：</p>
+<ul class="simple">
+<li><p>首先，选择Allwinner BSP选项进入下一级配置，如下图所示。</p></li>
+</ul>
+<p><img alt="menuconfig 根目录" src="../../../_images/image-20241224174756241.png" /></p>
+<ul class="simple">
+<li><p>选择Device Drivers进入下级配置，如下图所示：</p></li>
+</ul>
+<p><img alt="Allwinner bsp下目录" src="../../../_images/image-20241224174807005.png" /></p>
+<ul class="simple">
+<li><p>选择UART Drivers进入下级配置，如下图所示：</p></li>
+</ul>
+<p><img alt="Device Driver目录" src="../../../_images/image-20241224174823674.png" /></p>
+<ul class="simple">
+<li><p>选择UART NG Support for Allwinner SoCs和Enable Console on UART选项，如下图：</p></li>
+</ul>
+<p><img alt="UART Driver目录" src="../../../_images/image-20241224174958117.png" /></p>
+</section>
+<section id="id39">
+<span id="id40"></span><h5>设备树配置说明<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>设备树文件的配置是该<code class="docutils literal notranslate"><span class="pre">SoC</span></code>所有方案的通用配置，soc设备树的路径为内核目录下： <code class="docutils literal notranslate"><span class="pre">bsp/configs/linux/sun*.dtsi</span></code>。</p></li>
+<li><p>板级设备树路径：<code class="docutils literal notranslate"><span class="pre">device/config/chips/{IC}/configs/{BOARD}/linux-{kernel-ver}/board.dts</span></code>。</p></li>
+</ul>
+<section id="id41">
+<h6><strong>soc设备树配置</strong><a class="headerlink" href="#id41" title="此标题的永久链接"></a></h6>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>uart0: uart@1c28000 {
+	compatible = &quot;allwinner,uart-v100&quot;;
+	device_type = &quot;uart0&quot;;
+	reg = &lt;0x0 0x01c28000 0x0 0x400&gt;;
+	interrupts = &lt;GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH&gt;;
+	clocks = &lt;&amp;ccu CLK_BUS_UART0&gt;;		/* 设备使用的时钟 */
+	resets = &lt;&amp;ccu RST_BUS_UART0&gt;;		/* 设备reset时钟 */
+	uart0_port = &lt;0&gt;;					/* 端口号 */
+	uart0_type = &lt;2&gt;;					/* 该串口支持的模式，通常有2/4/8 */
+	sunxi,uart-fifosize = &lt;64&gt;;			/* 模块FIFO深度 */
+	status = &quot;disabled&quot;;
+};
+</pre></div>
+</div>
+<ol class="arabic">
+<li><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code>表征具体的设备,用于驱动和设备的绑定；（<strong>注：客户无需关注</strong>）</p>
+<p>注意当驱动版本为AW_UART时，可选的compatible目前只有以下几种</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,uart-v100&quot;</span><span class="p">,</span>           <span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">sunxi_uart_v100_data</span><span class="p">},</span>
+	<span class="p">{</span> <span class="o">.</span><span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,uart-v101&quot;</span><span class="p">,</span>           <span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">sunxi_uart_v101_data</span><span class="p">},</span>
+</pre></div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reg</span></code>设备使用的地址；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interrupts</span></code>设备使用的中断；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clocks/reset</span></code>设备使用的时钟；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uart0_port</span></code>端口号；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uart0_type</span></code>表示当前为几线模式；（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sunxi,uart-fifosize</span></code>表示<code class="docutils literal notranslate"><span class="pre">fifo</span></code>深度（<strong>注：客户无需关注</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span></code>是否使能该设备节点；（<strong>注：客户无需关注</strong>）</p></li>
+</ol>
+<p>为了在<code class="docutils literal notranslate"><span class="pre">UART</span></code> 驱动代码中区分每一个<code class="docutils literal notranslate"><span class="pre">UART</span></code> 控制器，需要在<code class="docutils literal notranslate"><span class="pre">Device</span> <span class="pre">Tree</span></code> 中的aliases 节点中为每一个<code class="docutils literal notranslate"><span class="pre">UART</span></code> 节点指定别名。别名形式为字符串“serial”加连续编号的数字，在UART 驱动程序中可以通过<code class="docutils literal notranslate"><span class="pre">of_alias_get_id</span></code>()函数获取对应的UART 控制器的数字编号，从而区分每一个UART 控制器。如下所示：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">aliases</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">serial0</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart0</span><span class="p">;</span>
+	<span class="n">serial1</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart1</span><span class="p">;</span>
+	<span class="n">serial2</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart2</span><span class="p">;</span>
+	<span class="n">serial3</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart3</span><span class="p">;</span>
+	<span class="n">serial4</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart4</span><span class="p">;</span>
+	<span class="n">serial5</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart5</span><span class="p">;</span>
+	<span class="n">serial6</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart6</span><span class="p">;</span>
+	<span class="n">serial7</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">uart7</span><span class="p">;</span>
+	<span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id42">
+<h6><strong>板级设备树配置</strong><a class="headerlink" href="#id42" title="此标题的永久链接"></a></h6>
+<p>board.dts用于保存每个板级平台的设备信息(如demo板、demo2.0板等等)，board.dts路径如下：</p>
+<p><code class="docutils literal notranslate"><span class="pre">/device/config/chips/{IC}/configs/{BOARD}/board.dts</span></code>。</p>
+<p>在board.dts中的配置信息如果在*.dtsi(如sun50iw9p1.dtsi等)存在，则遵循以下规则：</p>
+<ol class="arabic simple">
+<li><p>相同属性和结点，board.dts的配置信息会覆盖*.dtsi中的配置信息。</p></li>
+<li><p>新增加的属性和结点，会添加到编译生成的dtb文件中。</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">board.dts</span></code>配置示例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">pio</span> <span class="p">{</span>
+	<span class="n">uart0_pins_a</span><span class="p">:</span> <span class="n">uart0_pins</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PB22&quot;</span><span class="p">,</span> <span class="s2">&quot;PB23&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;uart0&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+
+	<span class="n">uart0_pins_b</span><span class="p">:</span> <span class="n">uart0_pins</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PB22&quot;</span><span class="p">,</span> <span class="s2">&quot;PB23&quot;</span><span class="p">;</span>
+		<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">uart0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">uart0_pins_a</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">uart0_pins_b</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">“pinctrl-0”</span></code>设备使用状态下的GPIO配置，<code class="docutils literal notranslate"><span class="pre">“pinctrl-1”</span></code>设备休眠状态下的GPIO配置；（<strong>注：客户需关注，需与真正使用的GPIO引脚一致</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">=</span> <span class="pre">&quot;okay&quot;</span></code>当前<code class="docutils literal notranslate"><span class="pre">uart</span></code>的状态；（<strong>注：客户需关注，当使用uart时需要打开</strong>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pins</span></code>当前uart使用的硬件<code class="docutils literal notranslate"><span class="pre">pin</span></code>脚；<strong>（注：若开启硬件流控时，需要添加<code class="docutils literal notranslate"><span class="pre">rts</span></code>及<code class="docutils literal notranslate"><span class="pre">cts</span></code>引脚，具体的引脚号需查看芯片手册）</strong></p></li>
+</ol>
+</section>
+</section>
+</section>
+</section>
+<section id="id43">
+<span id="id44"></span><h3>模块特殊功能配置方法<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h3>
+<section id="id45">
+<span id="id46"></span><h4>AW_UART<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h4>
+<section id="dma">
+<span id="id47"></span><h5>dma模式配置<a class="headerlink" href="#dma" title="此标题的永久链接"></a></h5>
+<p><strong>使用前提：</strong></p>
+<p>当使用<code class="docutils literal notranslate"><span class="pre">cpu</span></code>传输，出现系统负载过大、响应不及时、overrun等问题时，可以使用<code class="docutils literal notranslate"><span class="pre">DMA</span></code>模式来经降低<code class="docutils literal notranslate"><span class="pre">CPU</span></code>负载。</p>
+<p>未出现上述异常情况，请使用默认的cpu<code class="docutils literal notranslate"><span class="pre">传输模式</span></code>，因为<code class="docutils literal notranslate"><span class="pre">dma</span></code>模式不一定能够提升传输效率。</p>
+<p><code class="docutils literal notranslate"><span class="pre">dma</span></code>模式配置流程如下：</p>
+<ol class="arabic simple">
+<li><p>在内核配置菜单打开<code class="docutils literal notranslate"><span class="pre">CONFIG_AW_SERIAL_DMA</span></code>配置。</p></li>
+<li><p>在对应<code class="docutils literal notranslate"><span class="pre">dts</span></code>配置开启<code class="docutils literal notranslate"><span class="pre">dma</span></code>，如下所示:</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;uart6 {
+	......
+	use_dma = &lt;3&gt;;	/* 是否采用DMA 方式传输，0：不启用，1：只启用TX，2：只启用RX，3：启用TX 与RX */
+	dmas = &lt;&amp;dma 14&gt;, &lt;&amp;dma 14&gt;;	/* 14表示DRQ, 查看dma spec */
+	dma-names = &quot;tx&quot;, &quot;rx&quot;;
+	......
+};
+</pre></div>
+</div>
+</section>
+<section id="id48">
+<span id="id49"></span><h5>485模式配置<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h5>
+<p>AW_UART版本驱动只支持软件控制的485管脚，需要添加以下成员：</p>
+<ul class="simple">
+<li><p>sunxi,uart-rs485</p>
+<ul>
+<li><p>0：485模式关闭</p></li>
+<li><p>1：485模式使能</p></li>
+</ul>
+</li>
+<li><p>sunxi,uart-485fl</p>
+<ul>
+<li><p>0：485 gpio管脚电平为低时表示接收状态</p></li>
+<li><p>1：485 gpio管脚电平为高时表示接收状态</p></li>
+</ul>
+</li>
+<li><p>sunxi,uart-485oe-gpios</p>
+<ul>
+<li><p>用于外部转换芯片使能信号的gpio引脚，GPIO_ACTIVE_HIGH含义为默认为高电平</p></li>
+</ul>
+</li>
+</ul>
+<p>示例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uart1</span><span class="p">:</span> <span class="n">uart</span><span class="o">@</span><span class="mi">2500400</span> <span class="p">{</span>
+			<span class="o">...</span>
+			<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+			<span class="o">//</span><span class="n">添加以下变更</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="n">rs485</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="mi">485</span><span class="n">fl</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="mi">485</span><span class="n">oe</span><span class="o">-</span><span class="n">gpios</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PG</span> <span class="mi">8</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id50">
+<span id="id51"></span><h4>AW_UART_NG<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h4>
+<section id="id52">
+<span id="id53"></span><h5>dma模式配置<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h5>
+<p><strong>使用前提：</strong></p>
+<p>当设备传输数据量<strong>很大</strong>时，若使用<code class="docutils literal notranslate"><span class="pre">cpu</span></code>传输，会导致系统负载过大，响应不及时。因此可以使用<code class="docutils literal notranslate"><span class="pre">DMA</span></code>模式来经降低<code class="docutils literal notranslate"><span class="pre">CPU</span></code>负载。</p>
+<p>若传输数据量较小时，请使用默认的cpu<code class="docutils literal notranslate"><span class="pre">传输模式</span></code>，因为<code class="docutils literal notranslate"><span class="pre">dma</span></code>模式不一定能够提升传输效率。</p>
+<p><code class="docutils literal notranslate"><span class="pre">dma</span></code>模式配置流程如下：</p>
+<ol class="arabic simple">
+<li><p>dma传输模式下设备树节点需要增加以下配置</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;uart6 {
+	......
+    dmas = &lt;&amp;dma 15&gt;, &lt;&amp;dma 15&gt;;
+    dma-names = &quot;tx&quot;, &quot;rx&quot;;	/* 需要修改为tx/rx，和非dma传输模式有差异 */
+    status = &quot;disabled&quot;;
+	......
+};
+</pre></div>
+</div>
+</section>
+<section id="id54">
+<span id="id55"></span><h5>485模式<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h5>
+<p>需要添加以下成员：</p>
+<ul class="simple">
+<li><p>sunxi,uart-485pin_auto = &lt;1&gt;;（与sunxi,uart-rs485都需要配置，是为了兼容不同小版本的驱动代码）</p>
+<ul>
+<li><p>0：485模式关闭</p></li>
+<li><p>1：485模式使能</p></li>
+</ul>
+</li>
+<li><p>sunxi,uart-rs485</p>
+<ul>
+<li><p>0：485模式关闭</p></li>
+<li><p>1：软件控制485传输方向模式使能</p></li>
+</ul>
+</li>
+<li><p>sunxi,uart-485fl</p>
+<ul>
+<li><p>0：485 gpio管脚电平为低时表示接收状态</p></li>
+<li><p>1：485 gpio管脚电平为高时表示接收状态</p></li>
+</ul>
+</li>
+<li><p>sunxi,uart-485oe-gpios</p>
+<ul>
+<li><p>用于外部转换芯片使能信号的gpio引脚，GPIO_ACTIVE_HIGH含义为默认为高电平</p></li>
+</ul>
+</li>
+</ul>
+<p>示例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uart1</span><span class="p">:</span> <span class="n">uart</span><span class="o">@</span><span class="mi">2500400</span> <span class="p">{</span>
+			<span class="o">...</span>
+			<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+			<span class="o">//</span><span class="n">添加以下变更</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="mi">485</span><span class="n">pin_auto</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="n">rs485</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="mi">485</span><span class="n">fl</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">sunxi</span><span class="p">,</span><span class="n">uart</span><span class="o">-</span><span class="mi">485</span><span class="n">oe</span><span class="o">-</span><span class="n">gpios</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PG</span> <span class="mi">8</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="p">};</span>
+</pre></div>
+</div>
+<p>在dtsi中需对compatible进行配置</p>
+<p>示例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>uart4: uart@2604000 {
+
+      compatible = &quot;allwinner,uart-v100&quot;;
+
+      device_type = &quot;uart4&quot;;
+
+		.....
+
+｝;
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="id56">
+<span id="id57"></span><h2>模块接口说明<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h2>
+<p>UART驱动会注册生成串口设备<code class="docutils literal notranslate"><span class="pre">/dev/ttySx</span></code>，应用层的使用只需遵循<code class="docutils literal notranslate"><span class="pre">Linux</span></code>系统中的标准串口编程方法即可。</p>
+<section id="id58">
+<span id="id59"></span><h3>打开/关闭串口<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h3>
+<p>使用标准的文件打开函数：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>int open(const char *pathname, int flags);
+int close(int fd);
+</pre></div>
+</div>
+<p>需要引用头文件：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>##include &lt;sys/types.h&gt;
+##include &lt;sys/stat.h&gt;
+##include &lt;fcntl.h&gt;
+##include &lt;unistd.h&gt;
+</pre></div>
+</div>
+</section>
+<section id="id60">
+<span id="id61"></span><h3>读/写串口<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h3>
+<p>同样使用标准的文件读写函数：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>ssize_t read(int fd, void *buf, size_t count);
+ssize_t write(int fd, const void *buf, size_t count);
+</pre></div>
+</div>
+<p>需要引用头文件：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>##include &lt;unistd.h&gt;
+</pre></div>
+</div>
+</section>
+<section id="id62">
+<span id="id63"></span><h3>设置串口属性<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h3>
+<p>串口属性包括波特率、数据位、停止位、校验位、流控等，这部分是串口设备特有的接口。串口属性的数据结构termios定义如下：（terminos.h）。</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>##define NCCS 19
+struct termios {
+	tcflag_t c_iflag;		/* input mode flags */
+	tcflag_t c_oflag;		/* output mode flags */
+	tcflag_t c_cflag;		/* control mode flags */
+	tcflag_t c_lflag;		/* local mode flags */
+	cc_t c_line;			/* line discipline */
+	cc_t c_cc[NCCS];		/* control characters */
+};
+</pre></div>
+</div>
+<p>其中，c_iflag的标志常量定义如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>标志</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IGNBRK</td>
+<td>忽略输入中的 BREAK 状态。</td>
+</tr>
+<tr>
+<td>BRKINT</td>
+<td>如果设置了 IGNBRK，将忽略 BREAK。如果没有设置，但是设置了 BRKINT，那么 BREAK 将使得输入和输出队列被刷新，如果终端是一个前台进程组的控制终端，这个进程组中所有进程将收到 SIGINT 信号。如果既未设置 IGNBRK 也未设置 BRKINT，BREAK 将视为与 NUL 字符同义，除非设置了 PARMRK，这种情况下它被视为序列 \377 \0 \0。</td>
+</tr>
+<tr>
+<td>IGNPAR</td>
+<td>忽略桢错误和奇偶校验错。</td>
+</tr>
+<tr>
+<td>PARMRK</td>
+<td>如果没有设置 IGNPAR，在有奇偶校验错或桢错误的字符前插入 \377 \0。如果既没有设置 IGNPAR 也没有设置 PARMRK，将有奇偶校验错或桢错误的字符视为 \0。</td>
+</tr>
+<tr>
+<td>INPCK</td>
+<td>启用输入奇偶检测。</td>
+</tr>
+<tr>
+<td>ISTRIP</td>
+<td>去掉第八位。</td>
+</tr>
+<tr>
+<td>INLCR</td>
+<td>将输入中的 NL 翻译为 CR。</td>
+</tr>
+<tr>
+<td>IGNCR</td>
+<td>忽略输入中的回车。</td>
+</tr>
+<tr>
+<td>ICRNL</td>
+<td>将输入中的回车翻译为新行 (除非设置了 IGNCR)。</td>
+</tr>
+<tr>
+<td>IUCLC</td>
+<td>(不属于 POSIX) 将输入中的大写字母映射为小写字母。</td>
+</tr>
+<tr>
+<td>IXON</td>
+<td>启用输出的 XON/XOFF 流控制。</td>
+</tr>
+<tr>
+<td>IXANY</td>
+<td>(不属于 POSIX.1；XSI) 允许任何字符来重新开始输出。</td>
+</tr>
+<tr>
+<td>IXOFF</td>
+<td>启用输入的 XON/XOFF 流控制。</td>
+</tr>
+<tr>
+<td>IMAXBEL</td>
+<td>(不属于 POSIX) 当输入队列满时响零。Linux 没有实现这一位，总是将它视为已设置。</td>
+</tr>
+</tbody>
+</table>
+<p>c_oflag 的标志常量定义如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>标志</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OLCUC</td>
+<td>(不属于 POSIX) 将输出中的小写字母映射为大写字母。</td>
+</tr>
+<tr>
+<td>ONLCR</td>
+<td>(XSI) 将输出中的新行符映射为回车-换行。</td>
+</tr>
+<tr>
+<td>OCRNL</td>
+<td>将输出中的回车映射为新行符。</td>
+</tr>
+<tr>
+<td>ONOCR</td>
+<td>不在第 0 列输出回车。</td>
+</tr>
+<tr>
+<td>ONLRET</td>
+<td>不输出回车。</td>
+</tr>
+<tr>
+<td>OFILL</td>
+<td>发送填充字符作为延时，而不是使用定时来延时。</td>
+</tr>
+<tr>
+<td>OFDEL</td>
+<td>(不属于 POSIX) 填充字符是 ASCII DEL (0177)。如果不设置，填充字符则是 ASCII NUL。</td>
+</tr>
+<tr>
+<td>NLDLY</td>
+<td>新行延时掩码。取值为 NL0 和 NL1。</td>
+</tr>
+<tr>
+<td>CRDLY</td>
+<td>回车延时掩码。取值为 CR0, CR1, CR2, 或 CR3。</td>
+</tr>
+<tr>
+<td>TABDLY</td>
+<td>水平跳格延时掩码。取值为 TAB0, TAB1, TAB2, TAB3 (或 XTABS)。取值为 TAB3，即 XTABS，将扩展跳格为空格 (每个跳格符填充 8 个空格)。</td>
+</tr>
+<tr>
+<td>BSDLY</td>
+<td>回退延时掩码。取值为 BS0 或 BS1。(从来没有被实现过)。</td>
+</tr>
+<tr>
+<td>VTDLY</td>
+<td>竖直跳格延时掩码。取值为 VT0 或 VT1。</td>
+</tr>
+<tr>
+<td>FFDLY</td>
+<td>进表延时掩码。取值为 FF0 或 FF1。</td>
+</tr>
+</tbody>
+</table>
+<p>c_cflag 的标志常量定义如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>标志</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CBAUD</td>
+<td>(不属于 POSIX) 波特率掩码 (4+1 位)。</td>
+</tr>
+<tr>
+<td>CBAUDEX</td>
+<td>(不属于 POSIX) 扩展的波特率掩码 (1 位)，包含在 CBAUD 中。(POSIX 规定波特率存储在 termios 结构中，并未精确指定它的位置，而是提供了函数 cfgetispeed() 和 cfsetispeed() 来存取它。一些系统使用 c_cflag 中 CBAUD 选择的位，其他系统使用单独的变量，例如 sg_ispeed 和 sg_ospeed 。)</td>
+</tr>
+<tr>
+<td>CSIZE</td>
+<td>字符长度掩码。取值为 CS5, CS6, CS7, 或 CS8。</td>
+</tr>
+<tr>
+<td>CSTOPB</td>
+<td>设置两个停止位，而不是一个。</td>
+</tr>
+<tr>
+<td>CREAD</td>
+<td>打开接受者。</td>
+</tr>
+<tr>
+<td>PARENB</td>
+<td>允许输出产生奇偶信息以及输入的奇偶校验。</td>
+</tr>
+<tr>
+<td>PARODD</td>
+<td>输入和输出是奇校验。</td>
+</tr>
+<tr>
+<td>HUPCL</td>
+<td>在最后一个进程关闭设备后，降低 modem 控制线 (挂断)。</td>
+</tr>
+<tr>
+<td>CLOCAL</td>
+<td>忽略 modem 控制线。</td>
+</tr>
+<tr>
+<td>LOBLK</td>
+<td>(不属于 POSIX) 从非当前 shell 层阻塞输出(用于 shl )。</td>
+</tr>
+<tr>
+<td>CIBAUD</td>
+<td>(不属于 POSIX) 输入速度的掩码。CIBAUD 各位的值与 CBAUD 各位相同，左移了 IBSHIFT 位。</td>
+</tr>
+<tr>
+<td>CRTSCTS</td>
+<td>(不属于 POSIX) 启用 RTS/CTS (硬件) 流控制。</td>
+</tr>
+</tbody>
+</table>
+<p>c_lflag 的标志常量定义如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>标志</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISIG</td>
+<td>当接受到字符 INTR, QUIT, SUSP, 或 DSUSP 时，产生相应的信号。</td>
+</tr>
+<tr>
+<td>ICANON</td>
+<td>启用标准模式 (canonical mode)。允许使用特殊字符 EOF, EOL, EOL2, ERASE, KILL, LNEXT, REPRINT, STATUS, 和 WERASE，以及按行的缓冲。</td>
+</tr>
+<tr>
+<td>XCASE</td>
+<td>(不属于 POSIX; Linux 下不被支持) 如果同时设置了 ICANON，终端只有大写。输入被转换为小写，除了以 \ 前缀的字符。输出时，大写字符被前缀 \，小写字符被转换成大写。</td>
+</tr>
+<tr>
+<td>ECHO</td>
+<td>回显输入字符。</td>
+</tr>
+<tr>
+<td>ECHOE</td>
+<td>如果同时设置了 ICANON，字符 ERASE 擦除前一个输入字符，WERASE 擦除前一个词。</td>
+</tr>
+<tr>
+<td>ECHOK</td>
+<td>如果同时设置了 ICANON，字符 KILL 删除当前行。</td>
+</tr>
+<tr>
+<td>ECHONL</td>
+<td>如果同时设置了 ICANON，回显字符 NL，即使没有设置 ECHO。</td>
+</tr>
+<tr>
+<td>ECHOCTL</td>
+<td>(不属于 POSIX) 如果同时设置了 ECHO，除了 TAB, NL, START, 和 STOP 之外的 ASCII 控制信号被回显为 ^X, 这里 X 是比控制信号大 0x40 的 ASCII 码。例如，字符 0x08 (BS) 被回显为 ^H。</td>
+</tr>
+<tr>
+<td>ECHOPRT</td>
+<td>(不属于 POSIX) 如果同时设置了 ICANON 和 IECHO，字符在删除的同时被打印。</td>
+</tr>
+<tr>
+<td>ECHOKE</td>
+<td>(不属于 POSIX) 如果同时设置了 ICANON，回显 KILL 时将删除一行中的每个字符，如同指定了 ECHOE 和 ECHOPRT 一样。</td>
+</tr>
+<tr>
+<td>DEFECHO</td>
+<td>(不属于 POSIX) 只在一个进程读的时候回显。</td>
+</tr>
+<tr>
+<td>FLUSHO</td>
+<td>(不属于 POSIX; Linux 下不被支持) 输出被刷新。这个标志可以通过键入字符 DISCARD 来开关。</td>
+</tr>
+<tr>
+<td>NOFLSH</td>
+<td>禁止在产生 SIGINT, SIGQUIT 和 SIGSUSP 信号时刷新输入和输出队列。</td>
+</tr>
+<tr>
+<td>PENDIN</td>
+<td>(不属于 POSIX; Linux 下不被支持) 在读入下一个字符时，输入队列中所有字符被重新输出。(bash 用它来处理 typeahead)</td>
+</tr>
+<tr>
+<td>TOSTOP</td>
+<td>向试图写控制终端的后台进程组发送 SIGTTOU 信号。</td>
+</tr>
+<tr>
+<td>IEXTEN</td>
+<td>启用实现自定义的输入处理。这个标志必须与 ICANON 同时使用，才能解释特殊字符 EOL2，LNEXT，REPRINT 和 WERASE，IUCLC 标志才有效。</td>
+</tr>
+</tbody>
+</table>
+<p>c_cc 数组定义了特殊的控制字符。符号下标 (初始值) 和意义为：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>标志</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VINTR</td>
+<td>(003, ETX, Ctrl-C, or also 0177, DEL, rubout) 中断字符。发出 SIGINT 信号。当设置 ISIG 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VQUIT</td>
+<td>(034, FS, Ctrl-) 退出字符。发出 SIGQUIT 信号。当设置 ISIG 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VERASE</td>
+<td>(0177, DEL, rubout, or 010, BS, Ctrl-H, or also #) 删除字符。删除上一个还没有删掉的字符，但不删除上一个 EOF 或行首。当设置 ICANON 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VKILL</td>
+<td>(025, NAK, Ctrl-U, or Ctrl-X, or also @) 终止字符。删除自上一个 EOF 或行首以来的输入。当设置 ICANON 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VEOF</td>
+<td>(004, EOT, Ctrl-D) 文件尾字符。更精确地说，这个字符使得 tty 缓冲中的内容被送到等待输入的用户程序中，而不必等到 EOL。如果它是一行的第一个字符，那么用户程序的 read() 将返回 0，指示读到了 EOF。当设置 ICANON 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VMIN</td>
+<td>非 canonical 模式读的最小字符数。</td>
+</tr>
+<tr>
+<td>VEOL</td>
+<td>(0, NUL) 附加的行尾字符。当设置 ICANON 时可被识别。</td>
+</tr>
+<tr>
+<td>VTIME</td>
+<td>非 canonical 模式读时的延时，以十分之一秒为单位。</td>
+</tr>
+<tr>
+<td>VEOL2</td>
+<td>(not in POSIX; 0, NUL) 另一个行尾字符。当设置 ICANON 时可被识别。</td>
+</tr>
+<tr>
+<td>VSTART</td>
+<td>(021, DC1, Ctrl-Q) 开始字符。重新开始被 Stop 字符中止的输出。当设置 IXON 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VSTOP</td>
+<td>(023, DC3, Ctrl-S) 停止字符。停止输出，直到键入 Start 字符。当设置 IXON 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VSUSP</td>
+<td>(032, SUB, Ctrl-Z) 挂起字符。发送 SIGTSTP 信号。当设置 ISIG 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VLNEXT</td>
+<td>(not in POSIX; 026, SYN, Ctrl-V) 字面上的下一个。引用下一个输入字符，取消它的任何特殊含义。当设置 IEXTEN 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VWERASE</td>
+<td>(not in POSIX; 027, ETB, Ctrl-W) 删除词。当设置 ICANON 和 IEXTEN 时可被识别，不再作为输入传递。</td>
+</tr>
+<tr>
+<td>VREPRINT</td>
+<td>(not in POSIX; 022, DC2, Ctrl-R) 重新输出未读的字符。当设置 ICANON 和 IEXTEN 时可被识别，不再作为输入传递。</td>
+</tr>
+</tbody>
+</table>
+<section id="tcgetattr">
+<span id="id64"></span><h4>tcgetattr<a class="headerlink" href="#tcgetattr" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：获取串口设备的属性。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fd，串口设备的文件描述符。</p></li>
+<li><p>termios_p，用于保存串口属性。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="tcsetattr">
+<span id="id65"></span><h4>tcsetattr<a class="headerlink" href="#tcsetattr" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：设置串口设备的属性。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fd，串口设备的文件描述符。</p></li>
+<li><p>optional_actions，本次设置什么时候生效。</p></li>
+<li><p>termios_p，指向要设置的属性结构。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>其中，optional_actions的取值有：</p>
+<p>TCSANOW：会立即生效。</p>
+<p>TCSADRAIN：当前的输出数据完成传输后生效，适用于修改了输出相关的参数。</p>
+<p>TCSAFLUSH：当前的输出数据完成传输，如果输入有数据可读但没有读就会被丢弃。</p>
+</div>
+</section>
+<section id="cfgetispeed">
+<span id="id66"></span><h4>cfgetispeed<a class="headerlink" href="#cfgetispeed" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：返回串口属性中的输入波特率。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>termios_p，指向保存有串口属性的结构。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回波特率，取值是一组宏，定义在terminos.h。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>波特率定义如下所示：</p>
+<p>#define  B0   0000000</p>
+<p>#define  B50  0000001</p>
+<p>#define  B75  0000002</p>
+<p>#define  B110 0000003</p>
+<p>#define  B134 0000004</p>
+<p>#define  B150 0000005</p>
+<p>#define  B200 0000006</p>
+<p>#define  B300 0000007</p>
+<p>#define  B600 0000010</p>
+<p>#define  B1200 0000011</p>
+<p>#define  B1800 0000012</p>
+<p>#define  B2400 0000013</p>
+<p>#define  B4800 0000014</p>
+<p>#define  B9600 0000015</p>
+<p>#define  B19200 0000016</p>
+<p>#define  B38400 0000017</p>
+<p>#define  B57600 0010001</p>
+<p>#define  B115200 0010002</p>
+<p>#define  B230400 0010003</p>
+<p>#define  B460800 0010004</p>
+<p>#define  B500000 0010005</p>
+<p>#define  B576000 0010006</p>
+<p>#define  B921600 0010007</p>
+<p>#define  B1000000 0010010</p>
+<p>#define  B1152000 0010011</p>
+<p>#define  B1500000 0010012</p>
+<p>#define  B2000000 0010013</p>
+<p>#define  B2500000 0010014</p>
+<p>#define  B3000000 0010015</p>
+<p>#define  B3500000 0010016</p>
+<p>#define  B4000000 0010017</p>
+</div>
+</section>
+<section id="cfgetospeed">
+<span id="id67"></span><h4>cfgetospeed<a class="headerlink" href="#cfgetospeed" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：返回串口属性中的输出波特率。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>termios_p，指向保存有串口属性的结构。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回波特率，取值是一组宏，定义在terminos.h。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="cfsetispeed">
+<span id="id68"></span><h4>cfsetispeed<a class="headerlink" href="#cfsetispeed" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：设置输入波特率到属性结构中。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>termios_p，指向保存有串口属性的结构。</p></li>
+<li><p>speed，波特率。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="cfsetospeed">
+<span id="id69"></span><h4>cfsetospeed<a class="headerlink" href="#cfsetospeed" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：设置输出波特率到属性结构中。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>termios_p，指向保存有串口属性的结构。</p></li>
+<li><p>speed，波特率。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="cfsetspeed">
+<span id="id70"></span><h4>cfsetspeed<a class="headerlink" href="#cfsetspeed" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：同时设置输入和输出波特率到属性结构中。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>termios_p，指向保存有串口属性的结构。</p></li>
+<li><p>speed，波特率。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="tcflush">
+<span id="id71"></span><h4>tcflush<a class="headerlink" href="#tcflush" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>作用：清空输出缓冲区、或输入缓冲区的数据，具体取决于参数queue_selector。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fd，串口设备的文件描述符。</p></li>
+<li><p>queue_selector，清空数据的操作。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1，errnor给出具体错误码。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<p>参数queue_selector的取值有三个：</p>
+<p>TCIFLUSH：清空输入缓冲区的数据。</p>
+<p>TCOFLUSH：清空输出缓冲区的数据。</p>
+<p>TCIOFLUSH：同时清空输入/输出缓冲区的数据。</p>
+</div>
+</section>
+</section>
+</section>
+<section id="id72">
+<span id="id73"></span><h2>模块使用范例<a class="headerlink" href="#id72" title="此标题的永久链接"></a></h2>
+<p>此demo程序是打开一个串口设备，然后侦听这个设备，如果有数据可读就读出来并打印。设备名称、侦听的循环次数都可以由参数指定。</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>##include     &lt;stdio.h&gt;      /*标准输入输出定义*/
+##include     &lt;stdlib.h&gt;     /*标准函数库定义*/
+##include     &lt;unistd.h&gt;     /*Unix 标准函数定义*/
+##include     &lt;sys/types.h&gt;
+##include     &lt;sys/stat.h&gt;
+##include     &lt;fcntl.h&gt;      /*文件控制定义*/
+##include     &lt;termios.h&gt;    /*PPSIX 终端控制定义*/
+##include     &lt;errno.h&gt;      /*错误号定义*/
+##include &lt;string.h&gt;
+
+enum parameter_type {
+	PT_PROGRAM_NAME = 0,
+	PT_DEV_NAME,
+	PT_CYCLE,
+
+	PT_NUM
+};
+
+##define DBG(string, args...) \
+	do { \
+		printf(&quot;%s, %s()%u---&quot;, __FILE__, __FUNCTION__, __LINE__); \
+		printf(string, ##args); \
+		printf(&quot;\n&quot;); \
+	} while (0)
+
+void usage(void)
+{
+	printf(&quot;You should input as: \n&quot;);
+	printf(&quot;\t select_test [/dev/name] [Cycle Cnt]\n&quot;);
+}
+
+int OpenDev(char *name)
+{
+	int	fd = open(name, O_RDWR );         //| O_NOCTTY | O_NDELAY
+	if (-1 == fd)
+		DBG(&quot;Can&#39;t Open(%s)!&quot;, name);
+
+	return fd;
+}
+
+/**
+*@brief  设置串口通信速率
+*@param  fd     类型 int  打开串口的文件句柄
+*@param  speed  类型 int  串口速度
+*@return  void
+*/
+void set_speed(int fd, int speed){
+	int   i;
+	int   status;
+	struct termios  Opt = {0};
+	int speed_arr[] = { B38400, B19200, B9600, B4800, B2400, B1200, B300,
+			  B38400, B19200, B9600, B4800, B2400, B1200, B300, };
+	int name_arr[] = {38400,  19200,  9600,  4800,	2400,  1200,  300, 38400,
+			  19200,  9600, 4800, 2400, 1200,  300, };
+
+	tcgetattr(fd, &amp;Opt);
+
+	for ( i= 0;  i &lt; sizeof(speed_arr) / sizeof(int);  i++) {
+		if  (speed == name_arr[i])
+			break;
+	}
+
+	tcflush(fd, TCIOFLUSH);
+	cfsetispeed(&amp;Opt, speed_arr[i]);
+	cfsetospeed(&amp;Opt, speed_arr[i]);
+
+	Opt.c_lflag  &amp;= ~(ICANON | ECHO | ECHOE | ISIG);  /*Input*/
+	Opt.c_oflag  &amp;= ~OPOST;   /*Output*/
+
+	status = tcsetattr(fd, TCSANOW, &amp;Opt);
+	if  (status != 0) {
+		DBG(&quot;tcsetattr fd&quot;);
+		return;
+	}
+	tcflush(fd, TCIOFLUSH);
+}
+
+/**
+*@brief   设置串口数据位，停止位和效验位
+*@param  fd     类型  int  打开的串口文件句柄
+*@param  databits 类型  int 数据位   取值 为 7 或者8
+*@param  stopbits 类型  int 停止位   取值为 1 或者2
+*@param  parity  类型  int  效验类型 取值为N,E,O,,S
+*/
+int set_Parity(int fd,int databits,int stopbits,int parity)
+{
+	struct termios options;
+
+	if  ( tcgetattr( fd,&amp;options)  !=  0) {
+		perror(&quot;SetupSerial 1&quot;);
+		return -1;
+	}
+	options.c_cflag &amp;= ~CSIZE;
+
+	switch (databits) /*设置数据位数*/
+	{
+	case 7:
+		options.c_cflag |= CS7;
+		break;
+	case 8:
+		options.c_cflag |= CS8;
+		break;
+	default:
+		fprintf(stderr,&quot;Unsupported data size\n&quot;);
+		return -1;
+	}
+
+	switch (parity)
+	{
+	case &#39;n&#39;:
+	case &#39;N&#39;:
+		options.c_cflag &amp;= ~PARENB;   /* Clear parity enable */
+		options.c_iflag &amp;= ~INPCK;     /* Enable parity checking */
+		break;
+	case &#39;o&#39;:
+	case &#39;O&#39;:
+		options.c_cflag |= (PARODD | PARENB); /* 设置为奇效验*/
+		options.c_iflag |= INPCK;             /* Disnable parity checking */
+		break;
+	case &#39;e&#39;:
+	case &#39;E&#39;:
+		options.c_cflag |= PARENB;     /* Enable parity */
+		options.c_cflag &amp;= ~PARODD;   /* 转换为偶效验*/
+		options.c_iflag |= INPCK;       /* Disnable parity checking */
+		break;
+	case &#39;S&#39;:
+	case &#39;s&#39;:  /*as no parity*/
+	    options.c_cflag &amp;= ~PARENB;
+		options.c_cflag &amp;= ~CSTOPB;break;
+	default:
+		fprintf(stderr,&quot;Unsupported parity\n&quot;);
+		return -1;
+	}
+
+	/* 设置停止位*/
+	switch (stopbits)
+	{
+		case 1:
+			options.c_cflag &amp;= ~CSTOPB;
+			break;
+		case 2:
+			options.c_cflag |= CSTOPB;
+		   break;
+		default:
+			 fprintf(stderr,&quot;Unsupported stop bits\n&quot;);
+			 return -1;
+	}
+
+	/* Set input parity option */
+	if (parity != &#39;n&#39;)
+		options.c_iflag |= INPCK;
+	tcflush(fd,TCIFLUSH);
+	options.c_cc[VTIME] = 150; /* 设置超时15 seconds*/
+	options.c_cc[VMIN] = 0; /* Update the options and do it NOW */
+	if (tcsetattr(fd,TCSANOW,&amp;options) != 0)
+	{
+		perror(&quot;SetupSerial 3&quot;);
+		return -1;
+	}
+	return 0;
+}
+
+void str_print(char *buf, int len)
+{
+	int i;
+
+	for (i=0; i&lt;len; i++) {
+		if (i%10 == 0)
+			printf(&quot;\n&quot;);
+
+		printf(&quot;0x%02x &quot;, buf[i]);
+	}
+	printf(&quot;\n&quot;);
+}
+
+int main(int argc, char **argv)
+{
+	int i = 0;
+	int fd = 0;
+	int cnt = 0;
+	char buf[256];
+
+   	int ret;
+	fd_set rd_fdset;
+	struct timeval dly_tm;		// delay time in select()
+
+	if (argc != PT_NUM) {
+		usage();
+		return -1;
+	}
+
+	sscanf(argv[PT_CYCLE], &quot;%d&quot;, &amp;cnt);
+	if (cnt == 0)
+		cnt = 0xFFFF;
+
+	fd = OpenDev(argv[PT_DEV_NAME]);
+	if (fd &lt; 0)
+		return -1;
+
+	set_speed(fd,19200);
+	if (set_Parity(fd,8,1,&#39;N&#39;) == -1)  {
+		printf(&quot;Set Parity Error\n&quot;);
+		exit (0);
+	}
+
+	printf(&quot;Select(%s), Cnt %d. \n&quot;, argv[PT_DEV_NAME], cnt);
+	while (i&lt;cnt) {
+		FD_ZERO(&amp;rd_fdset);
+		FD_SET(fd, &amp;rd_fdset);
+
+		dly_tm.tv_sec  = 5;
+		dly_tm.tv_usec = 0;
+		memset(buf, 0, 256);
+
+		ret = select(fd+1, &amp;rd_fdset, NULL, NULL, &amp;dly_tm);
+//		DBG(&quot;select() return %d, fd = %d&quot;, ret, fd);
+		if (ret == 0)
+			continue;
+
+		if (ret &lt; 0) {
+			printf(&quot;select(%s) return %d. [%d]: %s \n&quot;, argv[PT_DEV_NAME], ret, errno, strerror(errno));
+			continue;
+		}
+
+		i++;
+		ret = read(fd, buf, 256);
+		printf(&quot;Cnt%d: read(%s) return %d.\n&quot;, i, argv[PT_DEV_NAME], ret);
+		str_print(buf, ret);
+	}
+
+	close(fd);
+	return 0;
+}
+</pre></div>
+</div>
+</section>
+<section id="id74">
+<span id="id75"></span><h2>调试方法<a class="headerlink" href="#id74" title="此标题的永久链接"></a></h2>
+<ul class="simple">
+<li><p>通过debugfs使用命令打开调试开关</p></li>
+</ul>
+<p>注：内核需打开<code class="docutils literal notranslate"><span class="pre">CONFIG_DYNAMIC_DEBUG</span></code>宏定义</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>1.挂载debugfs。
+mount -t debugfs none /sys/kernel/debug
+2.打开uart模块所有打印。
+echo &quot;module sunxi_uart +p&quot; &gt; /mnt/dynamic_debug/control
+3.打开指定文件的所有打印。
+echo &quot;file sunxi-uart.c +p&quot; &gt; /mnt/dynamic_debug/control
+4.打开指定文件指定行的打印。
+echo &quot;file sunxi-uart.c line 615 +p&quot; &gt; /mnt/dynamic_debug/control
+5.打开指定函数名的打印。
+echo &quot;func sw_uart_set_termios +p&quot; &gt; /mnt/dynamic_debug/control
+6.关闭打印。
+把上面相应命令中的+p 修改为-p 即可。
+更多信息可参考linux 内核文档：linux-3.10/Documentation/dynamic-debug-howto.txt。
+</pre></div>
+</div>
+<section id="id76">
+<span id="id77"></span><h3>调试工具<a class="headerlink" href="#id76" title="此标题的永久链接"></a></h3>
+</section>
+<section id="id78">
+<span id="id79"></span><h3>调试节点<a class="headerlink" href="#id78" title="此标题的永久链接"></a></h3>
+<section id="sys-devices-platform-soc-uart-dev-info">
+<span id="id80"></span><h4>/sys/devices/platform/soc*/*uart*/dev_info<a class="headerlink" href="#sys-devices-platform-soc-uart-dev-info" title="此标题的永久链接"></a></h4>
+<p>从该节点可以看到UART端口的一些硬件资源信息。以内核为linux6.6的a733下的<code class="docutils literal notranslate"><span class="pre">uart0</span></code>为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">@</span><span class="mi">3000000</span><span class="o">/</span><span class="mi">2</span><span class="n">b00000</span><span class="o">.</span><span class="n">uart</span><span class="o">/</span><span class="n">dev_info</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## cat /sys/devices/platform/soc@3000000/2b00000.uart/dev_info</span>
+<span class="nb">id</span>     <span class="o">=</span> <span class="mi">0</span>
+<span class="n">name</span>   <span class="o">=</span> <span class="n">uart0</span>
+<span class="n">irq</span>    <span class="o">=</span> <span class="mi">247</span>
+<span class="n">io_num</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">port</span><span class="o">-&gt;</span><span class="n">mapbase</span> <span class="o">=</span> <span class="mh">0x0000000005000000</span>
+<span class="n">port</span><span class="o">-&gt;</span><span class="n">membase</span> <span class="o">=</span> <span class="mh">0xffffff800b005000</span>
+<span class="n">port</span><span class="o">-&gt;</span><span class="n">iobase</span>  <span class="o">=</span> <span class="mh">0x00000000</span>
+<span class="n">pdata</span><span class="o">-&gt;</span><span class="n">regulator</span>    <span class="o">=</span> <span class="mi">0</span><span class="n">x</span>          <span class="p">(</span><span class="n">null</span><span class="p">)</span>
+<span class="n">pdata</span><span class="o">-&gt;</span><span class="n">regulator_id</span> <span class="o">=</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>id：<code class="docutils literal notranslate"><span class="pre">uart</span></code>编号</p></li>
+<li><p>name：<code class="docutils literal notranslate"><span class="pre">uart</span></code>名称</p></li>
+<li><p>irq：<code class="docutils literal notranslate"><span class="pre">uart</span></code>中断号</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">io_num</span></code>：表明uart0目前被配置为为2线模式</p></li>
+</ul>
+</section>
+<section id="sys-devices-platform-soc-uart-status">
+<span id="id81"></span><h4>/sys/devices/platform/soc*/*uart*/status<a class="headerlink" href="#sys-devices-platform-soc-uart-status" title="此标题的永久链接"></a></h4>
+<p>此节点可以打印出UART端口的一些运行状态信息，包括控制器的各寄存器值。以内核为linux6.6的a733下的<code class="docutils literal notranslate"><span class="pre">uart0</span></code>为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">@</span><span class="mi">3000000</span><span class="o">/</span><span class="mi">2</span><span class="n">b00000</span><span class="o">.</span><span class="n">uart</span><span class="o">/</span><span class="n">status</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## cat /sys/devices/platform/soc@3000000/2b00000.uart/status</span>
+<span class="n">uartclk</span> <span class="o">=</span> <span class="mi">24000000</span>
+<span class="n">The</span> <span class="n">Uart</span> <span class="n">controller</span> <span class="n">register</span><span class="p">[</span><span class="n">Base</span><span class="p">:</span> <span class="mh">0xffffff800b005000</span><span class="p">]:</span>
+<span class="p">[</span><span class="n">RTX</span><span class="p">]</span> <span class="mh">0x00</span> <span class="o">=</span> <span class="mh">0x0000000d</span><span class="p">,</span> <span class="p">[</span><span class="n">IER</span><span class="p">]</span> <span class="mh">0x04</span> <span class="o">=</span> <span class="mh">0x00000005</span><span class="p">,</span> <span class="p">[</span><span class="n">FCR</span><span class="p">]</span> <span class="mh">0x08</span> <span class="o">=</span> <span class="mh">0x000000c1</span>
+<span class="p">[</span><span class="n">LCR</span><span class="p">]</span> <span class="mh">0x0c</span> <span class="o">=</span> <span class="mh">0x00000013</span><span class="p">,</span> <span class="p">[</span><span class="n">MCR</span><span class="p">]</span> <span class="mh">0x10</span> <span class="o">=</span> <span class="mh">0x00000003</span><span class="p">,</span> <span class="p">[</span><span class="n">LSR</span><span class="p">]</span> <span class="mh">0x14</span> <span class="o">=</span> <span class="mh">0x00000060</span>
+<span class="p">[</span><span class="n">MSR</span><span class="p">]</span> <span class="mh">0x18</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">SCH</span><span class="p">]</span> <span class="mh">0x1c</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">USR</span><span class="p">]</span> <span class="mh">0x7c</span> <span class="o">=</span> <span class="mh">0x00000006</span>
+<span class="p">[</span><span class="n">TFL</span><span class="p">]</span> <span class="mh">0x80</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">RFL</span><span class="p">]</span> <span class="mh">0x84</span> <span class="o">=</span> <span class="mh">0x00000000</span><span class="p">,</span> <span class="p">[</span><span class="n">HALT</span><span class="p">]</span> <span class="mh">0xa4</span> <span class="o">=</span> <span class="mh">0x00000002</span>
+</pre></div>
+</div>
+</section>
+<section id="sys-devices-platform-soc-uart-ctrl-info">
+<span id="id82"></span><h4>/sys/devices/platform/soc*/*uart*/ctrl_info<a class="headerlink" href="#sys-devices-platform-soc-uart-ctrl-info" title="此标题的永久链接"></a></h4>
+<p>此节点可以打印出软件中保存的一些控制信息，如当前UART端口的寄存器值、收发数据的统计等。以内核为linux6.6的a733下的<code class="docutils literal notranslate"><span class="pre">uart0</span></code>为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">@</span><span class="mi">3000000</span><span class="o">/</span><span class="mi">2</span><span class="n">b00000</span><span class="o">.</span><span class="n">uart</span><span class="o">/</span><span class="n">ctrl_info</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## cat /sys/devices/platform/soc@3000000/2b00000.uart/ctrl_info</span>
+ <span class="n">ier</span>  <span class="p">:</span> <span class="mh">0x05</span>
+ <span class="n">lcr</span>  <span class="p">:</span> <span class="mh">0x13</span>
+ <span class="n">mcr</span>  <span class="p">:</span> <span class="mh">0x03</span>
+ <span class="n">fcr</span>  <span class="p">:</span> <span class="mh">0xb1</span>
+ <span class="n">dll</span>  <span class="p">:</span> <span class="mh">0x0d</span>
+ <span class="n">dlh</span>  <span class="p">:</span> <span class="mh">0x00</span>
+ <span class="n">last</span> <span class="n">baud</span> <span class="p">:</span> <span class="mi">115384</span> <span class="p">(</span><span class="n">dl</span> <span class="o">=</span> <span class="mi">13</span><span class="p">)</span>
+
+<span class="n">TxRx</span> <span class="n">Statistics</span><span class="p">:</span>
+ <span class="n">tx</span>     <span class="p">:</span> <span class="mi">61123</span>
+ <span class="n">rx</span>     <span class="p">:</span> <span class="mi">351</span>
+ <span class="n">parity</span> <span class="p">:</span> <span class="mi">0</span>
+ <span class="n">frame</span>  <span class="p">:</span> <span class="mi">0</span>
+ <span class="n">overrun</span><span class="p">:</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<p>重要信息如下：</p>
+<ul class="simple">
+<li><p>tx：当前发出的数据总量</p></li>
+<li><p>rx：接收到的数据总量</p></li>
+<li><p>frame：frame 错误的次数。</p></li>
+<li><p>overrun：overrun的次数，代表当前fifo溢出。</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id83"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="uartconole">
+<span id="id84"></span><h3>如何切换uart口为打印conole<a class="headerlink" href="#uartconole" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>从dts确保设置为<code class="docutils literal notranslate"><span class="pre">console</span></code>的<code class="docutils literal notranslate"><span class="pre">uart</span></code>已经使能，如uart1。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uart1</span><span class="p">:</span> <span class="n">uart</span><span class="o">@</span><span class="mi">05000400</span> <span class="p">{</span>
+  <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun50i-uart&quot;</span><span class="p">;</span>
+  <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;uart1&quot;</span><span class="p">;</span>
+  <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x05000400</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">GIC_SPI</span> <span class="mi">1</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">clk_uart1</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+  <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">uart1_pins_a</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">uart1_pins_b</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">uart1_port</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">uart1_type</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+  <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">确保该uart已经使能</span> <span class="o">*/</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>修改方案使用的<code class="docutils literal notranslate"><span class="pre">env*.cfg</span></code>文件，如下所示：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">console</span><span class="o">=</span><span class="n">ttyS1</span><span class="p">,</span><span class="mi">115200</span>
+
+<span class="n">说明</span><span class="p">:</span>
+<span class="n">ttyS0</span> <span class="o">&lt;===&gt;</span> <span class="n">uart0</span>
+<span class="n">ttyS1</span> <span class="o">&lt;===&gt;</span> <span class="n">uart1</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+</section>
+<section id="id85">
+<span id="id86"></span><h3>如何确认当前平台支持哪些波特率<a class="headerlink" href="#id85" title="此标题的永久链接"></a></h3>
+<p>波特率的选择取决于IC设计，软件只能在限定的范围内选择，可以在 uart spec 的“波特率设置”章节中查看当前平台支持的最高波特率及其他常用波特率。</p>
+</section>
+<section id="uart">
+<span id="id87"></span><h3>关于uart波特率<a class="headerlink" href="#uart" title="此标题的永久链接"></a></h3>
+<section id="id88">
+<span id="id89"></span><h4>波特率计算公式与大致原理<a class="headerlink" href="#id88" title="此标题的永久链接"></a></h4>
+<p>uart波特率计算公式为：</p>
+<p>apb clk rate =  apb parent clk / apb div</p>
+<p>baudrate = apb clk rate/ uart divisor / 16</p>
+<p><strong>如果已经理解以上公式可以直接跳转查看“如何设置当前平台支持某个特定波特率”章节，如果不理解请先看完本章节，了解基本原理</strong></p>
+<p>在不同的Sunxi硬件平台中，UART控制器的时钟源选择、配置略有不同，总体上的时钟关系如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">hosc</span><span class="o">--------|</span>
+<span class="n">clk32K</span><span class="o">------|</span>
+<span class="n">clk16M_RC</span><span class="o">---|-&gt;</span><span class="n">apb</span> <span class="n">mux</span><span class="o">-&gt;/</span><span class="n">apb</span> <span class="n">div</span><span class="o">-&gt;</span><span class="n">apb_clk</span><span class="o">-&gt;</span><span class="n">uart_clk</span><span class="o">-&gt;/</span><span class="n">uart</span> <span class="n">divisor</span><span class="o">--&gt;/</span><span class="mi">16</span><span class="o">-&gt;</span><span class="n">baud</span>
+<span class="n">pll_periX1</span><span class="o">--|</span>
+<span class="n">pll_periX2</span><span class="o">--|</span>
+<span class="o">...---------|</span>
+</pre></div>
+</div>
+<p>uart波特率依赖uart时钟及其上层时钟，整体分为两个部分</p>
+<ul>
+<li><p>apb部分</p>
+<ul class="simple">
+<li><p>apb只是一个代称，在不同平台中名称可以是apb1、apb_uart、apbs1等，可以在时钟代码中查看</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>以1912平台为例，ccu文件路径为SDK/bsp/drivers/clk/sunxi-ng/ccu-sun55iw6.c
+在文件中搜索uart，跳转至任意一个uart的时钟描述，可以从下列代码中看出此平台uart时钟的时钟源为apb-uart
+
+static SUNXI_CCU_GATE(uart1_clk, &quot;uart1&quot;,
+		&quot;apb-uart&quot;,
+		0x0E04, BIT(0), 0);
+
+以上查询方法也可换成在ccmu spec中搜索uart时钟，并根据spec描述确定所用时钟源
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>apb时钟多有种时钟源可以选择，发布SDK时，一般选择hosc做时钟源，后期用户可在合理范围内自由调整</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>在同一个文件中继续搜索&quot;apb-uart&quot;,跳转至时钟定义处，可以看到apb_uart_clk可选择的所有时钟源有5个
+
+static const char * const apb_uart_parents[] = { &quot;dcxo24M&quot;, &quot;osc32k&quot;, &quot;iosc&quot;, &quot;pll-peri0-600m&quot;, &quot;pll-peri0-480m&quot; };
+static SUNXI_CCU_M_WITH_MUX(apb_uart_clk, &quot;apb-uart&quot;, apb_uart_parents,
+		0x0538, 0, 5, 24, 2, CLK_IS_CRITICAL);
+
+当想要使用&quot;pll-peri0-480m&quot;时钟作为apb_uart_clk的父时钟时
+（1）在代码中搜索&quot;pll-peri0-480m&quot;，跳转至时钟定义处
+static SUNXI_CCU_M(pll_peri0_480m_clk, &quot;pll-peri0-480m&quot;, &quot;pll-peri0-parent&quot;, 0x00A0, 2, 3, 0);
+
+（2）根据时钟定义处的时钟变量名称“pll_peri0_480m_clk”继续跳转，找到宏定义名称，将CLK_PLL_PERI0_480M填入dtsi
+[CLK_PLL_PERI0_480M]		= &amp;pll_peri0_480m_clk.common.hw
+
+以上查询方法也可换成在ccmu spec中搜索apb_uart时钟，并根据spec描述确定可选时钟源及div范围
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>apb时钟有div可对时钟源进行除频，可以将较大的频点整除成较小的频点，一般范围为1-32，具体除频范围需要查阅ccmu spec</p></li>
+</ul>
+</li>
+<li><p>uart部分</p>
+<ul class="simple">
+<li><p>uart clk直接继承apb时钟频点，可以理解为uart clk rate = apb clk rate</p></li>
+<li><p>uart驱动内部有uart divisor div可以对uart clk再进行分频，此参数在uart内部自动设置，无法也无需手动调整，分频范围是0-65535</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id90">
+<span id="id91"></span><h4>如何计算当前配置下的误码率<a class="headerlink" href="#id90" title="此标题的永久链接"></a></h4>
+<p>需要知道以下信息：</p>
+<ul class="simple">
+<li><p>apbrate（apb时钟频点）</p></li>
+<li><p>baudrate（期望波特率）</p></li>
+<li><p>期望分频系数 uart divisor = apbrate / 16 / baudrate（可能是小数）</p></li>
+<li><p>实际分频数 actual divisor = 四舍五入uart divisor</p></li>
+</ul>
+<p>误码率 = （uart divisor - actual divisor）/ uart divisor</p>
+<p>连续传输数据量越大，对误码率要求越高，推荐不超过1.725%，如果超过，可以考虑使用其他大小接近但误码率更小的波特率</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>示例1：
+apb=24M
+baudrate=115200
+uart divisor = apbrate / 16 / baudrate = 24000000/16/115200=13.0208
+actual divisor =13
+误码率 = （13.0208 - 13）/ 13.0208 = 0.16%
+
+示例2：
+apb=160M
+baudrate=10M
+uart divisor = apbrate / 16 / baudrate = 160M/16/10M=1
+actual divisor =1
+误码率 = （1 - 1）/ 1 = 0%
+</pre></div>
+</div>
+</section>
+<section id="id92">
+<span id="id93"></span><h4>如何设置当前平台支持某个特定波特率<a class="headerlink" href="#id92" title="此标题的永久链接"></a></h4>
+<p>上一章节已经描述了波特率的计算公式，并讲解了其计算原理，本章节将描述如何判断是否需要修改dtsi以及怎样修改</p>
+<section id="id94">
+<span id="id95"></span><h5>判断默认配置是否满足波特率要求<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h5>
+<p>考虑到功耗，UART dts中默认使用hosc做时钟源，一般是24M</p>
+<p>当不设置apb分频以及uart divisor时，baudrate = 24MHz/1/1/16=1.5MHz，即此时最大仅可支持1.5M的波特率</p>
+<p>注意：最大支持1.5M不等于1.5M以下的波特率都可以支持！频点与波特率是离散的对应关系！</p>
+<p>此时有两种情况需要修改dtsi:</p>
+<ul class="simple">
+<li><p>想要使用的波特率大于1.5M</p></li>
+<li><p>虽然想要使用的波特率小于1.5M，但当前配置计算出来的波特率与目标波特率相差过大，误码率过大</p></li>
+</ul>
+</section>
+<section id="dtsi">
+<span id="id96"></span><h5>修改dtsi中的时钟配置<a class="headerlink" href="#dtsi" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>			<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;uart2&quot;</span><span class="p">;</span>
+			<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x05000800</span> <span class="mh">0x0</span> <span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">GIC_SPI</span> <span class="mi">2</span> <span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="o">-</span>                       <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_UART0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="o">+</span>                       <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_BUS_UART0</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="o">+</span>                                <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_APB2</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="o">+</span>                                <span class="o">&lt;&amp;</span><span class="n">ccu</span> <span class="n">CLK_PSI_AHB1_AHB2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="o">+</span>                       <span class="n">clock</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">50000000</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>以上述代码修改为例讲解dtsi中有关时钟的两个重要节点</p>
+<ul class="simple">
+<li><p>clocks节点</p>
+<ul>
+<li><p>当填写三个时钟时，依次为uart时钟名称、apb时钟名称、apb时钟源名称，需要按照ccmu驱动代码中的命名来填写时钟宏名</p></li>
+</ul>
+</li>
+<li><p>clock-frequency节点</p>
+<ul>
+<li><p>其中数值为<strong>apb时钟频点</strong>，需要依照波特率公式+想要设置的波特率倒推符合要求的时钟频点</p></li>
+<li><p>波特率不在这里指定，而是在使用时通过接口灵活配置</p></li>
+</ul>
+</li>
+<li><p>重要注意事项！！！</p>
+<ul>
+<li><p>由于所有uart的时钟源都来自于同一个apb时钟，因此dtsi的修改需要同步到所有的uart节点中，不可以制只修改其中有一个，否则会造成乱码等问题</p></li>
+<li><p>修改APB总线时钟，可能会影响到使用到APB总线时钟的相应模块，例如twi等，需要根据ccmu spec查询是否会影响到其他模块</p></li>
+</ul>
+</li>
+</ul>
+<p><strong>示例1：</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>例如需要配置uart2的波特率为460800HZ，先按照波特率公式倒推符合要求的时钟频点
+baudrate = apb clk rate/ uart divisor / 16可以转换成apb clk rate = baudrate * uart divisor *  16，可以先假设uart divisor=1，最小的符合要求的apb clk rate
+apb clk rate =  460800 * 1 *  16 = 7372800
+只要apb时钟是7372800的整数倍就可以支持到此频点，由于7372800无法直接用常用的480M、600M等整除，只能将时钟设置到接近的频点
+
+例如：
+50M接近7372800*7=51609600，在apb时钟可分出50M的情况下（如600M/12），就可以选取50M 作为apb的时钟频点，此时真实波特率为50M/7/16=446428
+30M接近7372800*4=29491200，在apb时钟可分出30M的情况下（如480M/16），也可以选取30M作为apb的时钟频点，此时真实波特率为30M/4/16=468750
+
+可以看出不同时钟选择造成误码率不同，符合外设要求即可使用
+如不想进行计算，可以在驱动代码中找到注释，已给出一些常用波特率与对应的时钟频点,注意需要自行计算误码率判断是否可以使用
+</pre></div>
+</div>
+<p><img alt="image-20250310175031687" src="../../../_images/image-20250310175031687.png" /></p>
+<p><strong>示例2：</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>例如需要配置uart2的波特率为10M，先按照波特率公式倒推符合要求的时钟频点
+baudrate = apb clk rate/ uart divisor / 16可以转换成apb clk rate = baudrate * uart divisor *  16，可以先假设uart divisor=1，最小的符合要求的apb clk rate
+apb clk rate =  10000000 * 1 *  16 = 16000000
+只要apb时钟是16000000的整数倍就可以支持到此频点，由于160000000可以直接用常用的480M整除，可以将时钟设置到精确的频点
+此时需要先确定平台是否支持将apb parent选到pll_peri_480M，若支持，可将apb时钟频点设置到160M，波特率为160M/1/16=10M
+若不支持，则设计上无法支持到10M波特率
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id97">
+<span id="id98"></span><h4>如何设置不同的波特率<a class="headerlink" href="#id97" title="此标题的永久链接"></a></h4>
+<p>注意“设置波特率”和“设置支持某个波特率的时钟”是不同的概念</p>
+<ul class="simple">
+<li><p>设置波特率</p></li>
+</ul>
+<p>指的是在用户使用uart时，可以通过<code class="docutils literal notranslate"><span class="pre">cfsetispeed</span></code>、<code class="docutils literal notranslate"><span class="pre">cfseospeed</span></code>等接口设置某笔传输的波特率，是可以灵活配置的，每一次传输都可以重新设置</p>
+<ul class="simple">
+<li><p>设置支持某个波特率的时钟</p></li>
+</ul>
+<p>指的是在用户有想要使用的特定波特率的情况下，发现当前时钟无法支持到这个特定的波特率，就需要提前在dtsi文件中设置uart父时钟及频点、父时钟的父时钟，设置后需要重新编译，生成固件后就不可再更改</p>
+</section>
+</section>
+<section id="id99">
+<span id="id100"></span><h3>如何测试UART回环功能<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h3>
+<p>回环测试分为硬件回环与软件回环：</p>
+<ul class="simple">
+<li><p>若需要使用硬件回环，需要短接uart的tx与rx引脚</p></li>
+<li><p>若需要使用软件回环，可以在<code class="docutils literal notranslate"><span class="pre">/sys/devices/platform</span></code>路径下找到<code class="docutils literal notranslate"><span class="pre">uart</span></code>的<code class="docutils literal notranslate"><span class="pre">loopback</span></code>节点，使用如下指令即可配置软件回环：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">enable</span> <span class="o">&gt;</span> <span class="n">loopback</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>关闭软件回环</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">disable</span> <span class="o">&gt;</span> <span class="n">loopback</span>
+</pre></div>
+</div>
+<p>若需要测试<code class="docutils literal notranslate"><span class="pre">uart</span></code>回环模式是否正常工作，可向我司获取<code class="docutils literal notranslate"><span class="pre">uarttest</span></code>文件进行测试。或者参考”模块使用范例”章节。</p>
+<p>注意：除了<code class="docutils literal notranslate"><span class="pre">&quot;enable&quot;</span></code>，其他所有字符都表示不开启回环</p>
+</section>
+<section id="id101">
+<span id="id102"></span><h3>接收数据时为何分段<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h3>
+<p>当波特率小于等于9600时，uart接收数据可能会分段。</p>
+<p>比如一次性发送数据”12345678”，但是接收会分多次，第一次接收”1234”，第二次接收”5678”。现象类似下图：</p>
+<p><img alt="接收数据分段" src="../../../_images/81.png" /></p>
+<p>根本原因：</p>
+<ul>
+<li><p>当波特率小于等于9600时：</p>
+<p>硬件接收到1个字节数据时，即触发接收中断。
+此时cpu运行速率远大于uart传输速率，因此cpu读取完一个字节之后就会立刻上报。此时用户层read线程被唤醒，大概率只能读到一个字节数据。</p>
+</li>
+<li><p>大于9600波特率时：</p>
+<p>触发接收中断的场景有两种：
+（1）当接收数据到达1/2 FIFO</p>
+<p>（2）未到达1/2 FIFO，但在一定的时间未接收到数据</p>
+<p>此时cpu触发中断的时间会有一定延迟，FIFO中会有多个数据存留。此时用户层read线程被唤醒，大概率会完整读到整包数据。</p>
+</li>
+</ul>
+<p>修改方法：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>@@ -1245,14 +1245,9 @@ static void sw_uart_set_termios(struct uart_port *port, struct ktermios *termios
+         */
+        sw_uart_reset(sw_uport);
+
+-       if (baud &lt;= 9600)
+-               sw_uport-&gt;fcr = SUNXI_UART_FCR_RXTRG_1CH
+-                               | SUNXI_UART_FCR_TXTRG_1_2
+-                               | SUNXI_UART_FCR_FIFO_EN;
+-       else
+-               sw_uport-&gt;fcr = SUNXI_UART_FCR_RXTRG_1_2
+-                               | SUNXI_UART_FCR_TXTRG_1_2
+-                               | SUNXI_UART_FCR_FIFO_EN;
++       sw_uport-&gt;fcr = SUNXI_UART_FCR_RXTRG_1_2
++                       | SUNXI_UART_FCR_TXTRG_1_2
++                       | SUNXI_UART_FCR_FIFO_EN;
+
+        serial_out(port, sw_uport-&gt;fcr, SUNXI_UART_FCR);
+
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_Thermal_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_USB2_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

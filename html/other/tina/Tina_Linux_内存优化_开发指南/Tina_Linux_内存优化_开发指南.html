@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_内存优化_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_功耗性能_参考指南" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_syslog_使用指南" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_内存优化_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">1 概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">1.1 编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">1.2 适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">1.3 相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">2 内存使用情况分析</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#dram">2.1 DRAM大小</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id12">2.2 系统内存使用情况</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#free">2.2.1 free命令</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#proc-meminfo">2.2.2 /proc/meminfo节点</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id16">2.3 保留内存</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#buffers-cached">2.4 buffers &amp; cached</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">2.5.2 总使用内存</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id21">3.1 保留内存优化</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id23">3.1.1 内核静态内存优化</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dtb">3.1.2 DTB内存优化</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#tee">3.1.3 TEE内存优化</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">3.2 内核使用内存优化</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id29">3.2.2 内核模块优化</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id31">3.3 用户空间使用内存优化</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_内存优化_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux">
+<h1>Tina_Linux_内存优化_开发指南<a class="headerlink" href="#tina-linux" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>1 概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>1.1 编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍Tina Linux下减少系统使用内存的方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>1.2 适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>硬件平台: 全志R/V/F/MR/H/T/AI系列芯片。
+软件平台: Tina v3.5及后续版本。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>1.3 相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>适用于TinaLinux平台的客户及相关技术人员。</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>2 内存使用情况分析<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<p>内存优化通常分为三个阶段：</p>
+<ul class="simple">
+<li><p>明确目标</p></li>
+</ul>
+<blockquote>
+<div><p>优化无止境，优化程度越大，优化难度与工作量就越大，代码也会变得越不通用。明确优化的目标非常重要。</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>了解现状</p></li>
+</ul>
+<blockquote>
+<div><p>了解当前系统的总内存，剩余内存，各部分内存占用情况等。</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>评估优化</p></li>
+</ul>
+<blockquote>
+<div><p>对内存使用现状进行评估，针对性的进行优化。</p>
+</div></blockquote>
+<p>本章说明系统当前内存的使用情况。</p>
+<section id="dram">
+<span id="id11"></span><h3>2.1 DRAM大小<a class="headerlink" href="#dram" title="此标题的永久链接"></a></h3>
+<p>硬件上DDR确定之后，DRAM大小就已经确定。</p>
+<p>uboot会根据DRAM驱动提供的接口获取DRAM的大小，然后修改dts中的memory节点，Linux启动时解析dts获取DRAM的大小。</p>
+<p>uboot启动log中会打印dram的大小。比如R528方案uboot启动时会有如下log：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mf">01.300</span><span class="p">]</span><span class="n">DRAM</span><span class="p">:</span>  <span class="mi">128</span> <span class="n">MiB</span>
+</pre></div>
+</div>
+<p>执行<code class="docutils literal notranslate"><span class="pre">hexdump</span> <span class="pre">-C</span> <span class="pre">/sys/firmware/devicetree/base/memory&#64;40000000/reg</span></code>也可以获取dram的起始地址与大小。如下面R528例子所示，其中0x40000000为起始地址，0x08000000为dram的size。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># hexdump -C /sys/firmware/devicetree/base/memory@40000000/reg</span>
+<span class="mi">00000000</span>  <span class="mi">00</span> <span class="mi">00</span> <span class="mi">00</span> <span class="mi">00</span> <span class="mi">40</span> <span class="mi">00</span> <span class="mi">00</span> <span class="mi">00</span>  <span class="mi">00</span> <span class="mi">00</span> <span class="mi">00</span> <span class="mi">00</span> <span class="mi">08</span> <span class="mi">00</span> <span class="mi">00</span> <span class="mi">00</span>  <span class="o">|....@...........|</span>
+<span class="mi">00000010</span>
+</pre></div>
+</div>
+</section>
+<section id="id12">
+<span id="id13"></span><h3>2.2 系统内存使用情况<a class="headerlink" href="#id12" title="此标题的永久链接"></a></h3>
+<section id="free">
+<span id="id14"></span><h4>2.2.1 free命令<a class="headerlink" href="#free" title="此标题的永久链接"></a></h4>
+<p>进入Linux用户空间，执行free命令可获得当前系统的内存使用情况。</p>
+<p>比如R528方案，某次执行free命令的结果如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@OpenWrt</span><span class="p">:</span><span class="o">/</span><span class="c1"># free</span>
+              <span class="n">total</span>        <span class="n">used</span>        <span class="n">free</span>      <span class="n">shared</span>  <span class="n">buff</span><span class="o">/</span><span class="n">cache</span>   <span class="n">available</span>
+<span class="n">Mem</span><span class="p">:</span>         <span class="mi">106468</span>       <span class="mi">16568</span>       <span class="mi">74016</span>          <span class="mi">40</span>       <span class="mi">15884</span>       <span class="mi">57364</span>
+<span class="n">Swap</span><span class="p">:</span>             <span class="mi">0</span>           <span class="mi">0</span>           <span class="mi">0</span>
+</pre></div>
+</div>
+<p>free命令输出说明如下：</p>
+<ul class="simple">
+<li><p>第一行 <code class="docutils literal notranslate"><span class="pre">Mem</span></code>，当前系统内存的使用情况。</p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>total： Linux内核可支配的内存。</p></li>
+<li><p>used： 系统已使用的内存。</p></li>
+<li><p>free： 系统尚未使用的内存。</p></li>
+<li><p>shared： 共享内存以及tmpfs、devtmpfs所占用的内存。共享内存指使用shmget、shm_open、mmap等接口创建的共享内存。</p></li>
+<li><p>buff/cache： /proc/meminfo节点中的<code class="docutils literal notranslate"><span class="pre">Buffers</span> <span class="pre">+</span> <span class="pre">Cached</span> <span class="pre">+</span> <span class="pre">SReclaimable</span></code>。</p></li>
+<li><p>available: 使用/proc/meminfo节点中的MemFree，Active(file)，Inactive(file)，SReclaimable和low watermark根据特定算法计算得出，是一个估值，并不精确。</p></li>
+</ul>
+</div></blockquote>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="n">total</span> <span class="o">=</span> <span class="n">used</span> <span class="o">+</span> <span class="n">free</span> <span class="o">+</span> <span class="n">buff</span><span class="o">/</span><span class="n">cache</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第二行： <code class="docutils literal notranslate"><span class="pre">Swap</span></code>， 交换分区的使用情况。 Tina产品上使用flash作为存储器，读写次数是有限的，而swap分区特点是会被频繁地读写，导致flash寿命变短，因此tina上没有创建swap分区。</p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>total: 交换分区总大小。</p></li>
+<li><p>used: 已使用的交换分区大小。</p></li>
+<li><p>free: 空闲的交换分区大小。</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="proc-meminfo">
+<span id="id15"></span><h4>2.2.2 /proc/meminfo节点<a class="headerlink" href="#proc-meminfo" title="此标题的永久链接"></a></h4>
+<p>实际上free命令信息来源是从/proc/meminfo节点。</p>
+<p>比如R528方案，某次执行<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/proc/meminfo</span></code>命令的结果如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># cat /proc/meminfo</span>
+<span class="n">MemTotal</span><span class="p">:</span>         <span class="mi">106468</span> <span class="n">kB</span>
+<span class="n">MemFree</span><span class="p">:</span>           <span class="mi">73956</span> <span class="n">kB</span>
+<span class="n">MemAvailable</span><span class="p">:</span>      <span class="mi">57304</span> <span class="n">kB</span>
+<span class="n">Buffers</span><span class="p">:</span>            <span class="mi">3668</span> <span class="n">kB</span>
+<span class="n">Cached</span><span class="p">:</span>             <span class="mi">8068</span> <span class="n">kB</span>
+<span class="n">SwapCached</span><span class="p">:</span>            <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">Active</span><span class="p">:</span>            <span class="mi">11360</span> <span class="n">kB</span>
+<span class="n">Inactive</span><span class="p">:</span>           <span class="mi">2380</span> <span class="n">kB</span>
+<span class="n">Active</span><span class="p">(</span><span class="n">anon</span><span class="p">):</span>       <span class="mi">2032</span> <span class="n">kB</span>
+<span class="n">Inactive</span><span class="p">(</span><span class="n">anon</span><span class="p">):</span>       <span class="mi">12</span> <span class="n">kB</span>
+<span class="n">Active</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>       <span class="mi">9328</span> <span class="n">kB</span>
+<span class="n">Inactive</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>     <span class="mi">2368</span> <span class="n">kB</span>
+<span class="n">Unevictable</span><span class="p">:</span>           <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">Mlocked</span><span class="p">:</span>               <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">SwapTotal</span><span class="p">:</span>             <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">SwapFree</span><span class="p">:</span>              <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">Dirty</span><span class="p">:</span>                 <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">Writeback</span><span class="p">:</span>             <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">AnonPages</span><span class="p">:</span>          <span class="mi">2004</span> <span class="n">kB</span>
+<span class="n">Mapped</span><span class="p">:</span>             <span class="mi">2688</span> <span class="n">kB</span>
+<span class="n">Shmem</span><span class="p">:</span>                <span class="mi">40</span> <span class="n">kB</span>
+<span class="n">KReclaimable</span><span class="p">:</span>       <span class="mi">4148</span> <span class="n">kB</span>
+<span class="n">Slab</span><span class="p">:</span>              <span class="mi">12552</span> <span class="n">kB</span>
+<span class="n">SReclaimable</span><span class="p">:</span>       <span class="mi">4148</span> <span class="n">kB</span>
+<span class="n">SUnreclaim</span><span class="p">:</span>         <span class="mi">8404</span> <span class="n">kB</span>
+<span class="n">KernelStack</span><span class="p">:</span>         <span class="mi">488</span> <span class="n">kB</span>
+<span class="n">PageTables</span><span class="p">:</span>          <span class="mi">240</span> <span class="n">kB</span>
+<span class="n">NFS_Unstable</span><span class="p">:</span>          <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">Bounce</span><span class="p">:</span>                <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">WritebackTmp</span><span class="p">:</span>          <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">CommitLimit</span><span class="p">:</span>       <span class="mi">53232</span> <span class="n">kB</span>
+<span class="n">Committed_AS</span><span class="p">:</span>      <span class="mi">29128</span> <span class="n">kB</span>
+<span class="n">VmallocTotal</span><span class="p">:</span>     <span class="mi">901120</span> <span class="n">kB</span>
+<span class="n">VmallocUsed</span><span class="p">:</span>        <span class="mi">3568</span> <span class="n">kB</span>
+<span class="n">VmallocChunk</span><span class="p">:</span>          <span class="mi">0</span> <span class="n">kB</span>
+<span class="n">Percpu</span><span class="p">:</span>              <span class="mi">144</span> <span class="n">kB</span>
+<span class="n">CmaTotal</span><span class="p">:</span>           <span class="mi">8192</span> <span class="n">kB</span>
+<span class="n">CmaFree</span><span class="p">:</span>            <span class="mi">6248</span> <span class="n">kB</span>
+</pre></div>
+</div>
+<p>相关说明如下：</p>
+<ul class="simple">
+<li><p>MemTotal、MemFree、Buffers、Cached、Shmem，即free命令第一行。</p></li>
+<li><p>MemAvailable： 使用MemFree, Active(file), Inactive(file), SReclaimable和/proc/zoneinfo中的low watermark根据特定算法计算得出，是一个估值，并不精确。可用来评估应用程序层面可用的内存。</p></li>
+<li><p>Active/Inactive： Active表示最近使用的内存，回收的优先级低； Inactive表示最近较少使用的内存，回收的优先级高。可细分为Active/Inactive匿名页与文件页。所谓文件页，就是与文件对应的内存页，如进程的代码、映射的文件都属于文件页，当内存不足时，这部分的内存可以写回到存储器中；与之对应的就属于匿名页，即没有与具体文件对应的页，如进程的堆栈等，内存不足时，如果存在swap分区，可以将匿名页写入到交换分区，如果没有swap分区，则只能常驻内存中。</p></li>
+<li><p>AnonPages：匿名页。</p></li>
+<li><p>Mapped： 设备或文件映射的大小。比如共享内存、动态库、mmap的文件等都统计在该内存中。</p></li>
+<li><p>slab/SReclaimable/SUnreclaim： 内核slab使用的内存，包含可回收与不可回收部分。</p></li>
+<li><p>KernelStack： 内核栈大小</p></li>
+<li><p>PageTables： 页表的大小（用于将虚拟地址翻译为物理地址），内存分配越多，此块内存就会增大。</p></li>
+<li><p>CommitLimit/Committed_AS：overcommit的阈值/已经申请的内存大小（不是已分配）。Overcommit是Linux一种内存申请处理方式，为了跑更多更大的程序，大部分申请内存的请求都回复”yes”，总申请的内存大于总物理内存。</p></li>
+<li><p>VmallocTotal/VmallocUsed/VmallocChunk： vmalloc区域大小/vmalloc区域使用大小/vmalloc区域中最大可用的连续区块大小。这部分在新版本内核上移除了（详见https://github.com/torvalds/linux/commit/a5ad88ce8c7fae7ddc72ee49a11a75aa837788e0）。</p></li>
+<li><p>CmaTotal/CmaFree： 总CMA内存/空闲CMA内存。</p></li>
+</ul>
+</section>
+</section>
+<section id="id16">
+<span id="id17"></span><h3>2.3 保留内存<a class="headerlink" href="#id16" title="此标题的永久链接"></a></h3>
+<p>R528 DRAM大小为128M，而free命令中显示系统可支配总内存只有106468KB=103M，这些看不到的内存属于保留内存（Reserved Memory）。</p>
+<p>保留内存是指把系统中的一部分内存保留起来用作特殊用途，这部分内存通常不会被释放，也不会被转移到交换分区。</p>
+<p>进入控制台，执行<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/sys/kernel/debug/memblock/memory</span></code>与<code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">/sys/kernel/debug/memblock/reserved</span></code>可以查看reserved memory使用情况。</p>
+<p>当前R528安全方案reserved memory使用情况如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+(memory节点，表示当前内存地址范围，可以看到中间缺少了一块（dts中reserved-memory方式预留）。)=
+## memory节点，表示当前内存地址范围，可以看到中间缺少了一块（dts中reserved-memory方式预留）。
+root@OpenWrt:/# cat /sys/kernel/debug/memblock/memory 
+   0: 0x40000000..0x41ffffff
+   1: 0x42110000..0x47ffffff
+
+
+(reserved节点，表示哪些内存预留出来（dts中的memreserve方式预留）。)=
+## reserved节点，表示哪些内存预留出来（dts中的memreserve方式预留）。
+root@OpenWrt:/# cat /sys/kernel/debug/memblock/reserved 
+   0: 0x40004000..0x40007fff
+   1: 0x40100000..0x40c8271f
+   2: 0x41800000..0x4181ffff
+   3: 0x418ff000..0x41ffffff
+   4: 0x43f00000..0x442e7fff
+   5: 0x47697cc0..0x476affc3
+   6: 0x476b0000..0x476cdfff
+   ......
+   9: 0x476d07f0..0x477fefff
+   ......
+  32: 0x477fffb0..0x47ffffff
+</pre></div>
+</div>
+<p>在内核cmdline加上<code class="docutils literal notranslate"><span class="pre">memblock=debug</span> <span class="pre">bootmem_debug=1</span></code>参数，在内核启动时，会打印上述reserved memory详细信息。由于内容太多，这里不展示了。</p>
+<p>经分析对比，当前R528 reserved memory主要包含如下几个部分：</p>
+<ul>
+<li><p>0: 0x40004000..0x40007fff, size: 16K</p>
+<p>页全局目录(Page Global Directory)，是多级页表的抽象最高层。查看 Linux 代码知道此保留内存的大小为PTRS_PER_PGD * sizeof(pgd_t)，前者为 2048，后者为 8，因此总大小为 16 KB。ARM 是两级页表，PGD 和 PTE。</p>
+</li>
+<li><p>1: 0x40100000..0x40c8271f, size: 11785K</p>
+<p>内核代码段、数据段。详细包括text，init，data，bss四段，其中init在内核启动完成后会被释放。</p>
+</li>
+<li><p>2: 0x41800000..0x4181ffff, size: 128K</p>
+<p>device tree占用。</p>
+</li>
+<li><p>3: 0x418ff000..0x41ffffff, size: ~7M</p>
+<p>主要是安全可执行环境TEE使用内存，分为如下几段：</p>
+<p>3.1 0x418ff000-0x418fffff, size: 4K, 占用较少，略。</p>
+<p>3.2 0x41900000-0x41afffff，size: 2M, shmem，共享内存。</p>
+<p>3.3 0x41b00000-0x41bfffff，size: 1M, optee os使用的内存</p>
+<p>3.4 0x41c00000-0x41ffffff, size: 4M, TA使用的内存。</p>
+</li>
+<li><p>4: 0x42000000..0x42110000, size: 1088K</p>
+<p>主要是dsp使用的内存，分为两个部分：</p>
+<p>4.1 0x42000000..0x42100000, size: 1M, DSP OS运行内存。</p>
+<p>4.2 0x42100000..0x42110000, size: 64K, DSP与ARM核通信的共享内存。</p>
+</li>
+<li><p>5: 0x43f00000..0x442e7fff, size: 4000K</p>
+<p>显示模块预留的内存。</p>
+</li>
+<li><p>6: 0x47697cc0..0x476affc3, size: 96K</p>
+<p>主要是vfs cache，包括Dentry和Inode的hash table，存放最近访问的Dentry和Inode节点，加速对虚拟文件系统的访问。</p>
+</li>
+<li><p>7: 0x476b0000..0x476cdfff, size: 120K</p>
+<p>percpu变量，R528两个CPU，每个CPU 15个page。</p>
+</li>
+<li><p>8: 0x476d07f0..0x477fefff, size: 1210K</p>
+<p>主要是struct page所占的内存（0x476f5000-0x477f4fff，size: 1M）。struct page结构体用来描述物理上的页帧。当前R528上配置一个页的大小为4K，因此总共有128M / 4K = 32768个页，而sizeof(struct page)的值为32B，因此这一块共32768 * 32 = 1024 KB。 注： aarch64内核sizeof(struct page)的值为64B， arm32内核sizeof(struct page)的值为32B。</p>
+</li>
+<li><p>9: 0x477fffb0..0x47ffffff, size: 8M</p>
+<p>CMA内存，共8M，在cmdline中通过<code class="docutils literal notranslate"><span class="pre">cma=8M</span></code>配置而来。
+在初始化的过程中，CMA内存会全部导入伙伴系统（具体是通过cma_init_reserved_areas函数来实现），所以内核是可以支配CMA内存的。</p>
+</li>
+</ul>
+</section>
+<section id="buffers-cached">
+<span id="id18"></span><h3>2.4 buffers &amp; cached<a class="headerlink" href="#buffers-cached" title="此标题的永久链接"></a></h3>
+<p>通常认为buffers与cached内存都属于空闲内存，实际上并非如此。</p>
+<p>Linux为加速IO访问速度，会使用空闲内存来缓存文件以及元数据等内容，这就是buffers和cached内存。当内存不足时，这些内存会被回收，供内核与应用使用。</p>
+<p>所以buffer与cache实际上是已经使用了的内存，由于可以回收，属于潜在的空闲内存。</p>
+<p>但是并非所有的buffer和cache都可以回收，比如：</p>
+<ul class="simple">
+<li><p>如果有某个进程访问块设备或者普通文件，就需要buffers和cached空间，这部分就不能释放。</p></li>
+<li><p>shared、tmpfs也包含在cached空间中。</p></li>
+</ul>
+<p>###2.5 系统使用的内存</p>
+<p>####2.5.1 进程使用的内存</p>
+<p>新增一个进程使用了哪些内存？</p>
+<p>首先，访问文件系统加载进程的可执行文件、库等，导致buffer/cache增大；其次，进程本身在用户空间运行时需要有自己的地址空间信息（用mm_struct结构体来表示，包含代码段、数据段、用户栈等地址空间描述）；再次，内核会为进程创建进程描述符（task_struct）、内存描述符（mm_struct）等结构体，用于管理进程；此外，进程还有对应的内核栈，当进程陷入内核时需要内核栈来支持内核函数调用等等。</p>
+<p>我们常说的进程使用的内存，指的是在用户空间所使用的内存。</p>
+<p>关于用户进程的内存使用，涉及几个通用概念：</p>
+<ul class="simple">
+<li><p>VSS： Virtual Set Size 使用的虚拟内存（包含共享库占用的内存）</p></li>
+<li><p>RSS： Resident Set Size 实际使用物理内存（包含共享库占用的内存）</p></li>
+<li><p>PSS： Proportional Set Size 实际使用的物理内存（比例分配共享库占用的内存）</p></li>
+<li><p>USS： Unique Set Size 进程独自占用的物理内存（不包含共享库占用的内存）</p></li>
+</ul>
+<p>一般来说：VSS &gt;= RSS &gt;= PSS &gt;= USS</p>
+<p>在<code class="docutils literal notranslate"><span class="pre">/proc/&lt;PID&gt;/smaps</span></code>节点中包含了进程的每一个内存映射的统计值，包含了PSS、RSS等信息。所以对<code class="docutils literal notranslate"><span class="pre">/proc/&lt;PID&gt;/smaps</span></code>节点中所有的PSS进行累加，即可统计出所有进程在用户空间所使用的内存，具体命令如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">grep</span> <span class="o">^</span><span class="n">Pss</span> <span class="o">/</span><span class="n">proc</span><span class="o">/</span><span class="p">[</span><span class="mi">0</span><span class="o">-</span><span class="mi">9</span><span class="p">]</span><span class="o">*/</span><span class="n">smaps</span> <span class="o">|</span> <span class="n">awk</span> <span class="s1">&#39;{total+=$2}; END {print total}&#39;</span>
+</pre></div>
+</div>
+<section id="id19">
+<span id="id20"></span><h4>2.5.2 总使用内存<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>单一个进程，涉及到了很多种类的内存使用，完全统计起来不太现实。为统计系统总使用内存，可将其划分为用户空间使用内存与内核使用内存。</p>
+<p>用户空间使用的内存 = Buffers + Cached + AnonPages。</p>
+<p>内核使用的内存 = Slab + PageTable + KernelStack + CmaUsed + Vmalloc + X。</p>
+<p>其中，</p>
+<ul class="simple">
+<li><p>CmaUsed = CmaTotal - CmaFree。</p></li>
+<li><p>Vmalloc表示/proc/vmallocinfo中的vmalloc分配的内存，包含了内核模块使用的内存。 计算方法为<code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">vmalloc</span> <span class="pre">/proc/vmallocinfo</span> <span class="pre">|</span> <span class="pre">awk</span> <span class="pre">'{total+=$2};</span> <span class="pre">END</span> <span class="pre">{print</span> <span class="pre">total}'</span></code>。</p></li>
+<li><p>X 表示直接通过<code class="docutils literal notranslate"><span class="pre">alloc_pages/get_free_page</span></code>分配的内存，这部分内存未纳入统计，属于内存黑洞。</p></li>
+</ul>
+<p>##3 内存优化
+本章将介绍一些通用的优化方法， 主要包括：</p>
+<ul class="simple">
+<li><p>保留内存优化。</p></li>
+<li><p>内核使用内存优化。</p></li>
+<li><p>用户空间使用内存优化。</p></li>
+</ul>
+</section>
+</section>
+<section id="id21">
+<span id="id22"></span><h3>3.1 保留内存优化<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<section id="id23">
+<span id="id24"></span><h4>3.1.1 内核静态内存优化<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h4>
+<p>内核静态内存包括内核代码段数据段。优化方法主要有如下几种：</p>
+<ol class="arabic simple">
+<li><p>关闭不需要的模块，关闭模块下不需要的功能。</p></li>
+</ol>
+<blockquote>
+<div><p>在内核根目录，执行<code class="docutils literal notranslate"><span class="pre">scripts/ksize</span> <span class="pre">vmlinux</span></code>各个模块的代码段数据段的统计信息。</p>
+</div></blockquote>
+<ol class="arabic simple" start="2">
+<li><p>关闭内核调试功能。</p></li>
+<li><p>开启CONFIG_CC_OPTIMIZE_FOR_SIZE宏，使能<code class="docutils literal notranslate"><span class="pre">-Os</span></code>编译参数。</p></li>
+<li><p>排查内核占用空间大的符号。</p></li>
+</ol>
+<blockquote>
+<div><p>执行<code class="docutils literal notranslate"><span class="pre">nm</span> <span class="pre">--size</span> <span class="pre">-r</span> <span class="pre">vmlinux</span></code>， 可以列出所有符号占用的内存。</p>
+</div></blockquote>
+<ol class="arabic simple" start="5">
+<li><p>对于cortex-A7架构，可以开启CONFIG_THUMB2_AVOID_R_ARM_THM_JUMP11和CONFIG_THUMB2_KERNEL。</p></li>
+</ol>
+<div class="note docutils">
+<p>开启THUMB相关配置，会带来性能损失，具体损失根据实际平台典型应用场景进行测试。</p>
+</div>
+<ol class="arabic simple" start="6">
+<li><p>如果内核开启了CONFIG_DEBUG_RODATA宏，可以关闭以节省内存。基于部分平台测试能节省1M左右。</p></li>
+</ol>
+<div class="warning docutils">
+<p>打开该宏，可以让内核text与rodata只读，让rodata不能执行；目的是对text/rodata内存进行保护，同时能抵御攻击。关闭该宏将失去对应的保护功能。</p>
+</div>
+</section>
+<section id="dtb">
+<span id="id25"></span><h4>3.1.2 DTB内存优化<a class="headerlink" href="#dtb" title="此标题的永久链接"></a></h4>
+<p>Tina内核中提供的DTS一般来说比较全面，对于特定的方案，往往用不了那么多，可以针对性的删除一些节点。</p>
+</section>
+<section id="tee">
+<span id="id26"></span><h4>3.1.3 TEE内存优化<a class="headerlink" href="#tee" title="此标题的永久链接"></a></h4>
+<p>Tina中一些平台，会默认配置一些TEE保留内存。对于特定方案来说，很有可能用不了那么多内存。TEE默认保留配置与<code class="docutils literal notranslate"><span class="pre">bl31.bin</span></code>、<code class="docutils literal notranslate"><span class="pre">optee-${CHIP}.bin</span></code>是配套的，因此修改时需要注意同步更新。</p>
+<p>比如R528安全方案默认配置了7M内存（SHM 2M,OS 1M,TA 4M），但是对于不使用TA的安全方案，只需要保留OS的1M内存就可以了。</p>
+</section>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>3.2 内核使用内存优化<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<p>由2.5.2小节可知，内核使用的内存包括Slab、PageTable、KernelStack、CmaUsed、Vmalloc等。</p>
+<p>###3.2.1 Slab优化</p>
+<p>目前Tina上大部分方案默认选用的是SLUB分配器。</p>
+<ol class="arabic simple">
+<li><p>关闭slab调试宏COFNIG_SLUB_DEBUG与CONFIG_SLABINFO。</p></li>
+<li><p>尝试使用针对微小的嵌入式系统的SLOB。</p></li>
+</ol>
+</section>
+<section id="id29">
+<span id="id30"></span><h3>3.2.2 内核模块优化<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>不要开机全部加载，实时加载，实时卸载。</p></li>
+<li><p>将内核模块编译到内核镜像中。</p></li>
+</ol>
+</section>
+<section id="id31">
+<span id="id32"></span><h3>3.3 用户空间使用内存优化<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>使用更小的C库。</p></li>
+<li><p>使用size优化的编译选项，比如<code class="docutils literal notranslate"><span class="pre">-Os</span></code>， <code class="docutils literal notranslate"><span class="pre">-mthumb</span></code>等。</p></li>
+<li><p>将tmpfs下大文件保持到flash上。</p></li>
+<li><p>对于64位CPU，可以使用32位的rootfs。</p></li>
+<li><p>使用更小的库或应用程序。比如使用mbedtls，而不是openssl。</p></li>
+<li><p>减少守护进程数量，实时运行/关闭特定程序。</p></li>
+<li><p>将只被一次依赖的动态库转化为静态库。</p></li>
+<li><p>使用dlopen来控制动态库的生存周期。</p></li>
+<li><p>优化程序源码。</p></li>
+</ol>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_syslog_使用指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_功耗性能_参考指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

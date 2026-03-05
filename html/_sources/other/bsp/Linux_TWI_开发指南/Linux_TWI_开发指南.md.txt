@@ -1,0 +1,1511 @@
+---
+title: Linux TWI
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.07.27
+  author: XAA0248
+  desc: |
+		初始版本。
+- ver: 1.1
+  date: 2022.11.28
+  author: AWA1979
+  desc: |
+		1.更新文档模板。
+		2.增加Linux-5.15内核版本支持。
+- ver: 1.2
+  date: 2023.1.16
+  author: XAA0248
+  desc: |
+		1.新增模块使用章节，介绍每个规格的配置使用方法。
+		2.完善i2c-tools使用介绍。
+- ver: 1.3
+  date: 2023.3.17
+  author: XAA0309
+  desc: |
+		更新全文格式。
+- ver: 1.4
+  date: 2023.5.30
+  author: XAA0309
+  desc: |
+		更新aliases。
+- ver: 1.5
+  date: 2023.12.21
+  author: XAA0311
+  desc: |
+		添加原理及工作流程描述。
+- ver: 1.6
+  date: 2024.3.15
+  author: XAA0311
+  desc: |
+		对文档结构及内容进行优化。
+- ver: 1.7
+  date: 2024.10.22
+  author: AWA2215
+  desc: |
+		增加Linux-5.4内核版本支持，调整文档结构。
+- ver: 1.8
+  date: 2024.11.25
+  author: AWA2215
+  desc: |
+		增加Linux-6.6内核版本支持, 增加apb总线配置
+- ver: 1.9
+  date: 2025.03.18
+  author: AWA2155
+  desc: |
+		增加TWI DVFS新功能特性支持
+---
+
+# Linux_TWI_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍Sunxi平台上TWI驱动接口与调试方法，为TWI模块开发提供参考。
+
+
+(目标读者)=
+### 目标读者
+
+TWI模块内核层以及应用层的开发、维护人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
+------------------------------------------------------------------------
+ **内核版本**            **驱动文件**
+----------------------- ------------------------------------------------
+ Linux-5.10              twi-sunxi.c    
+
+ Linux-5.15              twi-sunxi.c    
+
+ Linux-5.4               twi-sunxi.c
+
+ Linux-6.6               twi-sunxi.c    
+
+------------------------------------------------------------------------
+
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+    
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+    
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+TWI                     Two Wire Interface，全志平台兼容I2C标准协议的总线控制器
+
+DVFS                    Dynamic Voltage Frequency Scaling，动态电压频率调节
+
+-------------------------------------------------------------------------------------
+
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+Sunxi                   全志科技使用的linux开发平台。
+
+I2C_dapter              linux内核中I2C总线适配器的抽象定义；又称为IIC总线的控制器。
+
+I2C_algorithm           linux内核中I2C总线通信的抽象定义。描述I2C总线适配器与I2C设备之间的通信方法。
+
+I2C Client              linux内核中I2C设备的抽象定义。
+
+I2C Driver              linux内核中I2C设备驱动的抽象定义。 
+
+-------------------------------------------------------------------------------------
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块规格介绍)=
+### 模块规格介绍
+
+全志公司的twi总线兼容i2c总线协议，是一种简单、双向二线制同步串行总线。它只需要两根线即可在连接于总线上的器件之间传送信息。 TWI控制器支持的标准通信速率为100kbps，最高通信速率可以达到400kbps。全志的twi控制器支持以下功能：
+
+- 支持主机模式和从机模式；
+  - 主机模式下支持dma传输；
+  - 主机模式下在多个主机的模式下支持总线仲裁；
+  - 主机模式下支持时钟同步，位和字节等待；
+  - 从机模式下支持地址检测中断；
+- 支持7bit从机地址和10bit从机地址；
+- 支持常规的i2c协议模式和自定义传输模式。
+- 主机模式下支持硬件动态电压频率调节（DVFS，是否支持请查看datasheet）
+
+sunxi平台支持多路TWI，包含TWI与S_TWI。
+
+
+(源码模块结构)=
+### 源码模块结构
+
+TWI总线驱动的源代码位于内核在sdk/bsp/drivers/twi/目录下：
+
+```c
+    sdk/bsp/drivers/twi/
+    ├── twi-sunxi.c            /* Sunxi平台的TWI控制器驱动代码 */
+```
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+在不同的Sunxi硬件平台中，TWI控制器的数目不同；但对于同一块板子上的每一个TWI控制器来说, 模块配置类似，本小节展示Sunxi平台上的TWI0控制器配置（其他TWI控制器配置类似）。
+
+
+(device tree配置)=
+#### device tree配置
+
+在soc级的**dtsi**文件中提炼了内存基地址、中断控制、时钟等共性信息，是该类芯片所有平台的模块配置，soc级的**dtsi**文件的路径为：sdk/bsp/configs/{linux-ver}/{CHIP}.dtsi(CHIP为研发代号，如sun50iw10p1等)，TWI总线的设备树配置如下所示：
+
+```c
+twi0: twi@5002000 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	compatible = "allwinner,sun50i-twi";		/* 具体的设备，用于驱动和设备的绑定 */
+	device_type = "twi0";				/* 设备节点名称，用于sys_config.fex匹配 */
+	reg = <0x0 0x02502000 0x0 0x3ff>;		/* 设备使用的地址 */
+	interrupts = <GIC_SPI 10 IRQ_TYPE_LEVEL_HIGH>;	/* 设备使用的中断：中断号、中断类型 */
+	clocks = <&ccu CLK_TWI0>, <&ccu CLK_APB1>;			/* 设备使用的时钟 */
+	clock-names = "bus", "apb";				/* 使用的时钟名 */
+	resets = <&ccu RST_BUS_TWI0>;			/* 设备使用的复位时钟 */
+	dmas = <&dma 43>, <&dma 43>;			/* 设备使用的dma通道号 */
+	dma-names = "tx", "rx";				/* 设备使用的dma通道名 */
+    twi_dvfs_enable;					/* 使能DVFS功能，平台是否支持DVFS功能请查看datasheet */
+	status = "disabled";				/* 设备是否使用，dtsi中设为disabled，在board.dts中设置 */
+};
+```
+
+为了在TWI总线驱动代码中区分每一个TWI控制器，需要在Device Tree中的aliases节点中为每一个TWI节点指定别名：
+
+```c
+	aliases {
+		twi0 = &twi0;
+		twi1 = &twi1;
+		twi2 = &twi2;
+		twi3 = &twi3;
+		...
+	};
+```
+
+别名形式为字符串“twi”加连续编号的数字，在TWI总线驱动程序中可以通过of_alias_get_id()函数获取对应TWI控制器的数字编号，从而区别每一个TWI控制器。
+
+
+(board.dts 板级配置)=
+#### board.dts 板级配置
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板，ver1板等等），里面的配置信息会覆盖上面的device tree默认配置信息。board.dts的路径为sdk/device/config/chips/${SoC}/configs/${BOARD}/${KERNEL_VER}/board.dts。
+
+对应board.dts里面TWI0的具体配置如下：
+
+```c
+&twi0 {
+	clock-frequency = <400000>;		/* TWI控制器的时钟频率 */
+	pinctrl-names = "default", "sleep";	/* 设备使用的pin脚名称 */
+	pinctrl-0 = <&twi0_pins_default>;	/* 设备使用的pin脚配置（default） */
+	pinctrl-1 = <&twi0_pins_sleep>;		/* 设备使用的pin脚配置（sleep） */
+	twi_drv_used = <1>;			/* 是否启用drv模式传输数据：0-engine模式，1-drv模式 */
+	twi-supply = <&reg_dcdc1>;		/* regulator相关配置 */
+	status = "okay";			/* 设备是否使用 */
+	eeprom@50 {				/* eeprom从设备 */
+		compatible = "atmel,24c16";	/* eeprom从设备对应的设备驱动compatible，用于驱动和设备的绑定 */
+		reg = <0x50>;			/* eeprom从设备地址为0x50 */
+		status = "disabled";		/* eeprom从设备status */
+	};
+};
+```
+
+其中，TWI速率由"clock-frequency"属性配置，最大支持400K。
+
+对于TWI设备，可以把设备节点填充作为Device Tree中相应TWI控制器的子节点。TWI控制器驱动的probe函数透过 of_i2c_register_devices() ，自动展开作为其子节点的TWI设备。
+
+对于twi0中引用的pin口，具体的配置如下：
+
+```c
+	twi0_pins_a: twi0@0 {
+		pins = "PB0", "PB1";		/* 使用的引脚 */
+		function = "twi0";		/* 引脚功能 */
+		drive-strength = <10>;		/* 引脚配置 */
+		bias-pull-up;
+	};
+
+	twi0_pins_b: twi0@1 {
+		pins = "PB0", "PB1";		/* 使用的引脚 */
+		function = "gpio_in";		/* 引脚功能 */
+	};
+```
+
+
+(kernel menuconfig配置)=
+#### kernel menuconfig配置
+
+在根目录中执行./build.sh menuconfig，选择Allwinner BSP选项进入下一级配置，如下图所示：
+
+![Allwinner BSP](figures/bsp1.png)
+
+选择Device Drivers选项进入下一级配置，如下图所示：
+
+![Device Drivers](figures/bsp2.png)
+
+选择TWI Drivers选项，进入下一级配置，如下图所示：
+
+![TWI Drivers](figures/bsp3.png)
+
+选择I2C Support for Allwinner SoCs选项，可选择直接编译进内核，也可编译成模块。如下图所示：
+
+![I2C Support for Allwinner SoCs](figures/bsp4.png)
+
+
+(工作模式)=
+#### 工作模式
+
+
+(master模式)=
+##### master模式
+
+TWI控制器默认工作在master模式，无需其他额外配置。
+
+###### engine模式配置
+
+:::note
+
+engine模式：传输过程中的每个步骤都会产生一次中断，由软件控制下一次的要进行的操作
+
+:::
+
+:::tip
+
+engine是中断模式驱动通信，占用cpu资源，可做slave模式，时钟延展，**一般作slave或者slave设备需要时钟延展特性时才使用engine模式**
+
+:::
+
+工作在engine模式，主要是配置twi_drv_used = <0>属性，TWI模块在**dts文件**中的具体配置如下：
+
+```c
+&twi0 {
+	clock-frequency = <400000>;		/* TWI控制器的时钟频率 */
+	pinctrl-names = "default", "sleep";	/* 设备使用的pin脚名称 */
+	pinctrl-0 = <&twi0_pins_default>;	/* 设备使用的pin脚配置（default） */
+	pinctrl-1 = <&twi0_pins_sleep>;		/* 设备使用的pin脚配置（sleep） */
+	twi_drv_used = <0>;			/* 是否启用drv模式传输数据：0-engine模式 */
+	no_suspend = <1>;			/* 默认为0，无需配置；当pmu依赖twi时需要置1，标识twi在休眠唤醒阶段不休眠 */
+	status = "okay";			/* 设备是否使用 */
+};
+```
+
+###### drv模式配置
+
+:::note
+
+drv模式：由硬件自动控制发送完整的传输，过程中无中断，仅在完成/异常时产生一次中断
+
+:::
+
+:::tip
+
+drv模式对cpu占用低，稳定性高，**一般master模式下，默认使用drv模式**
+
+:::
+
+工作在drv模式，主要是配置twi_drv_used = <1>属性，TWI模块在**dts文件**中的具体配置如下：
+
+```c
+&twi0 {
+	clock-frequency = <400000>;		/* TWI控制器的时钟频率 */
+	pinctrl-names = "default", "sleep";	/* 设备使用的pin脚名称 */
+	pinctrl-0 = <&twi0_pins_default>;	/* 设备使用的pin脚配置（default） */
+	pinctrl-1 = <&twi0_pins_sleep>;		/* 设备使用的pin脚配置（sleep） */
+	twi_drv_used = <1>;			/* 是否启用drv模式传输数据：1-drv模式 */
+	no_suspend = <1>;			/* 默认为0，无需配置；当pmu依赖twi时需要置1，标识twi在休眠唤醒阶段不休眠 */
+	status = "okay";			/* 设备是否使用 */
+};
+```
+
+###### DVFS功能配置
+
+DVFS功能必须工作在twi drv模式下，需要打开宏配置项：CONFIG_AW_TWI_DVFS。
+
+该功能设备树参考2.3.1章节配置soc级dtsi，参考上一小节配置板级dts。
+
+###### 传输速率配置
+
+工作在标准模式，时钟频率为100k，配置clock-frequency = <100000>；
+
+工作在快速模式，时钟频率为400k，主要配置clock-frequency = <400000>。
+
+TWI模块在**dts文件**中的具体配置如下：
+
+```c
+&twi0 {
+    clock-frequency = <400000>;/* TWI控制器的时钟频率，默认为400k */
+    ...
+};
+```
+
+
+(slave模式)=
+##### slave模式
+
+TWI控制器支持作为从机使用，但是默认工作在master模式，slave模式需要特殊配置。
+
+###### menuconfig 配置
+
+需要打开以下两个宏配置选项。
+
+CONFIG_TWI_SLAVE, CONFIG_TWI_SLAVE_EEPROM should be configured as y or M。
+
+![slave模式配置](figures/slavemoshipeizhi.png)
+
+###### dts配置
+
+slave模式时TWI控制器需要配置为engine模式，并且在dts中注册为slave，具体配置如下：
+
+TWI模块在**dts文件**中的具体配置如下：
+
+```c
+    &twi0 {
+            ...
+            twi_drv_used = <0>;  /* slave must work in engine-mode */
+            status = "okay";
+            slave {
+                    compatible = "slave-24c02";  /* Slave device drivers provided by the kernel */
+                    reg = <0x50>;  /* slave_addr，可以修改 */
+                    status = "okay";
+            };
+    };
+```
+
+按上述配置完成后，该TWI控制器即注册为一个从设备，设备地址为上述定义的slave_addr，该TWI控制器与其他master的sck和sda连接后可以进行正常通信。
+
+驱动加载成功后，如下log显示：
+
+![驱动加载成功](figures/qudongjiazaichenggong.png)
+
+:::tip
+
+对应的twi总线加载成功后，会打印出vx.x.x probe success, 其中vx.x.x 代表目前驱动的版本号，其目的在于后期出现问题时，双方快速对其环境。
+
+:::
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+![TWI模块结构框图](figures/10.png)
+
+Linux中I2C体系结构上图所示，图中用分割线分成了三个层次：
+
+* 用户空间，包括所有使用I2C设备的应用程序；
+
+* 内核，也就是驱动部分；
+
+* 硬件，指实际物理设备，包括了I2C控制器和I2C外设。
+
+其中，Linux内核中的I2C驱动程序从逻辑上又可以分为6个部分：
+
+* I2C framework 提供一种“访问I2C slave devices”的方法。由于这些slave devices由I2C controller控制，因而主要由I2C controller驱动实现这一目标。
+
+* 经过I2C framework的抽象，用户可以不用关心I2C总线的技术细节，只需要调用系统的接口，就可以与外部设备进行通信。正常情况下，外部设备是位于内核态的其它driver（如触摸屏，摄像头等等）。I2C framework也通过字符设备向用户空间提供类似的接口，用户空间程序可以通过该接口访问从设备信息。
+
+* 在I2C framework内部，有I2C core、I2C busses、I2C algos和I2C muxes四个模块。
+
+* I2C core使用I2C adapter和I2C algorithm两个子模块抽象I2C controller的功能，使用I2C client和I2C driver抽象I2C slave device的功能（对应设备模型中的device和device driver）。另外，基于I2C协议，通过smbus模块实现SMBus（System Management Bus，系统管理总线）的功能。
+
+* I2C busses是各个I2C controller drivers的集合，位于drivers/i2c/busses/目录下，twi-sunxi-test.c、twi-sunxi.c、twi-sunxi.h。
+
+* I2C algos包含了一些通用的I2C algorithm，所谓的algorithm，是指I2C协议的通信方法，用于实现I2C的read/write指令，一般情况下，都是由硬件实现，不需要特别关注该目录。
+
+
+(软件功能介绍)=
+## 软件功能介绍
+
+![模块功能结构](figures/mokuaigongnengjiegou.png)
+
+上面各个部分的作用如下所示：
+
+* 适配器驱动注册，向I2C Core注册I2C 总线驱动，驱动注册后会跟Device Tree中描述的TWI控制器进行匹配，匹配成功后会调用probe函数，初始化TWI控制器；
+
+* 电源管理，负责TWI控制器的休眠、唤醒功能；
+
+* 传输控制，I2C Core将通过消息方式触发调用此子模块，在“传输控制”中发送Start就会启动一次I2C的读写操作；
+
+* 中断处理，和“传输控制”一起构成I2C控制器驱动的软件处理核心部分，I2C外设如果有数据过来就会触发中断，进入此中断处理函数，根据当前I2C控制器的不同状态做相应的处理，完成I2C的读写时序；
+
+* 控制器的寄存器操作，主要是对I2C控制寄存器的操作进行了封装；
+* sysfs节点，提供一些在线的调试方法。
+
+
+(函数初始化流程)=
+### 函数初始化流程
+
+![模块初始化流程](figures/mokuaichushihualiucheng.png)
+
+I2C设备初始化流程如下所示:
+
+- 获取I2C设备的时钟，获取电源配置，获取引脚配置
+- 配置电源适配器，配置引脚，配置时钟
+- 如果需要使用DMA传输，软重启设备
+
+
+(数据发送流程)=
+### 数据发送流程
+
+![数据发送流程](figures/shujufasongliucheng.png)
+
+当上层应用使用I2C在传输数据的时候，会调用会twi\_algorithm结构体的master_xfer函数，具体如下：
+
+```c
+static const struct i2c_algorithm sunxi_twi_algorithm = {
+	.master_xfer	  = sunxi_twi_xfer,
+	.functionality	  = sunxi_twi_functionality,
+##if IS_ENABLED(CONFIG_I2C_SLAVE)
+	.reg_slave        = sunxi_twi_reg_slave,
+	.unreg_slave      = sunxi_twi_unreg_slave,
+##endif
+};
+```
+
+其中 sunxi\_twi\_xfer的定义如下所示：
+
+```c
+static int
+sunxi_twi_xfer(struct i2c_adapter *adap, struct i2c_msg *msgs, int num)
+{
+	struct sunxi_twi *twi = (struct sunxi_twi *)adap->algo_data;
+	...
+	/* then the sunxi_twi_runtime_reseme() call back */
+	ret = pm_runtime_get_sync(twi->dev);
+	sunxi_twi_soft_reset(twi);							//软重启I2C
+	ret = sunxi_twi_bus_barrier(&twi->adap);
+	/* set the twi status to idle */
+	twi->result = RESULT_IDLE;
+	if (twi->twi_drv_used)
+		ret = sunxi_twi_drv_xfer(twi, msgs, num);		//drv模式
+	else
+		ret = sunxi_twi_engine_xfer(twi, msgs, num);	//engine模式
+
+	return ret;
+}
+```
+
+可见该函数是判断使用engine模式传输数据还是drv模式传输数据，其决定于设备树中的 twi_drv_used 配置。
+下面将会对engine模式的传输流程进行分析：
+
+![cpu传输](figures/cpuchuanshu.png)
+
+在该传输中，先重启TWI设备，在配置需要传输的数据，使能TWI中断，然后启动TWI进行数据的传输，等待数据传输完毕。
+
+
+(delay_init处理流程)=
+### delay_init处理流程
+
+delay_init是为了满足在异构系统中先由异构小核使用TWI资源，在使用结束后通知Linux进行该路twi初始化，完成平滑切换的需求。因此在Linux中，该路TWI在执行probe时，跳过硬件资源的获取部分（也就是先不执行sunxi_twi_hw_init()函数），等到远端使用twi结束后，通过rpmsg信号通知Linux，再执行资源获取的函数。
+
+
+(休眠唤醒处理流程)=
+### 休眠唤醒处理流程
+
+- 在twi中使用runtime_suspend/runtime_resume函数进行运行时的休眠唤醒，即当5秒内该路twi没有被调用，则会自动执行runtime_suspend函数，关闭总线、时钟和pin，当该路twi再次被使用时，会执行runtime_resume函数，使能总线、时钟和pin，恢复正常使用;
+
+- 在执行系统休眠唤醒时，会调用suspend_late/resume_early函数(不使用noirq函数的原因是，在休眠时twi需要将使用的电关掉，这个操作需要通过s_twi0操作pmu中的寄存器完成，而在noirq阶段，系统已经关闭中断，twi无法使用，以上关电操作就会失败，因此改用suspend_late/resume_early函数);
+
+- 当执行系统休眠时：
+
+  - 对于pmu使用的这一路twi(一般为s_twi0)**不做任何处理，直接退出(为了保证在cpus以及唤醒时能够正常使用)**;
+  - 对于其他几路twi，先关闭I2C子系统的调用(**此时使用方调用i2c_transfer函数无法进行传输**)，判断此时是否存在正在进行的数据传输，若存在，则保证该笔传输完成；
+  - 最后调用pm_runtime_force_suspend(真正会调用runtime_suspend)关闭电、总线、时钟和pin，将此路twi状态设置为suspended；若此时非pmu使用的twi并没有被使用且已经执行了runtime_suspend函数，则只执行断电操作(关闭总线、时钟和pin已在runtime_suspend函数函数中完成，此路twi状态为suspended)
+
+- 在执行系统唤醒时：
+
+  - 对于pmu使用的这一路twi(一般为s_twi0)**不做任何处理，直接退出**;
+  - 而对于其他几路twi，此时只完成了上电操作，使用pm_runtime_force_resume函数不会真正调用到runtime_resume函数，当该路twi被真正使用时，会调用到runtime_resume函数，使能总线、时钟和pin;
+
+**注意**: 当在休眠唤醒过程中出现问题，请先确认以下内容：
+
+- 请确认自身模块的休眠唤醒函数是否在休眠是晚于或者唤醒时早于TWI，即保证在使用时TWI进行传输时TWI资源已经准备好，能够正常使用;
+- 请确保TWI的父时钟在休眠期间未被修改，若时钟被修改，则twi会在唤醒后因为分到一个异常的时钟频率而无法工作;
+
+
+(关机处理流程)=
+### 关机处理流程
+
+- **在关机流程中，对于pmu使用的twi，不做任何处理，直接退出**，保证在cpus中仍能继续正常使用完成关机；
+- 对于正在使用中的twi，保证传输完成最后一笔数据，并将状态修改为SUNXI_TWI_XFER_STATUS_SHUTDOWN;
+- 当twi处在SUNXI_TWI_XFER_STATUS_SHUTDOWN状态时，使用方使用i2c_transfer函数调用twi会显示失败(此时twi拒接被使用);
+
+
+(DVFS处理流程)=
+### DVFS处理流程
+
+TWI支持多个内部模块DVFS调压请求通道，每个内部模块（如CPU）有独立的通信接口连接TWI模块，在内部模块需要调压操作时，可直接向TWI模块发起调压请求，TWI模块根据配置自动发起I2C读写操作控制外部PMU并修改对应的值，从而达到自动调压的目的，**DVFS功能必须工作twi drv模式下。**TWI DVFS支持以下功能：
+
+- 一级仲裁：用于处理多DVFS请求同时发起的情况，可配置轮询模式或优先级模式
+
+- 二级仲裁：用于DVFS请求与CPU请求同时发起的情况，采用轮询方式
+
+- 回读功能：支持发送成功后，是否立刻回读进行数据比对
+
+- Mask功能：支持发送数据前，先回读数据并根据mask值将对应数据位mask掉后再将新的数据发出去
+
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(内部接口)=
+### 内部接口
+
+总线驱动除了标准的probe、remove、resume、suspend接口外，和TWI控制器密切相关的内部接口有以下几个。
+
+
+(sunxi_twi_xfer())=
+#### sunxi_twi_xfer()
+
+- 函数原型：static int sunxi_twi_xfer(struct i2c_adapter *adap, struct i2c_msg *msgs, int num)
+- 功能描述：由I2C Core发来的消息触发调用此接口，通过发送Start然后启动一次I2C的读写操作。
+- 参数说明：adap，指向当前的I2C适配器;msgs，指向待处理的I2C消息;num，待处理的I2C消息个数
+- 返 回 值：已经成功处理的I2C消息个数
+
+
+(sunxi_twi_handler())=
+#### sunxi_twi_handler()
+
+- 函数原型：static irqreturn_t sunxi_twi_handler(int this_irq, void * dev_id)
+- 功能描述：处理TWI控制器产生的中断信号
+- 参数说明：irq，中断号;dev_id，自定义的回调参数，在此接口中该参数类型是struct sunxi_twi *
+- 返 回 值：IRQ_HANDLED，中断已经出来；IRQ_NONE，不是此设备的中断。
+
+
+(DVFS接口)=
+### DVFS接口
+
+DVFS接口函数的定义在文件inlude/linux/twi/sunxi-twi.h中，主要有以下几个：
+
+
+
+(sunxi_twi_dvfs_enable_all())=
+#### sunxi_twi_dvfs_enable_all()
+
+- 函数原型：int sunxi_twi_dvfs_enable_all(struct i2c_adapter *adap)
+- 功能描述：使能所有的dvfs通道
+- 参数说明：adap，指向所属的I2C总线控制器
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_disable_all())=
+#### sunxi_twi_dvfs_disable_all()
+
+- 函数原型：int sunxi_twi_dvfs_disable_all(struct i2c_adapter *adap)
+- 功能描述：失能所有的dvfs通道
+- 参数说明：adap，指向所属的I2C总线控制器
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_enable())=
+#### sunxi_twi_dvfs_enable()
+
+- 函数原型：sunxi_twi_dvfs_enable(struct i2c_adapter *adap, int ch)
+- 功能描述：使能dvfs指定通道
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道编号
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_disable())=
+#### sunxi_twi_dvfs_disable()
+
+- 函数原型：sunxi_twi_dvfs_disable(struct i2c_adapter *adap, int ch)
+- 功能描述：失能dvfs指定通道
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道编号
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_set_slave_addr())=
+#### sunxi_twi_dvfs_set_slave_addr()
+
+- 函数原型：sunxi_twi_dvfs_set_slave_addr(struct i2c_adapter *adap, u8 addr)
+- 功能描述：设置dvfs设备配置
+- 参数说明：adap，指向所属的I2C总线控制器；addr, dvfs设备地址
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_set_interval())=
+#### sunxi_twi_dvfs_set_interval()
+
+- 函数原型：sunxi_twi_dvfs_set_interval(struct i2c_adapter *adap, u16 interval)
+- 功能描述：设置packet传输间隔时间
+- 参数说明：adap，指向所属的I2C总线控制器；interval, 包间隔时间
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_chan_init())=
+#### sunxi_twi_dvfs_chan_init()
+
+- 函数原型：sunxi_twi_dvfs_chan_init(struct i2c_adapter *adap, int ch, u8 priority, u8 reg, u8 mask, bool rb)
+- 功能描述：dvfs通道初始化
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；priority，通道优先级；reg，寄存器地址；mask，通道遮罩；rb，通道回读功能
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_set_chan_reg())=
+#### sunxi_twi_dvfs_set_chan_reg()
+
+- 函数原型：sunxi_twi_dvfs_set_chan_reg(struct i2c_adapter *adap, int ch, u8 reg)
+- 功能描述：设置dvfs通道寄存器地址
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；reg，寄存器地址
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_set_chan_mask())=
+#### sunxi_twi_dvfs_set_chan_mask()
+
+- 函数原型：sunxi_twi_dvfs_set_chan_mask(struct i2c_adapter *adap, int ch, u8 mask)
+- 功能描述：设置dvfs通道遮罩
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；mask，通道遮罩
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_set_chan_rb())=
+#### sunxi_twi_dvfs_set_chan_rb()
+
+- 函数原型：sunxi_twi_dvfs_set_chan_rb(struct i2c_adapter *adap, int ch, bool rb)
+- 功能描述：设置dvfs通道回读
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；rb，开启通道回读
+- 返 回 值：成功返回0，失败返回负数
+
+
+(sunxi_twi_dvfs_set_chan_prio())=
+#### sunxi_twi_dvfs_set_chan_prio()
+
+- 函数原型：sunxi_twi_dvfs_set_chan_prio(struct i2c_adapter *adap, int ch, u8 priority)
+- 功能描述：设置dvfs通道优先级
+- 参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；priority，通道优先级，配置范围0~2，若大于2则等效于2
+- 返 回 值：成功返回0，失败返回负数
+
+
+(i2c-core接口)=
+### i2c-core接口
+
+
+(i2c_transfer)=
+#### i2c_transfer
+
+* 函数原型：int i2c_transfer(struct i2c_adapter \*adap, struct i2c_msg \*msgs, int num)。
+
+* 作用：完成TWI总线和TWI设备之间的一定数目的TWI message交互。
+
+* 参数：
+
+  （1）adap：指向所属的TWI总线控制器；
+
+  （2）msgs：i2c_msg类型的指针；
+
+  （3）num：表示一次需要处理几个TWI msg。
+
+* 返回值：
+
+  （1）\>0：已经处理的msg个数；
+
+  （2）<0：失败。
+
+
+(i2c_master_recv)=
+#### i2c_master_recv
+
+* 函数原型：int i2c_master_recv(const struct i2c_client \*client, char *buf, int count)。
+
+* 作用：通过封装i2c_transfer()完成一次I2c接收操作。
+
+* 参数：
+
+  （1）client：指向当前TWI设备的实例；
+
+  （2）buf：用于保存接收到的数据缓存；
+
+  （3）count：数据缓存buf的长度。
+
+* 返回值：
+
+  （1）\>0：成功接收的字节数；
+
+  （2）<0：失败。
+
+
+(i2c_master_send)=
+#### i2c_master_send
+
+* 函数原型：int i2c_master_send(const struct i2c_client \*client, const char \*buf, int count)。
+
+* 作用：通过封装i2c_transfer()完成一次I2c发送操作。
+
+* 参数：
+
+  （1）client：指向当前TWI从设备的实例；
+
+  （2）buf：要发送的数据；
+
+  （3）count：要发送的数据长度。
+
+* 返回值：
+
+  （1）\>0：成功发送的字节数；
+
+  （2）<0：失败。
+
+
+(i2c用户态调用接口)=
+### i2c用户态调用接口
+
+i2c的操作在内核中是当做字符设备来操作的，可以通过利用文件读写接口（open，write，read，ioctrl）等操作内核目录中的/dev/i2c-\*文件来条用相关的接口，i2c相关的操作定义在 i2c-dev.c里面，本节将介绍比较重要的几个接口：
+
+
+(i2cdev_open)=
+#### i2cdev_open
+
+* 函数原型：static int i2cdev_open(struct inode \*inode, struct file \*file)。
+
+* 作用：程序（C语言等）使用open(file)时调用的函数。打开一个twi设备，可以像文件读写的方式往twi设备中读写数据。
+
+* 参数：
+
+  （1）inode：inode节点；
+
+  （2）file：file结构体。
+
+* 返回值：文件描述符。
+
+
+(i2cdev_read)=
+#### i2cdev_read
+
+* 函数原型：static ssize_t i2cdev_read(struct file \*file, char __user \*buf, size_t count,loff_t \*offset)。
+
+* 作用：程序（C语言等）调用read()时调用的函数。像往文件里面读数据一样从twi设备中读数据。底层调用twi_xfer传输数据。
+
+* 参数：
+
+  （1）file：file结构体；
+
+  （2）buf，写数据buf；
+
+  （3）offset,文件偏移。
+
+* 返回值：
+
+  （1）非空：返回读取的字节数；
+
+  （2）<0：失败。
+
+
+(i2cdev_write)=
+#### i2cdev_write
+
+* 函数原型：static ssize_t i2cdev_write(struct file \*file, const char __user \*buf,size_t count, loff_t \*offset)。
+
+* 作用：程序（C语言等）调用write()时调用的函数。像往文件里面写数据一样往twi设备中写数据。底层调用twi_xfer传输数据。
+
+* 参数：
+
+  （1）file：file结构体；
+
+  （2）buf：读数据buf；
+
+  （3）offset,文件偏移。
+
+* 返回值：
+
+  （1）0：成功；
+
+  （2）<0：失败。
+
+
+(i2cdev_ioctl)=
+#### i2cdev_ioctl
+
+* 函数原型：static long i2cdev_ioctl(struct file *file, unsigned int cmd, unsigned long arg)。
+
+* 作用：程序（C语言等）调用ioctl()时调用的函数。像对文件管理i/o一样对twi设备管理。该功能比较强大，可以修改twi设备的地址，往i2设备里面读写数据，使用smbus等等，详细的可以查阅该函数。
+
+* 参数：
+
+  （1）file：file结构体；
+
+  （2）cmd：指令；
+
+  （3）arg：其他参数。
+
+* 返回值：
+
+  （1）0：成功；
+
+  （2）<0：失败。
+
+
+(用户态TWI功能开发)=
+## 用户态TWI功能开发
+
+
+(功能概述)=
+### 功能概述
+
+用户态TWI功能是在Linux用户空间与I2C设备通信，实现I2C设备的访问、数据读写等功能。
+
+
+(开发流程)=
+### 开发流程
+
+- 步骤1：调用open打开I2C设备文件，获取文件描述符。
+
+```c
+fd = open("/dev/i2c-1", O_RDWR);
+```
+
+- 步骤2：调用ioctl设置I2C从设备地址。
+
+```c
+ioctl(fd, TWI_SLAVE_FORCE, 0x50);
+```
+
+- 步骤3：调用read和write函数读写I2C设备。
+
+```c
+write(fd, wrbuf, 3);
+read(fd, &rddata, 1);
+```
+
+:::note
+
+  示例代码，简要说明读写函数使用方法，不提供实际应用功能
+:::
+
+```c
+int main() {
+ ......
+	unsigned char rddata;
+	unsigned char rdaddr[2] = {0, 0}; /* 将要读取的数据在芯片中的偏移量 */
+	unsigned char wrbuf[3] = {0, 0, 0x3c}; /* 要写的数据，头两字节为偏移量 */
+
+	printf("input a char you want to write to E2PROM\n");
+	wrbuf[2] = getchar();
+	printf("write return:%d, write data:%x\n", write(fd, wrbuf, 3), wrbuf[2]);
+	sleep(1);
+	printf("write address return: %d\n",write(fd, rdaddr, 2)); /* 读取之前首先设置读取的偏移量 */
+	printf("read data return:%d\n", read(fd, &rddata, 1));
+	printf("rddata: %c\n", rddata);
+......
+}
+```
+
+- 步骤4：调用close关闭I2C设备。
+
+```c
+close(fd);
+```
+
+
+(注意事项)=
+### 注意事项
+
+- 确认使用的I2C总线编号（例如/dev/i2c-1），确保与实际硬件连接匹配。
+- 确保正确设置I2C从设备地址，避免与其他设备地址冲突。
+
+
+
+(编程示例)=
+### 编程示例
+
+```c
+##include <sys/ioctl.h>
+##include <fcntl.h>
+##include <linux/i2c-dev.h>
+##include <linux/i2c.h>
+##define CHIP "/dev/i2c-1"
+##define CHIP_ADDR 0x50
+int main()
+{
+	unsigned char rddata;
+	unsigned char rdaddr[2] = {0, 0}; /* 将要读取的数据在芯片中的偏移量 */
+	unsigned char wrbuf[3] = {0, 0, 0x3c}; /* 要写的数据，头两字节为偏移量 */
+	int fd = open(CHIP, O_RDWR);
+	if (fd < 0)
+	{
+		printf("open "CHIP"failed\n");
+		goto exit;
+	}
+	if (ioctl(fd, TWI_SLAVE_FORCE, CHIP_ADDR) < 0)
+	{ /* 设置芯片地址 */
+		printf("oictl:set slave address failed\n");
+		goto close;
+	}
+	printf("input a char you want to write to E2PROM\n");
+	wrbuf[2] = getchar();
+	printf("write return:%d, write data:%x\n", write(fd, wrbuf, 3), wrbuf[2]);
+	sleep(1);
+	printf("write address return: %d\n",write(fd, rdaddr, 2)); /* 读取之前首先设置读取的偏移量 */
+	printf("read data return:%d\n", read(fd, &rddata, 1));
+	printf("rddata: %c\n", rddata);
+	close(fd);
+	exit:
+	return 0;
+}
+```
+
+
+
+
+(内核态TWI功能开发)=
+## 内核态TWI功能开发
+
+
+(功能概述)=
+### 功能概述
+
+内核态TWI功能是在Linux内核空间与I2C设备通信，实现I2C设备的访问、数据读写等功能。
+
+
+(开发流程)=
+### 开发流程
+
+- 步骤1：调用i2c_add_driver注册I2C驱动
+
+```c
+i2c_add_driver(&eeprom_driver);
+```
+
+- 步骤2：实现读写函数
+
+读操作：
+
+调用i2c_master_send(client, &addr, 1);发送从eeprom读取的起始地址
+
+调用i2c_master_recv(client, data, length);读取指定长度的数据  
+
+写操作:
+
+构建数据缓冲区，将地址和数据一起写入
+
+调用i2c_master_send(client, buffer, length + 1);发送地址和数据
+
+:::note
+
+  示例代码，简要说明读写函数使用方法, 不提供实际应用功能
+:::
+
+```c
+static int eeprom_read(struct i2c_client *client, u8 addr, u8 *data, size_t length) {
+    int ret;
+
+    // 发送地址
+    ret = i2c_master_send(client, &addr, 1);
+    if (ret < 0) return ret;
+    
+    // 读取数据
+    ret = i2c_master_recv(client, data, length);
+    if (ret < 0) return ret;
+
+    return 0;
+}
+
+static int eeprom_write(struct i2c_client *client, u8 addr, u8 *data, size_t length) {
+    int ret;
+    u8 *buffer;
+
+    // 分配缓冲区
+    buffer = kmalloc(length + 1, GFP_KERNEL);
+    if (!buffer) return -ENOMEM;
+
+    buffer[0] = addr;
+    memcpy(&buffer[1], data, length);
+
+    // 写入数据
+    ret = i2c_master_send(client, buffer, length + 1);
+    kfree(buffer);
+    if (ret < 0) return ret;
+
+    return 0;
+}
+```
+
+- 步骤3：调用i2c_del_driver注销I2C驱动
+
+```c
+i2c_del_driver(&eeprom_driver);
+```
+
+
+(注意事项)=
+### 注意事项
+
+- 确保设备树中正确配置I2C的相关信息，如地址、大小等。
+
+
+(编程示例)=
+### 编程示例
+
+在内核源码中有现成的i2c设备驱动实例：sdk/kernel/linux-{KERN_VER}/drivers/misc/eeprom/at24.c ,这是一个EEPROM的TWI设备驱动，为了验证TWI总线驱动，所以其中通过sysfs节点实现读写访问。
+
+
+(调试方法)=
+## 调试方法
+
+
+(i2c-tools调试工具)=
+### i2c-tools调试工具
+
+i2c-tools是一个开源工具，专门用来调试TWI设备。可以用i2c-tools来获取twi设备的相关信息（默认集成在内核里面），并且读写相关的twi设备的数据。
+
+i2c-tools主要是通过读写/dev/i2c-\*文件获取TWI设备，所以需要在menuconfig里面把TWI的device interface节点打开，具体的i2c-tools使用方法如下：
+
+
+(i2cdetect)=
+#### i2cdetect
+
+
+(参数说明)=
+##### 参数说明
+
+```c
+
+(./i2cdetect)=
+## ./i2cdetect
+Usage: i2cdetect [-y] [-a] [-q|-r] TWIBUS [FIRST LAST]
+       i2cdetect -F TWIBUS
+       i2cdetect -l
+  TWIBUS is an integer or an TWI bus name
+  If provided, FIRST and LAST limit the probing range.
+```
+
+- -y:关闭交互式，不会显示警告信息
+
+- -a:扫描总线上所有设备
+
+- -q:使用SMBus的"quick write"命令进行检测，不建议使用
+
+- -r:使用SMBus的"receive byte"命令进行检测，不建议使用
+
+- TWIBUS:指定查询某个总线编号
+
+- FIRST LAST：扫描的地址范围
+
+
+(使用示例)=
+##### 使用示例
+
+在小机端运行:
+
+```c
+./i2cdetect -l
+```
+
+运行结果如下图所示，探测设备中所有的i2c总线：
+
+![i2cdetect命令结果](figures/i2cdetectjieguo.png)
+
+
+(i2cdump)=
+#### i2cdump
+
+
+(参数说明)=
+##### 参数说明
+
+```c
+
+(./i2cdump)=
+## ./i2cdump
+Usage: i2cdump [-f] [-y] [-r first-last] [-a] TWIBUS ADDRESS [MODE [BANK [BANKREG]]]
+  TWIBUS is an integer or an TWI bus name
+  ADDRESS is an integer (0x08 - 0x77, or 0x00 - 0x7f if -a is given)
+  MODE is one of:
+    b (byte, default)
+    w (word)
+    W (word on even register addresses)
+    s (SMBus block, deprecated)
+    i (TWI block)
+    c (consecutive byte)
+    Append p for SMBus PEC
+```
+
+- -r:指定寄存器范围，只能扫描从 first 到 last 区域;
+
+- -f:强制访问设备;
+
+- -y:关闭人机交互模式
+
+- TWIBUS:总线编号
+
+- ADDRESS:指定设备地址
+
+- MODE:指定读取的大小，b字节，w字，s是SMBus块，i是twi块
+
+
+(使用示例)=
+##### 使用示例
+
+在小机端运行:
+
+```c
+
+(./i2cdump -f -y 0 0x50)=
+## ./i2cdump -f -y 0 0x50
+```
+
+运行结果如下图所示，打印出i2c-0总线上0x50设备中所有寄存器的值:
+
+![i2cdump结果分析](figures/i2cdumpjieguo.png)
+
+
+(i2cset)=
+#### i2cset
+
+
+(参数说明)=
+##### 参数说明
+
+```c
+
+(./i2cset)=
+## ./i2cset
+Usage: i2cset [-f] [-y] [-m MASK] [-r] [-a] TWIBUS CHIP-ADDRESS DATA-ADDRESS [VALUE] ... [MODE]
+  TWIBUS is an integer or an TWI bus name
+  ADDRESS is an integer (0x08 - 0x77, or 0x00 - 0x7f if -a is given)
+  MODE is one of:
+    c (byte, no value)
+    b (byte data, default)
+    w (word data)
+    i (TWI block data)
+    s (SMBus block data)
+    Append p for SMBus PEC
+```
+
+- -r:写入后立即回读寄存器的值，并将结果与写入的值进行比较;
+
+- TWIBUS：总线编号;
+
+- CHIP-ADDRESS:twi设备地址;
+
+- DATA-ADDRESS:twi寄存器地址;
+
+- VALUE: 要写入的值
+
+- MODE：指定读取的大小，b字节，w字，s是SMBus块，i是twi块
+
+
+(使用示例)=
+##### 使用示例
+
+在小机端运行:
+
+```c
+
+(./i2cset -f -y 0 0x50 0x00 0xff)=
+## ./i2cset -f -y 0 0x50 0x00 0xff
+```
+
+运行结果如下图所示，向i2c-0总线上0x50设备中地址为0x00寄存器中写入0xff数据:
+
+![i2cset运行结果](figures/i2csetjieguo.png)
+
+
+(i2cget)=
+#### i2cget
+
+
+(参数说明)=
+##### 参数说明
+
+```c
+
+(./i2cget)=
+## ./i2cget
+Usage: i2cget [-f] [-y] [-a] TWIBUS CHIP-ADDRESS [DATA-ADDRESS [MODE [LENGTH]]]
+  TWIBUS is an integer or an TWI bus name
+  ADDRESS is an integer (0x08 - 0x77, or 0x00 - 0x7f if -a is given)
+  MODE is one of:
+    b (read byte data, default)
+    w (read word data)
+    c (write byte/read byte)
+    s (read SMBus block data)
+    i (read TWI block data)
+    Append p for SMBus PEC
+  LENGTH is the TWI block data length (between 1 and 32, default 32)
+```
+
+- -f:强制访问
+
+- -y:关闭交互模式，不会提示警告信息
+
+- TWIBUS:总线编号
+
+- CHIP-ADDRESS:twi设备地址
+
+- DATA-ADDRESS:twi寄存器地址
+
+- MODE:指定读取的大小，b字节，w字，s是SMBus块，i是twi块
+
+
+(使用示例)=
+##### 使用示例
+
+在小机端运行:
+
+```c
+
+(./i2cget -f -y 0 0x50 0x00)=
+## ./i2cget -f -y 0 0x50 0x00
+```
+
+运行结果如下图所示，读取出i2c-0总线上0x50设备中地址为0x00寄存器的值:
+
+![i2cget运行结果](figures/i2cgetjieguo.png)
+
+
+(i2ctransfer)=
+#### i2ctransfer
+
+注意：i2ctransfer接口是在v4.0版本之后才支持的，因要使用该命令需要获取4.0以上的i2c-tools工具；源码包可在下方网站中进行获取(需注意，要获取4.0以及以上版本)：
+
+```c
+https://mirrors.edge.kernel.org/pub/software/utils/i2c-tools/
+```
+
+
+(参数说明)=
+##### 参数说明
+
+```c
+
+(./i2ctransfer)=
+## ./i2ctransfer
+Usage: i2ctransfer [-f] [-y] [-v] [-V] [-a] TWIBUS DESC [DATA] [DESC [DATA]]...
+  TWIBUS is an integer or an TWI bus name
+  DESC describes the transfer in the form: {r|w}LENGTH[@address]
+    1) read/write-flag 2) LENGTH (range 0-65535, or '?')
+    3) TWI address (use last one if omitted)
+  DATA are LENGTH bytes for a write message. They can be shortened by a suffix:
+    = (keep value constant until LENGTH)
+    + (increase value by 1 until LENGTH)
+    - (decrease value by 1 until LENGTH)
+    p (use pseudo random generator until LENGTH with value as seed)
+
+Example (bus 0, read 8 byte at offset 0x64 from EEPROM at 0x50):
+  # i2ctransfer 0 w1@0x50 0x64 r8
+Example (same EEPROM, at offset 0x42 write 0xff 0xfe ... 0xf0):
+  # i2ctransfer 0 w17@0x50 0x42 0xff-
+```
+
+
+(使用示例)=
+##### 使用示例
+
+在小机端运行
+
+```c
+
+(./i2ctransfer -f -y 0 w42@0x50 0x00 0xaa=)=
+## ./i2ctransfer -f -y 0 w42@0x50 0x00 0xaa=
+```
+
+运行结果如下图所示，向i2c-0总线的0x50设备的0x00地址写入41个字节的数据，数据内容为0xaa(因为是drv-mode，且传输数据数量大于32个字节，因此采用DMA传输)：
+
+![i2ctransfer运行结果](figures/i2ctransferjieguo.png)
+
+在小机端运行
+
+```
+./i2ctransfer -f -y 6 w1@0x36 0x00 r50
+```
+
+运行结果如下图所示，向i2c-6总线的0x36设备的0x00地址读50个字节的数据(因为是drv-mode，且传输数据数量大于32个字节，因此采用DMA传输)：
+
+![i2ctransfer读结果](figures/i2ctransferdujieguo.png)
+
+
+(FAQ)=
+## FAQ
+
+
+(TWI数据未完全发送)=
+### TWI数据未完全发送
+
+**问题现象**： incomplete xfer。具体的log如下所示：
+
+```c
+[ 1658.926643] sunxi_twi_do_xfer()1936 - [twi0] incomplete xfer (status: 0x20, dev addr: 0x50)
+[ 1658.926643] sunxi_twi_do_xfer()1936 - [twi0] incomplete xfer (status: 0x48, dev addr: 0x50)
+```
+
+**问题分析**：此错误表示主控已经发送了数据（status值为0x20时，表示发送了SLAVE ADDR + WRITE；status值为0x48时，表示发送了SLAVE ADDR + READ），但是设备没有回ACK，这表明设备无响应，应该检查是否未接设备、接触不良、设备损坏和上电时序不正确导致的设备未就绪等问题。
+
+**问题排查步骤**：
+
+步骤1：通过设备树里面的配置信息，核对引脚配置是否正确。每组TWI都有好几组引脚配置。
+
+步骤2：更换TWI总线下的设备为at24c16，用i2ctools读写at24c16看看是否成功，成功则表明总线工作正常；
+
+步骤3：排查设备是否可以正常工作以及设备与TWI之间的硬件接口是否完好；
+
+步骤4：详细了解当前需要操作的设备的初始化方法，工作时序，使用方法，排查因初始化设备不正确导致通讯失败；
+
+步骤5：用示波器检查TWI引脚输出波形，查看波形是否匹配。
+
+
+(TWI起始信号无法发送)=
+### TWI起始信号无法发送
+
+**问题现象**： START can't sendout!。具体的log如下所示：
+
+```c
+sunxi_twi_do_xfer()1865 - [twi1] START can't sendout!
+```
+
+**问题分析**：此错误表示TWI无法发送起始信号，一般跟TWI总线的引脚配置以及时钟配置有关。应该检查引脚配置是否正确，时钟配置是否正确，引脚是否存在上拉电阻等等。
+
+**问题排查步骤**：
+
+步骤1：重新启动内核，通过查看log，分析TWI是否成功初始化，如若存在引脚配置问题，应核对引脚信息是否正确；
+
+步骤2：根据原理图，查看TWI-SCK和TWI-SDA是否经过合适的上拉电阻接到3.3v电压；
+
+步骤3：用万用表量SDA与SCL初始电压，看电压是否在3.3V附近（断开此TWI控制器所有外设硬件连接与软件通讯进程）；
+
+步骤4：核查引脚配置以及clk配置是否进行正确设置；
+
+步骤5： 测试PIN的功能是否正常，利用寄存器读写的方式，将PIN功能直接设为INPUT功能（echo [reg] [val] > /sys/class/sunxi_dump/write），然后将PIN上拉和接地改变PIN状态，读PIN的状态(echo [reg,reg] > /sys/class/sunxi_dump/dump;cat dump)，看是否匹配。
+
+步骤6：测试CLK的功能是否正常，利用寄存器读写的方式，将TWI的CLK gating等打开，（echo [reg] [val] > /sys/class/sunxi_dump/write），然后读取相应TWI的寄存器信息，读TWI寄存器的数据（echo [reg],[len]> /sys/class/sunxi_dump/dump)，查看寄存器数据是否正常。
+
+
+(TWI终止信号无法发送)=
+### TWI终止信号无法发送
+
+**问题现象**： STOP can't sendout。具体的log如下所示：
+
+```c
+twi_stop()511 - [twi4] STOP can't sendout!
+sunxi_twi_core_process()1726 - [twi4] STOP failed!
+```
+
+**问题分析**：此错误表示TWI无法发送终止信号，一般跟TWI总线的引脚配置。应该检查引脚配置是否正确，引脚电压是否稳定等等。
+
+**问题排查步骤**：
+
+步骤1：根据原理图，查看TWI-SCK和TWI-SDA是否经过合适的上拉电阻接到3.3v电压；
+
+步骤2：用万用表量SDA与SCL初始电压，看电压是否在3.3V附近（断开此TWI控制器所有外设硬件连接与软件通讯进程）；
+
+步骤3：测试PIN的功能是否正常，利用寄存器读写的方式，将PIN功能直接设为INPUT功能（echo [reg] [val] > /sys/class/sunxi_dump/write），然后将PIN上拉和接地改变PIN状态，读PIN的状态(echo [reg,reg] > /sys/class/sunxi_dump/dump;cat dump)，看是否匹配；
+
+步骤4: 查看设备树配置，把其他用到SCK/SDA引脚的节点关闭，重新测试TWI通信功能。
+
+
+(TWI传送超时)=
+### TWI传送超时
+
+**问题现象**： xfer timeout。具体的log如下所示：
+
+```c
+[123.681219] sunxi_twi_do_xfer()1914 - [twi3] xfer timeout (dev addr:0x50)
+```
+
+**问题分析**:此错误表示主控已经发送完起始信号，但是在与设备通信的过程中无法正常完成数据发送与接收，导致最终没有发出终止信号来结束TWI传输，导致的传输超时问题。应该检查引脚配置是否正常，CLK配置是否正常，TWI寄存器数据是否正常，是否有其他设备干扰，中断是否正常等问题。
+
+**问题排查步骤**：
+
+步骤1：核实TWI控制器配置是否正确；
+
+步骤2：根据原理图，查看TWI-SCK和TWI-SDA是否经过合适的上拉电阻接到3.3v电压；
+
+步骤3：用万用表量SDA与SCL初始电压，看电压是否在3.3V附近（断开此TWI控制器所有外设硬件连接与软件通讯进程）；
+
+步骤4：关闭其他TWI设备，重新进行烧录测试TWI功能是否正常；
+
+步骤5： 测试PIN的功能是否正常，利用寄存器读写的方式，将PIN功能直接设为INPUT功能（echo [reg] [val] > /sys/class/sunxi_dump/write），然后将PIN上拉和接地改变PIN状态，读PIN的状态(echo [reg,reg] > /sys/class/sunxi_dump/dump;cat dump)，看是否匹配；
+
+步骤6：测试CLK的功能是否正常，利用寄存器读写的方式，将TWI的CLK gating等打开，（echo [reg] [val] > /sys/class/sunxi_dump/write），然后读取相应TWI的寄存器信息，读TWI寄存器的数据（echo [reg] ,[len]> /sys/class/sunxi_dump/dump)，查看寄存器数据是否正常；
+
+步骤7：根据相关的LOG跟踪TWI代码执行流程，分析报错原因。

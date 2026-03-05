@@ -1,0 +1,1298 @@
+---
+title: Tina Linux Wi-Fi 抓包
+subtitle: 使用指南
+author: AWA1381
+changelog:
+- ver: 1.0
+  date: 2022.05.20
+  author: AWA1381
+  desc: |
+		初始版本。
+
+- ver: 1.1
+  date: 2023.06.20
+  author: AWA1381
+  desc: |
+		第六章:添加TCP和HTTPS流程分析。
+
+- ver: 1.2
+  date: 2024.06.20
+  author: KPA0568
+  desc: |
+		增加buildroot打开tcpdump。
+
+- ver: 1.3
+  date: 2024.12.03
+  author: AWA2255
+  desc: |
+		1.完善tcpdump命令使用。
+		2.完善Wireshark过滤语法说明。
+		3.修正部分标点符号使用。
+---
+
+# Tina_Linux_Wi-Fi_抓包使用指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档主要介绍无线网络常用的抓包工具，将详细介绍抓包的方法，以及相关抓包文件的分析。
+
+
+(目标读者)=
+### 目标读者
+
+所有对无线网络感兴趣的朋友。
+
+
+(适用范围)=
+### 适用范围
+
+Tina Linux
+
+
+(术语列表)=
+### 术语列表
+
+Table: WLAN模块的规格特性
+
+------------------------------------------------------------------------------------
+类型	                 说明
+--------------------- --------------------------------------------------------------
+Omnipeek     	        无线抓包工具
+
+Wireshark	            无线抓包工具
+
+tcpdump	     	        无线抓包工具
+
+ARP	         	        地址解析协议
+
+DNS	         	        域名解析协议
+
+HTTPS	     	          超文本传输协议+安全协议(TLS)
+
+------------------------------------------------------------------------------------
+
+
+(抓包概念基础介绍)=
+## 抓包概念基础介绍
+
+
+(抓包概述)=
+### 抓包概述
+
+在应用的开发调试中，查看软件实际运行时网络通信的请求数据和返回数据，从而分析问题的过程就叫做抓包(packet capture)，也叫数据包嗅探或者协议分析。
+
+抓包(packet capture)就是将网络传输发送与接收的数据包进行截获、重发、编辑、转存等操作，也用来检查网络安全，进行数据截取等。空口包指的是空中的无线包。
+
+
+(抓包原理)=
+### 抓包原理
+
+抓包网卡在sniffer 模式下，可以捕获所有的空口包，无过滤的接收周围的所有数据流。
+
+无线网络信号在传播过程中是以发射点为中心，像波纹一样往外辐射。理论上来讲，一个接收器处于无线信号经过的地方，就可以收到(听到)任何经过它的信号，只是它可能"听不懂"(无法解析报文内容)。
+
+
+(抓包作用)=
+### 抓包作用
+
+1)通过抓包可以查看隐藏字段，了解网络特征，进行功能测试。
+
+2)通过抓包工具了解协议内容，查看通信主体，方便开展接口和性能测试。
+
+3)通过抓包定位网络协议问题，查找不安全和滥用网络的应用，检查数据加密。
+
+4)通过抓包对数据进行截取，修改，伪造，重发，也可以识别攻击和恶意活动。
+
+5)通过抓包分析，可以更好的学习网络协议，理解整个网络系统。
+
+
+(抓包工具)=
+### 抓包工具
+
+Table: 抓包工具
+
+------------------------------------------------------------------------------------
+工具      跨平台     免费       易用      支持HTTPS	        界面操作
+--------- ---------- ---------- --------- ----------------- ------------------------
+Omnipeek  是         否	        是        否                是
+
+Wireshark 是         是	        是        否                是
+
+Httpwatch 是         是	        是 	      否                是
+
+Fiddler	  是         是	        是	      是                是
+
+Firebug	  是         是	        是	      否                是
+
+Charles	  否(mac)    否	        是	      是                是
+
+tcpdump	  是         是	        是	      否                否
+
+------------------------------------------------------------------------------------
+
+
+(Omnipeek抓包工具使用)=
+## Omnipeek抓包工具使用
+
+
+(下载和安装)=
+### 下载和安装
+
+官网：
+
+```
+https://www.liveaction.com/products/omnipeek/
+```
+
+
+(抓包流程介绍)=
+### 抓包流程介绍
+
+1)以管理员身份打开Omnipeek软件，New capture。
+
+![Omnipeek打开界面](figures/Omnipeekdakaijiemian.png)
+
+2)配置打开的capture，文件名，保存路径等。
+
+![Omnipeek配置界面](figures/Omnipeekpeizhijiemian.png)
+
+3)设置使用的抓包网卡。
+
+![Omnipeek网卡选择界面](figures/Omnipeekwangkaxuanzejiemian.png)
+
+4)设置抓包信道以及解密无线包。
+
+抓包信道需要与路由器信道一致，才能抓到包。(一般抓2.4G的设备使用的模式为bgn)解密秘钥正确，才能解密带密码的无线网络包。
+
+![Omnipeek信道设置界面](figures/Omnipeekxindaoshezhijiemian.png)
+
+5)解密包设置
+
+特别注意：对于Encryption选项，如果路由器设置成加密类型，则Omnipeek需要设置正确的秘钥，才能解密包。
+
+点击步骤4中
+
+Edit Key Sets —— Insert
+
+:::note
+Omnipeek不支持中文SSID解密，故采用其他方式。
+:::
+
+![Omnipeek密钥设置界面](figures/Omnipeekmiyaoshezhijiemian.png)
+
+:::note
+解析加密报文，需在前期抓取WiFi的连接过程，但受环境干扰或者工具的限制，有时候不一定能恰好抓到EAPOL帧四次握手，成功解析出密钥。可能需要重复启动多次抓取连接过程才能解密，或者开始抓包后过一会再发起连接，可以提高解析成功的概率。正常解密时可以看到最后的抓包DHCP的过程。
+且之后进行网络测试，会成功解析出ICMP，HTTP等协议字段，而不只是显示Encrypte。
+:::
+
+6)开始抓包
+
+![Omnipeek抓包按钮](figures/Omnipeekzhuabaoanniu.png)
+
+7)抓包中
+
+![Omnipeek抓包界面](figures/Omnipeekzhuabaojiemian.png)
+
+8)使用过滤器
+
+筛选特定模组与特定路由器之间的包
+
+![Omnipeek使用过滤器](figures/Omnipeekshiyongguolvqi.png)
+
+简单过滤器可以通过地址、协议和端口三种方式配置过滤条件。
+
+![Omnipeek简单模式过滤设置界面](figures/Omnipeekjiandanmoshiguolvshezhijiemian.png)
+
+也可以切换到高级设置界面，如图3-10在高级模式下可以对已有的过滤条件进行操作，增加、删除过滤条件，可以设置多个条件(串行、并行)。
+
+这样更助于数据分析。可以在Filter界面进行插入、删除等操作。点击Insert图标，进入过滤器创建界面。通过简单模式设置数据包的MAC、端口号、通信协议来过滤，基本可以达到要求。
+
+根据特定数据包来创建过滤器：
+
+选择特定数据包，在数据包报文解析中找到作为过滤调节的条目，右键选择Make Filter，会自动进入过滤器创建界面。后面步骤同上。
+
+![Omnipeek高级过滤设置界面](figures/Omnipeekgaojiguolvshezhijiemian.png)
+
+下面介绍几中常用的过滤设置：
+
+(1) 地址过滤——mac地址过滤
+
+![Omnipeekmac地址过滤](figures/Omnipeek-macdizhiguolv.png)
+
+(2) 帧类型过滤——EAPOL-key
+
+![Omnipeek帧类型过滤设置](figures/Omnipeekzhenleixingguolvshezhi.png)
+
+(3) 正则表达式过滤
+
+
+![Omnipeek正则表达式过滤](figures/Omnipeekzhengzebiaodashiguolv.png)
+
+常用的正则表达式：
+
+a. 筛选出某个mac地址 双向数据包。
+
+```
+addr(wireless:'A0:68:1C:04:11:96')
+addr(wireless:'*.*.*.19.4F:B6')
+```
+
+b. 使用某条规则。
+
+```
+filter('xxx')
+```
+
+c. 过滤网卡mac地址。
+
+```
+eth.addr == 00:e0:4c:68:01:f0
+wlan.addr==04:95:E6:E6:3A:71
+```
+
+d. 通过ip地址筛选单方向包。
+
+```
+ip.src == 192.168.3.10 && ip.dst == 101.37.194.26
+```
+
+e. 通过ip地址筛选双向包。
+
+```
+(ip.src == 192.168.3.10 && ip.dst == 101.37.194.26) || (ip.dst == 192.168.3.10 && ip.src == 101.37.194.26)
+```
+
+
+(Wireshark抓包工具使用)=
+## Wireshark抓包工具使用
+
+
+(下载和安装)=
+### 下载和安装
+
+官网：
+
+```
+https://www.wireshark.org
+```
+
+
+(抓包流程介绍)=
+### 抓包流程介绍
+
+在学习使用wireshark之前，首先要了解该工具相关界面的作用。
+
+
+![Wireshark打开界面](figures/Wiresharkdakaijiemian.png)
+
+
+![Wireshark主窗口界面](figures/Wiresharkzhuchuangkoujiemian.png)
+
+在Wireshark主窗口界面中，以编号的形式将Wireshark每部分标出。下面分别介绍每部分的含义，
+
+(1) 标题栏——用于显示文件名称、捕获的设备名称、Wireshark版本号。
+
+(2) 菜单栏——Wireshark的标准菜单栏。
+
+(3) 工具栏——常用功能快捷图标按钮，比如开始抓包、停止抓包、滚动等。
+
+(4) 显示过滤区域——设置过滤规则，例如按MAC地址过滤、按协议过滤等，减少查看数据的复杂度。
+
+(5) Packet List面板——显示每个数据帧的摘要。
+
+(6) Packet Details面板——分析封包的详细信息。
+
+(7) Packet Bytes面板——以十六进制和ASCII格式显示数据包的细节。
+
+(8) 状态栏——专家信息、注释、包数、和Profile。
+
+1) 选择菜单栏上捕获——>选项，取消混杂模式，勾选WLAN，开始(你也可以直接双击上图的WLAN开始)
+
+![wireshark接口显示1](figures/wiresharkjiekouxianshi1.png)
+
+![wireshark接口显示2](figures/wiresharkjiekouxianshi2.png)
+
+2) 此时wireshark已经开始工作，可以查看抓包情况。
+
+![wireshark抓包中1](figures/wiresharkzhuabaozhong1.png)
+
+点击不同协议的数据包，数据包分层协议展示的内容就不一样。
+
+例如：
+
+- TLS：TLS协议(Transport Layer Security)是一个在传输层为数据提供保密和完整性的一个安全协议，说白了就是保障传输层数据包的安全，大家所熟知的HTTPS中的S就是TLS。
+
+- HTTP：HTTP协议(Hypertext Transfer Protocol)是一种用于从网络传输超文本到本地浏览器的传输协议。
+
+![wireshark抓包中2](figures/wiresharkzhuabaozhong2.png)
+
+3) 数据包的详细信息。
+
+![wireshark显示数据包信息1](figures/wiresharkxianshishujubaoxinxi1.png)
+
+IP数据报信息：
+
+![wireshark显示数据包信息2](figures/wiresharkxianshishujubaoxinxi2.png)
+
+TCP数据报信息：
+
+![wireshark显示数据包信息3](figures/wiresharkxianshishujubaoxinxi3.png)
+
+4) 捕获过滤器表达式。
+
+捕获过滤器表达式作用在wireshark开始捕获数据包之前，只捕获符合条件的数据包，不记录不符合条件的数据包。
+
+捕获过滤器表达式没有像显示过滤器表达式那样明显的规律，但写法不多所以也不难。而且除非全部捕获要占用的磁盘空间实现太大，且你非常明确过滤掉的数据包是你不需要的，不然一般都不用捕获过滤器表达式而用显示过滤器表达式。
+
+如何打开捕获过滤器：
+
+![wireshark捕获器设置](figures/wiresharkbuhuoqishezhi.png)
+
+语法说明：
+
+```
+Protocol	Direction	Host(s)	Value	Logical Operations	Other Expression
+tcp	dst	10.1.1.1	80	and	tcp dst 10.1.1.2.3289
+```
+
+(1) Protocol(协议)
+
+可能的值: ether、fddi、ip、arp、rarp、decnet、tcp and udp等等。如果没有特别指明是什么协议，则默认使用所有支持的协议
+
+(2) Direction(方向)
+
+可能的值: src、dst、src and dst、src or dst等等。如果没有特别指明来源或目的地，则默认使用"src or dst"作为关键字
+
+比如："host 10.2.2.2"与"src or dst host 10.2.2.2"是一样的
+
+(3) Host(s)
+
+可能的值：net、port、host、portrange等等。如果没有指定此值，则默认使用"host"关键字
+
+比如："src 10.1.1.1"与"src host 10.1.1.1"是一样的
+
+(4) Logical Operations(逻辑运算)
+
+可能的值：not、and、or。
+
+否("not")具有最高的优先级。或("or")和与("and")具有相同的优先级，运算时从左至右进行。
+
+例如，
+
+```
+"not tcp port 3128 and tcp port 23"与"(not tcp port 3128) and tcp port 23"相同。
+"not tcp port 3128 and tcp port 23"与"not (tcp port 3128 and tcp port 23)"不同。
+```
+
+捕获过滤器例子
+
+a. 捕获目的TCP端口为3128的封包
+
+```
+tcp dst port 3128
+```
+
+b. 捕获来源IP地址为10.1.1.1的封包
+
+```
+ip src host 10.1.1.1
+```
+
+c. 捕获目的或来源IP地址为10.1.2.3的封包
+
+```
+host 10.1.2.3
+```
+
+d. 捕获来源为UDP或TCP，并且端口号在2000至2500范围内的封包
+
+```
+src portrange 2000-2500
+```
+
+e. 捕获除了icmp以外的所有封包
+
+```
+not icmp
+```
+
+f. 捕获来源IP地址为10.7.2.12，但目的地不是10.200.0.0/16的封包
+
+```
+src host 10.7.2.12 and not dst net 10.200.0.0/16
+```
+
+g. 捕获源IP为10.4.1.12或源网络为10.6.0.0/16，目的TCP端口号在200至10000之间，并且目的位于网络10.0.0.0/8内所有封包
+
+```
+(src host 10.4.1.12 or scr net 10.6.0.0/16) and tcp dst portrange 200-10000 and dst net 10.0.0.0/8
+```
+
+h. 捕获广播封包
+
+```
+broadcast
+```
+
+4)显示过滤器表达式
+
+显示过滤器表达式作用在wireshark捕获数据包之后，从已捕获的所有数据包中显示出符合条件的数据包，隐藏不符合条件的数据包。显示过滤表达示在工具栏下方的"显示过滤器"输入框输入即可生效。
+
+![wireshark显示过滤器](figures/wiresharkxianshiguolvqi.png)
+
+语法说明：
+
+一条基本的表达式由过滤项、过滤关系、过滤值三项组成。
+
+比如ip.addr == 192.168.31.1，这条表达式中:
+
+- ip.addr 就是过滤项，wireshark的过滤项是"协议"+"."+"协议字段"的模式，区分大小写，只能使用小写。
+
+- == 就是过滤关系，即大于、小于、等于等几种等式关系，英文或是C-Like形式均可。
+
+- 192.168.31.1 就是过滤值，具体根据过滤项而定。
+
+整条表达式的意思是找出所有ip协议中源或目标ip等于192.168.31.1的数据包。
+
+复合过滤表达式，就是指由多条基本过滤表达式组合而成的表达式，通过逻辑运算符相连。
+
+```
+Protocol . String1 . String2 Comparison operator value Logical Operations	Other Expression
+ftp.passive.ip == 10.1.1.1 xor icmp.type
+```
+
+(1) Protocol(协议)
+
+位于OSI模型第2至7层的协议，如：IP、TCP、DNS等。
+
+(2) String1，String2(可选项)
+
+协议的子类。
+
+(3) Comparison Operator(比较运算符)
+
+Table:比较运算符
+
+---------------------------------------------------------------------------------------
+英文写法	    c语言写法	     含义
+-------------- -------------- ---------------------------------------------------------
+eq	            ==	           等于
+
+ne	            !=	           不等于
+
+gt	            >	             大于
+
+lt	            <	             小于
+
+ge	            >=	           大于等于
+
+le	            <=	           小于等于
+
+bitwise_and     &              位与操作
+
+------------------------------------------------------------------------------------
+
+(4) Logical Operations(逻辑运算符)
+
+Table:比较运算符
+
+------------------------------------------------------------------------------------
+英文写法	    c语言写法	      含义
+----------- -------------- ---------------------------------------------------------
+and	         &&	            逻辑与
+
+or	         ||	            逻辑或
+
+xor	         ^^	            逻辑异或
+
+not	         !	            逻辑非
+
+[...]	       无	            切片操作符
+
+------------------------------------------------------------------------------------
+
+逻辑异或是一种排除性的或。当其被用在过滤器的两个条件之间时，只有当且仅当其中的一个条件满足时，这样的结果才会被显示在屏幕上。
+
+例如：
+
+```
+tcp.dstport 80 xor tcp.dstport 1025
+```
+
+只有当目的TCP端口为80或者来源于端口1025(但又不能同时满足这两点)时，这样的数据包才会被显示。
+
+显示过滤器例子：
+
+a. 显示SNMP或DNS或ICMP封包
+
+```
+snmp || dns || icmp
+```
+
+b. 显示来源或目的IP地址为10.1.1.1的封包
+
+```
+ip.addr == 10.1.1.1
+```
+
+c. 显示来源不为10.1.2.3或目的不为10.4.5.6的包
+
+```
+ip.src != 10.1.2.3 or ip.dst != 10.4.5.6
+```
+
+d. 显示来源或目的TCP端口号为25的封包
+
+```
+tcp.port == 25
+```
+
+e. 显示目的TCP端口号为25的封包
+
+```
+tcp.dstport == 25
+```
+
+f. 显示包含TCP标志的封包
+
+```
+tcp.flags
+```
+
+g. 显示包含TCP SYN标志的封包
+
+```
+tcp.flags.syn == 1
+```
+
+h. 排除arp流量
+
+```
+!arp
+```
+
+i. 文本管理流量(telnet或tftp)
+
+```
+tcp.port == 23 || tcp.port == 21
+```
+
+
+(tcpdump抓包工具使用)=
+## tcpdump抓包工具使用
+
+
+(下载和安装)=
+### 下载和安装
+
+官网：
+
+```
+https://www.tcpdump.org/
+```
+
+
+(抓包流程介绍)=
+### 抓包流程介绍
+
+tcpdump主要通过监测网络接口，抓取TCP/IP网络层的数据包，包括tcp、ip和ICMP数据包等，也能抓取wpa_supplicant通过netdevice与UMAC的交互包。使用tcpdump抓包指令之后可通过omnipeek、wireshark等软件来查看和分析数据包的。
+
+1)配置
+
+Tina 执行make menuconfig
+
+```
+Network--->
+	 <*> tcpdump..................... Network monitoring and data acquisition tool
+```
+
+针对buildroot文件系统，执行./build.sh buildroot_menuconfig
+
+```
+  -> Networking applications
+    -> tcpdump (BR2_PACKAGE_TCPDUMP [=y])
+```
+
+2)使用
+
+```
+1.Tina系统联网
+
+2.tcpdump -i wlan0 -s 0 -w tmp/a.pcap &   //后台运行tcpdump抓包
+
+3.进行网络操作，如ping、dhcp、测吞吐...
+
+4.adb pull /tmp/a.pcap  .       //拉取tcpdump生成的pcap文件到本地用wireshark等工具打开分析。
+```
+
+3)tcpdump命令语法
+
+```
+tcpdump <option> <proto> <dir> <type>
+```
+
+- option: 随后介绍。
+
+- proto: 根据协议进行过滤，可识别的关键词有: tcp、udp、icmp、ip、ip6、arp、rarp、ether、wlan、fddi、tr、decnet等。
+
+- dir: 根据数据流向进行过滤，可识别的关键字有：src、dst，同时你可以使用逻辑运算符进行组合，比如"src or dst"。
+
+- type: 可识别的关键词有: host、net、port、portrange等，这些词后边需要再接参数。
+
+tcpdump也支持类似wireshark的逻辑运算符，以及多条表达式组成复杂表达式。
+
+4)option参数
+
+```
+-a 将网络地址和广播地址转变成容易识别的名字
+-d 将已截获的数据包的代码以人容易理解的格式输出
+-dd 将已截获的数据包的代码以C程式的格式输出
+-ddd 将已截获的数据包的代码以十进制格式输出
+-e 输出数据链路层的头部信息
+-f 将internet地址以数字形式输出
+-l 将标准输出变为行缓冲方式
+-n 不将网络地址转换成易识别的主机名，只以数字形式列出主机地址(如IP地址)，能够避免DNS查询
+-nn 指定将每个监听到的数据包中的域名转换成IP、端口从应用名称转换成端口号后显示
+-t 每行不输出时间戳
+-tt 每行输出时间戳
+-ttt 输出每两行打印的时间间隔(以毫秒为单位)
+-tttt 在每行打印的时间戳之前添加日期的打印，输出的时间最直观
+-v 输出较周详的信息，例如IP包中的TTL和服务类型信息
+-vv 输出详尽的报文信息
+-c 在捕获指定个数的数据包后退出
+-F 从指定的文档中读取过滤规则，忽略命令行中指定的其他过滤规则
+-i 指定监听的网络接口
+-r 从指定的文档中读取数据包(该文档一般通过-w选项产生)
+-s 表示从一个包中截取的字节数，0表示包不截断，抓取完整的数据包，默认只显示68字节
+-w 将截获的数据包直接写入指定的文档中，不对其进行分析和输出
+-T 将截获的数据包直接解释为指定类型的报文，现在支持的类型有cnfp、rpc、rtp、snmp、vat和wb
+-x 以16进制的形式打印每个包的头部数据(但不包括数据链路层的头部)
+-X 以16进制和ASCII码的形式打印出每个包的数据(但不包括连接层的头部)
+```
+
+5)常规过滤规则
+
+a.基于IP地址过滤
+
+```
+tcpdump host 192.168.31.100
+```
+
+b.基于网段进行过滤
+
+```
+tcpdump net 192.168.31.0/24
+```
+
+c.基于端口进行过滤
+
+```
+tcpdump port 8080
+```
+
+d.基于协议进行过滤
+
+```
+tcpdump icmp
+```
+
+6)组合过滤规则
+
+组合过滤规则是通过使用运算符进行组合的，例如：
+
+- 逻辑运算符: and、or、not
+
+- 条件判断符: =、==、!=
+
+a. 抓取来自192.168.31.99发往目标主机的80端口的数据包
+
+```
+tcpdump src 192.168.31.99 and dst port 80
+```
+
+当在使用多个过滤器进行组合时，有可能需要用到括号，而括号在shell中是特殊符号，所以需要使用引号将其包含。例子如下:
+
+```
+tcpdump 'src 192.168.31.99 and (dst port 80 or 22)'
+```
+
+b.使用条件判断符的时候，可以搭配一些关键字使用
+
+- if：表示网卡接口名
+- proc：表示进程名
+- pid：表示进程 id
+- svc：表示 service class
+- dir：表示方向，in 和 out
+- eproc：表示 effective process name
+- epid：表示 effective process ID
+
+过滤来自进程名为nc发出的流经en0网卡的数据包，或者不流经en0的入方向的数据包
+
+```
+tcpdump "( if=en0 and proc =nc ) || (if != en0 and dir=in)"
+```
+
+7)特殊过滤规则
+
+a.基于[...]进行过滤
+
+```
+tcpdump -i eth0 "tcp[tcpflags] & tcp-syn != 0"
+```
+抓取eth0上syn位为1的包。
+
+b.基于包大小进行过滤
+
+```
+tcpdump less 32
+tcpdump greater 64
+tcpdump <= 128
+```
+
+c.基于mac地址进行过滤
+
+```
+tcpdump ether host [ehost]
+```
+
+d.基于广播/多播数据包进行过滤
+
+```
+tcpdump ether broadcast
+tcpdump ether multicast
+tcpdump ip broadcast
+tcpdump ip multicast
+```
+
+
+(抓包文件协议分析)=
+## 抓包文件协议分析
+
+
+(扫描过程)=
+### 扫描过程
+
+wifi扫描流程分为两个步骤，设备发起probe request请求，路由回复probe response。
+
+![扫描流程](figures/saomiaoliucheng.png)
+
+![probe-request帧](figures/probe-requestzhen.png)
+
+![probe-response帧](figures/probe-responsezhen.png)
+
+
+(连接流程)=
+### 连接流程
+
+wifi连接流程包括: 扫描、认证、关联、四次握手、DHCP等阶段。
+
+![非加密连接过程](figures/feijiamilianjieguocheng.png)
+
+如果没有配置路由解密，我们抓包是看不到完整的连接流程的，后续的数据交换流程也是以加密方式呈现出来的。
+
+![加密连接过程](figures/jiamilianjieguocheng.png)
+
+
+(ARP流程)=
+### ARP流程
+
+地址解析协议ARP原理：
+
+ARP(Address Resolution Protocol，地址解析协议)是根据IP地址获取物理地址的一个TCP/IP协议。由于OSI模型把网络工作分为七层，IP地址在OSI模型的第三层，MAC地址在第二层，彼此不直接通信。在通过以太网发送IP数据包时，需要先封装第三层(32位IP地址)、第二层(48位MAC地址)的报头。但由于发送数据包时只知道目标IP地址，不知道其MAC地址，而又不能跨越第二、三层，所以需要使用地址解析协议。
+
+ARP的基本功能就是负责将一个已知的IP地址解析成MAC地址，以便主机间能正常进行通信。
+
+![ARP头部](figures/ARPtoubu.png)
+
+抓包示例
+
+ARP请求报文
+
+![ARP请求](figures/ARPqingqiu.png)
+
+![ARP请求地址段说明](figures/ARPqingqiudizhiduanshuoming.png)
+
+长度：8位/字节，MAC地址48位，即6字节，IP地址32位，即4字节。
+
+ARP响应报文
+
+![ARP回复](figures/ARPhuifu.png)
+
+![ARP回复地址段说明](figures/ARPhuifudizhiduanshuoming.png)
+
+长度：8位/字节，MAC地址48位，即6字节，IP地址32位，即4字节。
+
+
+
+(DNS流程)=
+### DNS流程
+
+域名解析DNS原理
+
+当某一个应用进程需要把主机名解析为IP地址时，该应用进程就调用解析程序(resolver)，并成为DNS的一个客户，把待解析的域名放在DNS请求报文中，以UDP用户数据报方式发给本地域名服务器(使用UDP是为了减少开销)。本地域名服务器在查找域名后，把对应的IP地址放在回答报文中返回。应用进程获得目的主机的IP地址后即可进行通信。若本地域名服务器不能回答该请求，则此域名服务器就暂时成为DNS中的另一个客户，并向其他域名服务器发出查询请求。这种过程直至找到能够回答该请求的域名服务器为止。DNS的基本功能就是负责将服务器域名转换为服务器的IP地址。
+
+![DNS头部](figures/DNStoubu.png)
+
+抓包示例
+
+![DNS流程1](figures/DNSliucheng1.png)
+
+可以看到，访问www.biying.com网址 ，产生了四条数据(将抓包报文使用了DNS过滤后的结果)，两次DNS请求(请求与响应配对存在)。
+
+第一次DNS请求查询 www.biying.com 域名对应的IP4地址(A代表IP4)。
+
+第二次DNS请求查询 www.biying.com 域名对应的IP6地址(AAAA代表IP6)。
+
+![DNS请求报文](figures/DNSqingqiubaowen.png)
+
+
+![DNS响应报文](figures/DNSxiangyingbaowen.png)
+
+
+(DHCP流程)=
+### DHCP流程
+
+动态主机配置DHCP原理
+
+DHCP(Dynamic Host Configuration Protocol，动态主机配置协议)，前身是BOOTP协议，是一个局域网的网络协议，使用UDP协议工作，统一使用两个IANA分配的端口：67(服务器端)，68(客户端)。属于应用层协议，主要作用是集中的管理、分配IP地址，使client动态的获得IP地址、Gateway地址、DNS服务器地址等信息，并能够提升地址的使用率。
+
+DHCP的基本功能就是自动给内网机器分配IP地址。
+
+![DHCP请求流程](figures/DHCPqingqiuliucheng.png)
+
+报文类型描述
+
+DHCP Discover:	DHCP客户端请求地址时，并不知道DHCP服务器的位置，因此DHCP客户端会在本地网络内以广播方式发送请求报文，这个报文成为Discover报文，目的是发现网络中的DHCP服务器，所有收到Discover报文的DHCP服务器都会发送回应报文，DHCP客户端据此就可以知道网络中存在的DHCP服务器的位置。
+
+DHCP Offer:	DHCP服务器收到Discover报文后，就会在所配置的地址池中查找一个合适的ip地址，加上相应的租约期限和其他配置信息(网关，DNS服务器等)，构造一个Offer报文，发送给客户，告知用户本服务器可以为其提供IP地址。(只是告诉client可以提供，是预分配，还需要client通过ARP检测该IP是否重复)。
+
+DHCP Request:	DHCP客户端会收到很多Offer，所以必须在这些回应中选择一个。Client通常选择第一个回应Offer报文的服务器作为自己的目标服务器，并回应一个广播Request报文，通告选择的服务器。DHCP客户端成功获取IP地址后，在地址使用租期过去1/2时，会向DHCP服务器发送单播Request报文续延租期，如果没有收到DHCP ACK报文，在租期过去3/4时，发送广播Request报文续延租期。
+
+DHCP ACK:	DHCP服务器收到Request报文后，根据Request报文中携带的用户MAC来查找有没有相应的续约记录，如果有则发送ACK报文作为回应，通知用户可以使用分配的ip地址。
+
+DHCP NAK:	如果DHCP服务器收到Request报文后，没有发现相应的租约记录或者由于某些原因无法正常分配ip地址，则发送ACK报文作为回应，通知用户无法分配合适的ip地址。
+
+DHCP Release:	当用户不在需要使用分配ip地址时，就会向DHCP服务器发送Release报文，告知服务器用户不再需要分配ip地址，DHCP服务器会释放被绑定的租约。
+
+DHCP Decline:	DHCP客户端收到DHCP服务器回应的ACK报文后，通过地址冲突检测发现服务器分配的地址冲突或者由于其他原因导致不能使用，则发送Decline报文，通知服务器所分配的ip地址不可用。
+
+DHCP Inform:	DHCP客户端如果需要从DHCP服务器端获取更为详细的配置信息，则发送Inform报文向服务器进行请求，服务器收到该报文后，将根据租约进行查找，找到相应的配置信息后，发送ACK报文回应DHCP客户端(极少用到)。
+
+DHCP过程主要为DHCP Discover->DHCP Offer->DHCP Request->DHCP Ack四个过程。
+
+还有一个DHCP Release释放过程
+
+注：当一个拥有了IP的客户端在租约内重新启动，需要进行一次简单的DORA过程重新认领新的IP，只需要完成请求和确认后两部就可以了。
+
+Table：DHCP消息类型
+
+------------------------------------------------------------------------------------
+类型号      消息类型	    描述
+--------- ------------ -------------------------------------------------------------
+1          发现	        客户端定位可用的服务器
+
+2          提供         服务器响应发现包
+
+3          请求         客户端请求服务器提供的参数
+
+4          拒绝         客户端向服务器指明无效的参数
+
+5          ACK          服务器向客户端发送所请求的配置参数
+
+6          NAK          客户端向服务器拒绝其配置参数的请求
+
+7          释放         客户端向服务器通过取消配置参数来取消租约
+
+8          通知         当客户端已有IP时，向服务器请求配置参数
+
+------------------------------------------------------------------------------------
+
+抓包示例
+
+![DHCP流程](figures/DHCPliucheng.png)
+
+![DHCP头部](figures/DHCPtoubu.png)
+
+操作代码Opcode: DHCP请求后者DHCP回复。
+
+硬件类型Hardware Type: 10MB以太网、IEEE802、ATM等。
+
+硬件长度Hardware Length: 硬件地址长度。
+
+跳数Hops: 中继代理用来帮助寻找DHCP服务器。
+
+事务ID: 用来匹配请求和响应的一个随机数。
+
+消耗时间Seconds Elasped: 客户端首次向服务器发出请求后的时间。
+
+标记Flags: 客户端能够接受的流量类型(单播、广播、以及其他)。
+
+你的IP: 服务器为客户端提供的IP。
+
+DHCP Discover发现阶段：
+
+用户发送DHCP Discover消息请求地址，将自己的mac地址封装在DHCP的报文里进行广播寻找DHCP Server，并表示自己需要获得一个IP地址。获取IP时，PC会发送DHCP Discover 广播报文。由于此时客户端IP被释放，源ip为：0.0.0.0 ；特别注意的是，PC会随机出一个Transaction ID，如果之后收到的OFFer报文中的Transaction ID与PC模拟出的不同，PC会将该Offer报文直接丢弃。
+
+![DHCP-Discover](figures/DHCP-Discover.png)
+
+DHCP Offer提供阶段：
+
+响应所受到的DHCP Discover消息，把准备提供的IP地址携带在DHCP offer消息中，并将此消息发送给客户端。
+
+![DHCP-Offer](figures/DHCP-Offer.png)
+
+DHCP Request请求阶段：
+
+在收到的所有offer中选择接受第一个到达的Offer，向相应的DHCP Server发送DHCP Request消息，表示愿意接受该offer。
+
+![DHCP-Request](figures/DHCP-Request.png)
+
+DHCP ACK确认阶段：
+
+确认在提供阶段所提供的IP地址是否可以分配给客户端。如果可以，则发送DHCP ACK消息。表示IP地址分配成功；如果不可以，则发送DHCP ACK消息。表示IP地址分配失效。如果收到了DHCP ACK消息，就可以开始使用所分配的IP地址：如果收到了DHCP NAK消息，就表示IP地址获取失败，需要重新进入到发现阶段。
+
+![DHCP-ACK](figures/DHCP-ACK.png)
+
+
+
+(ICMP流程)=
+### ICMP流程
+
+网络控制消息协议ICMP原理
+
+ICMP，全称为Internet Control Message Protocol，即为因特网控制报文协议。
+
+ICMP既不是网络层协议，也不是传输层协议，但是通常ICMP被认为是IP层的一部分，所以一般把他归为网络层。
+
+一个新搭建好的网络，往往需要先进行一个简单的测试，来验证网络是否畅通；但是IP协议并不提供可靠传输。如果丢包了，IP协议并不能通知传输层是否丢包以及丢包的原因。
+
+ICMP的主要功能就是确认IP包是否成功到达目标地址以及通知在发送过程中IP包被丢弃的原因。
+
+![ICMP报文](figures/ICMPbaowen.png)
+
+ICMP报文的种类分为两种：ICMP差错报告报文和ICMP询问报文。
+
+![ICMP报文类型](figures/ICMPbaowenleixing.png)
+
+![PING流程](figures/PINGliucheng.png)
+
+![ICMP-Request帧](figures/ICMP-Requestzhen.png)
+
+
+(TCP流程)=
+### TCP流程
+
+![TCP抓包分析](figures/TCPzhuabaofenxi.png)
+
+由抓包文件可以明显的将TCP的通信分为三个流程，TCP三次握手，HTTP请求响应，TCP四次挥手。
+
+
+(TCP三次握手)=
+#### TCP三次握手
+
+![TCP三次握手](figures/TCPsanciwoshou.png)
+
+第一次握手：
+
+客户端执行connect函数，向服务器发送连接请求报文段，这时TCP报文首部的同步位SYN=1。这时客户端进入SYN_SENT(同步已发送)状态，等待服务器的确认。
+
+第二次握手：
+
+服务器收到请求报文段后，如果同意建立连接，则向A发送确认，在确认报文段中SYN=1，ACK=1。这时服务器就进入了SYN_RCVD(同步收到)状态客户端进入ESTABLISHED状态。
+
+第三次握手：
+
+客户端在收到服务器的确认过后，还要给服务器给出确认，确认报文段将ACK置1。TCP连接已经建立服务器都进入ESTABLISHED状态。完成三次握手，随后客户端与服务器之间就可以传输数据了。
+
+三次握手的结果就是服务器知道了客户端发送数据的序列号，客户端也知道了服务器发送数据的序列号，并且双方都知道彼此知道了。
+
+
+
+(TCP四次挥手)=
+#### TCP四次挥手
+
+![TCP四次挥手](figures/TCPsicihuishou.png)
+
+第一次挥手：
+
+客户端进程先向TCP发出链接释放报文段，并停止再发送数据，主动关闭TCP连接。连接释放报文段首部FIN=1。C进入FIN_WAIT_1状态。
+
+第二次挥手：
+
+服务器收到连接释放报文段后即发出确认，把确认报文段首部ACK置1。然后S进入CLOSE_WAIT(等待关闭)状态。C收到S的确认后，就进入FIN_WAIT_2(终止等待2)状态，等待服务器发出的连接释放报文段。
+
+此时的TCP连接处于半关闭状态，即客户端已经没有数据要发送了，但是服务器若发送数据，客户端仍要接收。也就是说，从服务器到客户端这个方向的连接并没有关闭，这个状态可能会持续一些时间。
+
+第三次挥手：
+
+若S已经没有要向C发送的数据，其应用进程就通知TCP释放连接，这时S发出的连接释放报文段必须使FIN=1。这时S就进入LAST_ACK(最后确认)状态，等待C的确认。
+
+第四次挥手：
+
+C在收到S的连接释放报文段后，必须对此发出确认。在确认报文段中把ACK置1。然后客户端进入到TIME_WAIT(时间等待)状态。
+
+注意！！！
+
+现在TCP连接还没有释放掉，必须经过时间等待计时器设置的2MSL后，A才进入CLOSE状态。MSL叫做最长报文段寿命，即报文段存活最大时间服务器收到客户端的确认报文段过后就会进入close状态。服务器在撤销相应的传输控制块TCB后，就结束了这次的TCP连接，B结束TCP连接的时间要比客户端早一些。
+
+
+
+(Wireshark分析TCP时常见问题)=
+#### Wireshark分析TCP时常见问题
+
+1)TCP out-of-order segment
+
+TCP存在问题。
+
+Wireshark判断TCP out-of-order是基于TCP包中SEQ number并非期望收到的下一个SEQ number，则判断为out-of-order。因此，出现TCP out-of-order时，很大可能是TCP存在乱序或丢包，导致接收端的seq number不连续。
+
+如图6-29，第4包数据，在客户端已经收到服务端的SYN ACK后，服务端再次发送了SYN ACK，wireshark将此包标记为out-of-order。
+
+![TCP包乱序或丢包1](figures/TCPbaoluanxuhuodiubao1.png)
+
+如图6-30，第7包数据，本应收到seq number为1366882的TCP包，但却收到了1044834的包，这包数据应该是晚到了，因此wireshark标记为out-of-order。
+
+![TCP包乱序或丢包2](figures/TCPbaoluanxuhuodiubao2.png)
+
+如果抓包中出现大量的out-of-order包，则说明网络存在较大的TCP乱序或丢包。
+
+2)TCP Previous segment not captured
+
+前一个TCP分段没有抓到。
+
+在TCP连接建立的时候，SYN包里面会把彼此TCP最大的报文段长度，即MSS标志，一般都是1460。如果发送的包比最大的报文段长度长的话就要分片了，被分片出来的包，就会被标记了"TCP segment of a reassembled PDU"，这些包分片存在同样的ack number，且每个分片的seq number不同。
+
+![TCP分段1](figures/TCPfenduan1.png)
+
+这些分片正常应该是连续接收的，即前一个分片指示的next seq number即为下一个收到的分片的seq number。假如收到的下一个分片的seq number与上一个比不连续的话，wireshark就会将该分片标记为TCP Previous segment not captured。如图6-32，ack number为705的TCP包被分为多个分片发送，其中有一个长度为1408的分片没有被抓到。
+
+![TCP分段2](figures/TCPfenduan2.png)
+
+需要注意的是，前一个分片丢失，有可能是网络中确实丢失了，或者晚到了，也有可能是wireshark本身并没有抓到。
+
+3)TCP Spurious Retransmission
+
+TCP虚假重传。
+
+当抓到2次同一包数据时，wireshark判断网络发生了重传，同时，wireshark抓到初传包的反馈ack，因此wireshark判断初传包实际并没有丢失，因此称为虚假重传。基于wireshark的判断机制，如果抓包点在客户端的话，虚假重传一般为下行包，因为这时，客户端在收到服务端的下行包后发送反馈ack，并被wireshark抓到，但很有可能服务端未收到此反馈ack，RTO超时，触发服务端重传。如图6-33，红框内出现了2次虚假重传，其中绿色的两条为同一包数据，粉色的两条为同一包数据。
+
+![TCP虚假重传](figures/TCPxujiazhongchuan.png)
+
+4)TCP Retransmission
+
+TCP重传。
+
+当抓到2次同一包数据时，wireshark判断发生了重传，同时wireshark没有抓到初传包的反馈ack，因此，wireshark判定重传有效，标记为TCP Retransmission。基于软件的判定机制，如果抓包点在客户端的话，TCP重传一般为上行包，因为这时，客户端并没有收到服务端的反馈ack，无从知晓服务端是否收到了初传包，RTO超时后触发客户端重传。此时存在2种情况，即
+
+1)服务端收到了初传包，只是下发的反馈ack丢包，客户端没有收到。
+
+2)服务端没有收到初传包，因此也就没有下发反馈ack。
+
+对于第一种情况，如果抓包点在服务端的话，wireshark很有可能就会把来自客户端的重传包标记为TCP Spurious Retransmission。
+
+如图6-34，红线的TCP包为重传包，wireshark为该包添加了重传原因，是由于TRO超时导致，以及初传包序号45，并给出了当前的RTO超时时间。
+
+![TCP重传](figures/TCPzhongchuan.png)
+
+5)TCP fast Retransmission
+
+TCP快速重传。
+
+TCP协议设定了快速重传机制以避免过多的慢启动对传输速率的影响。快速重传通过接收到3个或3个以上重复的ack反馈触发。快速重传不需要等待RTO超时。如图6-35。
+
+325包，客户端向服务端反馈ack=133251，说明下一个期望收到服务端seq=133251的包；
+
+326包，服务端向客户端发送了seq=135771的数据包，与客户端的期望不符，因此客户端在327包重传了ack=133251的包，再次申明期望收到seq=133251的包。Wireshark将重复ack标记为TCP Dup ACK，#后边指明为第几次重传。
+
+328包，服务端向客户端发送了seq=137031的数据包，仍然与客户端期望不符，客户端在329包再次重传ack=133251的包。
+
+330包，服务端收到3次重复ack，触发快速重传，重传了seq=133251的TCP分片。
+
+![TCP快速重传](figures/TCPkuaisuzhongchuan.png)
+
+6)TCP Dup ACK
+
+重复ack。
+
+当网络中存在乱序或者丢包时，将会导致接收端接收到的seq number不连续。此时接收端会向发送端回复重复ack，ack值为期望收到的下一个seq number。重复ack数大于等于3次将会触发快速重传。如图6-36。
+
+315包，客户端向服务端发送ack=126951的反馈，期望下一包收到seq=126951的TCP包。但下一包接收到的却是seq=128211的TCP包，由于seq不连续，wireshark将该报标记为TCP Previous segment not captured。
+
+317包，客户端向服务端重复发送ack=126951的包，第一次重发，#后边带1。
+
+318包，客户端收到seq=126951的TCP包。
+
+319包，截止到seq=129471的所有TCP包全部收到，因此客户端回复了ack=129471的反馈。
+
+![TCP重复确认](figures/TCPchongfuqueren.png)
+
+7)TCP window update
+
+TCP窗口更新。
+
+当接收方的TCP window发生突变时，接收方通过TCP window update消息告知对方当前的接收窗口大小。如图6-37，TCP window Update同时携带了反馈ack，ack序列号与前一个反馈ack序列号相同，但这并不是重复ack。
+
+![TCP窗口更新](figures/TCPchuangkougengxin.png)
+
+8)TCP acked unseen segment
+
+反馈ACK指向了一个未知的TCP片段。
+
+这个意思是说ACK反馈的是一个wireshark上不存在的TCP包。很可能是wireshark漏抓了这个包，但却抓到了对端反馈的该报的ack包。如图6-38，标记为ack unseen segment的包反馈的ack=2721，看着像是反馈的seq=1361的包，但其实这个ack还反馈了seq=1的包，由于seq=1的包没有抓到，因此wireshark将反馈ack标记为ack unseen segment。从下面的图还可知，由于对端已经反馈了ack=2721，说明发端发送的seq=1的包，对端也收到了，只不过wireshark可能漏抓了而已。
+
+![TCP确认错误](figures/TCPquerencuowu.png)
+
+9)TCP ZeroWindow
+
+TCP滑动窗口为0。
+
+当发送端发包速率大于接收端的接收速率时，会造成接收端TCP window越来越小，当接收端在反馈ack时携带的window size=0时，wireshark标记TCP Zero window。此时发送端将暂停发送数据，直到收到接收端window size!=0的标志。
+
+![TCP滑动窗口为0](figures/TCPhuadongchuangkouwei0.png)
+
+
+10)TCP window full
+
+TCP window满。
+
+是指的发送端发送的数据已经达到的接受窗口的上限。发送端暂停发送，等待新的接收窗口的通告。
+
+如图6-40，客户端向服务端发送的ack反馈，期望下一包收到的seq=288961，但接收窗口仅有960，服务端在收到ack后发送了960字节的数据，TCP window full。注意，len=1004是整个IP包的长度，需要减去IP头44字节，即960字节。
+
+![TCP窗口满](figures/TCPchuangkouman.png)
+
+11)TCP RST
+
+TCP 重置。
+
+是TCP协议结束异常连接的一种方式，通过flog中的reset=1标记。当TCP连接无法通过正常的4次挥手结束时，一方可以通过发送携带reset标志的TCP包结束TCP连接。
+
+如图6-41，发送方通过2个TCP流发送数据，截图中，接收方首先向发送方反馈了TCP window=0，让发送方暂缓发送数据，之后紧接着发送了TCP RST标记，释放了TCP连接。猜测可能接收方程序突然崩溃了，导致缓存区数据没法清空，之后接收方系统发送了TCP reset释放TCP连接。
+
+![TCP连接重置](figures/TCPlianjiezhongzhi.png)
+
+
+
+(HTTPS流程)=
+### HTTPS流程
+
+整个完整的 HTTPS 请求的大体过程如下：
+
+1)TCP 三次握手。
+
+2)使用 TLSv1.2 进行 SSL 握手。
+
+3)使用握手协商好的密钥对 HTTP 进行加密传输。
+
+4)TCP 四次挥手。
+
+抓包分析一下详细流程：
+
+1)TCP的三次握手(SYN，SYNC ACK，ACK)
+
+![HTTPS流程1-TCP三次握手](figures/HTTPS流程1-TCPsanciwoshou.png)
+
+前两个报文DNS解析，后面是TCP建立连接的过程，本例中客户端首先发起连接，客户端向服务器发送SYN报文，服务器接收到之后回复SYN ACK确认，之后客户端再向服务器发送ACK确认。通过三次交互，一个TCP连接就建立起来了。
+
+需要注意的是，如果按照HTTP协议的规定，建立TCP连接之后，就可以正式开始通信了，客户端可以构建HTTP请求，来请求服务器上的页面，服务器也会按照要求进行响应。但是这个过程是完全不进行加密的，并没有安全性可言。
+
+这部分属于TCP的范畴，下面我们才真正开始讨论TLS 1.2。
+
+2)Client Hello
+
+![HTTPS流程2-client-hello](figures/HTTPSliucheng2-client-hello.png)
+
+客户端发送的，属于TLS握手协议(TLS handshake)的一部分，其内容包括客户端的一个Unix时间戳(GMT Unix Time)、一些随机的字节(Random Bytes)，还包括了客户端接受的算法类型(Cipher Suites)。
+
+这是最基本的部分，同时还有其他的扩展参数，这里就不做介绍了。
+
+Client Hello的目的就类似于SYN，客户端对服务器公布自己支持的算法等等，同时也附带请求服务器证书的意思。这里不验证客户端证书，所以Client Hello就只有这些内容。
+
+3)Server Hello
+
+![HTTPS流程3-server-hello](figures/HTTPSliucheng3-server-hello.png)
+
+服务器发送的，同样属于TLS handshake，内容包括服务器的GMT Unix Time以及Random Bytes，和上面类似就不再解释。这时候服务器会将自己支持的算法类型发送给客户端，以便于客户端进行验证。
+
+Server Hello目的就是服务器对客户端公布自己的算法，以便于后续操作。
+
+可以看出S选择了TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384加密组件，解释如下：
+
+密钥交换算法，用于决定客户端与服务器之间在握手的过程中如何认证，用到的算法包括RSA，Diffie-Hellman，ECDH，PSK等，这里选择了ECDHE。
+
+加密算法，用于加密消息流，该名称后通常会带有两个数字，分别表示密钥的长度和初始向量的长度，比如DES 56/56、RC2 56/128、RC4 128/128、AES 128/128、AES 256/256。这里选择了AES。
+
+报文认证信息码(MAC)算法，用于创建报文摘要，确保消息的完整性(没有被篡改)，算法包括MD5，SHA等。这里选择了SHA384。
+
+PRF(伪随机数函数)，用于生成"master secret"。
+
+S还发送了32字节随机数s。
+
+4)Certificate
+
+![HTTPS流程4-certificate1](figures/HTTPSliucheng4-certificate1.png)
+
+第一个cert是52pojie网站的证书，第二个cert是颁发者trustasia机构的证书。
+
+![HTTPS流程4-certificate2](figures/HTTPSliucheng4-certificate2.png)
+
+这里可以获得证书的详细信息。
+
+服务器或者客户端发送的，依旧属于TLS handshake，它一般和Server Hello在同一个TCP报文中传送。显然的，这里服务器将自己的数字证书发送给客户端，客户端就会进行证书验证，如果不通过的话，客户端会中断握手的过程。
+
+如果也要求客户端提供证书的话，Client Hello后面也会紧跟着该报文，形式完全一样，就不再解释了。
+
+5)Server Key Exchange和 Server hello done
+
+
+![HTTPS流程5-ServerKeyExchange和Serverhellodone](figures/HTTPSliucheng5-ServerKeyExchangeheServerhellodone.png)
+
+可以看出使用ECDH密钥交换算法，指定椭圆曲线secp256r1，还有发送了DH算法协商的公钥给C。
+
+服务器发送的，属于TLS handshake，一般也和Server Hello与Certificate在一个TCP报文中。服务器将自己的公钥参数传输给了客户端，因为使用的是ECDHE，这里传输的内容有：椭圆曲线域参数，以及公钥的值。这个就是密钥交换协议的一部分，最终协商出密钥来。
+
+服务器发送的，属于TLS handshake，一般也和Server Hello、Certificate和Server Key Exchange在一个TCP报文中，介于Server Hello和Server Hello之间的是服务器想要给客户端的东西。所以这里面客户端没有发送Client Hello Done。
+
+6)Client Key Exchange和Change Cipher Spec
+
+![HTTPS流程6-ClientKeyExchange和ChangeCipherSpec](figures/HTTPSliucheng6-ClientKeyExchangeheChangeCipherSpec.png)
+
+这里C发送了DH算法协商的公钥给S，以及加密了握手消息给S进行验证。
+
+客户端发送的，属于TLS handshake，客户端收到了服务器的证书进行验证，如果验证通过了，就会继续密钥交换的过程，向服务器发送自己的公钥参数。待服务器收到之后进行数学计算，就可以协商出密钥了，这里客户端实际上已经计算出了密钥。
+
+7)server change cipher spec
+
+![HTTPS流程7-serverchangecipherspec](figures/HTTPSliucheng7-serverchangecipherspec.png)
+
+服务端使用Ticket方式存储session状态，在Server Change Cipher Spec之前就需要发送New Session Ticket消息，这部分就不细说了。这里S加密握手消息给C进行验证。
+
+客户端或者服务器发送的，属于TLS handshake，紧跟着Key Exchange发送，代表自己生成了新的密钥，通知对方以后将更换密钥，使用新的密钥进行通信。
+
+8)Encrypted Handshake Message
+
+客户端或者服务器发送的，属于TLS handshake，也是紧跟着Key Exchange发送。这里是进行一下测试，一方用自己的刚刚生成的密钥加密一段固定的消息发送给对方，如果密钥协商正确无误的话，对方应该可以解密。
+
+这段加密内容的明文一般是协议中规定好的，双方都知道。
+
+9)New Session Ticket
+
+服务器发送的，属于TLS handshake，服务器给客户端一个会话，用处就是在一段时间之内(超时时间到来之前)，双方都以刚刚交换的密钥进行通信。从这以后，加密通信正式开始。
+
+10)Application Data
+
+
+![HTTPS流程10-Application-Data](figures/HTTPSliucheng10-Application-Data.png)
+
+应用层的数据，是加密的，使用密钥交换协议协商出来的密钥加密。因为我们的Wireshark不知道服务器的私钥，所以这段通信是安全的，我们在Wireshark中也无法解密这段信息。
+
+11)Encrypted Alert
+
+客户端或服务器发送的，意味着加密通信因为某些原因需要中断，警告对方不要再发送敏感的数据。
+

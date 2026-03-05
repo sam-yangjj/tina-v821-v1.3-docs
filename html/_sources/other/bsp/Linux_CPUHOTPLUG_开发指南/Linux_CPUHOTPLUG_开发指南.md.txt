@@ -1,0 +1,288 @@
+---
+title: Linux CPUHOTPLUG
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.08.04
+  author: AWA0863
+  desc: |
+		添加BSP独立仓库初始版本
+- ver: 1.1
+  date: 2022.08.01
+  author: AWA0863
+  desc: |
+		添加T527系列适用
+- ver: 1.2
+  date: 2025.03.29
+  author: AWA0863
+  desc: |
+		添加A537/A333系列适用
+---
+
+# Linux_CPUHOTPLUG_开发指南
+
+
+(前言)=
+## 前言
+
+(文档简介)=
+### 文档简介
+介绍CPUHOTPLUG使用方法。
+
+
+(目标读者)=
+### 目标读者
+CPUHOTPLUG驱动开发维护人员及需要使用到CPUHOTPLUG功能的工程师。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
++------------+----------------------+--------------------------------------------+
+|  产品名称  |  内核版本            | 驱动文件                                   |
++============+======================+============================================+
+| T507       |  Linux-5.10          | arch/arm/kernel/psci_smp.c                 |
+|            |                      | arch/arm64/kernel/psci.c                   |
+|            |                      | arch/arm/kernel/smp.c                      |
+|            |                      | arch/arm64/kernel/smp.c                    |
++------------+----------------------+--------------------------------------------+
+| T113-i     |  Linux-5.15          | arch/arm/kernel/psci_smp.c                 |
+|            |                      | arch/arm64/kernel/psci.c                   |
+|            |                      | arch/arm/kernel/smp.c                      |
+|            |                      | arch/arm64/kernel/smp.c                    |
++------------+----------------------+--------------------------------------------+
+| T527       |  Linux-5.15          | arch/arm/kernel/psci_smp.c                 |
+|            |                      | arch/arm64/kernel/psci.c                   |
+|            |                      | arch/arm/kernel/smp.c                      |
+|            |                      | arch/arm64/kernel/smp.c                    |
++------------+----------------------+--------------------------------------------+
+| A537       |  Linux-6.6           | arch/arm/kernel/psci_smp.c                 |
+|            |                      | arch/arm64/kernel/psci.c                   |
+|            |                      | arch/arm/kernel/smp.c                      |
+|            |                      | arch/arm64/kernel/smp.c                    |
++------------+----------------------+--------------------------------------------+
+| A333       |  Linux-6.6           | arch/arm/kernel/psci_smp.c                 |
+|            |                      | arch/arm64/kernel/psci.c                   |
+|            |                      | arch/arm/kernel/smp.c                      |
+|            |                      | arch/arm64/kernel/smp.c                    |
++------------+----------------------+--------------------------------------------+
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+CPUHOTPLUG模块是Linux kernel标准模块，主要功能是提供接口供其他模块及用户空间使用，以便根据特定的策略，控制CPU的online数目。以便在满足用户需求的前提下，最大限度的减少系统功耗。
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table:术语介绍
+
++----------------+--------------------------------------------------------+
+| 术语           |     说明                                               |
++================+========================================================+
+| Sunxi          | 指Allwinner的一系列SOC硬件平台。                       |
++----------------+--------------------------------------------------------+
+| cpuhotplug     | 开关核操作                                             |
++----------------+--------------------------------------------------------+
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(Device Tree配置说明)=
+#### Device Tree配置说明
+
+设备树中存在的是该类芯片所有平台的模块配置，设备树文件的路径为：kernel/linux-4.9/arch(RISCV平台为riscv)/arm64（32位平台为arm）/boot/dts/sunxi/CHIP.dtsi(CHIP为研发代号，如sun50iw10p1等)。
+
+通过dts配置有几个核。
+```
+	cpus {
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53","arm,armv8";
+			reg = <0x0 0x0>;
+			enable-method = "psci";
+		};
+
+		cpu@1 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53","arm,armv8";
+			reg = <0x0 0x1>;
+			enable-method = "psci";
+		};
+	}
+
+	psci {
+				compatible = "arm,psci-1.0";
+				method = "smc";
+	}
+```
+
+
+(board.dts 配置说明)=
+#### board.dts 配置说明
+board.dts用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree默认配置信息。
+
+CPUHOTPLUG模块在board.dts中无用户可用配置。
+
+
+(sysconfig配置说明)=
+#### sysconfig配置说明
+CPUHOTPLUG模块在sysconfig中无用户可用配置。
+
+
+(kernel menuconfig 配置说明)=
+#### kernel menuconfig 配置说明
+
+linux-4.9内核版本，进入linux目录，执行：make ARCH=arm64 menuconfig(32位系统为make ARCH=arm menuconfig) 进入配置主界面  
+Linux-5.4内核版本，进入longan目录，执行：./build.sh menuconfig 进入配置主界面，并按以下步骤操作。
+
+- 确保``CONFIG_SMP``已配置为Y
+- 如果是32位平台，确保``CONFIG_ARM_PSCI``已配置为Y
+- 确保``CONFIG_HOTPLUG_CPU``已配置为Y
+
+menuconfig 界面配置如下：
+```
+Kernel Features  --->
+	[*] Symmetric Multi-Processing
+	-*- Support for hot-pluggable CPUs
+	[*] Support for the ARM Power State Coordination Interface (PSCI)
+```
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+CPUHOTPLUG的源代码位于内核kernel/irq/目录下：
+
+```
+arch/arm/kernel/psci_smp.c
+arch/arm64/kernel/psci.c
+arch/arm/kernel/smp.c
+arch/arm64/kernel/smp.c
+```
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+无。
+
+
+(FAQ)=
+## FAQ
+
+(调试方法)=
+### 调试方法
+
+(调试节点)=
+#### 调试节点
+
+/sys/devices/system/cpu/hotplug/states  
+描述各个阶段状态
+
+/sys/devices/system/cpu/online  
+获取当前online的cpu number
+
+/sys/devices/system/cpu/offline  
+获取当前offline的cpu number
+
+/sys/devices/system/cpu/cpux/online  
+cat online 获取是否在线，1为在线，0为不在线  
+echo 0 > online  使cpu不在线  
+echo 1 > online  使cpu在线
+
+/sys/devices/system/cpu/cpux/hotplug/state  
+当前cpu状态，通过/sys/devices/system/cpu/hotplug/states 可以对应起来
+
+
+(常见问题)=
+### 常见问题
+
+
+(如何指定核数)=
+#### 如何指定核数
+方法一：直接修改dts文件中的cpus节点或内核menuconfig配置有几个核，再重新编译固件。
+
+通过dts配置有几个核。如需要单核，则把其他核的节点删掉，如下所示。
+
+```
+	cpus {
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53","arm,armv8";
+			reg = <0x0 0x0>;
+			enable-method = "psci";
+		};
+	}
+```
+
+或通过内核menuconfig配置有几个核。修改NR_CPUS，如下所示。
+```
+Kernel Features  ---> Maximum number of CPUs
+```
+
+方法二：在u-boot修改cpus节点，这样就不需要重新编译固件。但是安全固件是不支持修改保存，所以
+机器重启后修改失效。
+
+以某个平台为例，说明如何通过u-boot修改cpus节点。其他平台的节点路径和命名可能不同，具体参
+考Device Tree 配置说明。
+
+进入uboot 命令行：
+```
+/* 获取cpus节点 */
+=> fdt list /cpus
+cpus {
+	#address-cells = <0x00000002>;
+	#size-cells = <0x00000000>;
+	cpu@0 {
+	};
+	cpu@100 {
+	};
+	cpu@200 {
+	};
+	cpu@300 {
+	};
+	cpu-map {
+	};
+	idle-states {
+	};
+};
+
+/* 删除不想要的核，如cpu2、cpu3 */
+=> fdt rm /cpus/cpu@200
+=> fdt rm /cpus/cpu@300
+
+/* 确认是否已删除cpu2、cpu3 */
+=> fdt list /cpus
+cpus {
+	#address-cells = <0x00000002>;
+	#size-cells = <0x00000000>;
+	cpu@0 {
+	};
+	cpu@100 {
+	};
+	cpu-map {
+	};
+	idle-states {
+	};
+};
+
+/* 保存修改，注意安全固件是不支持修改保存 */
+=> fdt save
+
+/* 启动系统 */
+=> boot
+
+/* 从u-boot启动到内核后，确认核数是否正确 */
+/ # cat /sys/devices/system/cpu/online
+0-1
+```

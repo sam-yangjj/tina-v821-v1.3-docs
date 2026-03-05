@@ -1,0 +1,1006 @@
+---
+title: RTOS TWI
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.7.16
+  author: AWA1637
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2020.4.27
+  author: AWA1637
+  desc: |
+        添加F133的说明
+- ver: 1.2
+  date: 2022.10.28
+  author: XAA0248
+  desc: |
+        添加R128的说明
+- ver: 1.3
+  date: 2023.3.16
+  author: XAA0309
+  desc: |
+        添加MR527的说明
+- ver: 1.4
+  date: 2023.3.20
+  author: XAA0248
+  desc: |
+        添加XR875的说明
+- ver: 1.5
+  date: 2023.5.30
+  author: XAA0309
+  desc: |
+        添加AI985的说明
+- ver: 1.6
+  date: 2023.11.20
+  author: XAA0309
+  desc: |
+        添加T113_S3P/S4/S4P的说明
+- ver: 1.7
+  date: 2023.12.19
+  author: XAA0311
+  desc: |
+        根据MR527评审意见修改文档
+- ver: 1.8
+  date: 2024.8.21
+  author: AWA2215
+  desc: |
+        添加MR536的说明
+- ver: 1.9
+  date: 2024.8.30
+  author: AWA2215
+  desc: |
+        添加T536的说明
+- ver: 1.10
+  date: 2024.10.11
+  author: AWA2138
+  desc: |
+        1.添加V821的说明
+
+        2.丰富模块使用范例介绍
+---
+
+# RTOS_TWI_开发指南
+
+
+(1. 前言)=
+## 1. 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍RTOS中TWI驱动的接口及使用方法，为TWI使用者提供参考。
+
+
+(目标读者)=
+### 目标读者
+
+* TWI驱动的开发/维护工程师。
+
+* TWI驱动的测试工程师。
+
+
+(适用范围)=
+### 适用范围
+
+
+Table:适用产品列表
+
++----------------+---------------------+------------------------+
+| 产品名称       |     内核版本        |     驱动文件           |
++================+=====================+========================+
+| V459           | Melis               | hal_twi.c              |
++----------------+---------------------+------------------------+
+| R328           | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| R128           | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| XR875          | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| MR527          | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| AI985          | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| T113_S3P/S4/S4P| FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| MR536          | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| T536           | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+| V821           | FreeRTOS            | hal_twi.c              |
++----------------+---------------------+------------------------+
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+| 术语   | 解释说明                                            |
+| ------ | --------------------------------------------------- |
+| Sunxi  | 指Allwinner的一系列SOC硬件平台。                    |
+| TWI    | Normal Two Wire Interface，兼容I2C协议。            |
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
++----------------+-------------------------------------------------------------+
+| 术语           |    解释说明                                                 |
++================+=============================================================+
+| HAL            | Hardware Abstraction Layer，硬件抽象层                      |
++----------------+-------------------------------------------------------------+
+| RTOS           | Real Time Operatiing System，实时操作系统                   |
++----------------+-------------------------------------------------------------+
+| GPIO           | General Purpose Input/Output，通用输入输出                  |
++----------------+-------------------------------------------------------------+
+
+
+(2. 模块介绍)=
+## 2. 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+![TWI硬件框图](figures/1.png)
+
+TWI控制器的框图如上所示，该控制器支持的标准通信速率为100Kbps，最高通信速率可以达到400Kbps。其中CPUX域的TWI控制器时钟源来自于APB2，CPUS域的S-TWI时钟源来自于APBS。
+
+TWI传输数据的方式包括CPU传输和DMA运输。
+
+TWI传输数据有两种模式：drv和engine。其中drv是不需要经过cpu host组包和conctrller通信的。而engine则需要经过cpu host组包和conctrller通信。**drv模式只支持做主机。**
+
+![drv和eng区别](figures/drvheengqubie.png)
+
+
+(模块配置)=
+### 模块配置
+
+
+(sys_config.fex 配置说明)=
+#### sys_config.fex 配置说明
+
+twi的io配置如下。比如想配置twi0，则配置主键为【twi0】，接着配置sck和sda的io。
+
+路径：rtos/board/{IC}/{BOARD}/configs/
+
+``` shell
+[twi0]
+twi_sck  = port:PA03<4><1><default><default>
+twi_sda  = port:PA04<4><1><default><default>
+```
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+```shell
+Drivers Options  --->
+    soc related device drivers  --->
+        TWI Devices  --->
+             [*] enable twi driver    #使能TWI驱动
+             [ ]   enable twi hal APIs test command   #TWI驱动测试代码
+```
+
+
+(源码结构)=
+### 源码结构
+
+TWI模块源码结构如下所示：
+
+```
+rtos-hal/
+|--hal/source/twi/hal_twi.c       # hal层接口代码
+|--hal/source/twi/common_twi.h
+|--hal/source/twi/platform/       # 不同版型的配置文件
+|--hal/source/twi/platform_twi.h
+|--include/hal/sunxi_hal_twi.h    # 头文件
+```
+
+* hal_twi.c
+
+这是twi的驱动源码
+
+* hal/source/twi/platform/
+
+这里是不同版型的TWI 模块寄存器的基本配置。包含寄存器和中断号等。已MR527为例。
+
+```c
+##if defined(CONFIG_ARCH_RISCV)	/* twi irq of RV */
+##define SUNXI_IRQ_TWI0		MAKE_IRQn(91, 3)
+##define SUNXI_IRQ_TWI1		MAKE_IRQn(91, 4)
+##define SUNXI_IRQ_TWI2		MAKE_IRQn(91, 5)
+##define SUNXI_IRQ_TWI3		MAKE_IRQn(91, 6)
+##define SUNXI_IRQ_TWI4		MAKE_IRQn(91, 7)
+##define SUNXI_IRQ_TWI5		MAKE_IRQn(91, 8)
+##define SUNXI_IRQ_S_TWI0	MAKE_IRQn(68, 0)
+##define SUNXI_IRQ_S_TWI1	MAKE_IRQn(69, 0)
+##define SUNXI_IRQ_S_TWI2	MAKE_IRQn(60, 0)
+// ....
+
+/** the base address of TWI*/
+##define SUNXI_TWI0_PBASE	0x02502000
+##define SUNXI_TWI1_PBASE	0x02502400
+##define SUNXI_TWI2_PBASE	0x02502800
+##define SUNXI_TWI3_PBASE	0x02502c00
+##define SUNXI_TWI4_PBASE	0x02503000
+##define SUNXI_TWI5_PBASE	0x02503400
+##define SUNXI_S_TWI0_PBASE	0x07081400
+##define SUNXI_S_TWI1_PBASE	0x07081800
+##define SUNXI_S_TWI2_PBASE	0x07081c00
+
+```
+
+
+(软件框架)=
+### 软件框架
+
+![RTOS RTC框架](figures/2.png)
+
+主要软件框架如上图所示。用户层调用sunxi_hal_twi.h可以使用twi接口进行开发。hal_twi.c文件实现了twi的驱动。向下对硬件层进行适配，向上提供api。
+
+
+(模块接口说明)=
+## 模块接口说明
+
+Table:模块接口列表
+
++------------------------------------+-----------------------------------------+
+| API                                |    解释说明                              |
++====================================+=========================================+
+| hal_twi_init                       | twi 模块初始化（freq默认400K）            |
++------------------------------------+-----------------------------------------+
+| hal_twi_init_with_freq             | twi 模块初始化（freq可配置）              |
++------------------------------------+-----------------------------------------+
+| hal_twi_uninit                     | twi 反初始化                             |
++------------------------------------+-----------------------------------------+
+| hal_twi_reg_slave                  | 配置从机模式，注册从机回调函数             |
++------------------------------------+-----------------------------------------+
+| hal_twi_unreg_slave                | 反注册从机回调函数                        |
++------------------------------------+-----------------------------------------+
+| hal_twi_slave_reset                | reset twi从机                            |
++------------------------------------+-----------------------------------------+
+| hal_twi_write                      | twi写接口，需要配置好twi_msg，在传进来     |
++------------------------------------+-----------------------------------------+
+| hal_twi_write_data                 | twi写数据接口，不需要配置twi_msg          |
++------------------------------------+-----------------------------------------+
+| hal_twi_read                       | twi读接口                                |
++------------------------------------+-----------------------------------------+
+| hal_twi_control                    | twi控制接口                              |
++------------------------------------+-----------------------------------------+
+| hal_twi_xfer                       | twi传输接口（读写接口底层调用这个实现的）   |
++------------------------------------+-----------------------------------------+
+| hal_twi_get_mode                   | 获取工作模式（drv/eng）                   |
++------------------------------------+-----------------------------------------+
+| hal_twi_set_mode                   | 设置工作模式（drv/eng）                   |
++------------------------------------+-----------------------------------------+
+| hal_twi_get_freq                   | 获取scl时钟（100k、200k、400k）           |
++------------------------------------+-----------------------------------------+
+| hal_twi_set_freq                   | 设置scl时钟（100k、200k、400k）           |
++------------------------------------+-----------------------------------------+
+
+
+(数据结构)=
+### 数据结构
+
+TWI模块提供给用户配置的主要包括TWI的端口号，TWI模块的一些控制用法以及发送的消息，所以重点讲解这几个数据结构，想要了解更多的数据结构可以查看sunxi_hal_twi.h 文件。
+
+
+(TWI端口号twi_port_t)=
+#### TWI端口号twi_port_t
+
+该数据结构主要用来表明TWI 的编号，用户可以用来调用TWI 的控制器。具体定义如下：
+
+```c
+typedef enum
+{
+	TWI_MASTER_0,			/**< TWI master 0. */
+	TWI_MASTER_1,			/**< TWI master 1. */
+	TWI_MASTER_2,			/**< TWI master 0. */
+	TWI_MASTER_3,			/**< TWI master 1. */
+	TWI_MASTER_4,			/**< TWI master 4. */
+	TWI_MASTER_5,			/**< TWI master 5. */
+	S_TWI_MASTER_0,			/**< S_TWI master 0. */
+	S_TWI_MASTER_1,			/**< S_TWI master 1. */
+	S_TWI_MASTER_2,			/**< S_TWI master 2. */
+	TWI_MASTER_MAX			/**< max TWI master number, \<invalid\> */
+} twi_port_t;
+```
+
+
+(TWI消息结构体twi_msg_t)=
+#### TWI消息结构体twi_msg_t
+
+该数据结构是TWI 通信时的消息结构，定义每个通信数据的格式：
+
+```c
+typedef struct twi_msg
+{
+    uint16_t addr;    /* 从设备地址 */
+    uint16_t flags;    /* flag，可以定义的看下面两个宏 */
+    #define TWI_M_RD 0x0001    /* read data, from slave to master（读）
+                                * TWI_M_RD is guaranteed to be 0x0001!（写）
+                                */
+    #define TWI_M_TEN 0x0010    /* this is a ten bit chip address （10位地址）*/
+    uint16_t len;    /* msg length */
+    uint8_t *buf;    /* pointer to msg data */
+} twi_msg_t;
+```
+
+
+(TWI 控制结构体hal_twi_transfer_cmd_t)=
+#### TWI 控制结构体hal_twi_transfer_cmd_t
+
+该数据接口储存了一些用户在调用twi_control 的时候可以用到的一些参数，具体如下：
+
+```c
+typedef enum
+{
+    TWI_SLAVE = 0,    /* 设置从机地址 */
+    TWI_SLAVE_FORCE = 1,    /* 强制设置从机地址 */
+    TWI_TENBIT = 2,    /* 支持10位地址 */
+    TWI_RDWR = 3    /* 读写支持 */
+} hal_twi_transfer_cmd_t;
+```
+
+
+(TWI初始化接口)=
+### TWI初始化接口
+
+* 原型：twi_status_t hal_twi_init(twi_port_t port)
+* 功能：TWI模块初始化，主要初始化时钟，中断以及引脚配置等
+* 参数：
+	- port：TWI端口号
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI初始化接口（带freq）)=
+### TWI初始化接口（带freq）
+
+* 原型：twi_status_t hal_twi_init_with_freq(twi_port_t port, twi_frequency_t freq)
+* 功能：TWI模块初始化，主要初始化时钟，中断以及引脚配置等,可以配置freq
+* 参数：
+	- port：TWI端口号
+    - freq：配置scl频率
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+::: note
+hal_twi_init和hal_twi_init_with_freq主要区别在于：前者默认时钟是400k，后者可以配置时钟
+:::
+
+
+(TWI反初始化接口)=
+### TWI反初始化接口
+
+* 原型：twi_status_t hal_twi_uninit(twi_port_t port);
+* 功能：TWI模块反初始化，主要关闭中断，时钟，还原引脚等
+* 参数：
+	- port：TWI端口号
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI配置从机模式接口)=
+### TWI配置从机模式接口
+
+* 原型：twi_status_t hal_twi_reg_slave(twi_port_t port, uint16_t addr, uint8_t ten_bit_en, twi_frequency_t freq, i2c_slave_cb_t slave_cb);
+* 功能：配置TWI成从机模式，调用这个接口，接着调用TWI初始化接口即可。可以注册回调函数。
+* 参数：
+	- port：TWI端口号
+    - addr：作为从机时的从机地址
+    - ten_bit_en：1：10bit模式地址；0：7bit模式地址
+    - freq：scl时钟
+    - slave_cb：回调函数
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI配置从机模式回调函数)=
+### TWI配置从机模式回调函数
+
+* 原型：typedef int (*i2c_slave_cb_t)(uint8_t port, enum i2c_slave_event event, u8 *val);
+* 功能：从机模式下和主机通信时读写数据，ack等流程会触发回调函数。
+* 参数：
+    - port：TWI端口号
+    - event：twi模块上报的事件，读写数据，ack等。
+    - val：交互时的数据
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI反配置从机模式接口)=
+### TWI反配置从机模式接口
+
+* 原型：twi_status_t hal_twi_unreg_slave(twi_port_t port);
+* 功能：TWI配置从机模式接口反函数。
+* 参数：
+	- port：TWI端口号
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI从机模式重置接口)=
+### TWI从机模式重置接口
+
+* 原型：twi_status_t hal_twi_unreg_slave(twi_port_t port);
+* 功能：TWI从机模式的reset接口。
+* 参数：
+	- port：TWI端口号
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI数据发送接口v1)=
+### TWI数据发送接口v1
+
+* 原型：twi_status_t hal_twi_write(twi_port_t port, twi_msg_t *msg, uint32_t msg_num)
+* 功能：用于发送数据
+* 参数：
+	- port：通道号
+	- msg：封装好的twi_msg_t消息结构体指针
+	- msg_num：twi_msg_t消息结构体数量
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI数据发送接口v2)=
+### TWI数据发送接口v2
+
+* 原型：twi_status_t hal_twi_write_data(twi_port_t port, uint8_t read_addr, const void *buf, uint32_t size)
+* 功能：用于发送数据
+* 参数：
+	- port：通道号
+	- read_addr:从机寄存器地址
+	- buf：要传输的数据buf
+    - size：传输的数据长度
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+::: note
+TWI数据发送接口v1和v2的区别：
+
+hal_twi_write接口需要封装twi_msg_t消息结构体；
+
+hal_twi_write_data不需要封装twi_msg_t消息结构体，直接传入寄存器地址和buf就可以。
+:::
+
+
+(TWI数据接收接口)=
+### TWI数据接收接口
+
+* 原型：twi_status_t hal_twi_read(twi_port_t port, hal_twi_transfer_cmd_t cmd, uint16_t slave_addr, uint8_t reg_addr, void *buf, uint32_t size)
+* 功能：用于接收数据
+* 参数：
+	- port：通道号
+	- cmd：控制参数
+	- slave_addr：从设备地址
+	- reg_addr：寄存器地址
+	- buf：接收的数据
+	- size：接收数据大小，不包括偏移量
+
+
+(TWI数据控制接口)=
+### TWI数据控制接口
+
+* 原型：twi_status_t hal_twi_control(twi_port_t port, hal_twi_transfer_cmd_t cmd, void *args)
+* 功能：可控制读写，配置地址模式，地址等
+* 参数：
+	- port：通道号
+	- cmd:指令，参考hal_twi_transfer_cmd_t结构体
+	- args：指令配置参数
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(twi传输接口)=
+### twi传输接口
+
+* 原型：twi_status_t hal_twi_xfer(twi_port_t port, twi_msg_t *msgs, int32_t num);
+* 功能：读写接口都是调用这个函数实现的，用户层可以用这个函数自己实现读写函数。
+* 参数：
+	- port：通道号
+	- msg：封装好的twi_msg_t消息结构体指针
+	- msg_num：twi_msg_t消息结构体数量
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+::: note
+开发过程中可以直接调用读写接口，api提供的twi传输接口是为了支持用户层可以diy读写接口。
+:::
+
+
+(TWI获取工作模式接口)=
+### TWI获取工作模式接口
+
+* 原型：uint32_t hal_twi_get_mode(twi_port_t port)
+* 功能：获取twi工作模式（drv、enginer）
+* 参数：
+	- port：TWI端口号
+* 返回值：twi工作模式（drv、enginer）
+
+
+(TWI设置工作模式接口)=
+### TWI设置工作模式接口
+
+* 原型： twi_status_t hal_twi_set_mode(twi_port_t port, uint32_t mode);
+* 功能：设置twi工作模式（drv、enginer）
+* 参数：
+	- port：TWI端口号
+  - mode：1：drv；0：engine
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(TWI获取scl时钟接口)=
+### TWI获取scl时钟接口
+
+* 原型： uint32_t hal_twi_get_freq(twi_port_t port)
+* 功能：获取twi时钟
+* 参数：
+	- port：TWI端口号
+* 返回值：twi scl时钟（100k、200k、400k）
+
+
+(TWI设置scl时钟接口)=
+### TWI设置scl时钟接口
+
+* 原型： twi_status_t hal_twi_set_freq(twi_port_t port, twi_frequency_t freq);
+* 功能：设置twi时钟
+* 参数：
+	- port：TWI端口号
+    - freq：设置scl时钟
+* 返回值：
+	- 0代表成功
+	- 负数代表失败
+
+
+(功能开发)=
+## 功能开发
+
+TWI 驱动提供了以下常用功能：
+
+- twi做为主机读写功能
+- twi做为从机读写功能
+
+
+(TWI做为主机读写流程)=
+### TWI做为主机读写流程
+
+
+(开发流程)=
+#### 开发流程
+
+**步骤1**  初始化twi
+
+``` c
+hal_twi_init(port);
+```
+
+**步骤2** 读写twi数据
+
+1.读
+
+``` c
+/* 申请一段buf来装twi返回的数据 */
+uint8_t *buffer;
+buffer = (uint8_t *)malloc(reg_val * sizeof(uint8_t));
+if (g_addr_len) //设置成10bit模式的地址
+    twi_status = hal_twi_read(port, I2C_TENBIT, addr, reg_addr, buffer, reg_val);
+else            //设置成7bit模式的地址
+    twi_status = hal_twi_read(port, I2C_SLAVE, addr, reg_addr, buffer, reg_val);
+```
+
+2.写
+
+``` c
+buf = (uint8_t *)malloc((w_len + 1) * sizeof(uint8_t));//申请一段内存来发送数据
+buf[0] = reg_addr;  //这段内存第一个字节要放从机寄存器地址
+memset(buf + 1, reg_val, w_len); //w_len是要发送的数据长度，所以申请的时候要w_len+1
+
+  if (g_addr_len)  //10bit模式
+    msg.flags |= TWI_M_TEN;
+  else             //7bit模式
+    msg.flags &= ~TWI_M_TEN;
+  msg.addr =  addr;  //从机地址
+  msg.len = w_len + 1;  //msg的长度
+  msg.buf = buf;        //要写的数据buf
+
+  twi_status = hal_twi_write(port, &msg, 1); //写数据接口
+```
+
+**步骤3** 反初始化
+
+``` c
+hal_twi_uninit(port);
+```
+
+
+(编程示例)=
+#### 编程示例
+
+参考路径：hal/test/twi/test_twi.c
+
+
+(TWI做为从机读写流程)=
+### TWI做为从机读写流程
+
+
+(开发流程)=
+#### 开发流程
+
+**步骤1**  初始化twi
+
+``` c
+hal_twi_init(port);//初始化twi模块
+hal_twi_reg_slave(port, addr, ten_bit_en, freq, i2c_slave_eeprom_slave_cb);//配置成从机模式，注册回调函数
+```
+
+**步骤2**  中断回调处理
+
+做为从机的时候是被动被主机触发，主机发出一些读写指令还有ack响应，都会触发回调。在回调里做数据交互处理。接下来的例子以eeprom来模拟。
+
+``` c
+
+struct twi_slave_eeprom_data {
+    uint8_t buffer[256];
+}; //申请一段内存模拟rom
+
+static int i2c_slave_eeprom_slave_cb(uint8_t port, enum i2c_slave_event event, u8 *val)
+{
+    struct twi_slave_eeprom_data *eeprom = &twi_slave_eeprom[port];
+
+    switch (event) {
+    case I2C_SLAVE_WRITE_RECEIVED:
+        // 收到主机写过来的数据，将数据保存到buf中
+        eeprom->buffer[eeprom->buffer_idx++ & eeprom->address_mask] = *val;
+        break;
+
+    case I2C_SLAVE_READ_PROCESSED:
+        //主机已经读取数据了，buf的地址相对移动，为主机要读取下一byte做准备
+        eeprom->buffer_idx++;
+    case I2C_SLAVE_READ_REQUESTED:
+        //主机正在请求读数据，将buf中的数据写道val中。
+        *val = eeprom->buffer[eeprom->buffer_idx & eeprom->address_mask];
+        break;
+
+    case I2C_SLAVE_STOP:
+    case I2C_SLAVE_WRITE_REQUESTED:
+        // 停止传输，或者主机刚开始请求写，将写计数清零
+        eeprom->idx_write_cnt = 0;
+        break;
+
+    default:
+        break;
+    }
+
+    return 0;
+}
+
+```
+
+**步骤3**  反初始化
+
+``` c
+    hal_twi_unreg_slave(port);
+    hal_twi_uninit(port);
+```
+
+(编程示例)=
+#### 编程示例
+
+参考路径：hal/test/twi/test_twi_slave_eeprom.c
+
+
+(日志分析)=
+## 日志分析
+
+
+(调试信息)=
+### 调试信息
+
+twi调试接口如下
+
+路径：lichee/rtos/drivers/rtos-hal/include/hal/sunxi_hal_twi.h
+
+```c
+##define CONFIG_DRIVERS_RTC_DEBUG
+##ifdef CONFIG_DRIVERS_RTC_DEBUG
+##define RTC_INFO(fmt, arg...) hal_log_info(fmt, ##arg)
+##else
+##define RTC_INFO(fmt, arg...) do {}while(0)
+##endif
+```
+
+
+(调试工具)=
+### 调试工具
+
+- 配置CONFIG_HAL_TEST_TWI后，可以使用下面命令验证twi模块是否能正常工作。
+
+1，配置twi模式（可配置频率，配置10/7bit地址模式）：
+
+-----------------------------------------------------------------------------------------------------------------------------
+命令                                               解释说明
+----------------------------------------------------   ----------------------------------------------------------------------
+hal_twi_para -m 0                                      0：engine模式；1：drv模式
+
+hal_twi_para -f [val]                                  配置频率：val: 1:100khz; 2:200khz; 4:400khz
+
+hal_twi_para -b [val]                                  配置地址格式：val: 1:10BIT； 0:7bit
+
+-----------------------------------------------------------------------------------------------------------------------------
+
+2，twi读写测试命令：
+
+-----------------------------------------------------------------------------------------------------------------------------
+验证命令                                               解释说明
+----------------------------------------------------   ----------------------------------------------------------------------
+hal_twi [p1] [p2] [p3] -r [p4]                         读指令：p1:端口号；P2：从设备地址；P3：寄存器地址；P4：读数据长度
+
+hal_twi [p1] [p2] [p3] -w [p4] [p5]                    写指令：p1:端口号；P2：从设备地址；P3：寄存器地址；p4:写的值；p5：发送数据长度
+
+-----------------------------------------------------------------------------------------------------------------------------
+
+3，twi 从机 模拟eeprom命令
+
+-----------------------------------------------------------------------------------------------------------------------------
+验证命令                                               解释说明
+----------------------------------------------------   ----------------------------------------------------------------------
+hal_twi_slave_driver probe 1 100000 0x50 1             初始化twi从机模式，选择twi1端口，设置100khz，设置地址0x50，使能10bit模式
+
+hal_twi_slave_driver dump 1 0x00 5                     把twi1端口收到的数据，从0x00地址，dump出5个数据
+
+hal_twi_slave_driver remove 1                          反初始化twi1端口
+
+-----------------------------------------------------------------------------------------------------------------------------
+
+``` shell
+uart>hal_twi_para ‑b 0
+twi slave addr len: 7‑Bit
+hal_twi 0 0x50 0x00 ‑w 6
+uart>hal_twi_slave_driver probe 1 100000 0x50 1
+
+(这里开始测试10bit的读写)=
+## 这里开始测试10bit的读写
+uart>hal_twi_para ‑b 1
+twi slave addr len: 10‑Bit
+
+(写入5byte的0x33)=
+## 写入5byte的0x33
+hal_twi 0 0x50 0x00 ‑w 0x33 5
+loop0: write: 0x33
+Twi test finish
+Twi test1 finish
+
+(读到5byte的0x33)=
+## 读到5byte的0x33
+uart>hal_twi 0 0x50 0x00 ‑r 5
+Run twi test
+twi read test
+loop0:
+33 33 33 33 33
+Twi test finish
+Twi test1 finish
+
+(从机也能读到5byte的0x33)=
+## 从机也能读到5byte的0x33
+hal_twi_slave_driver dump 1 0x00 5
+00000000: 33 33 33 33 33
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(常见问题排查)=
+### 常见问题排查
+
+在twi驱动异常的时候，会有一些log，以及返回一些状态码。twi内部有个寄存器返回状态码，这个寄存器可以查看一号通上的芯片手册上的twi章节的“TWI Status Register”寄存器。
+
+![状态码寄存器](figures/zhuangtaimajicunqi.png)
+
+接下来我们根据状态码和关键log来排查这些问题。
+
+
+(无法发送start信号)=
+#### 无法发送start信号
+
+(问题表现)=
+##### 问题表现
+
+log中有关键字：
+
+``` shell
+START can't sendout
+```
+
+
+(可能原因和排查方法)=
+##### 可能原因和排查方法
+
+1，原因1：总线上有设备未处于正常工作状态，拉低sck和sda
+
+排查方法：用示波器或万用表测量SCL和SDA是否一直被拉低。排查一下硬件电路，有没有上拉电阻，上拉电源稳不稳定，更换外设排查外设是否有问题。
+
+2，原因2：总线上有高电平，可能配置有问题
+
+排查方法：dump出控制寄存器（0xc）的BIT[6]，排查BUS_EN是否使能了。排查引脚配置，是否有其他引脚复用了twi引脚。排查boot0，uboot阶段是否使用了twi的这组引脚没有释放，可以在kernel起来时读一下twi这组引脚的mapping。
+
+
+(无ack应答)=
+#### 无ack应答
+
+
+(问题表现)=
+##### 问题表现
+
+log中有关键字：
+
+``` shell
+ACK not received
+```
+
+异常状态码
+
+``` shell
+0x20/0x30/0x48/0x58/0xd8
+```
+
+
+(可能原因和排查方法)=
+##### 可能原因和排查方法
+
+1，原因1：总线上无与此slave address 匹配的设备
+
+排查方法：检查开发板上是否有从设备连接
+
+2,原因2：	总线上有匹配的设备但该设备损坏或排线连接异常而无ACK 响应
+
+排查方法：可以反复重新插拔该从设备进行测试，更换排线和从设备进行测试
+
+3,原因3：	总线上与之匹配的设备在错误的时钟沿（时钟毛刺造成）已发送ACK，而master在正确的时钟沿未收到ACK.
+
+排查方法：可以隔一段时间进行测试，看该问题是否是必现的；使用逻辑分析仪或者示波器抓取通信时的波形进行具体分析
+
+
+(无法发送stop信号)=
+#### 无法发送stop信号
+
+
+(问题表现)=
+##### 问题表现
+
+log中有关键字：
+
+``` shell
+STOP can't sendout!
+```
+
+
+(可能原因和排查方法)=
+##### 可能原因和排查方法
+
+1，原因1：上拉电阻未贴片
+
+排查方法：检查开发板对应位置是否有上拉电阻
+
+
+(总线处于非空闲状态)=
+#### 总线处于非空闲状态
+
+
+(问题表现)=
+##### 问题表现
+
+log中有关键字：
+
+``` shell
+i2c state isn’t idle
+```
+
+
+(可能原因和排查方法)=
+##### 可能原因和排查方法
+
+1，原因1：twi引脚配置出错：io耐压值、引脚驱动能力、引脚上下拉等配置出错
+
+排查方法：用万用表量SDA与SCL电压，检查SDA和SCL的电压是否正常，波动情况是否正常。检查sysconfig文件中引脚名、驱动能力、上下拉等是否正确配置
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+- FAQ1887
+- FAQ2817
+- FAQ2640

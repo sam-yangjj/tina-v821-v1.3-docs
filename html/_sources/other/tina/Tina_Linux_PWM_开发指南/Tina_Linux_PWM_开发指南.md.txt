@@ -1,0 +1,1333 @@
+---
+title: Tina Linux PWM
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.05.19
+  author: AWA1526
+  desc: |
+		新建初始版本
+
+- ver: 1.1
+  date: 2021.03.15
+  author: AWA1611
+  desc: |
+		支持Linux-5.4，R528
+
+- ver: 1.2
+  date: 2022.07.07
+  author: AWA1811
+  desc: |
+		支持V853、R853
+
+- ver: 1.3
+  date: 2023.04.18
+  author: AWA2043
+  desc: |
+		支持Linux-5.15、MR527
+
+- ver: 1.4
+  date: 2023.06.16
+  author: AWA2043
+  desc: |
+		支持AI985，完善内核层接口说明
+- ver: 1.5
+  date: 2024.04.26
+  author: AWA1810
+  desc: |
+		添加V851S3的描述
+- ver: 1.6
+  date: 2024.08.21
+  author: AWA1422
+  desc: |
+		添加MR536的描述
+- ver: 1.7
+  date: 2024.08.30
+  author: AWA2215
+  desc: |
+		添加T536的描述
+- ver: 1.8
+  date: 2024.10.11
+  author: AWA2138
+  desc: |
+		1.添加V821的描述
+
+        2.基于新模板更新文档
+
+---
+
+# Tina_Linux_PWM_开发指南
+
+
+(1. 前言)=
+## 1. 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍全志TINA 系统平台上PWM的使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+* PWM模块驱动和应用工程师。
+
+* PWM模块驱动和应用工程师。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
++----------------+---------------------+------------------------+
+| 产品名称       |     内核版本        |     驱动文件           |
++================+=====================+========================+
+| R6             | Linux-3.10          | pwm-sunxi.c            |
++----------------+---------------------+------------------------+
+| R11            | Linux-3.4           | pwm-sunxi.c            |
++----------------+---------------------+------------------------+
+| R16            | Linux-3.4           | pwm-sunxi.c            |
++----------------+---------------------+------------------------+
+| R18            | Linux-4.4           | pwm-sunxi.c            |
++----------------+---------------------+------------------------+
+| R30            | Linux-4.4           | pwm-sunxi.c            |
++----------------+---------------------+------------------------+
+| R40            | Linux-3.10          | pwm-sunxi-new.c        |
++----------------+---------------------+------------------------+
+| R328           | Linux-4.9           | pwm-sunxi-new.c        |
++----------------+---------------------+------------------------+
+| R329           | Linux-4.9           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| R818           | Linux-4.9           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| MR813          | Linux-4.9           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| R528           | Linux-5.4           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| H133           | Linux-5.4           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| V85X           | Linux-4.9           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| R853           | Linux-4.9           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| MR527          | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++----------------+---------------------+------------------------+
+| V837S          | Linux-4.9           | pwm-sunxi-group.c      |
++----------------+---------------------+------------------------+
+| AI985          | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++----------------+---------------------+------------------------+
+| V851S3/V851S4  | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++----------------+---------------------+------------------------+
+| MR536          | Linux-5.15          | pwm-sunxi.c(BSP目录)   |
++----------------+---------------------+------------------------+
+| T536           | Linux-5.10          | pwm-sunxi.c(BSP目录)   |
++----------------+---------------------+------------------------+
+| V821           | Linux-5.4           | pwm-sunxi.c(BSP目录)   |
++----------------+---------------------+------------------------+
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+频率                    1 秒钟内信号从高电平到低电平再回到高电平的次数
+
+占空比                  决定了一个周期内 PWM 信号高低的比例，即一个周期内的平均电压
+
+极性                    决定了高电平有效或者低电平有效
+
+开关                    控制 PWM 信号是否输出
+
+-------------------------------------------------------------------------------------
+
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+sys_config.fex          格式化的文本文件，是全志对DDR/Uboot等相关配置文件。
+
+Sunxi                   指 Allwinner 的一系列 SOC 硬件平台
+
+PWM                     脉冲宽度调制
+
+-------------------------------------------------------------------------------------
+
+
+(2. 模块介绍)=
+## 2. 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+脉冲宽度调制（PWM）是一种对模拟信号电平进行数字编码的方法。通过高分辨率计数器的使
+用，方波的占空比被调制用来对一个具体模拟信号的电平进行编码。
+
+
+(源码结构)=
+### 源码结构
+
+本模块借助于标准Linux PWM子系统。其代码路径为：
+```
+lichee/{KERNEL_VERSION}/drivers/pwm/pwm-sunxi.c       ： 旧版本驱动
+lichee/{KERNEL_VERSION}/drivers/pwm/pwm-sunxi-new.c   ： 旧版本驱动
+lichee/{KERNEL_VERSION}/drivers/pwm/pwm-sunxi-group.c ： 新版本驱动
+bsp/drivers/pwm/pwm-sunxi.c                           :  BSP 驱动
+```
+系统一共有四种pwm驱动，不同平台可能使用着不一样的驱动，配置也不一致。下面通过软件框图详细介绍pwm子系统的框架。
+
+
+(软件框架)=
+### 软件框架
+
+![软件框架](figures/ruanjiankuangjia.png)
+
+* 在pwm子系统中，应用层通过sysfs接口和我们kernel的驱动进行交互。
+
+* 内核的core.c实现了pwm的基本接口，提供ops函数。
+
+* pwm driver中实例化了ops函数，实现了pwm控制器驱动。
+
+* 我们全志tina平台提供了上面介绍的四种pwm驱动，不同芯片平台使用不一样的驱动。这些驱动向下驱动着pwm控制器。
+
+**下面分别描述了这四种pwm驱动的配置方法。**
+
+
+(模块配置)=
+### 模块配置
+
+
+(sys_config.fex 配置说明)=
+#### sys_config.fex 配置说明
+
+sys\_config.fex路径：
+```
+tina/device/config/chips/{IC}/configs/{BOARD}/sys_config.fex
+```
+
+
+(pwm-sunxi.c)=
+##### pwm-sunxi.c
+pwm-sunxi.c驱动 pwm相关的配置如下：
+```
+[pwm0_para]
+pwm_used            = 0
+pwm_positive        = port:PH00<2><0><default><default>
+
+[pwm1_para]
+pwm_used            = 1
+pwm_positive        = port:PH01<2><0><default><default>
+```
+
+
+(pwm-sunxi-new.c)=
+##### pwm-sunxi-new.c
+pwm-sunxi-new.c驱动 pwm相关的配置如下：
+
+```
+[pwm0]
+pwm_used            = 0
+pwm_positive        = port:PB2<3><0><default><default>
+
+[pwm0_suspend]
+pwm_used            = 1
+pwm_positive        = port:PB2<7><0><default><default>
+```
+
+
+(Device Tree 配置说明)=
+#### Device Tree 配置说明
+
+linux3.10以上内核，才有dts相关的配置，主要是配置了寄存器地址。一般情况下，默认SDK中已经配置好，不需要做改动，只需要确认对应的引脚配置正确，按照第三节的描述就可以正常使用。
+
+方案dts路径：
+```
+32位平台:tina/lichee/{KERNEL_VERSION}/arch/arm/boot/dts/{CHIP}.dtsi
+64位平台:tina/lichee/{KERNEL_VERSION}/arch/arm64/boot/dts/sunxi/{CHIP}.dtsi
+
+```
+
+
+(pwm-sunxi.c)=
+##### pwm-sunxi.c
+pwm-sunxi.c驱动对应的dts配置如下：
+```
+pwm: pwm@01c21400 {
+        compatible = "allwinner,sunxi-pwm";
+        reg = <0x0 0x01c21400 0x0 0x3c>;
+        pwm-number = <1>;
+        pwm-base = <0x0>;
+        pwms = <&pwm0>;
+};
+
+pwm0: pwm0@01c21400 {
+        compatible = "allwinner,sunxi-pwm0";
+        pinctrl-names = "active", "sleep";
+        pinctrl-0 = <&pwm0_pins_a>;
+        pinctrl-1 = <&pwm0_pins_b>;
+        reg_base = <0x01c21400>;
+        reg_busy_offset = <0x00>; //以下的是寄存器配置
+        reg_busy_shift = <28>;
+        reg_enable_offset = <0x00>;
+        reg_enable_shift = <4>;
+        reg_clk_gating_offset = <0x00>;
+        reg_clk_gating_shift = <6>;
+        reg_bypass_offset = <0x00>;
+        reg_bypass_shift = <9>;
+        reg_pulse_start_offset = <0x00>;
+        reg_pulse_start_shift = <8>;
+        reg_mode_offset = <0x00>;
+        reg_mode_shift = <7>;
+        reg_polarity_offset = <0x00>;
+        reg_polarity_shift = <5>;
+        reg_period_offset = <0x04>;
+        reg_period_shift = <16>;
+        reg_period_width = <16>;
+        reg_active_offset = <0x04>;
+        reg_active_shift = <0>;
+        reg_active_width = <16>;
+        reg_prescal_offset = <0x00>;
+        reg_prescal_shift = <0>;
+        reg_prescal_width = <4>;
+};
+............../*省略，其他pwm配置*/
+
+```
+
+
+(pwm-sunxi-new.c)=
+##### pwm-sunxi-new.c
+pwm-sunxi-new.c驱动对应的dts配置如下：
+```
+pwm: pwm@0300a000 {
+        compatible = "allwinner,sunxi-pwm";
+        reg = <0x0 0x0300a000 0x0 0x3ff>;
+        clocks = <&clk_pwm>;
+        pwm-number = <8>;
+        pwm-base = <0x0>;
+        pwms = <&pwm0>, <&pwm1>, <&pwm2>, <&pwm3>, <&pwm4>,
+               <&pwm5>, <&pwm6>, <&pwm7>;
+};
+
+pwm0: pwm0@0300a000 {
+        compatible = "allwinner,sunxi-pwm0";
+        pinctrl-names = "active", "sleep";
+        pinctrl-0 = <&pwm0_pins_a>;
+        pinctrl-1 = <&pwm0_pins_b>;
+        reg_base = <0x0300a000>;
+        reg_peci_offset = <0x00>; //以下的是寄存器配置
+        reg_peci_shift = <0x00>;
+        reg_peci_width = <0x01>;
+
+        reg_pis_offset = <0x04>;
+        reg_pis_shift = <0x00>;
+        reg_pis_width = <0x01>;
+
+        reg_crie_offset = <0x10>;
+        reg_crie_shift = <0x00>;
+        reg_crie_width = <0x01>;
+
+        reg_cfie_offset = <0x10>;
+        reg_cfie_shift = <0x01>;
+        reg_cfie_width = <0x01>;
+
+        reg_cris_offset = <0x14>;
+        reg_cris_shift = <0x00>;
+        reg_cris_width = <0x01>;
+
+        reg_cfis_offset = <0x14>;
+        reg_cfis_shift = <0x01>;
+        reg_cfis_width = <0x01>;
+        reg_clk_src_offset = <0x20>;
+        reg_clk_src_shift = <0x07>;
+        reg_clk_src_width = <0x02>;
+
+        reg_bypass_offset = <0x20>;
+        reg_bypass_shift = <0x05>;
+        reg_bypass_width = <0x01>;
+
+        reg_clk_gating_offset = <0x20>;
+        reg_clk_gating_shift = <0x04>;
+        reg_clk_gating_width = <0x01>;
+
+        reg_clk_div_m_offset = <0x20>;
+        reg_clk_div_m_shift = <0x00>;
+        reg_clk_div_m_width = <0x04>;
+
+        reg_pdzintv_offset = <0x30>;
+        reg_pdzintv_shift = <0x08>;
+        reg_pdzintv_width = <0x08>;
+
+        reg_dz_en_offset = <0x30>;
+        reg_dz_en_shift = <0x00>;
+        reg_dz_en_width = <0x01>;
+
+        reg_enable_offset = <0x40>;
+        reg_enable_shift = <0x00>;
+        reg_enable_width = <0x01>;
+
+        reg_cap_en_offset = <0x44>;
+        reg_cap_en_shift = <0x00>;
+        reg_cap_en_width = <0x01>;
+
+        reg_period_rdy_offset = <0x60>;
+        reg_period_rdy_shift = <0x0b>;
+        reg_period_rdy_width = <0x01>;
+
+        reg_pul_start_offset = <0x60>;
+        reg_pul_start_shift = <0x0a>;
+        reg_pul_start_width = <0x01>;
+        reg_mode_offset = <0x60>;
+        reg_mode_shift = <0x09>;
+        reg_mode_width = <0x01>;
+
+        reg_act_sta_offset = <0x60>;
+        reg_act_sta_shift = <0x08>;
+        reg_act_sta_width = <0x01>;
+
+        reg_prescal_offset = <0x60>;
+        reg_prescal_shift = <0x00>;
+        reg_prescal_width = <0x08>;
+
+        reg_entire_offset = <0x64>;
+        reg_entire_shift = <0x10>;
+        reg_entire_width = <0x10>;
+
+        reg_active_offset = <0x64>;
+        reg_active_shift = <0x00>;
+        reg_active_width = <0x10>;
+
+};
+............../*其他pwm配置*/
+```
+
+
+(pwm-sunxi-group.c in Linux-4.9)=
+##### pwm-sunxi-group.c in Linux-4.9
+Linux-4.9的pwm-sunxi-group.c驱动对应的方案dts配置如下：
+```
+pwm: pwm@0300a000 {
+        compatible = "allwinner,sunxi-pwm";
+        reg = <0x0 0x0300a000 0x0 0x3ff>;
+        clocks = <&clk_pwm>;
+        pwm-number = <16>;
+        pwm-base = <0x0>;
+        pwms = <&pwm0>, <&pwm1>, <&pwm2>, <&pwm3>, <&pwm4>,
+                <&pwm5>, <&pwm6>, <&pwm7>, <&pwm8>, <&pwm9>,
+		<&pwm10>, <&pwm11>, <&pwm12>, <&pwm13>,
+		<&pwm14>, <&pwm15>;
+};
+
+s_pwm: pwm@07020c00 {
+        compatible = "allwinner,sunxi-pwm";
+        reg = <0x0 0x07020c00 0x0 0x3ff>;
+        clocks = <&clk_spwm>;
+        pwm-number = <1>;
+        pwm-base = <16>;
+        pwms = <&s_pwm0>;
+};
+
+pwm0: pwm0@0300a000 {
+        compatible = "allwinner,sunxi-pwm0";
+        pinctrl-names = "active", "sleep";
+        reg_base = <0x0300a000>;
+};
+............../*其他pwm配置*/
+
+```
+其中，s\_pwm是带有cpus的平台才有的配置，不带cpus的平台不需要配置s\_pwm。
+
+pwm的引脚配置放置于板级dts，路径为：
+```
+tina/device/config/chips/{IC}/configs/{BOARD}/board.dts
+```
+
+board.dts配置如下，这里以pwm0作为示例，其他pwm可参考pwm0：
+```
+pio: pinctrl@0300b000 {
+	....
+        pwm0_pin_a: pwm0@0 {
+                allwinner,pins = "PD23";
+                allwinner,function = "pwm0";
+                allwinner,muxsel = <0x02>;
+                allwinner,drive = <0x2>;
+                allwinner,pull = <0>;
+                allwinner,data = <0xffffffff>;
+        };
+
+        pwm0_pin_b: pwm0@1 {
+                allwinner,pins = "PD23";
+                allwinner,function = "io_disabled";
+                allwinner,muxsel = <0x07>;
+                allwinner,drive = <0x2>;
+                allwinner,pull = <0>;
+                allwinner,data = <0xffffffff>;
+        };
+	....
+};
+
+pwm0: pwm0@0300a000 {
+        pinctrl-names = "active", "sleep";
+        pinctrl-0 = <&pwm0_pin_a>;
+        pinctrl-1 = <&pwm0_pin_b>;
+	status = "okay";
+};
+```
+
+
+(pwm-sunxi-group.c in Linux-5.4)=
+##### pwm-sunxi-group.c in Linux-5.4
+另外，由于Linux-5.4中clk的配置改变了，因此dts的配置也有所修改。
+
+Linux-5.4的pwm-sunxi-group.c驱动对应的dts配置如下：
+```
+pwm: pwm@2000c00 {
+        #pwm-cells = <0x3>;
+        compatible = "allwinner,sunxi-pwm";
+        reg = <0x0 0x02000c00 0x0 0x400>;
+        clocks = <&ccu CLK_BUS_PWM>;
+        resets = <&ccu RST_BUS_PWM>;
+        pwm-number = <8>;
+        pwm-base = <0x0>;
+        sunxi-pwms = <&pwm0>, <&pwm1>, <&pwm2>, <&pwm3>, <&pwm4>,
+                <&pwm5>, <&pwm6>, <&pwm7>;
+};
+
+pwm0: pwm0@2000c10 {
+        compatible = "allwinner,sunxi-pwm0";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x02000c10 0x0 0x4>;
+        reg_base = <0x02000c00>;
+};
+............../*其他pwm配置*/
+```
+
+board.dts配置如下，这里以pwm3作为示例：
+```
+&pio {
+	....
+        pwm3_pin_a: pwm3@0 {
+                pins = "PB0";
+                function = "pwm3";
+                drive-strength = <10>;
+                bias-pull-up;
+        };
+
+        pwm3_pin_b: pwm3@1 {
+                pins = "PB0";
+                function = "gpio_in";
+                bias-disable;
+        };
+	....
+};
+
+&pwm3 {
+        pinctrl-names = "active", "sleep";
+        pinctrl-0 = <&pwm3_pin_a>;
+        pinctrl-1 = <&pwm3_pin_b>;
+        status = "okay";
+};
+```
+
+一般方案的dts已经是配置完成的，想要使用pwm的时候只需在board.dts配置好pwm通路以及对应的引脚，即可使用。
+
+
+(pwm-sunxi.c in BSP)=
+##### pwm-sunxi.c in BSP
+
+###### pwm-sunxi.c
+
+SoC 设备树路径为：
+```
+bsp/configs/{KERNEL_VERSION}/{CHIP}.dtsi
+
+MR527: sun55iw3p1.dtsi。
+```
+
+PWM模块在SoC级设备树中的配置如下所示：
+```
+a_pwm: a_pwm@2000c00 {
+        #pwm-cells = <0x3>;
+        compatible = "allwinner,sunxi-pwm-v201";
+        reg = <0x0 0x02000c00 0x0 0x3ff>;
+        clocks = <&ccu CLK_PWM>;
+        resets = <&ccu RST_BUS_PWM>;
+        pwm-number = <16>;
+        pwm-base = <0x0>;
+        sunxi-pwms = <&a_pwm0>, <&a_pwm1>, <&a_pwm2>, <&a_pwm3>, <&a_pwm4>,
+        <&a_pwm5>, <&a_pwm6>, <&a_pwm7>, <&a_pwm8>, <&a_pwm9>,
+        <&a_pwm10>, <&a_pwm11>, <&a_pwm12>, <&a_pwm13>,
+        <&a_pwm14>, <&a_pwm15>;
+        status = "okay";
+};
+
+a_pwm0: a_pwm0@2000c10 {
+        compatible = "allwinner,sunxi-pwm0";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x02000c10 0x0 0x4>;
+        reg_base = <0x02000c00>;
+        status = "disabled";
+};
+
+a_pwm1: a_pwm1@2000c11 {
+        compatible = "allwinner,sunxi-pwm1";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x02000c11 0x0 0x4>;
+        reg_base = <0x02000c00>;
+        status = "disabled";
+};
+
+a_pwm2: a_pwm2@2000c12 {
+        compatible = "allwinner,sunxi-pwm2";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x02000c12 0x0 0x4>;
+        reg_base = <0x02000c00>;
+        status = "disabled";
+};
+
+a_pwm3: a_pwm3@2000c13 {
+        compatible = "allwinner,sunxi-pwm3";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x02000c13 0x0 0x4>;
+        reg_base = <0x02000c00>;
+        status = "disabled";
+};
+............../*其他pwm配置*/
+
+s_pwm: s_pwm@7020c00 {
+        #pwm-cells = <0x3>;
+        compatible = "allwinner,sunxi-pwm-v201";
+        reg = <0x0 0x07020c00 0x0 0x3ff>;
+        clocks = <&r_ccu CLK_R_PWM>;
+        resets = <&r_ccu RST_R_PWM>;
+        pwm-number = <2>;
+        pwm-base = <0x14>;
+        sunxi-pwms = <&s_pwm0>, <&s_pwm1>;
+        status = "okay";
+    };
+
+s_pwm0: s_pwm0@7020c10 {
+        compatible = "allwinner,sunxi-pwm20";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x07020c10 0x0 0x4>;
+        reg_base = <0x07020c00>;
+        status = "disabled";
+    };
+
+s_pwm1: s_pwm1@7020c11 {
+        compatible = "allwinner,sunxi-pwm21";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x07020c11 0x0 0x4>;
+        reg_base = <0x07020c00>;
+        status = "disabled";
+    };
+dsp_pwm: dsp_pwm@7103000 {
+        #pwm-cells = <0x3>;
+        compatible = "allwinner,sunxi-pwm-v202";
+        reg = <0x0 0x07103000 0x0 0x400>;
+        clocks = <&dsp_ccu CLK_DSP_PWM>,<&dsp_ccu CLK_BUS_DSP_PWM>;
+        clock-names = "clk_pwm","clk_bus_pwm";
+        resets = <&dsp_ccu RST_BUS_DSP_PWM>;
+        pwm-number = <8>;
+        pwm-base = <0x16>;
+        sunxi-pwms = <&dsp_pwm0>, <&dsp_pwm1>, <&dsp_pwm2>, <&dsp_pwm3>,
+        <&dsp_pwm4>,<&dsp_pwm5>, <&dsp_pwm6>, <&dsp_pwm7>;
+        status = "okay";
+    };
+
+dsp_pwm0: dsp_pwm0@7103010 {
+        compatible = "allwinner,sunxi-pwm22";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x07103010 0x0 0x4>;
+        reg_base = <0x07103000>;
+        status = "disabled";
+    };
+
+dsp_pwm1: dsp_pwm1@7103020 {
+        compatible = "allwinner,sunxi-pwm23";
+        pinctrl-names = "active", "sleep";
+        reg = <0x0 0x07103020 0x0 0x4>;
+        reg_base = <0x07103000>;
+        status = "disabled";
+    };	
+
+............../*其他dsp_pwm配置*/
+
+```
+其中，s\_pwm是带有cpus的平台才有的配置，dsp\_pwm是带有dsp的平台才有的配置，不带cpus或dsp的平台不需要配置s\_pwm或dsp\_pwm。
+
+pwm的引脚配置放置于板级dts，路径为：
+```
+tina/device/config/chips/{IC}/configs/{BOARD}/{KERNEL_VERSION}/board.dts
+```
+
+CPUX域pwm在板级目录下的配置如下:
+```
+     a_pwm0_pin_active: a_pwm0@0 {
+         pins = "PD23";
+         function = "pwm0";
+         drive-strength = <10>;
+         bias-pull-up;
+     };
+
+     a_pwm0_pin_sleep: a_pwm0@1 {
+         pins = "PD23";
+         function = "gpio_in";
+     };
+
+    ....
+
+&a_pwm0 {
+     pinctrl-names = "active", "sleep";
+     pinctrl-0 = <&a_pwm0_pin_active>;
+     pinctrl-1 = <&a_pwm0_pin_sleep>;
+     status = "okay";
+};
+
+
+```
+
+CPUS域pwm在板级目录下的配置如下:
+```
+&r_pio {
+
+    ....
+
+	s_pwm0_pin_active: s_pwm0@0 {
+		pins = "PL10";
+		function = "s_pwm0";
+		bias-pull-up;
+	};
+
+	s_pwm0_pin_sleep: s_pwm0@1 {
+		pins = "PL10";
+		function = "gpio_in";
+	};
+
+	s_pwm1_pin_active: s_pwm1@0 {
+		pins = "PL9";
+		function = "s_pwm1";
+		bias-pull-up;
+	};
+
+	s_pwm1_pin_sleep: s_pwm1@1 {
+		pins = "PL9";
+		function = "gpio_in";
+	};
+
+	dsp_pwm0_pin_active: dsp_pwm0@0 {
+		pins = "PL2";
+		function = "s_pwm2";
+		bias-pull-up;
+	};
+
+	dsp_pwm0_pin_sleep: dsp_pwm0@1 {
+		pins = "PL2";
+		function = "gpio_in";
+	};
+
+	dsp_pwm1_pin_active: dsp_pwm1@0 {
+		pins = "PL3";
+		function = "s_pwm3";
+		bias-pull-up;
+	};
+
+    ....
+
+}
+
+    ....
+
+&s_pwm0 {
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&s_pwm0_pin_active>;
+	pinctrl-1 = <&s_pwm0_pin_sleep>;
+	status = "disabled";
+};
+
+&s_pwm1 {
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&s_pwm1_pin_active>;
+	pinctrl-1 = <&s_pwm1_pin_sleep>;
+	status = "disabled";
+};
+
+&dsp_pwm0 {
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&dsp_pwm0_pin_active>;
+	pinctrl-1 = <&dsp_pwm0_pin_sleep>;
+	status = "disabled";
+};
+
+&dsp_pwm1 {
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&dsp_pwm1_pin_active>;
+	pinctrl-1 = <&dsp_pwm1_pin_sleep>;
+	status = "disabled";
+};
+
+```
+
+###### pwm-sunxi.c in v821
+
+v821的有些稍微改动，设备树路径为：
+```
+bsp/configs/{KERNEL_VERSION}/{CHIP}.dtsi
+
+V821: sun300iw1p1.dtsi。
+```
+
+PWM模块在SoC级设备树中的配置如下所示：
+```
+pwm0: pwm@42000c00 {
+        #pwm-cells = <0x3>;
+                compatible = "allwinner,sunxi-pwm-v205";
+              reg = <0x0 0x42000c00 0x0 0x400>;
+              clocks = <&ccu CLK_PWM>, <&aon_ccu CLK_DCXO>;
+              clock-names = "bus", "clk_hosc";
+              resets = <&ccu RST_BUS_PWM>;
+              interrupts-extended = <&plic0 19 IRQ_TYPE_LEVEL_HIGH>;
+              pwm-number = <12>;
+              pwm-base = <0x0>;
+              sunxi-pwms = <&pwm0_0>, <&pwm0_1>, <&pwm0_2>, <&pwm0_3>, <&pwm0_4>,
+                      <&pwm0_5>, <&pwm0_6>, <&pwm0_7>, <&pwm0_8>,
+                      <&pwm0_9>, <&pwm0_10>, <&pwm0_11>;
+              status = "okay";
+        };
+
+        pwm0_0: pwm0@42000c10 {
+              compatible = "allwinner,sunxi-pwm0";
+              pinctrl-names = "active", "sleep";
+              reg = <0x0 0x42000c10 0x0 0x4>;
+              reg_base = <0x42000c00>;
+              status = "disabled";
+        };
+
+        pwm0_1: pwm0@42000c11 {
+              compatible = "allwinner,sunxi-pwm1";
+              pinctrl-names = "active", "sleep";
+              reg = <0x0 0x42000c11 0x0 0x4>;
+              reg_base = <0x42000c00>;
+              status = "disabled";
+        pwm0_2: pwm0@42000c12 {
+              compatible = "allwinner,sunxi-pwm2";
+              pinctrl-names = "active", "sleep";
+              reg = <0x0 0x42000c12 0x0 0x4>;
+              reg_base = <0x42000c00>;
+              status = "disabled";
+        };
+
+        pwm0_3: pwm0@42000c13 {
+              compatible = "allwinner,sunxi-pwm3";
+              pinctrl-names = "active", "sleep";
+              reg = <0x0 0x42000c13 0x0 0x4>;
+              reg_base = <0x42000c00>;
+              status = "disabled";
+        };
+
+        pwm0_4: pwm0@42000c14 {
+              compatible = "allwinner,sunxi-pwm4";
+              pinctrl-names = "active", "sleep";
+              reg = <0x0 0x42000c14 0x0 0x4>;
+              reg_base = <0x42000c00>;
+              status = "disabled";
+        };
+........
+```
+
+pwm的引脚配置放置于板级dts，路径为：
+```
+tina/device/config/chips/{IC}/configs/{BOARD}/{KERNEL_VERSION}/board.dts
+```
+
+PWM模块引脚配置如下所示：
+```
+pwm6_pins_active: pwm6@0 {
+        pins = "PD7"; /* lcd-pwm */
+        function = "pwm0_6";
+};
+pwm6_pins_sleep: pwm6@1 {
+        pins = "PD7";
+        function = "gpio_in";
+        bias-pull-down;
+};
+pwm8_pins_active: pwm8@0 {
+        pins = "PD18";
+        function = "pwm0_8";
+};
+pwm8_pins_sleep: pwm8@1 {
+        pins = "PD18";
+        function = "gpio_in";
+        bias-pull-down;
+};
+pwm9_pins_active: pwm9@0 {
+        pins = "PD19";
+        function = "pwm0_9";
+};
+pwm9_pins_sleep: pwm9@1 {
+        pins = "PD19";
+        function = "gpio_in";
+        bias-pull-down;
+};
+
+&pwm0_6 {
+    pinctrl-names = "active", "sleep";
+    pinctrl-0 = <&pwm6_pins_active>;
+    pinctrl-1 = <&pwm6_pins_sleep>;
+    status = "okay";
+};
+
+&pwm0_8 {
+    pinctrl-names = "active", "sleep";
+    pinctrl-0 = <&pwm8_pins_active>;
+    pinctrl-1 = <&pwm8_pins_sleep>;
+    status = "okay";
+};
+
+&pwm0_9 {
+    pinctrl-names = "active", "sleep";
+    pinctrl-0 = <&pwm9_pins_active>;
+    pinctrl-1 = <&pwm9_pins_sleep>;
+    status = "okay";
+};
+
+```
+
+如果需要配置死区时间，具体配置如下（配置死区时间的时候，需要一对pwm同时输出的，这里用pwm8和pwm9举例）
+
+```
+&pwm8 {
+pinctrl‑names = "active", "sleep";
+pinctrl‑0 = <&pwm8_pins_active>;
+pinctrl‑1 = <&pwm8_pins_sleep>;
+dead_time = <4000>; /*设置死区时间4000ns（4us）*/
+bind_pwm = <9>; /*pwm8和pwm9关联成对pwm输出*/
+status = "okay";
+};
+```
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+在tina根目录下，执行make kernel_menuconfig，进行内核驱动的配置。根据不同方案配置不同版本的驱动，配置路径分别如下四小节所示。
+
+
+(pwm-sunxi.c)=
+##### pwm-sunxi.c
+```
+Device Drivers
+└─>Pulse-Width Modulation (PWM) Support
+ 	└─>SUNXI PWM SELECT.
+		└─>Sunxi PWM support
+```
+
+
+(pwm-sunxi-new.c)=
+##### pwm-sunxi-new.c
+```
+Device Drivers
+└─>Pulse-Width Modulation (PWM) Support
+ 	└─>SUNXI PWM SELECT.
+ 		└─>Sunxi Enhance PWM Support
+```
+
+
+(pwm-sunxi-group.c)=
+##### pwm-sunxi-group.c
+```
+Device Drivers
+└─>Pulse-Width Modulation (PWM) Support
+ 	└─>SUNXI PWM SELECT.
+ 		└─>Sunxi PWM group support
+```
+
+
+(pwm-sunxi.c in BSP)=
+##### pwm-sunxi.c in BSP
+
+```
+Allwinner BSP
+└─>Device Drivers
+ 	└─>PWM Drivers.
+ 		└─>PWM Support for Allwinner SoCs
+```
+
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(pwm_request)=
+### pwm_request
+
+* 原型：struct pwm_device \*pwm_request(int pwm_id, const char \*label);
+* 功能：申请pwm
+* 参数：
+	- pwm_id：pwm的索引号，从0开始
+    - label: 标签名
+* 返回值：
+	- 成功返回pwm句柄
+	- 失败，则返回NULL
+
+
+(devm_pwm_get)=
+### devm_pwm_get
+
+* 原型：struct pwm_device devm_pwm_get(struct device dev, const char *con_id);
+* 功能：申请pwm
+* 参数：
+	- dev: 申请pwm资源的设备
+    - con_id: 使用方绑定的名称
+* 返回值：
+	- 成功返回pwm设备
+	- 失败，则返回强转为指针类型的错误码
+
+
+(pwm_free)=
+### pwm_free
+
+* 原型：void pwm_free(struct pwm_device \*pwm);
+* 功能：释放pwm
+* 参数：
+	- pwm： pwm句柄
+* 返回值：无
+
+
+(pwm_config)=
+### pwm_config
+
+* 原型：int pwm_config(struct pwm_device \*pwm, int duty_ns, int period_ns)
+* 功能：配置pwm的周期以及占空比
+* 参数：
+	- pwm： pwm句柄
+    - duty_ns: 有效区域时间, duty_ns / period_ns = 占空比
+    - period_ns: pwm的周期时间，单位为ns
+* 返回值：
+    - 成功则返回0
+    - 失败则返回错误码
+
+
+(pwm_enable)=
+### pwm_enable
+
+* 原型：void pwm_enable(struct pwm_device \*pwm);
+* 功能：使能pwm
+* 参数：
+	- pwm： pwm句柄
+* 返回值：
+    - 成功则返回0
+    - 失败则返回错误码
+
+**此处需对两个申请pwm功能的接口使用方法做详细介绍，说明其使用差别及使用限制。**
+
+1.由于内核框架改动，Linux-5.15及以上版本内核在使用pwm_request接口时，需要特别注意一点，要在dts上打开所有的pwm控制器，否则内核注册的pwm id无法与实际pwm id保持一致，打开pwm控制示例如下：
+```
+              b_pwm: b_pwm@2051000 {
+                        #pwm-cells = <0x3>;
+                        compatible = "allwinner,sunxi-pwm-v201";
+                        reg = <0x0 0x02051000 0x0 0x400>;
+                        clocks = <&ccu CLK_PWM1>;
+                        resets = <&ccu RST_BUS_PWM1>;
+                        pwm-number = <4>;
+                        pwm-base = <0x10>;
+                        sunxi-pwms = <&b_pwm0>, <&b_pwm1>, <&b_pwm2>, <&b_pwm3>;
+-                       status = "disabled";
++                       status = "okay";
+                };
+```
+使用pwm_request接口时，设备树中有两处需要注意，分别是pwm-number和pwm-base。pwm-number表示控制器下有多少个pwm频道，pwm-base表示控制器下频道的起始id号。以pwm16为例，减去pwm-base，则可以知道pwm16为b_pwm控制器下的第0个频道。
+
+2.使用devm_pwm_get接口时，需要在该设备对应的dts配置中增加pwm信息，示例如下：
+```
+    sunxi_pwm_test: sunxi-pwm-test {
+          compatible = "sunxi-pwm-test";
+          #pwm-cells = <3>;
+          pwms = <&a_pwm 0 500000 1000000 0>;
+          pwm-names = "pwm-test";
+          status = "disabled";
+    }
+```
+
+pwms = <&a_pwm 0 500000 1000000 0>：&a_pwm 表示要引用的 PWM 的控制器（根据需求可引用对应的引脚）；0 表示对应 a_pwm 下的具体通道；500000 表示占空比；1000000 表示周期；0 表示极性。
+
+pwm‑names ="pwm‑test"：表示索引具体的pwm通道名称，其名称与devm_pwm_get(dev,"pwm‑test") 的第二个参数保持一致。
+
+
+(功能开发)=
+## 功能开发
+
+
+(驱动层使用流程)=
+### 驱动层使用流程
+
+**步骤1**  申请pwm，两接口选其一使用：
+```
+1．pwm_request： 申请pwm句柄
+2．devm_pwm_get： 请求pwm设备
+```
+
+**步骤2**  使用pwm时：
+```
+1．pwm_config： 配置pwm period & duty，注意单位是ns
+2．pwm_enable： 使能pwm
+```
+
+**步骤3**  不使用pwm时：
+```
+1．pwm_disable： 关闭pwm
+2．pwm_free： 释放pwm句柄
+```
+
+
+(应用层使用流程)=
+### 应用层使用流程
+
+相关调试节点一般在/sys/class/pwm目录下，以R18为例，它分别创建了两个pwmchip, 对应CPUX,CPUs上面的pwm功能：
+```
+root@TinaLinux:/sys/class/pwm# ls
+pwmchip0   pwmchip16
+```
+**步骤1**  要使用pwm，例如使用CPUX的pwm0,则按如下操作，生成pwm0目录：
+```
+root@TinaLinux:/# echo 0 > /sys/class/pwm/pwmchip0/export
+root@TinaLinux:/# ls /sys/class/pwm/pwmchip0/pwm0/
+capture     enable      polarity    uevent
+duty_cycle  period      power
+```
+如果要使用CPUX的pwm1，则写1进去节点。
+
+::: note
+如果在驱动(例如lcd背光驱动)中已经申请过该pwm，则这里再次申请(export)会提示”Resource busy”。
+:::
+
+**步骤2**  通过新增的pwm0目录下的节点来设置pwm：
+
+Table:pwm节点列表
+
+-----------------------------------------------------------------------------------------------------
+节点			      介绍
+----------         ----------------------------------------------------------------------------
+period				表示pwm的周期，单位ns
+
+duty_cycle			表示占空比，单位ns
+
+enable				表示是否使能pwm
+
+polarity			表示pwm极性(normal/inversed)
+
+capture				表示pwm捕获功能
+
+-----------------------------------------------------------------------------------------------------
+
+使能pwm操作节点顺序可如下所示：
+
+- period可通过“echo N > period”写入数据，修改频率。
+- duty_cycle可以通过“echo N > duty_cycle”写入数据，修改占空比。占空比需要设置在频率之后。
+- 最后，“echo 1 > enable”来使能该通道的pwm。
+
+:::warning
+1，一定要先配置 “echo N > period”，再配置 “echo N > duty_cycle”. 因为内核的 sysfs 接口中先配置了 pe
+riod，才能配置 duty_cycle。不然配置了 duty_cycle 也是无效的。
+
+2,如果配置了死区时间的情况下，日志中可能会出现“duty is not configured, set to ten times the dead time” 的提示是因为：设置 pwm 的 period 节点的时候，
+duty_cycle 节点还没配置，所以先使用默认值（dead time 的 10 倍），是因为duty_cycle一定要大于dead time。
+:::
+
+**步骤3**  通过cat以下节点，可查看pwm使用情况：
+
+```
+root@TinaLinux:/# cat sys/kernel/debug/pwm
+platform/7020c00.s_pwm, 1 PWM device
+ pwm-0   ((null)              ): period: 0 ns duty: 0 ns polarity: normal
+
+platform/300a000.pwm, 2 PWM devices
+ pwm-0   (sysfs               ): requested period: 0 ns duty: 0 ns polarity: normal
+ pwm-1   ((null)              ): period: 0 ns duty: 0 ns polarity: normal
+```
+::: note
+括号里的名称有以下几种方式：
+
+- 在驱动层通过API接口pwm_request申请时传入参数标签名label来确定的，比如说lcd背光驱动的pwm节点“lcd”；
+- 在应用层通过export节点使能的，显示为“sysfs”；
+- 没有使能的pwm通道，显示为“(null)”。
+:::
+
+**步骤4**  通过capture节点，使用pwm捕获功能
+开启pwm捕获功能后，可捕获外部输入脉冲，计算其对应的周期与占空比并在终端打印出来，使用方法如下：
+```
+进入频道所对应的目录，通过cat操作捕获节点。
+
+root@TinaLinux:/sys/devices/platform/soc@3000000/2000c00.a_pwm/pwm/pwmchip0/pwm0# cat capture
+1000125 499958
+
+分别对应所捕获外部输入脉冲的周期与占空比。
+```
+
+**步骤5**  通过编写代码来操作pwm：
+操作pwm的节点与上述三小节的节点一样，不过操作的方式变成了：编写代码open/fopen打开pwm节点，write/fwrite来向pwm节点写入数据等等。
+
+简单的示例如下所示：
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+int pwm_setup()
+{
+	int ret, fd;
+	fd = open("/sys/class/pwm/pwmchip0/export", O_WRONLY);
+	if (fd < 0) {
+		dbmsg("open export failed\n");
+		return -1;
+	}
+
+	ret = write(fd, "0", strlen("0"));
+	if(ret < 0) {
+		dbmsg	("creat pwm0 error\n");
+		return -1;
+	}
+
+	return 0;
+}
+```
+
+
+(日志分析)=
+## 日志分析
+
+
+(调试工具)=
+### 调试工具
+
+- 按以下配置,选上“pwm dynamic debug”
+
+``` shell
+Allwinner BSP ‑‑‑>
+  Device Drivers ‑‑‑>
+    PWM Drivers ‑‑‑>
+      <*> PWM Support for Allwinner SoCs
+      [*] Enable pwm dynamic debug
+```
+
+
+(用例命令和关键日志)=
+### 用例命令和关键日志
+
+``` shell
+1.指令1
+指令:cd /sys/class/pwm/pwmchip0
+说明:进入pwm设备驱动的目录
+2.指令2
+指令：echo 8 > export
+说明：配置使能pwm的通道，比如这里配置pwm8
+3.指令3
+指令：cd pwm8
+说明：进入pwm8的设备节点
+4.指令4
+指令：echo 1500000 > period;echo 900000 > duty_cycle;echo normal > polarity
+说明：配置period，duty_cycle，polarity等节点的参数
+其中period是设置周期，单位是ns
+duty_cycle是设置正占空比的时间，单位是ns
+polarity是配置极性，normal是正常模式，inversed设置极性相反（这个时候duty_cycle设置的是负占空比的时间）
+5.指令5
+指令：echo 1 > enable
+说明：使能pwm模块（0是失能）
+
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+- FAQ1882
+- FAQ1018
+- FAQ944
+- FAQ893
+

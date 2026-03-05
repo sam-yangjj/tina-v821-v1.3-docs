@@ -1,0 +1,1268 @@
+---
+title: Tina Linux SPI LCD
+subtitle: 调试指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.06.19
+  author: AWA1422
+  desc: |
+    初始版本
+- ver: 1.1
+  date: 2023.12.1
+  author: AWA1683
+  desc: |
+    适配linux-5.15
+---
+
+\lstset{language=c++,
+basicstyle=\ttfamily,
+keywordstyle=\color{blue}\ttfamily,
+stringstyle=\color{red}\ttfamily,
+commentstyle=\color{green}\ttfamily,
+}
+
+# Tina_Linux_SPI_LCD_调试指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+介绍sunxi平台中SPI屏调试使用指南。
+
+1. LCD调试方法，调试手段。
+2. [LCD驱动编写](#编写屏驱动)。
+3. lcd_fb0节点下各个属性的解释。
+4. 典型LCD接口配置。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
++----------------+------------------------+
+| 产品名称       | 内核版本                |
++================+========================+
+| R328           | Linux-4.9              |
++----------------+------------------------+
+| R329           | Linux-4.9              |
++----------------+------------------------+
+| R528           | Linux-5.4              |
++----------------+------------------------+
+| V851S3         | Linux-4.9/Linux-5.15   |
++----------------+------------------------+
+| V821           | Linux-5.4-ansc         |
++----------------+------------------------+
+
+
+(相关人员)=
+### 相关人员
+
+系统整合人员，显示开发相关人员，客户。
+
+
+
+
+(menuconfig 配置说明)=
+## menuconfig 配置说明
+
+1. 选择lcd_fb驱动：
+
+```
+Linux-4.9和Linux-5.4版本内核：
+Device Drivers --> Graphics support --> Frame buffer Devices --> Video support for sunxi --> Framebuffer implementation without display hardware of AW。
+
+Linux-5.4-ansc版本内核和Linux-5.10以上的内核版本（如Linux-5.15）：
+Allwinner BSP --> Device Drivers --> Video Drivers --> Framebuffer implementation without display hardware of AW。
+```
+
+![内核配置](figures/menuconfig.png)
+
+2. 选择屏驱动：
+
+```
+Linux-4.9和Linux-5.4版本内核：
+Device Drivers --> Graphics support --> Frame buffer Devices --> Video support for sunxi --> LCD fb panels select。
+
+Linux-5.4-ansc版本内核和Linux-5.10以上的内核版本（如Linux-5.15）：
+Allwinner BSP --> Device Drivers --> Video Drivers --> LCD fb panels select。
+```
+
+![内核配置1](figures/menuconfig1.png)
+
+
+
+(配置案例解析)=
+## 配置案例解析
+
+
+(典型2 data lane配置)=
+### 典型2 data lane配置
+
+一些屏支持双数据线传输以加快数据传输速度，此时需要走DBI协议，典型配置如下:
+
+```
+lcd_fb0: lcd_fb0@0 {
+    lcd_used = <1>;
+    lcd_driver_name = "kld2844b";
+    lcd_if = <1>;
+    lcd_dbi_if = <4>;
+    lcd_data_speed = <60>;
+    lcd_spi_bus_num = <1>;
+    lcd_x = <320>;
+    lcd_y = <240>;
+    lcd_pwm_used = <1>;
+    lcd_pwm_ch = <4>;
+    lcd_pwm_freq = <5000>;
+    lcd_pwm_pol = <0>;
+    lcd_pixel_fmt = <0>;
+    lcd_dbi_fmt = <3>;
+    lcd_rgb_order = <0>;
+    fb_buffer_num = <2>;
+    lcd_backlight = <200>;
+    lcd_fps = <60>;
+    lcd_dbi_te = <0>;
+    lcd_bl_en = <&pio PB 2 1 1 2 1>;
+    lcd_gpio_0 = <&pio PB 1 1 1 2 1>;
+};
+```
+
+1. 硬件连接上，第二根数据脚连接到原来1 data lane的DC脚，可以这样理解：2数据线在传输数据时就自带D/C(Data/Command)信息了，所以原来的DC脚就可以空出来作为第二根数据线了。
+2. 屏驱动上，需要使能2 data lane模式，具体寄存器查看对应driverIC手册或者询问屏厂。
+3. 这里的针对对2 data lane的关键参数是[lcd_if](#lcd_if)，[lcd_dbi_if](#lcd_dbi_if)，[lcd_dbi_fmt](#lcd_dbi_fmt)和[lcd_spi_bus_num](#lcd_spi_bus_num)。
+4. [lcd_x](#lcd_x)和[lcd_y](#lcd_y)是屏分辨率。如果屏支持旋转（横竖旋转），这里也需要对调。
+5. [lcd_pwm](#lcd_pwm_used)开头，[lcd_backlight](#lcd_backlight)和[lcd_bl_en](#lcd_bl_en)的是背光相关设置，如果有相关硬件连接的话。
+6. [lcd_pixel_fmt](#lcd_pixel_fmt)和[fb_buffer_num](#fb_buffer_num)是linux fbdev的设置。
+7. [lcd_gpio_](#lcd_gpio_x)开头的是自定义gpio的设置（比如复位脚）。
+8. [lcd_fps](#lcd_fps)和[lcd_dbi_te](#lcd_dbi_te)是刷新方式相关的设置。
+
+
+
+(原SPI接口屏配置)=
+### 原SPI接口屏配置
+
+如果IC支持DBI接口，那么就没有必要用SPI接口，DBI接口其协议能覆盖所有情况。
+
+一些IC不支持DBI（如R328），那么只能用spi接口（通过设置[lcd_if](#lcd_if)），如果使用spi接口，它有一些限制。
+
+1. 不支持2 data lane。
+2. 必须指定DC脚。这是由于spi协议不会自动控制DC脚来区分数据命令，通过设置[lcd_spi_dc_pin](#lcd_spi_dc_pin)可以完成这个目的，这跟管脚不必用spi里面的脚。
+3. 只支持rgb565的像素格式。由于只有单data lane，速度过慢，rgb565以上格式都不现实。
+
+```
+lcd_fb0: lcd_fb0@0 {
+    lcd_used = <1>;
+    lcd_driver_name = "kld2844b";
+    lcd_if = <0>;
+    lcd_data_speed = <60>;
+    lcd_spi_bus_num = <1>;
+    lcd_x = <320>;
+    lcd_y = <240>;
+    lcd_pwm_used = <1>;
+    lcd_pwm_ch = <4>;
+    lcd_pwm_freq = <5000>;
+    lcd_pwm_pol = <0>;
+    lcd_pixel_fmt = <10>;
+    lcd_rgb_order = <0>;
+    fb_buffer_num = <2>;
+    lcd_backlight = <200>;
+    lcd_fps = <60>;
+    lcd_dbi_te = <0>;
+    lcd_bl_en = <&pio PB 2 1 1 2 1>;
+    lcd_gpio_0 = <&pio PB 1 1 1 2 1>;
+    lcd_spi_dc_pin = <&pio PB 3 1 1 2 1>
+};
+```
+
+另外需要更改spi的配置，查看[依赖驱动配置](#依赖驱动配置)，把spi_dbi_enable置0。
+
+
+(带te脚的屏)=
+### 带te脚的屏
+
+te即（Tearing effect），也就是撕裂的意思，是由于读写不同步导致撕裂现象，te脚的功能就是用于同步读写，te脚的频率也就是屏的刷新率，所以te脚也可以看做vsync脚（垂直同步脚）。
+
+1. 硬件设计阶段，需要将屏的te脚连接到IC的DBI接口的te脚。
+2. 配置上接口使用dbi接口。
+3. 然后使能[lcd_dbi_te](#lcd_dbi_te)。
+4. 屏驱动使能te功能，寄存器一般是35h，详情看屏对应的driver IC手册。
+5. 屏驱动设置帧率，根据屏能接受的传输速度选择合理的帧率（比如ST7789H2里面是通过c6h来设置te频率）。
+
+```
+lcd_fb0: lcd_fb0@0 {
+    lcd_used = <1>;
+    lcd_driver_name = "kld2844b";
+    lcd_if = <1>;
+    lcd_dbi_if = <4>;
+    lcd_data_speed = <60>;
+    lcd_spi_bus_num = <1>;
+    lcd_x = <320>;
+    lcd_y = <240>;
+    lcd_pwm_used = <1>;
+    lcd_pwm_ch = <4>;
+    lcd_pwm_freq = <5000>;
+    lcd_pwm_pol = <0>;
+    lcd_pixel_fmt = <0>;
+    lcd_dbi_fmt = <3>;
+    lcd_rgb_order = <0>;
+    fb_buffer_num = <2>;
+    lcd_backlight = <200>;
+    lcd_fps = <60>;
+    lcd_dbi_te = <1>;
+    lcd_bl_en = <&pio PB 2 1 1 2 1>;
+    lcd_gpio_0 = <&pio PB 1 1 1 2 1>;
+};
+```
+
+
+(横竖屏旋转)=
+### 横竖屏旋转
+
+1. 有些芯片平台（如R328/R329）没有硬件旋转功能，软件旋转太慢而且耗费CPU。
+2. 不少spi屏支持内部旋转，需要在屏驱动初始化的时候进行设置，一般是**36h**寄存器。
+
+```
+//转成横屏
+sunxi_lcd_cmd_write(sel, 0x36);
+sunxi_lcd_para_write(sel, 0xa0);
+```
+
+3. lcd_fb0的配置中需要将[lcd_x](#lcd_x)和[lcd_y](#lcd_y)的值对调，此时软件将屏视为横屏。
+4. 屏内部旋转出图效果可能会变差，建议选屏的时候直接选好方向。
+
+
+(帧率控制)=
+### 帧率控制
+
+屏的刷新率受限于多方面：
+
+1. SPI/DBI硬件传输速度，也就是时钟脚的频率。设置[lcd_data_speed](#lcd_data_speed)可以设置硬件传输速度，最大不超过100MHz。如果屏能正常接收，这个值自然是越大越好。
+2. 屏driver IC接收能力。Driver IC手册中会提到屏的能接受的最大sclk周期。
+3. 使用2 data lane还是1 data lane，理论上2 data lane的速度会翻倍。见[典型2 data lane配置](#典型2_data_lane配置)。
+4. 像素格式。像素格式决定需要传输的数据量，颜色数量越小的像素格式，帧率越高，但是效果越差。
+5. [带te脚的屏](#带te脚的屏)一节中我们知道，te相关设置直接影响到屏刷新率。
+6. 如果不支持te，可以通过设置[lcd_fps](#lcd_fps)来控制帧率，你需要根据第一点和第二点选择一个合适的值。
+
+
+
+(背光控制)=
+### 背光控制
+
+1. 硬件需要支持pwm背光电路。
+2. 驱动支持pwm背光调节，只需要配置好[lcd_pwm](#lcd_pwm_used)开头，[lcd_backlight](#lcd_backlight)和[lcd_bl_en](#lcd_bl_en)等背光相关配置即可。
+3. 应用层通过标准linux backlight接口进行背光控制，如下示例。
+
+```
+
+(关背光)=
+## 关背光
+echo 4 > /sys/class/backlight/lcd_fb0/bl_power
+
+(开背光)=
+## 开背光
+echo 0 > /sys/class/backlight/lcd_fb0/bl_power
+
+(调整亮度。0到255，值越大越亮)=
+## 调整亮度。0到255，值越大越亮
+echo 100 > /sys/class/backlight/lcd_fb0/brightness
+```
+
+
+(开机logo)=
+### 开机logo
+
+必须满足以下条件:
+
+1. bmp图片的位宽必须是24或者32。
+2. 必须把bmp图片打包到boot-resource分区。
+3. bmp图片的宽高必须与lcd_fb0的lcd_x和lcd_y一样，不能大不能小。
+4. lcd_fb内核模块必须为built-in。
+
+
+
+(像素格式相关)=
+### 像素格式相关
+
+1. [lcd_pixel_fmt](#lcd_pixel_fmt)，这个设置项用于设置fbdev的像素格式。
+2. [lcd_dbi_fmt](#lcd_dbi_fmt)，这个用于设置DBI接口发送的像素格式。
+
+SPI/DBI发送数据的时候没有必要发送alpha通道，但是应用层却有对应的alpha通道，比如ARGB8888格式。
+
+这个时候硬件会自动帮我们处理好alpha通道，所以lcd_pixel_fmt选择有alpha通道的格式时，lcd_dbi_fmt可以选rgb666或者rgb888，不用和它一样。
+
+
+
+(电源配置)=
+### 电源配置
+
+如果使用了regulator的话，在board.dts中的soc下新增lcdfb节点：
+
+```
+		lcdfb: lcdfb@0 {
+              /* VCC-LCD */
+             dc1sw-supply = <&reg_sw>;
+             /* VCC-LVDS and VCC-HDMI */
+             bldo1-supply = <&reg_bldo1>;
+             /* VCC-TV */
+            cldo4-supply = <&reg_cldo4>;
+		};
+```
+
+其中`-supply`是固定的，它之前的字符串则是随意的，不过建议取有意义的名字。而后面的像<&reg_sw>则必须在board.dtsi的regulator0节点中找到。
+
+然后修改lcd_fb0节点中，如果要使用reg_sw，则类似下面这样写就行，`dc1sw`对应`dc1sw-supply`。
+
+
+```
+lcd_fb0: lcd_fb0@0 {
+    lcd_power=”dc1sw”
+}
+```
+
+有多个电源的话，就用lcd_power1，lcd_power2......然后屏驱动里面调用[sunxi_lcd_power_enable](#sunxi_lcd_power_enable)接口即可。
+
+
+
+(多个显示)=
+### 多个显示
+
+1. 确定硬件有没有多余的spi/dbi接口。例如，R329有一个spi0和一个dbi/spi1，前者用于spi-nand和spi-nor，后者只能二选一，所以R329不支持。
+2. 需要在board.dts里面新增`lcd_fb1`，配置方式与lcd_fb0一样，其中[lcd_spi_bus_num](#lcd_spi_bus_num)不能一样。
+
+
+(依赖驱动配置)=
+### 依赖驱动配置
+
+lcdfb模块依赖spi，pwm等驱动，请参考相关驱动使用文档。
+
+spi驱动配置在board.dts中一般像下面这样，其中`spi_dbi_enable`是是否使能dbi特性的关键。
+
+```
+spi1: spi@04026000 {
+pinctrl-0 = <&spi1_pins_a>;
+pinctrl-1 = <&spi1_pins_c>;
+spi_slave_mode = <0>;
+spi_dbi_enable = <1>;
+status = "okay";
+spi_board1 {
+device_type = "spi_board1";
+compatible = "sunxi,spidbi";
+spi-max-frequency = <0x5f5e100>;
+reg = <0x0>;
+status = "disable";
+};
+};
+```
+
+pwm配置示例：
+
+```
+pwm4: pwm4@02000c00 {
+pinctrl-names = "active", "sleep";
+pinctrl-0 = <&pwm4_pin_a>;
+pinctrl-1 = <&pwm4_pin_b>;
+};
+```
+
+
+
+(lcd_fb0配置参数详解)=
+## lcd_fb0配置参数详解
+
+
+(lcd_driver_name)=
+### lcd_driver_name
+
+Lcd屏驱动的名字（字符串），必须与屏驱动中`strcut __lcd_panel`变量的`name`成员一致。
+
+
+(lcd_model_name)=
+### lcd_model_name
+
+Lcd屏模型名字，非必须，可以用于同个屏驱动中进一步区分不同屏。
+
+
+(lcd_if)=
+### lcd_if
+
+Lcd Interface
+
+设置相应值的对应含义为：
+
+```
+0：spi接口
+1：dbi接口
+```
+
+spi接口就是俗称的4线模式，这是因为发送数据时需要额外借助DC线来区分命令和数据，与sclk，cs和sda共四线。
+
+![4-Line模式](figures/spi.png)
+
+
+如果设置了dbi接口，那么还需要进一步区分dbi接口，需要设置[lcd_dbi_if](#lcd_dbi_if)。
+
+
+(lcd_dbi_if)=
+### lcd_dbi_if
+
+Lcd dbi 接口设置。
+
+这个参数只有在lcd_if=1时才有效。
+
+设置相应值的对应含义为：
+
+```
+0：L3I1
+1：L3I2
+2：L4I1
+3：L4I2
+4：D2LI
+```
+
+所有模式在发送数据时每个周期的比特数量根据不同像素格式不同而不同。
+
+L3I1和L3I2是三线模式（不需要DC脚），区别是读时序，也就是是否需要额外脚来读寄存器。读写时序图如下：
+
+![3-Line写时序](figures/L3I1.png)
+
+
+![3-Line读时序](figures/L3I_RD.png)
+
+
+L4I1和L4I2是四线模式，与spi接口协议一样，区别是DC脚的控制是否自动化控制，另外I2和I1的区别是读时序，也就是否需要额外脚来读取寄存器。
+
+
+![4-Line写时序](figures/spi.png)
+
+![4-Line读时序](figures/spi_read.png)
+
+
+D2LI是两data lane模式。发送命令部分时序与读时序与L3I1一致，下图是发送数据时的时序，不同像素格式时钟周期数量不一样。
+
+![D2LI发送数据时序](figures/D2LI.png)
+
+
+(lcd_dbi_fmt)=
+### lcd_dbi_fmt
+
+DBI接口像素格式。
+
+
+```
+0：RGB111
+1：RGB444
+2：RGB565
+3：RGB666
+4：RGB888
+```
+
+选择的依据是接收端屏Driver IC的支持情况，请查看Driver IC手册或询问屏厂。
+
+然后必须配合[lcd_pixel_fmt](#lcd_pixel_fmt)的选择，比如说选RGB565时，lcd_pixel_fmt也要选565格式。
+
+至于有alpha通道的格式，可以看[像素格式相关](#像素格式相关)的说明。
+
+
+
+(lcd_dbi_te)=
+### lcd_dbi_te
+
+使能te触发。
+
+te即（Tearing effect），也就是撕裂的意思，由于读写不同导致撕裂现象，te脚的功能就是用于同步读写，te脚的频率也就是屏的刷新率，所以te脚也可以看做vsync脚（垂直同步脚）
+
+```
+0: 禁止te
+1: 下降沿触发
+2: 上升沿触发
+```
+
+查看[带te脚的屏](#带te脚的屏)进一步说明。
+
+
+(lcd_dbi_clk_mode)=
+### lcd_dbi_clk_mode
+
+选择dbi时钟的行为模式。
+
+```
+0:自动停止。有数据就有时钟，没发数据就没有
+1:一直保持。无论发不发数据都有时钟
+```
+
+注意上面的选项关系屏兼容性。
+
+
+(lcd_rgb_order)=
+### lcd_rgb_order
+
+输入图像数据rgb顺序识别设置，仅当lcd_if=1时有效。
+
+```
+0:RGB
+1:RBG
+2:GRB
+3:GBR
+4:BRG
+5:BGR
+6:G_1RBG_0
+7:G_0RBG_1
+8:G_1BRG_0
+9:G_0BRG_1
+```
+
+非RGB565格式用0到5即可。
+
+针对rgb565格式说明如下：
+
+rgb565格式会遇到大小端问题，arm平台和PC平台存储都是小端(little endian，低字节放在低地址，高字节放在高地址），但是许多spi屏都是默认大端（Big Endian）。
+
+也就是存储的字节顺序和发送的字节顺序不对应。
+
+这个时候选择6以下，DBI接口就会自动将小端转成大端。
+
+如果遇到默认是小端的spi屏，则需要选择6以上，DBI接口会自动用回小端方式。
+
+6以上格式这样解释：
+
+R是5比特，G是6比特，B是5比特，再把G拆成高3位(G_1)和低3位(G_0)
+所以以下两种顺序：
+
+![rgb565像素排列](figures/rgb565.png)
+
+1. R-G_1-G_0-B，大端。
+2. G_0-B-R-G_1，对应上面的9，小端。
+
+
+(lcd_x)=
+### lcd_x
+
+显示屏的水平像素数量，注意如果屏支持横竖旋转，那么lcd_x和lcd_y也要对调。
+
+
+(lcd_y)=
+### lcd_y
+
+显示屏的行数，注意如果屏支持横竖旋转，那么lcd_x和lcd_y也要对调。
+
+
+
+
+
+(lcd_data_speed)=
+### lcd_data_speed
+
+用于设置spi/dbi接口时钟的速率，单位MHz。
+
+1. 发送端（SOC)的最大限制是100MHz。
+2. 接收端（屏Driver IC）的限制，请查看对应Driver IC手册或者询问屏厂支持。
+3. 超出以上限制都有可能导致显示异常。
+
+
+(lcd_fps)=
+### lcd_fps
+
+设置屏的刷新率，单位Hz。当[lcd_dbi_te](#lcd_dbi_te)使能时，这个值设置无效。
+
+
+
+(lcd_pwm_used)=
+### lcd_pwm_used
+
+是否使用pwm。
+
+此参数标识是否使用pwm用以背光亮度的控制。
+
+
+
+(lcd_pwm_ch)=
+### lcd_pwm_ch
+
+Pwm channel used
+
+此参数标识使用的Pwm通道。
+
+
+
+(lcd_pwm_freq)=
+### lcd_pwm_freq
+
+Lcd backlight PWM Frequency
+
+这个参数配置PWM信号的频率，单位为Hz。
+
+
+
+(lcd_pwm_pol)=
+### lcd_pwm_pol
+
+Lcd backlight PWM Polarity
+
+这个参数配置PWM信号的占空比的极性。设置相应值对应含义为：
+
+```
+0：active high
+1：active low
+```
+
+
+(lcd_pwm_max_limit)=
+### lcd_pwm_max_limit
+
+Lcd backlight PWM
+
+最高限制，以亮度值表示。
+
+比如150，则表示背光最高只能调到150，0～255范围内的亮度值将会被线性映射到0～150范围内。用于控制最高背光亮度，节省功耗。
+
+
+(lcd_backlight)=
+### lcd_backlight
+
+默认背光值，取值范围0到255，值越大越亮。
+
+
+(lcd_bl_en)=
+### lcd_bl_en
+
+背光使能脚定义。
+
+前提是硬件有做。
+
+```
+lcd_bl_en = <&pio PD 25 1 1 2 1>;
+```
+
+尖括号内部从左到右7个字段意思：
+
+1. `&pio`这里是大CPU管脚，也可以是`&r_pio`，对应小cpu管脚。
+2. `PD`表示PD组管脚。
+3. `25`表示第25跟管脚，联合第2点，就是PD25管脚。
+4. `1`表示将PD25选择为通用GPIO功能，0为输入，1为输出。
+5. 内置电阻；使用0的话，标示内部电阻高阻态，如果是1则是内部电阻上拉，2就代表内部电阻下拉。使用default的话代表默认状态，即电阻上拉。其它数据无效。
+6. 驱动能力；1是默认等级，数字越大驱动能力越强，最大是3。
+7. 默认输出电平。0为低电平，1为高电平。这里要注意的是：这里要默认需要填写使能背光的电平。
+
+
+(lcd_gpio_x)=
+### lcd_gpio_x
+
+```
+lcd_gpio_0 = <&pio PD 25 1 1 2 1>;
+```
+
+尖括号内部从左到右7个字段意思：
+
+1. `&pio`这里是大CPU管脚，也可以是`&r_pio`，对应小cpu管脚。
+2. `PD`表示PD组管脚。
+3. `25`表示第25跟管脚，联合第2点，就是PD25管脚。
+4. `1`表示将PD25选择为通用GPIO功能，0为输入，1为输出。
+5. 内置电阻；使用0的话，标示内部电阻高阻态，如果是1则是内部电阻上拉，2就代表内部电阻下拉。使用default的话代表默认状态，即电阻上拉。其它数据无效。
+6. 驱动能力；1是默认等级，数字越大驱动能力越强，最大是3。
+7. 默认输出电平。0为低电平，1为高电平。
+
+注意：如果有多个gpio脚需要控制，则定义lcd_gpio_0，lcd_gpio_1等。
+
+
+(lcd_spi_dc_pin)=
+### lcd_spi_dc_pin
+
+指定作为DC的管脚，用于spi接口时。
+
+```
+lcd_spi_dc_pin = <&pio PD 25 1 1 2 1>;
+```
+
+尖括号内部从左到右7个字段意思：
+
+1. `&pio`这里是大CPU管脚，也可以是`&r_pio`，对应小cpu管脚。
+2. `PD`表示PD组管脚。
+3. `25`表示第25跟管脚，联合第2点，就是PD25管脚。
+4. `1`表示将PD25选择为通用GPIO功能，0为输入，1为输出。
+5. 内置电阻；使用0的话，标示内部电阻高阻态，如果是1则是内部电阻上拉，2就代表内部电阻下拉。使用default的话代表默认状态，即电阻上拉。其它数据无效。
+6. 驱动能力；1是默认等级，数字越大驱动能力越强，最大是3。
+7. 默认输出电平。0为低电平，1为高电平。
+
+
+
+(lcd_spi_bus_num)=
+### lcd_spi_bus_num
+
+选择spi总线id，只有spi1支持DBI协议，所以这里一般选择1。
+
+取值范围：0到1。
+
+
+
+(lcd_pixel_fmt)=
+### lcd_pixel_fmt
+
+选择linux fbdev的像素格式，这个格式的选择将直接影响fbdev中的var和fix info。
+
+可选值如下，当你更换RGB分量顺序的时候，也得相应修改[lcd_rgb_order](#lcd_rgb_order)，或者修改屏驱动的rgb分量顺序（一般是3Ah寄存器）。
+
+DBI接口只支持RGB32和RGB16的情况。
+
+SPI接口只支持RGB16的情况。
+
+
+```
+		enum lcdfb_pixel_format {
+			LCDFB_FORMAT_ARGB_8888 = 0x00,	// MSB  A-R-G-B  LSB
+			LCDFB_FORMAT_ABGR_8888 = 0x01,
+			LCDFB_FORMAT_RGBA_8888 = 0x02,
+			LCDFB_FORMAT_BGRA_8888 = 0x03,
+			LCDFB_FORMAT_XRGB_8888 = 0x04,
+			LCDFB_FORMAT_XBGR_8888 = 0x05,
+			LCDFB_FORMAT_RGBX_8888 = 0x06,
+			LCDFB_FORMAT_BGRX_8888 = 0x07,
+			LCDFB_FORMAT_RGB_888 = 0x08,
+			LCDFB_FORMAT_BGR_888 = 0x09,
+			LCDFB_FORMAT_RGB_565 = 0x0a,
+			LCDFB_FORMAT_BGR_565 = 0x0b,
+			LCDFB_FORMAT_ARGB_4444 = 0x0c,
+			LCDFB_FORMAT_ABGR_4444 = 0x0d,
+			LCDFB_FORMAT_RGBA_4444 = 0x0e,
+			LCDFB_FORMAT_BGRA_4444 = 0x0f,
+			LCDFB_FORMAT_ARGB_1555 = 0x10,
+			LCDFB_FORMAT_ABGR_1555 = 0x11,
+			LCDFB_FORMAT_RGBA_5551 = 0x12,
+			LCDFB_FORMAT_BGRA_5551 = 0x13,
+		};
+```
+
+
+(fb_buffer_num)=
+### fb_buffer_num
+
+linux fbdev的buffer数量，为了平滑显示，这里一般是2个，为了省内存也可以改成1。
+
+
+(编写屏驱动)=
+## 编写屏驱动
+
+
+(编写步骤)=
+### 编写步骤
+
+屏驱动源码位置：
+
+```
+Linux-5.10以下的内核版本（如Linux-4.9、Linux-5.4）：
+drivers/video/fbdev/sunxi/lcd_fb/panels
+
+Linux-5.10以上的内核版本（如Linux-5.15）：
+bsp/drivers/video/sunxi/lcd_fb/panels
+```
+
+1. 在屏驱动源码位置下拷贝现有一个屏驱动，包括头文件和源文件，然后将文件名改成有意义的名字，比如屏型号。
+
+2. 修改源文件中的`strcut __lcd_panel`变量的名字，以及这个变量成员`name`的名字，这个名字必须和`board.dts`中`[lcd_fb0]`的`lcd_driver_name`一致。
+
+3. 在屏驱动目录下修改`panel.c`和`panel.h`。在全局结构体变量`panel_array`中新增刚才添加`strcut __lcd_panel`的变量指针。`panel.h`中新增`strcut __lcd_panel`的声明。并用宏括起来。
+
+4. 修改`lcd_fb/panels/Kconfig`，新增一个config，与第三点提到的宏对应。
+
+5. 修改`lcd_fb/Makefile`。给lcd_fb-obj变量新增刚才加入的源文件对应`.o`。
+
+6. 根据本手册以及屏手册，Driver IC手册修改board.dts中的`[lcd_fb0]`节点下面的属性，各个属性的含义请看[lcd_fb0配置参数详解](#lcd_fb0配置参数详解)。
+
+7. 实现屏源文件中的`LCD_open_flow`，`LCD_close_flow`，`LCD_panel_init`，`LCD_power_on`等函数，请看[开关屏流程函数解析](#开关屏流程函数解析)。
+
+
+
+(开关屏流程函数解析)=
+### 开关屏流程函数解析
+
+开关屏的操作流程如下图所示。
+
+其中，LCD_open_flow和LCD_close_flow称为开关屏流程函数，该函数利用LCD_OPEN_FUNC进行注册回调函数，先注册先执行，可以注册多个，不限制数量。
+
+
+![开关屏函数流程](figures/lcd_flow.png)
+
+
+
+(LCD_open_flow)=
+#### LCD_open_flow
+
+功能：初始化开屏的步骤流程。
+
+原型：
+
+```
+static __s32 LCD_open_flow(__u32 sel)
+```
+
+函数常用内容为：
+
+```
+static __s32 LCD_open_flow(__u32 sel)
+{
+	LCD_OPEN_FUNC(sel, LCD_power_on,10);
+	LCD_OPEN_FUNC(sel, LCD_panel_init, 50);
+	LCD_OPEN_FUNC(sel, lcd_fb_black_screen, 100); 
+	LCD_OPEN_FUNC(sel, LCD_bl_open, 0);
+	return 0;
+}
+```
+
+如上，初始化整个开屏的流程步骤为四个：
+
+1. 打开LCD电源，再延迟10ms。
+2. 初始化屏，再延迟50ms；（不需要初始化的屏，可省掉此步骤）。
+3. 向屏发送fbdev的数据。这一步骤是必须的，而且需要在开背光之前。
+4. 打开背光，再延迟0ms。
+
+LCD_open_flow函数只会系统初始化的时候调用一次，执行每个LCD_OPEN_FUNC即是把对应的开屏步骤函数进行注册，**并没有立即执行该开屏步骤函数**。LCD_open_flow函数的内容必须统一用LCD_OPEN_FUNC(sel, function, delay_time)进行函数注册的形式，确保正常注册到开屏步骤中。
+
+LCD_OPEN_FUNC的第二个参数是前后两个步骤的延时长度，单位ms，注意这里的数值请按照屏手册规定去填，乱填可能导致屏初始化异常或者开关屏时间过长，影响用户体验。
+
+
+(LCD_close_flow)=
+#### LCD_close_flow
+
+功能：初始化关屏的步骤流程。
+
+原型：
+
+```
+static __s32 LCD_close_flow(__u32 sel)
+```
+
+函数常用内容为：
+
+```
+static __s32 LCD_close_flow(__u32 sel)
+{
+	LCD_CLOSE_FUNC(sel, LCD_bl_close, 50);
+	LCD_CLOSE_FUNC(sel, LCD_panel_exit, 10);
+	LCD_CLOSE_FUNC(sel, LCD_power_off, 10);
+	return 0;
+}
+```
+
+1. LCD_bl_close，是关背光，关完背光在处理其它事情，不会影响用户视觉。
+2. LCD_panel_exit，发送命令让屏退出工作状态。
+3. 关电复位，让屏彻底关闭。
+
+
+
+(LCD_OPEN_FUNC)=
+#### LCD_OPEN_FUNC
+
+功能：注册开屏步骤函数到开屏流程中，记住这里是注册不是执行！
+
+原型：
+
+```
+void LCD_OPEN_FUNC(__u32 sel, LCD_FUNC func, __u32 delay)
+```
+
+参数说明：
+
+func是一个函数指针，其类型是：void (*LCD_FUNC) (__u32 sel)，用户自己定义的函数必须也要用统一的形式。比如：
+
+```
+void user_defined_func(__u32 sel)
+{
+	//do something
+}
+```
+
+delay是执行该步骤后，再延迟的时间，时间单位是毫秒。
+
+
+(LCD_power_on)=
+#### LCD_power_on
+
+这是开屏流程中第一步，一般在这个函数使用[sunxi_lcd_gpio_set_value](#sunxi_lcd_gpio_set_value)进行GPIO控制，用[sunxi_lcd_power_enable](#sunxi_lcd_power_enable)函数进行电源开关。
+
+参考屏手册里面的上电时序（Power on sequence）。
+
+
+(LCD_panel_init)=
+#### LCD_panel_init
+
+这是开屏流程第二步，一般使用[sunxi_lcd_cmd_write](#sunxi_lcd_cmd_write)和sunxi_lcd_para_write对屏寄存器进行初始化。
+
+请向屏厂索要初始化寄存器代码或者自行研究屏Driver IC手册。
+
+
+(lcd_fb_black_screen)=
+#### lcd_fb_black_screen
+
+这是更新linux fbdev内存的函数，是必须的，否则打开背光后，呈现给你将是花屏。
+
+
+(LCD_bl_open)=
+#### LCD_bl_open
+
+这是背光使能，固定调用。
+
+1. [sunxi_lcd_backlight_enable](#sunxi_lcd_backlight_enable), 打开lcd_bl_en脚。
+2. [sunxi_lcd_pwm_enable](#sunxi_lcd_pwm_enable), 使能pwm。
+
+
+
+(LCD_bl_close)=
+#### LCD_bl_close
+
+这是关闭背光。固定调用下面两个函数，分别是：
+
+1. [sunxi_lcd_backlight_disable](#sunxi_lcd_backlight_enable)，lcd_bl_en关闭
+2. [sunxi_lcd_pwm_disable](#sunxi_lcd_pwm_enable), 关闭pwm。
+
+
+(LCD_power_off)=
+#### LCD_power_off
+
+这是关屏流程中最后一步，一般在这个函数使用[sunxi_lcd_gpio_set_value](#sunxi_lcd_gpio_set_value)进行GPIO控制，用[sunxi_lcd_power_enable](#sunxi_lcd_power_enable)函数进行电源开关。
+
+参考屏手册里面的下电时序（Power off sequence）。
+
+
+(sunxi_lcd_delay_ms)=
+#### sunxi_lcd_delay_ms
+
+函数：**sunxi_lcd_delay_ms/sunxi_lcd_delay_us**
+
+功能：延时函数，分别是毫秒级别/微秒级别的延时。
+
+原型：s32 sunxi_lcd_delay_ms(u32 ms); / s32 sunxi_lcd_delay_us(u32 us);
+
+
+(sunxi_lcd_backlight_enable)=
+#### sunxi_lcd_backlight_enable
+
+函数：**sunxi_lcd_backlight_enable/ sunxi_lcd_backlight_disable**
+
+功能：打开/关闭背光，操作的是[lcd_bl_en](#lcd_bl_en)。
+
+原型：void sunxi_lcd_backlight_enable(u32 screen_id);
+
+void sunxi_lcd_backlight_disable(u32 screen_id);
+
+
+(sunxi_lcd_pwm_enable)=
+#### sunxi_lcd_pwm_enable
+
+函数：**sunxi_lcd_pwm_enable / sunxi_lcd_pwm_disable**
+
+功能：打开/关闭pwm控制器，打开时pwm将往外输出pwm波形。对应的是lcd_pwm_ch所对应的那一路pwm。
+
+原型：s32 sunxi_lcd_pwm_enable(u32 screen_id);
+
+s32 sunxi_lcd_pwm_disable(u32 screen_id);
+
+
+(sunxi_lcd_power_enable)=
+#### sunxi_lcd_power_enable
+
+函数：**sunxi_lcd_power_enable / sunxi_lcd_power_disable**
+
+功能：打开/关闭Lcd电源，操作的是board.dts中的lcd_power/lcd_power1/lcd_power2。（pwr_id标识电源索引）。
+
+原型：void sunxi_lcd_power_enable(u32 screen_id, u32 pwr_id);
+
+void sunxi_lcd_power_disable(u32 screen_id, u32 pwr_id);
+
+1. pwr_id = 0：对应于sys_config.fex中的lcd_power。
+2. pwr_id = 1：对应于sys_config.fex中的lcd_power1。
+3. pwr_id = 2：对应于sys_config.fex中的lcd_power2。
+4. pwr_id = 3：对应于sys_config.fex中的lcd_power3。
+
+
+(sunxi_lcd_cmd_write)=
+#### sunxi_lcd_cmd_write
+
+函数：**sunxi_lcd_cmd_write**
+
+功能：使用spi/dbi发送命令。
+
+原型：s32 sunxi_lcd_cmd_write(u32 screen_id, u8 cmd);
+
+
+(sunxi_lcd_para_write)=
+#### sunxi_lcd_para_write
+
+函数：**sunxi_lcd_para_write**
+
+功能：使用spi/dbi发送参数。
+
+原型：s32 sunxi_lcd_para_write(u32 screen_id, u8 para);
+
+
+
+(sunxi_lcd_gpio_set_value)=
+#### sunxi_lcd_gpio_set_value
+
+函数：**sunxi_lcd_gpio_set_value**
+
+功能：LCD_GPIO PIN脚上输出高电平或低电平。
+
+原型：s32 sunxi_lcd_gpio_set_value(u32 screen_id, u32 io_index, u32 value);
+
+参数说明：
+
+- io_index = 0：对应于sys_config.fex中的lcd_gpio_0。
+- io_index = 1：对应于sys_config.fex中的lcd_gpio_1。
+- io_index = 2：对应于sys_config.fex中的lcd_gpio_2。
+- io_index = 3：对应于sys_config.fex中的lcd_gpio_3。
+- value = 0：对应IO输出低电平。
+- Value = 1：对应IO输出高电平。
+
+只用于该GPIO定义为输出的情形。
+
+
+(sunxi_lcd_gpio_set_direction)=
+#### sunxi_lcd_gpio_set_direction
+
+函数：**sunxi_lcd_gpio_set_direction**
+
+功能：设置LCD_GPIO PIN脚为输入或输出模式。
+
+原型：
+
+```
+s32 sunxi_lcd_gpio_set_direction(u32 screen_id, u32 io_index, u32 direction);
+```
+
+参数说明：
+
+- io_index = 0：对应于sys_config.fex中的lcd_gpio_0。
+- io_index = 1：对应于sys_config.fex中的lcd_gpio_1。
+- io_index = 2：对应于sys_config.fex中的lcd_gpio_2。
+- io_index = 3：对应于sys_config.fex中的lcd_gpio_3。
+- direction = 0：对应IO设置为输入。
+- direction = 1：对应IO设置为输出。
+
+
+
+(linux fbdev编程注意事项)=
+## linux fbdev编程注意事项
+
+与正常的fbdev操作不同的是，write fbdev内存不会立刻显示，需要调用FBIO_PAN_DISPLAY才会显示，即使你没有移动的需求（此时FBIO_PAN_DISPLAY的坐标是0即可）。
+
+![fb使用流程](figures/fbdev_flow.png)
+
+
+
+(一些有用调试手段)=
+## 一些有用调试手段
+
+
+(确认fb节点是否存在)=
+### 确认fb节点是否存在
+
+```
+ls /dev/fb0
+```
+
+
+(查看电源信息)=
+### 查看电源信息
+
+查看axp某一路电源是否有enable可以通过下面命令查看。当然这个只是软件的，实际还是用万用表量为准。
+
+```
+cat /sys/class/regulator/dump 
+
+
+pmu1736_ldoio2 : disabled  0  700000    supply_name:
+pmu1736_ldoio1 : disabled  0  700000    supply_name:
+pmu1736_dc1sw : enabled  1  3300000    supply_name:  vcc-lcd
+pmu1736_cpus : enabled  0  900000    supply_name:
+pmu1736_cldo4 : disabled  0  700000    supply_name:
+pmu1736_cldo3 : disabled  0  700000    supply_name:
+pmu1736_cldo2 : enabled  1  3300000    supply_name:  vcc-pf
+pmu1736_cldo1 : disabled  0  700000    supply_name:
+pmu1736_bldo5 : enabled  2  1800000    supply_name:  vcc-cpvin  vcc-pc
+pmu1736_bldo4 : disabled  0  700000    supply_name:
+pmu1736_bldo3 : disabled  0  700000    supply_name:
+pmu1736_bldo2 : disabled  0  700000    supply_name:
+pmu1736_bldo1 : disabled  0  700000    supply_name:
+pmu1736_aldo5 : enabled  0  2500000    supply_name:
+pmu1736_aldo4 : enabled  0  3300000    supply_name:
+pmu1736_aldo3 : enabled  1  1800000    supply_name:  avcc
+pmu1736_aldo2 : enabled  0  1800000    supply_name:
+pmu1736_aldo1 : disabled  0  700000    supply_name:
+pmu1736_rtc : enabled  0  1800000    supply_name:
+pmu1736_dcdc6 : disabled  0  500000    supply_name:
+pmu1736_dcdc5 : enabled  0  1480000    supply_name:
+pmu1736_dcdc4 : enabled  1  900000    supply_name:  vdd-sys
+pmu1736_dcdc3 : enabled  0  900000    supply_name:
+pmu1736_dcdc2 : enabled  0  1160000    supply_name:
+pmu1736_dcdc1 : enabled  4  3300000    supply_name:  vcc-emmc  vcc-io  vcc-io  vcc-io
+```
+
+
+
+(查看pwm信息)=
+### 查看pwm信息
+
+Pwm的用处这里是提供背光电源。
+
+```
+cat /sys/kernel/debug/pwm
+
+platform/7020c00.s_pwm, 1 PWM device
+pwm-0   ((null)              ): period: 0 ns duty: 0 ns polarity: normal
+
+platform/300a000.pwm, 2 PWM devices
+pwm-0   (lcd                 ): requested enabled period: 20000 ns duty: 3984 ns polarity: normal
+pwm-1   ((null)              ): period: 0 ns duty: 0 ns polarity: normal
+```
+
+上面的“requested enabled”表示请求并且使能了，括号里面的lcd表示是由lcd申请的。
+
+
+(查看管脚信息)=
+### 查看管脚信息
+
+```
+cat /sys/kernel/debug/pinctrl/pio/pinmux-pins
+
+
+pin 227 (PH3): twi1 (GPIO UNCLAIMED) function io_disabled group PH3
+pin 228 (PH4): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+pin 229 (PH5): (MUX UNCLAIMED) pio:229
+pin 230 (PH6): (MUX UNCLAIMED) pio:230
+pin 231 (PH7): (MUX UNCLAIMED) pio:231
+```
+
+上面的信息我们知道PH5，PH6这些IO被申请为普通GPIO功能，而PH3被申请为twi1。
+
+
+
+(查看时钟信息)=
+### 查看时钟信息
+
+```
+cat /sys/kernel/debug/clk/clk_summary
+```
+
+这个命令可以看哪个时钟是否使能，然后频率是多少。
+
+这里相关的就是spi：
+
+```
+cat /sys/kernel/debug/clk/clk_summary | grep spi
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(怎么判断屏初始化成功)=
+### 怎么判断屏初始化成功
+
+屏初始化成功，一般呈现的现象是雪花屏。
+
+
+(黑屏-无背光)=
+### 黑屏-无背光
+
+一般是电源或者pwm相关配置没有配置好。参考[lcd_pwm](#lcd_pwm_used)开头的相关配置。
+
+
+(黑屏-有背光)=
+### 黑屏-有背光
+
+排除步骤:
+
+1. 首先用linux fbdev接口画图，如果没显示，看第二步。
+2. 屏驱动里面，在LCD_open_flow中删除lcd_fb_black_screen的注册，启动后，如果屏初始化成功应该是花屏状态(大部分屏如此)。
+3. 如果屏没有初始化成功，请检查屏电源，复位脚状态。
+4. 如果屏初始化成功，但是发数据时又没法显示，那么需要检查是不是帧率过快，查看[帧率控制](#帧率控制)。
+5. 如果电源复位脚正常，请检查配置，[lcd_dbi_if](#lcd_dbi_if), [lcd_dbi_fmt](#lcd_dbi_fmt)是否正确，屏是否支持, 如果支持，在屏驱动里面是否有对应上。
+6. 尝试修改[lcd_dbi_clk_mode](#lcd_dbi_clk_mode)。
+
+
+
+(没有开机logo)=
+### 没有开机logo
+
+查看[开机logo](#开机logo)小节，是否需要满足的条件。
+
+然后观察uboot和kernel的log打印。
+
+Uboot如果读到logo的打印如下：
+
+```
+[00.824]bmp_name=bootlogo.bmp
+307338 bytes read in 17 ms (17.2 MiB/s)
+```
+
+进入到内核后，可以cat以下节点确认uboot的logo是否读取成功，找到disp_reserve即成功。
+
+```
+cat /proc/cmdline | grep disp_reserve
+disp_reserve=307338,0x46b5c900
+```
+
+内核打印中，查看`[LCD_FB]`开头的打印：
+
+
+下面的打印有两种可能：
+
+1. lcd_fb非built-in。
+2. uboot读取logo失败。
+
+```
+[LCD_FB] Fb_map_kernel_logo,line:201:
+ Fb_map_kernel_logo failed
+```
+
+下面打印由于logo大小不符合要求：
+
+```
+[LCD_FB] Fb_map_kernel_logo,line:241:
+Bmp  [120 x 24] is not equal to fb[320 x 240]
+```
+
+下面打印logo不是bmp：
+
+```
+[LCD_FB] Fb_map_kernel_logo,line:223:
+this is not a bmp picture.
+```
+
+下面打印logo不是bmp24或者bmp32：
+```
+[LCD_FB] Fb_map_kernel_logo,line:232:
+Only bmp24 and bmp32 is supported!
+```
+
+
+
+(闪屏)=
+### 闪屏
+
+非常有可能是速度跑太快，参考[帧率控制](#帧率控制)一小节。
+
+
+
+(画面偏移)=
+### 画面偏移
+
+画面随着数据的发送偏移越来越大。
+
+尝试修改[lcd_dbi_clk_mode](#lcd_dbi_clk_mode)。
+
+
+(总结)=
+## 总结
+
+调试LCD显示屏实际上就是调试发送端芯片（全志SoC）和接收端芯片（LCD屏上的driver IC）的一个过程：
+
+1. 添加屏驱动请看[编写屏驱动](#编写屏驱动)。
+2. 仔细阅读屏手册以及driver IC手册（有的话）。
+3. 仔细阅读[lcd_fb0配置参数详解](#lcd_fb0配置参数详解)。
+4. 确保LCD所需要的各路电源管脚正常。

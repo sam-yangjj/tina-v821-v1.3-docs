@@ -1,0 +1,922 @@
+---
+title: Linux Standby
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.08.04
+  author: AWA1743
+  desc: |
+		添加初始版本。
+
+- ver: 1.1
+  date: 2022.11.26
+  author: AWA1691
+  desc: |
+		添加A133的适配。
+
+- ver: 1.2
+  date: 2023.03.06
+  author: AWA1691
+  desc: |
+		添加A523的适配。
+
+- ver: 1.3
+  date: 2023.04.25
+  author: AWA1691
+  desc: |
+		添加MR527的适配。
+
+- ver: 1.4
+  date: 2023.06.21
+  author: AWA1691
+  desc: |
+		添加AI985的适配。
+
+- ver: 1.5
+  date: 2023.08.01
+  author: AWA1691
+  desc: |
+		添加T527的适配。
+
+- ver: 1.6
+  date: 2024.05.13
+  author: AWA0863
+  desc: |
+		添加假关机的说明。
+- ver: 1.7
+  date: 2024.09.11
+  author: AWA2152
+  desc: |
+        T536/MR536系列适用
+- ver: 1.8
+  date: 2024.11.13
+  author: AWA2152
+  desc: |
+        A733系列适用
+- ver: 1.9
+  date: 2025.03.29
+  author: AWA0863
+  desc: |
+        A537/A333系列适用
+- ver: 2.0
+  date: 2025.04.07
+  author: AWA2099
+  desc: |
+        T736 系列适用
+---
+
+# Linux_Standby_开发指南
+
+
+(前言)=
+## 前言
+
+(文档简介)=
+### 文档简介
+介绍Standby模块配置和调试方法。
+
+(目标读者)=
+### 目标读者
+Standby模块开发、维护人员。
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
++--------------+-------------------+--------------------------+
+| 产品名称     | 内核版本          |     驱动文件             |
++==============+===================+==========================+
+| T507/T507-H  | Linux-5.10        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| T517/T517-H  | Linux-5.10        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| A133         | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| A523         | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| MR527        | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| AI985        | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| T527         | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| H618         | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| H728         | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+| MR536        | Linux-5.15-origin | kernel/power/            |
++--------------+-------------------+--------------------------+
+| T536         | Linux-5.10-origin | kernel/power/            |
++--------------+-------------------+--------------------------+
+| A733         | Linux-6.6         | kernel/power/            |
++--------------+-------------------+--------------------------+
+| A537         | Linux-6.6         | kernel/power/            |
++--------------+-------------------+--------------------------+
+| A333         | Linux-6.6         | kernel/power/            |
++--------------+-------------------+--------------------------+
+| T736         | Linux-5.15        | kernel/power/            |
++--------------+-------------------+--------------------------+
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+- 休眠唤醒指系统进入低功耗和退出低功耗模式，一般称之为Standby。standby分为super standby和normal standby，区别是cpu是否掉电。  
+- 假关机是类似standby的一种低功耗模式。进入假关机，系统会先复位，再进入低功耗模式，等待唤醒源；检测到唤醒源，系统退出假关机，直接从低功耗模式复位重启。适用于OTT类产品代替常规的关机，实现红外/蓝牙遥控开机功能。
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table:术语介绍
+
++----------------+-------------------------------------------------------------------+
+| 术语           |     说明                                                          |
++================+===================================================================+
+| Super standby  | Vdd_cpu掉电或Core掉电，dram进入self refresh状态。                 |
++----------------+-------------------------------------------------------------------+
+| Normal standby | CPUX WFI，dram进入自刷新状态。                                    |
++----------------+-------------------------------------------------------------------+
+| WFI            | Wait for interrupt，低功耗待机模式。                              |
++----------------+-------------------------------------------------------------------+
+| Fake Poweroff  | 假关机，类似standby，主要区别是系统退出假关机会重启，而不是唤醒。 |
++----------------+-------------------------------------------------------------------+
+| SCP/CPUS       | 全志平台辅助进行电源管理的协处理器。                              |
++----------------+-------------------------------------------------------------------+
+
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+Standby模块在dtsi中无用户可用配置。
+
+
+(Device Tree配置说明)=
+#### Device Tree配置说明
+
+(uboot)=
+##### uboot
+
+1. 假关机是u-boot深度绑定功能，需要系统启动时根据dts配置检测，所以使用u-boot dts配置假关机参数  
+2. 只有部分平台支持假关机功能；假关机属于方案定制化功能，每个方案存在差异，不同方案支持的假关机的功能也不尽相同。以下仅以H618 OTT方案为例，对假关机参数配置进行说明
+
+在uboot中，主要有以下配置：
+
+1. 假关机参数配置
+
+
+* 假关机参数配置
+
+描述假关机的功能配置。
+
+
+```
+box_start_os0 {
+	compatible = "allwinner,box_start_os";
+	start_type = <0x1>;
+	irkey_used = <0x0>;
+	pmukey_used = <0x0>;
+	pmukey_num = <0x0>;
+	led_power = <0x0>;
+	led_state = <0x0>;
+	pinctrl-0 = <&standby_blue>;
+	pinctrl-1 = <&standby_red>;
+	pinctrl-2 = <&standby_bt>;
+	/*pinctrl-3 = <&standby_bt>;*/
+}
+
+...
+
+&pio {
+	standby_red: standby@0 {
+		allwinner,pins = "PH5";
+		allwinner,function = "gpio_out";
+		allwinner,muxsel = <1>;
+		allwinner,data = <1>;
+		allwinner,drive = <0>;
+		allwinner,pull = <0>;
+	};
+	standby_blue: standby@1 {
+		allwinner,pins = "PH9";
+		allwinner,function = "gpio_out";
+		allwinner,muxsel = <1>;
+		allwinner,data = <0>;
+		allwinner,drive = <2>;
+		allwinner,pull = <2>;
+	};
+	standby_bt: standby@2 {
+		allwinner,pins = "PG16";
+		allwinner,function = "gpio_in";
+		allwinner,muxsel = <0>;
+		allwinner,data = <0>;
+		allwinner,drive = <0>;
+		allwinner,pull = <0>;
+	};
+}
+
+...
+
+s_cir0 {
+	s_cir0_used = <1>;
+	ir_power_key_code0 = <0x40>;
+	ir_addr_code0 = <0xfe01>;
+	ir_power_key_code1 = <0x1a>;
+	ir_addr_code1 = <0xfb04>;
+	ir_power_key_code2 = <0xf2>;
+	ir_addr_code2 = <0x2992>;
+	ir_power_key_code3 = <0x57>;
+	ir_addr_code3 = <0x9f00>;
+	ir_power_key_code4 = <0xdc>;
+	ir_addr_code4 = <0x4cb3>;
+	ir_power_key_code5 = <0x18>;
+	ir_addr_code5 = <0xff00>;
+	ir_power_key_code6 = <0xdc>;
+	ir_addr_code6 = <0xdd22>;
+	ir_power_key_code7 = <0x0d>;
+	ir_addr_code7 = <0xbc00>;
+	ir_power_key_code8 = <0x4d>;
+	ir_addr_code8 = <0x4040>;
+	wakeup-source;
+}
+```
+
+```
+box_start_os0 {
+	start_type <u32>
+		0x0: 当系统启动时检测到是适配器上电启动，则进入假关机（如H700 TV）；如果是其他方式上电启动，如power按键，则不进入假关机。
+		0x1: 当系统启动时不做适配器上电启动检测，即适配器上电启动也不进入假关机
+
+	pinctrl-0、pinctrl-1 <u32>
+		LED显示控制pin在假关机时对应的pinctrl配置，详见standby_red说明
+
+	pinctrl-2、pinctrl-3 <u32>
+		外部pin唤醒源（如蓝牙/wifi/rtc模块）在假关机时对应pinctrl配置，详见standby_bt说明
+		pinctrl-2: 高脉冲有效，高脉冲持续时间需要大于200 ms
+		pinctrl-3: 低脉冲有效，低脉冲持续时间需要大于200 ms
+
+	irkey_used、pmukey_num、pmukey_num、led_power、led_state <u32>
+		当前代码并未解析该节点，为无用节点，不影响假关机流程
+}
+
+&pio {
+	standby_red: standby@0 {
+		allwinner,pins = "PH5";
+		allwinner,function = "gpio_out";
+		allwinner,muxsel = <1>;
+		allwinner,data = <1>;
+		allwinner,drive = <0>;
+		allwinner,pull = <0>;
+	};
+	假关机时PH5设置为输出高电平，控制红色LED显示
+
+	standby_bt: standby@2 {
+		allwinner,pins = "PG16";
+		allwinner,function = "gpio_in";
+		allwinner,muxsel = <0>;
+		allwinner,data = <0>;
+		allwinner,drive = <0>;
+		allwinner,pull = <0>;
+	};
+	假关机时PG16设置为输入，检测蓝牙脉冲唤醒
+}
+
+s_cir0 {
+	ir_power_key_code <u32>
+		ir模块特定数据的码值，根据方案需求进行配置
+
+	ir_addr_code <u32>
+		ir模块特定地址的码值，根据方案需求进行配置
+}
+```
+
+
+(kernel)=
+##### kernel
+
+在内核中，主要有以下配置：
+
+1. aliases配置
+2. standby参数配置
+3. 唤醒源配置
+4. 假关机参数配置
+
+* aliases配置
+
+aliases节点的别名信息。
+
+“pmu0 = &pmu0;”，用于引用pmu0节点，解析pmu相关参数。
+
+“standby_param = &standby_param;”，用于引用standby_param 节点，解析standby相关参数。
+
+```
+aliases {
+	...
+	pmu0 = &pmu0;
+	standby_param = &standby_param;
+	...
+};
+```
+
+* standby参数配置
+
+描述系统资源的相关信息：
+
+```
+standby_param: standby_param {
+	vdd-cpu = <0x00000006>;
+	vdd-sys = <0x00000008>;
+	vcc-pll = <0x00000100>;
+	osc24m-on = <0x1>;
+	...
+};
+```
+
+```
+vdd-xxx <u32>
+	各个bit代表PMU的各路供电
+	以vdd-cpu为例，这里会关闭使用PMU的第二、三路供电。
+	具体是关闭第几路电由具体pmu和硬件方案决定。
+
+osc24m-on <u32>
+	表示系统休眠后osc24m是否关闭，默认不关闭。
+	在休眠后需要使用WiFi的场景下，osc24m不关闭。
+    0x0：关闭
+    0x1：不关闭
+```
+
+* 唤醒源配置
+
+一般模块在配置上`wakeup-source`后即可设置成唤醒源，以RTC模块为例：
+
+```
+rtc: rtc@07000000 {
+	compatible = "allwinner,sunxi-rtc";
+	device_type = "rtc";
+	wakeup-source;
+	...
+};
+```
+
+```
+wakeup-source <bool>
+	配置wakeup-source后，该模块可以设置为唤醒源。
+```
+
+而GPIO为唤醒源配置略微不同，需要额外配置gpio，以wlan驱动为例:
+
+```
+wlan {
+	……
+	wlan_hostwake = <&r_pio PM 0 GPIO_ACTIVE_HIGH>;   (1)
+	wakeup-source;                                    (2)
+	……
+};
+```
+
+```
+wlan_hostwake:
+	配置GPIO中断，具体参数含义如下：
+	wlan_hostwake = <&r_pio PM 0 GPIO_ACTIVE_HIGH>;
+                         |   |   |
+                         |   |   `-gpio active时状态，如果需要上下拉，还可以或上GPIO_PULL_UP、GPIO_PULL_DOWN标志
+                         |   `-----哪个bank
+                         `---------指向哪个pio，属于cpus要用&r_pio
+
+wakeup-source <bool>
+	配置wakeup-source后，该模块可以设置为唤醒源。
+```
+
+Table:平台支持唤醒源列表
+
+| 平台/唤醒源 | GPIO           | GPIO-cpus     | 电源按键       | RTC            | USB            | 红外           | 蓝牙/WiFi      | MAD  |
+| ----------- | -------------- | ------------- | -------------- | -------------- | -------------- | -------------- | -------------- | ---- |
+| T507/T507-H | 否             | 否            | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| T517/T517-H | 否             | 否            | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| A133        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| A523        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| MR527       | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| AI985       | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| T527        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| H618        | normal standby | 否            | normal standby | normal standby | normal standby | normal standby | normal standby | 否   |
+| H728        | 否             | super standby | super standby  | super standby  | super standby  | super standby  | super standby  | 否   |
+| MR536       | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| T536        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| A733        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| T736        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| A537        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+| A333        | 否             | super standby | super standby  | super standby  | super standby  | 否             | super standby  | 否   |
+
+Table:平台支持假关机开机源列表
+
+| 平台/唤醒源 | GPIO           | GPIO-cpus     | 电源按键       | RTC            | USB            | 红外           | 蓝牙/WiFi      | MAD  |
+| ----------- | -------------- | ------------- | -------------- | -------------- | -------------- | -------------- | -------------- | ---- |
+| H618        | normal standby | 否            | normal standby | normal standby | normal standby | normal standby | normal standby | 否   |
+| H728        | 否             | super standby | super standby  | super standby  | super standby  | super standby  | super standby  | 否   |
+
+
+(kernel menuconfig 配置说明)=
+#### kernel menuconfig 配置说明
+
+在命令行中进入longan目录，执行`./build.sh menuconfig`，并按以下步骤操作。
+
+* 内核PSCI选项
+
+```
+Kernel Features  --->
+    [*] Support for the ARM Power State Coordination Interface (PSCI)
+```
+
+* 内核CPUIDLE相关选项（可选）
+
+```
+CPU Power Management  --->
+    CPU Idle  --->
+        [*] CPU idle PM support
+        ARM CPU Idle Drivers  --->
+            [*] Generic ARM/ARM64 CPU idle Driver
+```
+
+* 内核POWER相关选项
+
+```
+Power management options  --->
+    [*] Suspend to RAM and standby
+    [ ] Opportunistic sleep
+    [*] User space wakeup sources interface
+    (100) Maximum number of user space wakeup sources (0 = no limit)
+    -*- Device power management core functionality
+    [*]   Power Management Debug Support
+    [*]     Extra PM attributes in sysfs for low-level debugging/testing
+```
+
+* 内核假关机FAKE_POWEROFF相关选项
+
+```
+Device Drivers  --->
+	[*] Real Time Clock  --->
+		[*]     support ir fake poweroff
+```
+
+
+(u-boot defconfig配置说明)=
+#### u-boot defconfig配置说明
+
+在uboot中，主要有以下配置：
+
+
+* uboot-2018假关机FAKE_POWEROFF相关配置
+
+在平台的defconfig中，将 `CONFIG_ATF_BOX_STANDBY` 配置为Y后即可打开假关机配置
+
+```
+CONFIG_ATF_BOX_STANDBY = Y;
+```
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+Standby的源代码位于内核`kernel/power/`目录下：
+
+```
+kernel/power/
+├── autosleep.c
+├── console.c
+├── hibernate.c
+├── Kconfig
+├── main.c
+├── Makefile
+├── modules.builtin
+├── modules.order
+├── power.h
+├── poweroff.c
+├── process.c
+├── qos.c
+├── snapshot.c
+├── suspend.c
+├── suspend_test.c
+├── swap.c
+├── user.c
+├── wakelock.c
+└── wakeup_reason.c
+```
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+休眠唤醒指系统进入低功耗和退出低功耗模式，一般称之为Standby。休眠过程由应用发起，经由内核的电源管理框架来进行休眠唤醒管理工作，如果存在CPUS（一颗集成在IC内部的对电源进行管理的openrisc核，是SoC内置的超低功耗硬件管理模块），最终会传递到到CPUS。因此休眠唤醒类出现问题的可能为应用层、内核层、CPUS层，如果不存在CPUS，则CPU进入WFI。休眠唤醒流程图如下，虚线部分为部分内核实现。
+
+![standby驱动总体结构](figures/standbyqudongzongtijiegou.png)
+
+![linux standby流程](figures/linux_standbyliucheng.png)
+
+
+
+(FAQ)=
+## FAQ
+
+(调试方法)=
+### 调试方法
+
+(调试节点)=
+#### 调试节点
+
+* pm_test节点
+
+该节点可用于测试linux部分休眠唤醒功能。
+
+> echo x > /sys/power/pm_test。
+
+Freezer：表明，任务冻结后，等待5s，即返回，执行唤醒动作。
+
+Devices: 表明，设备冻结后，等待5s, 即返回，执行唤醒动作。
+
+Platform： 在`a1x, a2x, a3x`上，与devices相同；
+
+Processors: 冻结non-boot cpu 后，等待5s, 即返回，执行唤醒动作。
+
+Core: 冻结timer等系统资源后，等待5s, 即返回，执行唤醒动作。
+
+None: 表明，整个休眠流程全部走完，等待唤醒源唤醒。
+
+* wake_lock节点
+
+该节点可查看安卓系统wake lock状态，安卓系统在持锁时不会进入深度睡眠流程(Suspend-to-mem)。
+
+> cat /sys/power/wake_lock。
+
+* wakeup_sources节点
+
+该节点可查看系统唤醒源的情况。
+
+> cat /sys/kernel/debug/wakeup_sources。
+
+
+
+(常见问题)=
+### 常见问题
+
+
+(系统被错误唤醒)=
+#### 系统被错误唤醒
+
+
+(系统被定时器唤醒)=
+##### 系统被定时器唤醒
+
+**问题现象**  
+休眠后，自动被唤醒，过会自动进入休眠，屏幕黑屏，串口有输出。
+
+**问题分析**  
+系统休眠后自动被唤醒，原因可能是，某些应用或者后台进程，通过设置闹钟的方式，定时唤醒系统。
+
+当出现如下打印，表示Linux已经休眠完成，准备进入CPUS休眠阶段：
+
+```
+[ 3465.885063] PM: noirq suspend of devices complete after 16.487 msecs
+[ 3465.892225] Disabling non-boot CPUs ...
+
+......
+```
+
+当出现以上打印后自动唤醒，则查看如下打印：
+
+```
+PM: PM: Pending Wakeup Sources: 7090000.rtc 
+
+后面的字符代表唤醒源名字，rtc指的是闹钟
+```
+
+**使用范围**
+
+常见场景：android某些应用或者后台进程，会通过设置闹钟的方式，定时唤醒系统
+
+**问题解决**  
+确认是某些应用或者后台进程设置闹钟定时唤醒系统，方案开发人员可以自行解决。
+
+
+(系统被其他唤醒源唤醒)=
+##### 系统被其他唤醒源唤醒
+
+**问题现象**  
+休眠后，被异常唤醒。
+
+**问题分析**  
+系统休眠后被异常唤醒，原因可能是，被其他非预期的唤醒源唤醒。  
+
+查看关键打印：
+
+```
+PM: PM: Pending Wakeup Sources: NETLINK
+```
+
+后面的字符代表唤醒源名字，可以跟据名字排查对应驱动
+
+**问题解决**  
+
+确认是其他非预期的唤醒源唤醒系统，方案开发人员可以自行解决。
+
+
+(系统不能被唤醒)=
+#### 系统不能被唤醒
+
+
+(休眠后无法唤醒)=
+##### 休眠后无法唤醒
+
+**问题现象**  
+系统休眠后无法唤醒。
+
+**问题分析**  
+系统休眠后无法唤醒，原因可能有：
+
+* 模块休眠失败。
+
+查看是否模块休眠失败，输入以下命令，确认是否在内核休眠唤醒模块出异常。
+
+由于在GKI默认配置配置下部分节点不可用
+
+建议调试时打开`CONFIG_PM_ADVANCED_DEBUG`、`CONFIG_PM_DEBUG`的配置
+
+```
+CONFIG_PM_DEBUG=y
+CONFIG_PM_ADVANCED_DEBUG=y
+```
+
+```
+echo N > /sys/module/printk/parameters/console_suspend
+echo 1 > /sys/power/pm_print_times
+```
+
+* 若上述无异常打印，则认为是Linux 后的阶段出现异常。
+
+不断电重启系统，将启动时候的RTC寄存器的信息发给休眠模块负责人，根据RTC寄存器信息判断。
+
+```
+[2341]HELLO! pmu_init stub called!
+[2645]set pll start
+[2648]set pll end
+[2649]try to probe rtc region
+[2652]rtc[0] value = 0x00000000
+[2655]rtc[1] value = 0x000000e0
+[2658]rtc[2] value = 0xf1f18000
+[2661]rtc[3] value = 0x0000000f
+[2663]rtc[4] value = 0x00000000
+[2666]rtc[5] value = 0x00000000
+```
+
+**问题解决**
+
+* 模块休眠失败。
+确认是模块休眠失败，方案开发人员可以自行解决。
+
+* Linux后，即cpus的阶段中出现异常。
+将复位重启时的RTC寄存器信息发给相关负责人。
+
+
+(唤醒源不支持唤醒)=
+##### 唤醒源不支持唤醒
+
+**问题现象**  
+休眠后，唤醒源无法唤醒系统，串口没有输出。
+
+**问题分析**  
+休眠后，唤醒源无法唤醒，可能是唤醒源不支持。
+
+* cpus休眠后异常。
+
+当出现如下打印时表示Linux 休眠已经完毕，此时唤醒不了，则可能是cpus 退出休眠失败，或者唤醒源不对。
+
+```
+[ 3465.885063] PM: noirq suspend of devices complete after 16.487 msecs
+[ 3465.892225] Disabling non-boot CPUs ...
+......
+```
+
+通过以下手段可以判断cpus休眠后是否正常运行，以下命令表示休眠后cpus过一定时间软件自动唤醒。
+
+```
+echo 1000 > /sys/module/suspend/parameters/time_to_wakeup //休眠1000ms后自动唤醒
+```
+
+如果串口能正常打印，wake up source为0x400000，则表示cpus是正常运行的，这时应该排查一下系统是否支持相应的唤醒源。
+
+* 唤醒源不支持。
+
+确认唤醒源不支持的情况。
+
+**问题解决**
+
+* cpus休眠后异常。
+
+将复位重启时的RTC寄存器信息发给相关负责人。
+
+* 唤醒源不支持。
+
+将唤醒源的情况发给相关负责人。
+
+
+(红外遥控器不能唤醒系统)=
+##### 红外遥控器不能唤醒系统
+
+**问题现象**  
+红外遥控不能唤醒系统。
+
+**问题分析**  
+红外遥控唤醒需要配置唤醒源。
+
+**问题解决**  
+红外遥控器默认支持NEC红外协议遥控器唤醒，也支持RC5红外协议遥控器唤醒，但是需要在sys_config.fex进行配置，配置如下：
+
+```
+;--------------------------------------------------------------------------------
+;ir --- infra remote configuration
+;ir_protocol_used : 0 = NEC / 1 = RC5
+;--------------------------------------------------------------------------------
+[s_cir0]
+s_cir0_used = 1
+ir_used = 1
+ir_protocol_used = 0 //置为0 支持NEC 红外协议遥控唤醒，配置为0 支持RC5 红外协议遥控唤醒
+```
+
+对于同一协议的红外遥控器，能支持唤醒的个数也是有限的，具体在sys_config.fex配置s_cir0节点。
+
+```
+ir_power_key_code0 = 0x57 //遥控POWER 值
+ir_addr_code0 = 0x9f00 //遥控设备码
+ir_power_key_code1 = 0x1a
+ir_addr_code1 = 0xfb04
+```
+
+
+(USB设备不能唤醒系统)=
+##### USB设备不能唤醒系统
+
+**问题现象**  
+USB不能唤醒系统。
+
+**问题分析**  
+USB需要设置为唤醒源。
+
+**问题解决**  
+USB设备唤醒需要系统支持USB_STANDBY，需要在board.dts配置
+
+```
+&usbc0 {
+……
+	usb_wakeup_suspend = <1>;
+	wakeup-source;
+……
+};
+```
+
+```
+usb_wakeup_suspend <u32>
+	1: 支持USB0唤醒
+	0: 屏蔽该唤醒源
+```
+
+
+(cpus退出休眠失败)=
+##### cpus退出休眠失败
+
+**问题现象**  
+休眠后，无法唤醒，串口没有输出。
+
+**问题分析**  
+可能是cpus退出休眠失败。
+
+如果通过写time_to_wakeup命令，系统没法正常唤醒，则考虑是cpus退出休眠失败的了，这时需要短接reset脚重启系统（注意不是完全断电，完全断电将无法保留RTC值），然后将boot阶段打印的RTC码值发送给休眠唤醒负责人，定位问题。
+
+```
+[2341]HELLO! pmu_init stub called!
+[2645]set pll start
+[2648]set pll end
+[2649]try to probe rtc region
+[2652]rtc[0] value = 0x00000000
+[2655]rtc[1] value = 0x000000e0
+[2658]rtc[2] value = 0xf1f18000
+[2661]rtc[3] value = 0x0000000f
+[2663]rtc[4] value = 0x00000000
+[2666]rtc[5] value = 0x00000000
+```
+
+**问题解决**
+
+* 确认是否dram错误。
+* 确认是否上下电时序错误。
+* 将复位重启时的RTC寄存器信息发给相关负责人。
+
+
+(系统无法休眠)=
+#### 系统无法休眠
+
+
+(系统持锁无法休眠)=
+##### 系统持锁无法休眠
+
+**问题现象**  
+系统持锁，suspend失败。
+
+**问题分析**  
+suspend失败，可能是系统持锁阻止休眠。
+
+**问题解决**
+
+* 安卓查看是否有持锁相关信息：
+
+> dumpsys power | grep PART
+
+* 内核中是否有相关持锁信息：
+
+> cat /sys/kernel/debug/wakeup_sources 
+
+查看active_since项，若对应模块不为0，则该模块一直阻止系统进入休眠，查看该模块是否异常；  
+
+> cat /sys/power/wake_lock  
+
+查看是否有安卓申请的锁。
+
+
+(Android系统持锁无法休眠)=
+##### Android系统持锁无法休眠
+
+**问题现象**  
+定时休眠到时后，屏幕亮屏，串口可以输入，系统无法休眠。
+
+**问题分析**  
+系统无法休眠，确认Android是否支持，是否禁止定时休眠。
+
+串口输入dumpsys power，查看如下打印。如果发现mStayOn=true，则系统是不支持定时休眠功能，可以将该属性设置成false；
+
+另外screen off timeout 表示休眠时间，可通过该值判断你设置的定时时间是否正确；
+
+```
+Power Manager State:
+......
+mStayOn=true //true 保持常亮，false 可以支持定时休眠
+Sleep timeout: -1 ms //只有androidN 平台无该该值，定时休眠时间
+Screen off timeout: 1800000 ms //定时灭屏时间
+Screen dim duration: 7000 ms //屏保时间
+```
+
+常见场景：eng 固件开发阶段为了测试长时间老化的测试项，会禁止系统定时进入休眠。
+
+**问题解决**  
+确认是Android 系统持锁阻止休眠，方案开发人员可以自行解决。
+
+
+(休眠唤醒过程中挂掉)=
+#### 休眠唤醒过程中挂掉
+
+
+(分阶段过程挂掉)=
+##### 分阶段过程挂掉
+
+**问题现象**  
+在Linux某个阶段出现的休眠或者唤醒失败。
+
+**问题分析**  
+打开内核选项。
+
+```
+CONFIG_PM_DEBUG=y
+CONFIG_PM_ADVANCED_DEBUG=y
+```
+
+查看具体失败在哪个阶段：
+
+> echo freezer > /sys/power/pm_test 
+
+查看freezer 阶段是否正常；
+
+> echo devices > /sys/power/pm_test 
+
+查看`freezer/devices` 阶段是否正常；
+
+> echo platform > /sys/power/pm_test 
+
+查看`freezer/devices/platform` 阶段是否正常；
+
+> echo processors > /sys/power/pm_test 
+
+查看`freezer/devices/platform/processors` 阶段是否正常；
+
+> echo core > /sys/power/pm_test 
+
+查看`freezer/devices/platform/processors/core` 阶段是否正常；
+
+> echo mem > /sys/power/state 
+
+测试分阶段休眠唤醒。
+
+**问题解决**  
+确认是哪个阶段出现的休眠或者唤醒失败，方案开发人员可以自行解决。
+

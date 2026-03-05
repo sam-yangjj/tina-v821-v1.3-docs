@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_TWI_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_Thermal_开发指南" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_TIMER_开发指南" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_TWI_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id23">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块规格介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">源码模块结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id29">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">device tree配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#board-dts">board.dts 板级配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id34">工作模式</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#master">master模式</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#engine">engine模式配置</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#drv">drv模式配置</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#dvfs">DVFS功能配置</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#id37">传输速率配置</a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="#slave">slave模式</a><ul>
+<li class="toctree-l8"><a class="reference internal" href="#menuconfig">menuconfig 配置</a></li>
+<li class="toctree-l8"><a class="reference internal" href="#dts">dts配置</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">驱动框架介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id41">软件功能介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id43">函数初始化流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id45">数据发送流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#delay-init">delay_init处理流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id48">休眠唤醒处理流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id50">关机处理流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id52">DVFS处理流程</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id54">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id56">内部接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-xfer">sunxi_twi_xfer()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-handler">sunxi_twi_handler()</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id60">DVFS接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-enable-all">sunxi_twi_dvfs_enable_all()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-disable-all">sunxi_twi_dvfs_disable_all()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-enable">sunxi_twi_dvfs_enable()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-disable">sunxi_twi_dvfs_disable()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-set-slave-addr">sunxi_twi_dvfs_set_slave_addr()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-set-interval">sunxi_twi_dvfs_set_interval()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-chan-init">sunxi_twi_dvfs_chan_init()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-set-chan-reg">sunxi_twi_dvfs_set_chan_reg()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-set-chan-mask">sunxi_twi_dvfs_set_chan_mask()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-set-chan-rb">sunxi_twi_dvfs_set_chan_rb()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-twi-dvfs-set-chan-prio">sunxi_twi_dvfs_set_chan_prio()</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#i2c-core">i2c-core接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#i2c-transfer">i2c_transfer</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#i2c-master-recv">i2c_master_recv</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#i2c-master-send">i2c_master_send</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#i2c">i2c用户态调用接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#i2cdev-open">i2cdev_open</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#i2cdev-read">i2cdev_read</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#i2cdev-write">i2cdev_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#i2cdev-ioctl">i2cdev_ioctl</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#twi">用户态TWI功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id83">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id85">开发流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id87">注意事项</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id89">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id91">内核态TWI功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id93">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id95">开发流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id97">注意事项</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id99">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id101">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#i2c-tools">i2c-tools调试工具</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#i2cdetect">i2cdetect</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id105">参数说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id107">使用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#i2cdump">i2cdump</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id110">参数说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id112">使用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#i2cset">i2cset</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id115">参数说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id117">使用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#i2cget">i2cget</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id120">参数说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id122">使用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#i2ctransfer">i2ctransfer</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id125">参数说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id127">使用示例</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id130">TWI数据未完全发送</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id132">TWI起始信号无法发送</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id134">TWI终止信号无法发送</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id136">TWI传送超时</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_TWI_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-twi">
+<h1>Linux_TWI_开发指南<a class="headerlink" href="#linux-twi" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍Sunxi平台上TWI驱动接口与调试方法，为TWI模块开发提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>TWI模块内核层以及应用层的开发、维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<hr class="docutils" />
+<p><strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>Linux-5.10              twi-sunxi.c</p>
+<p>Linux-5.15              twi-sunxi.c</p>
+<p>Linux-5.4               twi-sunxi.c</p>
+<p>Linux-6.6               twi-sunxi.c</p>
+<hr class="docutils" />
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>TWI                     Two Wire Interface，全志平台兼容I2C标准协议的总线控制器</p>
+<p>DVFS                    Dynamic Voltage Frequency Scaling，动态电压频率调节</p>
+<hr class="docutils" />
+</section>
+<section id="id21">
+<span id="id22"></span><h4>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h4>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>Sunxi                   全志科技使用的linux开发平台。</p>
+<p>I2C_dapter              linux内核中I2C总线适配器的抽象定义；又称为IIC总线的控制器。</p>
+<p>I2C_algorithm           linux内核中I2C总线通信的抽象定义。描述I2C总线适配器与I2C设备之间的通信方法。</p>
+<p>I2C Client              linux内核中I2C设备的抽象定义。</p>
+<p>I2C Driver              linux内核中I2C设备驱动的抽象定义。</p>
+<hr class="docutils" />
+</section>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h2>模块介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h2>
+<section id="id25">
+<span id="id26"></span><h3>模块规格介绍<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>全志公司的twi总线兼容i2c总线协议，是一种简单、双向二线制同步串行总线。它只需要两根线即可在连接于总线上的器件之间传送信息。 TWI控制器支持的标准通信速率为100kbps，最高通信速率可以达到400kbps。全志的twi控制器支持以下功能：</p>
+<ul class="simple">
+<li><p>支持主机模式和从机模式；</p>
+<ul>
+<li><p>主机模式下支持dma传输；</p></li>
+<li><p>主机模式下在多个主机的模式下支持总线仲裁；</p></li>
+<li><p>主机模式下支持时钟同步，位和字节等待；</p></li>
+<li><p>从机模式下支持地址检测中断；</p></li>
+</ul>
+</li>
+<li><p>支持7bit从机地址和10bit从机地址；</p></li>
+<li><p>支持常规的i2c协议模式和自定义传输模式。</p></li>
+<li><p>主机模式下支持硬件动态电压频率调节（DVFS，是否支持请查看datasheet）</p></li>
+</ul>
+<p>sunxi平台支持多路TWI，包含TWI与S_TWI。</p>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>源码模块结构<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<p>TWI总线驱动的源代码位于内核在sdk/bsp/drivers/twi/目录下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>    sdk/bsp/drivers/twi/
+    ├── twi-sunxi.c            /* Sunxi平台的TWI控制器驱动代码 */
+</pre></div>
+</div>
+</section>
+<section id="id29">
+<span id="id30"></span><h3>模块配置介绍<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<p>在不同的Sunxi硬件平台中，TWI控制器的数目不同；但对于同一块板子上的每一个TWI控制器来说, 模块配置类似，本小节展示Sunxi平台上的TWI0控制器配置（其他TWI控制器配置类似）。</p>
+<section id="device-tree">
+<span id="id31"></span><h4>device tree配置<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>在soc级的<strong>dtsi</strong>文件中提炼了内存基地址、中断控制、时钟等共性信息，是该类芯片所有平台的模块配置，soc级的<strong>dtsi</strong>文件的路径为：sdk/bsp/configs/{linux-ver}/{CHIP}.dtsi(CHIP为研发代号，如sun50iw10p1等)，TWI总线的设备树配置如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>twi0: twi@5002000 {
+	#address-cells = &lt;1&gt;;
+	#size-cells = &lt;0&gt;;
+	compatible = &quot;allwinner,sun50i-twi&quot;;		/* 具体的设备，用于驱动和设备的绑定 */
+	device_type = &quot;twi0&quot;;				/* 设备节点名称，用于sys_config.fex匹配 */
+	reg = &lt;0x0 0x02502000 0x0 0x3ff&gt;;		/* 设备使用的地址 */
+	interrupts = &lt;GIC_SPI 10 IRQ_TYPE_LEVEL_HIGH&gt;;	/* 设备使用的中断：中断号、中断类型 */
+	clocks = &lt;&amp;ccu CLK_TWI0&gt;, &lt;&amp;ccu CLK_APB1&gt;;			/* 设备使用的时钟 */
+	clock-names = &quot;bus&quot;, &quot;apb&quot;;				/* 使用的时钟名 */
+	resets = &lt;&amp;ccu RST_BUS_TWI0&gt;;			/* 设备使用的复位时钟 */
+	dmas = &lt;&amp;dma 43&gt;, &lt;&amp;dma 43&gt;;			/* 设备使用的dma通道号 */
+	dma-names = &quot;tx&quot;, &quot;rx&quot;;				/* 设备使用的dma通道名 */
+    twi_dvfs_enable;					/* 使能DVFS功能，平台是否支持DVFS功能请查看datasheet */
+	status = &quot;disabled&quot;;				/* 设备是否使用，dtsi中设为disabled，在board.dts中设置 */
+};
+</pre></div>
+</div>
+<p>为了在TWI总线驱动代码中区分每一个TWI控制器，需要在Device Tree中的aliases节点中为每一个TWI节点指定别名：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">	</span><span class="n">aliases</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">twi0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">twi0</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="n">twi1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">twi1</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="n">twi2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">twi2</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="n">twi3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">twi3</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>别名形式为字符串“twi”加连续编号的数字，在TWI总线驱动程序中可以通过of_alias_get_id()函数获取对应TWI控制器的数字编号，从而区别每一个TWI控制器。</p>
+</section>
+<section id="board-dts">
+<span id="id32"></span><h4>board.dts 板级配置<a class="headerlink" href="#board-dts" title="此标题的永久链接"></a></h4>
+<p>board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板，ver1板等等），里面的配置信息会覆盖上面的device tree默认配置信息。board.dts的路径为sdk/device/config/chips/${SoC}/configs/${BOARD}/${KERNEL_VER}/board.dts。</p>
+<p>对应board.dts里面TWI0的具体配置如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>&amp;twi0 {
+	clock-frequency = &lt;400000&gt;;		/* TWI控制器的时钟频率 */
+	pinctrl-names = &quot;default&quot;, &quot;sleep&quot;;	/* 设备使用的pin脚名称 */
+	pinctrl-0 = &lt;&amp;twi0_pins_default&gt;;	/* 设备使用的pin脚配置（default） */
+	pinctrl-1 = &lt;&amp;twi0_pins_sleep&gt;;		/* 设备使用的pin脚配置（sleep） */
+	twi_drv_used = &lt;1&gt;;			/* 是否启用drv模式传输数据：0-engine模式，1-drv模式 */
+	twi-supply = &lt;&amp;reg_dcdc1&gt;;		/* regulator相关配置 */
+	status = &quot;okay&quot;;			/* 设备是否使用 */
+	eeprom@50 {				/* eeprom从设备 */
+		compatible = &quot;atmel,24c16&quot;;	/* eeprom从设备对应的设备驱动compatible，用于驱动和设备的绑定 */
+		reg = &lt;0x50&gt;;			/* eeprom从设备地址为0x50 */
+		status = &quot;disabled&quot;;		/* eeprom从设备status */
+	};
+};
+</pre></div>
+</div>
+<p>其中，TWI速率由”clock-frequency”属性配置，最大支持400K。</p>
+<p>对于TWI设备，可以把设备节点填充作为Device Tree中相应TWI控制器的子节点。TWI控制器驱动的probe函数透过 of_i2c_register_devices() ，自动展开作为其子节点的TWI设备。</p>
+<p>对于twi0中引用的pin口，具体的配置如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>	twi0_pins_a: twi0@0 {
+		pins = &quot;PB0&quot;, &quot;PB1&quot;;		/* 使用的引脚 */
+		function = &quot;twi0&quot;;		/* 引脚功能 */
+		drive-strength = &lt;10&gt;;		/* 引脚配置 */
+		bias-pull-up;
+	};
+
+	twi0_pins_b: twi0@1 {
+		pins = &quot;PB0&quot;, &quot;PB1&quot;;		/* 使用的引脚 */
+		function = &quot;gpio_in&quot;;		/* 引脚功能 */
+	};
+</pre></div>
+</div>
+</section>
+<section id="kernel-menuconfig">
+<span id="id33"></span><h4>kernel menuconfig配置<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>在根目录中执行./build.sh menuconfig，选择Allwinner BSP选项进入下一级配置，如下图所示：</p>
+<p><img alt="Allwinner BSP" src="../../../_images/bsp12.png" /></p>
+<p>选择Device Drivers选项进入下一级配置，如下图所示：</p>
+<p><img alt="Device Drivers" src="../../../_images/bsp22.png" /></p>
+<p>选择TWI Drivers选项，进入下一级配置，如下图所示：</p>
+<p><img alt="TWI Drivers" src="../../../_images/bsp32.png" /></p>
+<p>选择I2C Support for Allwinner SoCs选项，可选择直接编译进内核，也可编译成模块。如下图所示：</p>
+<p><img alt="I2C Support for Allwinner SoCs" src="../../../_images/bsp42.png" /></p>
+</section>
+<section id="id34">
+<span id="id35"></span><h4>工作模式<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h4>
+<section id="master">
+<span id="id36"></span><h5>master模式<a class="headerlink" href="#master" title="此标题的永久链接"></a></h5>
+<p>TWI控制器默认工作在master模式，无需其他额外配置。</p>
+<section id="engine">
+<h6>engine模式配置<a class="headerlink" href="#engine" title="此标题的永久链接"></a></h6>
+<div class="note docutils">
+<p>engine模式：传输过程中的每个步骤都会产生一次中断，由软件控制下一次的要进行的操作</p>
+</div>
+<div class="tip docutils">
+<p>engine是中断模式驱动通信，占用cpu资源，可做slave模式，时钟延展，<strong>一般作slave或者slave设备需要时钟延展特性时才使用engine模式</strong></p>
+</div>
+<p>工作在engine模式，主要是配置twi_drv_used = &lt;0&gt;属性，TWI模块在<strong>dts文件</strong>中的具体配置如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">twi0</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">clock</span><span class="o">-</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">400000</span><span class="o">&gt;</span><span class="p">;</span><span class="w">		</span><span class="cm">/* TWI控制器的时钟频率 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;default&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;sleep&quot;</span><span class="p">;</span><span class="w">	</span><span class="cm">/* 设备使用的pin脚名称 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">pinctrl</span><span class="mi">-0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="n">twi0_pins_default</span><span class="o">&gt;</span><span class="p">;</span><span class="w">	</span><span class="cm">/* 设备使用的pin脚配置（default） */</span><span class="w"></span>
+<span class="w">	</span><span class="n">pinctrl</span><span class="mi">-1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="n">twi0_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span><span class="w">		</span><span class="cm">/* 设备使用的pin脚配置（sleep） */</span><span class="w"></span>
+<span class="w">	</span><span class="n">twi_drv_used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span><span class="w">			</span><span class="cm">/* 是否启用drv模式传输数据：0-engine模式 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">no_suspend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span><span class="w">			</span><span class="cm">/* 默认为0，无需配置；当pmu依赖twi时需要置1，标识twi在休眠唤醒阶段不休眠 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;okay&quot;</span><span class="p">;</span><span class="w">			</span><span class="cm">/* 设备是否使用 */</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="drv">
+<h6>drv模式配置<a class="headerlink" href="#drv" title="此标题的永久链接"></a></h6>
+<div class="note docutils">
+<p>drv模式：由硬件自动控制发送完整的传输，过程中无中断，仅在完成/异常时产生一次中断</p>
+</div>
+<div class="tip docutils">
+<p>drv模式对cpu占用低，稳定性高，<strong>一般master模式下，默认使用drv模式</strong></p>
+</div>
+<p>工作在drv模式，主要是配置twi_drv_used = &lt;1&gt;属性，TWI模块在<strong>dts文件</strong>中的具体配置如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">twi0</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">clock</span><span class="o">-</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">400000</span><span class="o">&gt;</span><span class="p">;</span><span class="w">		</span><span class="cm">/* TWI控制器的时钟频率 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;default&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;sleep&quot;</span><span class="p">;</span><span class="w">	</span><span class="cm">/* 设备使用的pin脚名称 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">pinctrl</span><span class="mi">-0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="n">twi0_pins_default</span><span class="o">&gt;</span><span class="p">;</span><span class="w">	</span><span class="cm">/* 设备使用的pin脚配置（default） */</span><span class="w"></span>
+<span class="w">	</span><span class="n">pinctrl</span><span class="mi">-1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="n">twi0_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span><span class="w">		</span><span class="cm">/* 设备使用的pin脚配置（sleep） */</span><span class="w"></span>
+<span class="w">	</span><span class="n">twi_drv_used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span><span class="w">			</span><span class="cm">/* 是否启用drv模式传输数据：1-drv模式 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">no_suspend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span><span class="w">			</span><span class="cm">/* 默认为0，无需配置；当pmu依赖twi时需要置1，标识twi在休眠唤醒阶段不休眠 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;okay&quot;</span><span class="p">;</span><span class="w">			</span><span class="cm">/* 设备是否使用 */</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="dvfs">
+<h6>DVFS功能配置<a class="headerlink" href="#dvfs" title="此标题的永久链接"></a></h6>
+<p>DVFS功能必须工作在twi drv模式下，需要打开宏配置项：CONFIG_AW_TWI_DVFS。</p>
+<p>该功能设备树参考2.3.1章节配置soc级dtsi，参考上一小节配置板级dts。</p>
+</section>
+<section id="id37">
+<h6>传输速率配置<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h6>
+<p>工作在标准模式，时钟频率为100k，配置clock-frequency = &lt;100000&gt;；</p>
+<p>工作在快速模式，时钟频率为400k，主要配置clock-frequency = &lt;400000&gt;。</p>
+<p>TWI模块在<strong>dts文件</strong>中的具体配置如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">twi0</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">clock</span><span class="o">-</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">400000</span><span class="o">&gt;</span><span class="p">;</span><span class="cm">/* TWI控制器的时钟频率，默认为400k */</span><span class="w"></span>
+<span class="w">    </span><span class="p">...</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="slave">
+<span id="id38"></span><h5>slave模式<a class="headerlink" href="#slave" title="此标题的永久链接"></a></h5>
+<p>TWI控制器支持作为从机使用，但是默认工作在master模式，slave模式需要特殊配置。</p>
+<section id="menuconfig">
+<h6>menuconfig 配置<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h6>
+<p>需要打开以下两个宏配置选项。</p>
+<p>CONFIG_TWI_SLAVE, CONFIG_TWI_SLAVE_EEPROM should be configured as y or M。</p>
+<p><img alt="slave模式配置" src="../../../_images/slavemoshipeizhi.png" /></p>
+</section>
+<section id="dts">
+<h6>dts配置<a class="headerlink" href="#dts" title="此标题的永久链接"></a></h6>
+<p>slave模式时TWI控制器需要配置为engine模式，并且在dts中注册为slave，具体配置如下：</p>
+<p>TWI模块在<strong>dts文件</strong>中的具体配置如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">&amp;</span><span class="n">twi0</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="p">...</span><span class="w"></span>
+<span class="w">            </span><span class="n">twi_drv_used</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span><span class="w">  </span><span class="cm">/* slave must work in engine-mode */</span><span class="w"></span>
+<span class="w">            </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;okay&quot;</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slave</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                    </span><span class="n">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;slave-24c02&quot;</span><span class="p">;</span><span class="w">  </span><span class="cm">/* Slave device drivers provided by the kernel */</span><span class="w"></span>
+<span class="w">                    </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x50</span><span class="o">&gt;</span><span class="p">;</span><span class="w">  </span><span class="cm">/* slave_addr，可以修改 */</span><span class="w"></span>
+<span class="w">                    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;okay&quot;</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="p">};</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>按上述配置完成后，该TWI控制器即注册为一个从设备，设备地址为上述定义的slave_addr，该TWI控制器与其他master的sck和sda连接后可以进行正常通信。</p>
+<p>驱动加载成功后，如下log显示：</p>
+<p><img alt="驱动加载成功" src="../../../_images/qudongjiazaichenggong.png" /></p>
+<div class="tip docutils">
+<p>对应的twi总线加载成功后，会打印出vx.x.x probe success, 其中vx.x.x 代表目前驱动的版本号，其目的在于后期出现问题时，双方快速对其环境。</p>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>驱动框架介绍<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<p><img alt="TWI模块结构框图" src="../../../_images/10.png" /></p>
+<p>Linux中I2C体系结构上图所示，图中用分割线分成了三个层次：</p>
+<ul class="simple">
+<li><p>用户空间，包括所有使用I2C设备的应用程序；</p></li>
+<li><p>内核，也就是驱动部分；</p></li>
+<li><p>硬件，指实际物理设备，包括了I2C控制器和I2C外设。</p></li>
+</ul>
+<p>其中，Linux内核中的I2C驱动程序从逻辑上又可以分为6个部分：</p>
+<ul class="simple">
+<li><p>I2C framework 提供一种“访问I2C slave devices”的方法。由于这些slave devices由I2C controller控制，因而主要由I2C controller驱动实现这一目标。</p></li>
+<li><p>经过I2C framework的抽象，用户可以不用关心I2C总线的技术细节，只需要调用系统的接口，就可以与外部设备进行通信。正常情况下，外部设备是位于内核态的其它driver（如触摸屏，摄像头等等）。I2C framework也通过字符设备向用户空间提供类似的接口，用户空间程序可以通过该接口访问从设备信息。</p></li>
+<li><p>在I2C framework内部，有I2C core、I2C busses、I2C algos和I2C muxes四个模块。</p></li>
+<li><p>I2C core使用I2C adapter和I2C algorithm两个子模块抽象I2C controller的功能，使用I2C client和I2C driver抽象I2C slave device的功能（对应设备模型中的device和device driver）。另外，基于I2C协议，通过smbus模块实现SMBus（System Management Bus，系统管理总线）的功能。</p></li>
+<li><p>I2C busses是各个I2C controller drivers的集合，位于drivers/i2c/busses/目录下，twi-sunxi-test.c、twi-sunxi.c、twi-sunxi.h。</p></li>
+<li><p>I2C algos包含了一些通用的I2C algorithm，所谓的algorithm，是指I2C协议的通信方法，用于实现I2C的read/write指令，一般情况下，都是由硬件实现，不需要特别关注该目录。</p></li>
+</ul>
+</section>
+</section>
+<section id="id41">
+<span id="id42"></span><h2>软件功能介绍<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h2>
+<p><img alt="模块功能结构" src="../../../_images/mokuaigongnengjiegou.png" /></p>
+<p>上面各个部分的作用如下所示：</p>
+<ul class="simple">
+<li><p>适配器驱动注册，向I2C Core注册I2C 总线驱动，驱动注册后会跟Device Tree中描述的TWI控制器进行匹配，匹配成功后会调用probe函数，初始化TWI控制器；</p></li>
+<li><p>电源管理，负责TWI控制器的休眠、唤醒功能；</p></li>
+<li><p>传输控制，I2C Core将通过消息方式触发调用此子模块，在“传输控制”中发送Start就会启动一次I2C的读写操作；</p></li>
+<li><p>中断处理，和“传输控制”一起构成I2C控制器驱动的软件处理核心部分，I2C外设如果有数据过来就会触发中断，进入此中断处理函数，根据当前I2C控制器的不同状态做相应的处理，完成I2C的读写时序；</p></li>
+<li><p>控制器的寄存器操作，主要是对I2C控制寄存器的操作进行了封装；</p></li>
+<li><p>sysfs节点，提供一些在线的调试方法。</p></li>
+</ul>
+<section id="id43">
+<span id="id44"></span><h3>函数初始化流程<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h3>
+<p><img alt="模块初始化流程" src="../../../_images/mokuaichushihualiucheng.png" /></p>
+<p>I2C设备初始化流程如下所示:</p>
+<ul class="simple">
+<li><p>获取I2C设备的时钟，获取电源配置，获取引脚配置</p></li>
+<li><p>配置电源适配器，配置引脚，配置时钟</p></li>
+<li><p>如果需要使用DMA传输，软重启设备</p></li>
+</ul>
+</section>
+<section id="id45">
+<span id="id46"></span><h3>数据发送流程<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h3>
+<p><img alt="数据发送流程" src="../../../_images/shujufasongliucheng.png" /></p>
+<p>当上层应用使用I2C在传输数据的时候，会调用会twi_algorithm结构体的master_xfer函数，具体如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">i2c_algorithm</span><span class="w"> </span><span class="n">sunxi_twi_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">master_xfer</span><span class="w">	  </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_xfer</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">functionality</span><span class="w">	  </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_functionality</span><span class="p">,</span><span class="w"></span>
+<span class="cp">##if IS_ENABLED(CONFIG_I2C_SLAVE)</span>
+<span class="w">	</span><span class="p">.</span><span class="n">reg_slave</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_reg_slave</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">unreg_slave</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_unreg_slave</span><span class="p">,</span><span class="w"></span>
+<span class="cp">##endif</span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>其中 sunxi_twi_xfer的定义如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"></span>
+<span class="nf">sunxi_twi_xfer</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">i2c_adapter</span><span class="w"> </span><span class="o">*</span><span class="n">adap</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">i2c_msg</span><span class="w"> </span><span class="o">*</span><span class="n">msgs</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">num</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_twi</span><span class="w"> </span><span class="o">*</span><span class="n">twi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">sunxi_twi</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">adap</span><span class="o">-&gt;</span><span class="n">algo_data</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* then the sunxi_twi_runtime_reseme() call back */</span><span class="w"></span>
+<span class="w">	</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pm_runtime_get_sync</span><span class="p">(</span><span class="n">twi</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">sunxi_twi_soft_reset</span><span class="p">(</span><span class="n">twi</span><span class="p">);</span><span class="w">							</span><span class="c1">//软重启I2C</span>
+<span class="w">	</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_bus_barrier</span><span class="p">(</span><span class="o">&amp;</span><span class="n">twi</span><span class="o">-&gt;</span><span class="n">adap</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="cm">/* set the twi status to idle */</span><span class="w"></span>
+<span class="w">	</span><span class="n">twi</span><span class="o">-&gt;</span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RESULT_IDLE</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">twi</span><span class="o">-&gt;</span><span class="n">twi_drv_used</span><span class="p">)</span><span class="w"></span>
+<span class="w">		</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_drv_xfer</span><span class="p">(</span><span class="n">twi</span><span class="p">,</span><span class="w"> </span><span class="n">msgs</span><span class="p">,</span><span class="w"> </span><span class="n">num</span><span class="p">);</span><span class="w">		</span><span class="c1">//drv模式</span>
+<span class="w">	</span><span class="k">else</span><span class="w"></span>
+<span class="w">		</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sunxi_twi_engine_xfer</span><span class="p">(</span><span class="n">twi</span><span class="p">,</span><span class="w"> </span><span class="n">msgs</span><span class="p">,</span><span class="w"> </span><span class="n">num</span><span class="p">);</span><span class="w">	</span><span class="c1">//engine模式</span>
+
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>可见该函数是判断使用engine模式传输数据还是drv模式传输数据，其决定于设备树中的 twi_drv_used 配置。
+下面将会对engine模式的传输流程进行分析：</p>
+<p><img alt="cpu传输" src="../../../_images/cpuchuanshu.png" /></p>
+<p>在该传输中，先重启TWI设备，在配置需要传输的数据，使能TWI中断，然后启动TWI进行数据的传输，等待数据传输完毕。</p>
+</section>
+<section id="delay-init">
+<span id="id47"></span><h3>delay_init处理流程<a class="headerlink" href="#delay-init" title="此标题的永久链接"></a></h3>
+<p>delay_init是为了满足在异构系统中先由异构小核使用TWI资源，在使用结束后通知Linux进行该路twi初始化，完成平滑切换的需求。因此在Linux中，该路TWI在执行probe时，跳过硬件资源的获取部分（也就是先不执行sunxi_twi_hw_init()函数），等到远端使用twi结束后，通过rpmsg信号通知Linux，再执行资源获取的函数。</p>
+</section>
+<section id="id48">
+<span id="id49"></span><h3>休眠唤醒处理流程<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>在twi中使用runtime_suspend/runtime_resume函数进行运行时的休眠唤醒，即当5秒内该路twi没有被调用，则会自动执行runtime_suspend函数，关闭总线、时钟和pin，当该路twi再次被使用时，会执行runtime_resume函数，使能总线、时钟和pin，恢复正常使用;</p></li>
+<li><p>在执行系统休眠唤醒时，会调用suspend_late/resume_early函数(不使用noirq函数的原因是，在休眠时twi需要将使用的电关掉，这个操作需要通过s_twi0操作pmu中的寄存器完成，而在noirq阶段，系统已经关闭中断，twi无法使用，以上关电操作就会失败，因此改用suspend_late/resume_early函数);</p></li>
+<li><p>当执行系统休眠时：</p>
+<ul>
+<li><p>对于pmu使用的这一路twi(一般为s_twi0)<strong>不做任何处理，直接退出(为了保证在cpus以及唤醒时能够正常使用)</strong>;</p></li>
+<li><p>对于其他几路twi，先关闭I2C子系统的调用(<strong>此时使用方调用i2c_transfer函数无法进行传输</strong>)，判断此时是否存在正在进行的数据传输，若存在，则保证该笔传输完成；</p></li>
+<li><p>最后调用pm_runtime_force_suspend(真正会调用runtime_suspend)关闭电、总线、时钟和pin，将此路twi状态设置为suspended；若此时非pmu使用的twi并没有被使用且已经执行了runtime_suspend函数，则只执行断电操作(关闭总线、时钟和pin已在runtime_suspend函数函数中完成，此路twi状态为suspended)</p></li>
+</ul>
+</li>
+<li><p>在执行系统唤醒时：</p>
+<ul>
+<li><p>对于pmu使用的这一路twi(一般为s_twi0)<strong>不做任何处理，直接退出</strong>;</p></li>
+<li><p>而对于其他几路twi，此时只完成了上电操作，使用pm_runtime_force_resume函数不会真正调用到runtime_resume函数，当该路twi被真正使用时，会调用到runtime_resume函数，使能总线、时钟和pin;</p></li>
+</ul>
+</li>
+</ul>
+<p><strong>注意</strong>: 当在休眠唤醒过程中出现问题，请先确认以下内容：</p>
+<ul class="simple">
+<li><p>请确认自身模块的休眠唤醒函数是否在休眠是晚于或者唤醒时早于TWI，即保证在使用时TWI进行传输时TWI资源已经准备好，能够正常使用;</p></li>
+<li><p>请确保TWI的父时钟在休眠期间未被修改，若时钟被修改，则twi会在唤醒后因为分到一个异常的时钟频率而无法工作;</p></li>
+</ul>
+</section>
+<section id="id50">
+<span id="id51"></span><h3>关机处理流程<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p><strong>在关机流程中，对于pmu使用的twi，不做任何处理，直接退出</strong>，保证在cpus中仍能继续正常使用完成关机；</p></li>
+<li><p>对于正在使用中的twi，保证传输完成最后一笔数据，并将状态修改为SUNXI_TWI_XFER_STATUS_SHUTDOWN;</p></li>
+<li><p>当twi处在SUNXI_TWI_XFER_STATUS_SHUTDOWN状态时，使用方使用i2c_transfer函数调用twi会显示失败(此时twi拒接被使用);</p></li>
+</ul>
+</section>
+<section id="id52">
+<span id="id53"></span><h3>DVFS处理流程<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h3>
+<p>TWI支持多个内部模块DVFS调压请求通道，每个内部模块（如CPU）有独立的通信接口连接TWI模块，在内部模块需要调压操作时，可直接向TWI模块发起调压请求，TWI模块根据配置自动发起I2C读写操作控制外部PMU并修改对应的值，从而达到自动调压的目的，**DVFS功能必须工作twi drv模式下。**TWI DVFS支持以下功能：</p>
+<ul class="simple">
+<li><p>一级仲裁：用于处理多DVFS请求同时发起的情况，可配置轮询模式或优先级模式</p></li>
+<li><p>二级仲裁：用于DVFS请求与CPU请求同时发起的情况，采用轮询方式</p></li>
+<li><p>回读功能：支持发送成功后，是否立刻回读进行数据比对</p></li>
+<li><p>Mask功能：支持发送数据前，先回读数据并根据mask值将对应数据位mask掉后再将新的数据发出去</p></li>
+</ul>
+</section>
+</section>
+<section id="id54">
+<span id="id55"></span><h2>模块接口说明<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h2>
+<section id="id56">
+<span id="id57"></span><h3>内部接口<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h3>
+<p>总线驱动除了标准的probe、remove、resume、suspend接口外，和TWI控制器密切相关的内部接口有以下几个。</p>
+<section id="sunxi-twi-xfer">
+<span id="id58"></span><h4>sunxi_twi_xfer()<a class="headerlink" href="#sunxi-twi-xfer" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：static int sunxi_twi_xfer(struct i2c_adapter *adap, struct i2c_msg *msgs, int num)</p></li>
+<li><p>功能描述：由I2C Core发来的消息触发调用此接口，通过发送Start然后启动一次I2C的读写操作。</p></li>
+<li><p>参数说明：adap，指向当前的I2C适配器;msgs，指向待处理的I2C消息;num，待处理的I2C消息个数</p></li>
+<li><p>返 回 值：已经成功处理的I2C消息个数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-handler">
+<span id="id59"></span><h4>sunxi_twi_handler()<a class="headerlink" href="#sunxi-twi-handler" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：static irqreturn_t sunxi_twi_handler(int this_irq, void * dev_id)</p></li>
+<li><p>功能描述：处理TWI控制器产生的中断信号</p></li>
+<li><p>参数说明：irq，中断号;dev_id，自定义的回调参数，在此接口中该参数类型是struct sunxi_twi *</p></li>
+<li><p>返 回 值：IRQ_HANDLED，中断已经出来；IRQ_NONE，不是此设备的中断。</p></li>
+</ul>
+</section>
+</section>
+<section id="id60">
+<span id="id61"></span><h3>DVFS接口<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h3>
+<p>DVFS接口函数的定义在文件inlude/linux/twi/sunxi-twi.h中，主要有以下几个：</p>
+<section id="sunxi-twi-dvfs-enable-all">
+<span id="id62"></span><h4>sunxi_twi_dvfs_enable_all()<a class="headerlink" href="#sunxi-twi-dvfs-enable-all" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int sunxi_twi_dvfs_enable_all(struct i2c_adapter *adap)</p></li>
+<li><p>功能描述：使能所有的dvfs通道</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-disable-all">
+<span id="id63"></span><h4>sunxi_twi_dvfs_disable_all()<a class="headerlink" href="#sunxi-twi-dvfs-disable-all" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int sunxi_twi_dvfs_disable_all(struct i2c_adapter *adap)</p></li>
+<li><p>功能描述：失能所有的dvfs通道</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-enable">
+<span id="id64"></span><h4>sunxi_twi_dvfs_enable()<a class="headerlink" href="#sunxi-twi-dvfs-enable" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_enable(struct i2c_adapter *adap, int ch)</p></li>
+<li><p>功能描述：使能dvfs指定通道</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道编号</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-disable">
+<span id="id65"></span><h4>sunxi_twi_dvfs_disable()<a class="headerlink" href="#sunxi-twi-dvfs-disable" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_disable(struct i2c_adapter *adap, int ch)</p></li>
+<li><p>功能描述：失能dvfs指定通道</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道编号</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-set-slave-addr">
+<span id="id66"></span><h4>sunxi_twi_dvfs_set_slave_addr()<a class="headerlink" href="#sunxi-twi-dvfs-set-slave-addr" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_set_slave_addr(struct i2c_adapter *adap, u8 addr)</p></li>
+<li><p>功能描述：设置dvfs设备配置</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；addr, dvfs设备地址</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-set-interval">
+<span id="id67"></span><h4>sunxi_twi_dvfs_set_interval()<a class="headerlink" href="#sunxi-twi-dvfs-set-interval" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_set_interval(struct i2c_adapter *adap, u16 interval)</p></li>
+<li><p>功能描述：设置packet传输间隔时间</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；interval, 包间隔时间</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-chan-init">
+<span id="id68"></span><h4>sunxi_twi_dvfs_chan_init()<a class="headerlink" href="#sunxi-twi-dvfs-chan-init" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_chan_init(struct i2c_adapter *adap, int ch, u8 priority, u8 reg, u8 mask, bool rb)</p></li>
+<li><p>功能描述：dvfs通道初始化</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；priority，通道优先级；reg，寄存器地址；mask，通道遮罩；rb，通道回读功能</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-set-chan-reg">
+<span id="id69"></span><h4>sunxi_twi_dvfs_set_chan_reg()<a class="headerlink" href="#sunxi-twi-dvfs-set-chan-reg" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_set_chan_reg(struct i2c_adapter *adap, int ch, u8 reg)</p></li>
+<li><p>功能描述：设置dvfs通道寄存器地址</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；reg，寄存器地址</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-set-chan-mask">
+<span id="id70"></span><h4>sunxi_twi_dvfs_set_chan_mask()<a class="headerlink" href="#sunxi-twi-dvfs-set-chan-mask" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_set_chan_mask(struct i2c_adapter *adap, int ch, u8 mask)</p></li>
+<li><p>功能描述：设置dvfs通道遮罩</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；mask，通道遮罩</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-set-chan-rb">
+<span id="id71"></span><h4>sunxi_twi_dvfs_set_chan_rb()<a class="headerlink" href="#sunxi-twi-dvfs-set-chan-rb" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_set_chan_rb(struct i2c_adapter *adap, int ch, bool rb)</p></li>
+<li><p>功能描述：设置dvfs通道回读</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；rb，开启通道回读</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+<section id="sunxi-twi-dvfs-set-chan-prio">
+<span id="id72"></span><h4>sunxi_twi_dvfs_set_chan_prio()<a class="headerlink" href="#sunxi-twi-dvfs-set-chan-prio" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：sunxi_twi_dvfs_set_chan_prio(struct i2c_adapter *adap, int ch, u8 priority)</p></li>
+<li><p>功能描述：设置dvfs通道优先级</p></li>
+<li><p>参数说明：adap，指向所属的I2C总线控制器；ch, 目标通道；priority，通道优先级，配置范围0~2，若大于2则等效于2</p></li>
+<li><p>返 回 值：成功返回0，失败返回负数</p></li>
+</ul>
+</section>
+</section>
+<section id="i2c-core">
+<span id="id73"></span><h3>i2c-core接口<a class="headerlink" href="#i2c-core" title="此标题的永久链接"></a></h3>
+<section id="i2c-transfer">
+<span id="id74"></span><h4>i2c_transfer<a class="headerlink" href="#i2c-transfer" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：int i2c_transfer(struct i2c_adapter *adap, struct i2c_msg *msgs, int num)。</p></li>
+<li><p>作用：完成TWI总线和TWI设备之间的一定数目的TWI message交互。</p></li>
+<li><p>参数：</p>
+<p>（1）adap：指向所属的TWI总线控制器；</p>
+<p>（2）msgs：i2c_msg类型的指针；</p>
+<p>（3）num：表示一次需要处理几个TWI msg。</p>
+</li>
+<li><p>返回值：</p>
+<p>（1）&gt;0：已经处理的msg个数；</p>
+<p>（2）&lt;0：失败。</p>
+</li>
+</ul>
+</section>
+<section id="i2c-master-recv">
+<span id="id75"></span><h4>i2c_master_recv<a class="headerlink" href="#i2c-master-recv" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：int i2c_master_recv(const struct i2c_client *client, char *buf, int count)。</p></li>
+<li><p>作用：通过封装i2c_transfer()完成一次I2c接收操作。</p></li>
+<li><p>参数：</p>
+<p>（1）client：指向当前TWI设备的实例；</p>
+<p>（2）buf：用于保存接收到的数据缓存；</p>
+<p>（3）count：数据缓存buf的长度。</p>
+</li>
+<li><p>返回值：</p>
+<p>（1）&gt;0：成功接收的字节数；</p>
+<p>（2）&lt;0：失败。</p>
+</li>
+</ul>
+</section>
+<section id="i2c-master-send">
+<span id="id76"></span><h4>i2c_master_send<a class="headerlink" href="#i2c-master-send" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：int i2c_master_send(const struct i2c_client *client, const char *buf, int count)。</p></li>
+<li><p>作用：通过封装i2c_transfer()完成一次I2c发送操作。</p></li>
+<li><p>参数：</p>
+<p>（1）client：指向当前TWI从设备的实例；</p>
+<p>（2）buf：要发送的数据；</p>
+<p>（3）count：要发送的数据长度。</p>
+</li>
+<li><p>返回值：</p>
+<p>（1）&gt;0：成功发送的字节数；</p>
+<p>（2）&lt;0：失败。</p>
+</li>
+</ul>
+</section>
+</section>
+<section id="i2c">
+<span id="id77"></span><h3>i2c用户态调用接口<a class="headerlink" href="#i2c" title="此标题的永久链接"></a></h3>
+<p>i2c的操作在内核中是当做字符设备来操作的，可以通过利用文件读写接口（open，write，read，ioctrl）等操作内核目录中的/dev/i2c-*文件来条用相关的接口，i2c相关的操作定义在 i2c-dev.c里面，本节将介绍比较重要的几个接口：</p>
+<section id="i2cdev-open">
+<span id="id78"></span><h4>i2cdev_open<a class="headerlink" href="#i2cdev-open" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：static int i2cdev_open(struct inode *inode, struct file *file)。</p></li>
+<li><p>作用：程序（C语言等）使用open(file)时调用的函数。打开一个twi设备，可以像文件读写的方式往twi设备中读写数据。</p></li>
+<li><p>参数：</p>
+<p>（1）inode：inode节点；</p>
+<p>（2）file：file结构体。</p>
+</li>
+<li><p>返回值：文件描述符。</p></li>
+</ul>
+</section>
+<section id="i2cdev-read">
+<span id="id79"></span><h4>i2cdev_read<a class="headerlink" href="#i2cdev-read" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：static ssize_t i2cdev_read(struct file *file, char __user *buf, size_t count,loff_t *offset)。</p></li>
+<li><p>作用：程序（C语言等）调用read()时调用的函数。像往文件里面读数据一样从twi设备中读数据。底层调用twi_xfer传输数据。</p></li>
+<li><p>参数：</p>
+<p>（1）file：file结构体；</p>
+<p>（2）buf，写数据buf；</p>
+<p>（3）offset,文件偏移。</p>
+</li>
+<li><p>返回值：</p>
+<p>（1）非空：返回读取的字节数；</p>
+<p>（2）&lt;0：失败。</p>
+</li>
+</ul>
+</section>
+<section id="i2cdev-write">
+<span id="id80"></span><h4>i2cdev_write<a class="headerlink" href="#i2cdev-write" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：static ssize_t i2cdev_write(struct file *file, const char __user *buf,size_t count, loff_t *offset)。</p></li>
+<li><p>作用：程序（C语言等）调用write()时调用的函数。像往文件里面写数据一样往twi设备中写数据。底层调用twi_xfer传输数据。</p></li>
+<li><p>参数：</p>
+<p>（1）file：file结构体；</p>
+<p>（2）buf：读数据buf；</p>
+<p>（3）offset,文件偏移。</p>
+</li>
+<li><p>返回值：</p>
+<p>（1）0：成功；</p>
+<p>（2）&lt;0：失败。</p>
+</li>
+</ul>
+</section>
+<section id="i2cdev-ioctl">
+<span id="id81"></span><h4>i2cdev_ioctl<a class="headerlink" href="#i2cdev-ioctl" title="此标题的永久链接"></a></h4>
+<ul>
+<li><p>函数原型：static long i2cdev_ioctl(struct file *file, unsigned int cmd, unsigned long arg)。</p></li>
+<li><p>作用：程序（C语言等）调用ioctl()时调用的函数。像对文件管理i/o一样对twi设备管理。该功能比较强大，可以修改twi设备的地址，往i2设备里面读写数据，使用smbus等等，详细的可以查阅该函数。</p></li>
+<li><p>参数：</p>
+<p>（1）file：file结构体；</p>
+<p>（2）cmd：指令；</p>
+<p>（3）arg：其他参数。</p>
+</li>
+<li><p>返回值：</p>
+<p>（1）0：成功；</p>
+<p>（2）&lt;0：失败。</p>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="twi">
+<span id="id82"></span><h2>用户态TWI功能开发<a class="headerlink" href="#twi" title="此标题的永久链接"></a></h2>
+<section id="id83">
+<span id="id84"></span><h3>功能概述<a class="headerlink" href="#id83" title="此标题的永久链接"></a></h3>
+<p>用户态TWI功能是在Linux用户空间与I2C设备通信，实现I2C设备的访问、数据读写等功能。</p>
+</section>
+<section id="id85">
+<span id="id86"></span><h3>开发流程<a class="headerlink" href="#id85" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>步骤1：调用open打开I2C设备文件，获取文件描述符。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="s">&quot;/dev/i2c-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤2：调用ioctl设置I2C从设备地址。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">TWI_SLAVE_FORCE</span><span class="p">,</span><span class="w"> </span><span class="mh">0x50</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤3：调用read和write函数读写I2C设备。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span><span class="w"></span>
+<span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rddata</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>示例代码，简要说明读写函数使用方法，不提供实际应用功能</p>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w"> </span><span class="p">......</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">rddata</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">rdaddr</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span><span class="w"> </span><span class="cm">/* 将要读取的数据在芯片中的偏移量 */</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mh">0x3c</span><span class="p">};</span><span class="w"> </span><span class="cm">/* 要写的数据，头两字节为偏移量 */</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;input a char you want to write to E2PROM</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">wrbuf</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getchar</span><span class="p">();</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;write return:%d, write data:%x</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span><span class="w"></span>
+<span class="w">	</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;write address return: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">rdaddr</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span><span class="w"> </span><span class="cm">/* 读取之前首先设置读取的偏移量 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;read data return:%d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rddata</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;rddata: %c</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">rddata</span><span class="p">);</span><span class="w"></span>
+<span class="p">......</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤4：调用close关闭I2C设备。</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id87">
+<span id="id88"></span><h3>注意事项<a class="headerlink" href="#id87" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>确认使用的I2C总线编号（例如/dev/i2c-1），确保与实际硬件连接匹配。</p></li>
+<li><p>确保正确设置I2C从设备地址，避免与其他设备地址冲突。</p></li>
+</ul>
+</section>
+<section id="id89">
+<span id="id90"></span><h3>编程示例<a class="headerlink" href="#id89" title="此标题的永久链接"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;sys/ioctl.h&gt;</span>
+<span class="cp">##include &lt;fcntl.h&gt;</span>
+<span class="cp">##include &lt;linux/i2c-dev.h&gt;</span>
+<span class="cp">##include &lt;linux/i2c.h&gt;</span>
+<span class="cp">##define CHIP &quot;/dev/i2c-1&quot;</span>
+<span class="cp">##define CHIP_ADDR 0x50</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">rddata</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">rdaddr</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span><span class="w"> </span><span class="cm">/* 将要读取的数据在芯片中的偏移量 */</span><span class="w"></span>
+<span class="w">	</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mh">0x3c</span><span class="p">};</span><span class="w"> </span><span class="cm">/* 要写的数据，头两字节为偏移量 */</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">CHIP</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fd</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;open &quot;</span><span class="n">CHIP</span><span class="s">&quot;failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">goto</span><span class="w"> </span><span class="n">exit</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">TWI_SLAVE_FORCE</span><span class="p">,</span><span class="w"> </span><span class="n">CHIP_ADDR</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span><span class="p">{</span><span class="w"> </span><span class="cm">/* 设置芯片地址 */</span><span class="w"></span>
+<span class="w">		</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;oictl:set slave address failed</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">goto</span><span class="w"> </span><span class="n">close</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;input a char you want to write to E2PROM</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">wrbuf</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getchar</span><span class="p">();</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;write return:%d, write data:%x</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">wrbuf</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span><span class="w"></span>
+<span class="w">	</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;write address return: %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">rdaddr</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span><span class="w"> </span><span class="cm">/* 读取之前首先设置读取的偏移量 */</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;read data return:%d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rddata</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span><span class="w"></span>
+<span class="w">	</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;rddata: %c</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">rddata</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="nl">exit</span><span class="p">:</span><span class="w"></span>
+<span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id91">
+<span id="id92"></span><h2>内核态TWI功能开发<a class="headerlink" href="#id91" title="此标题的永久链接"></a></h2>
+<section id="id93">
+<span id="id94"></span><h3>功能概述<a class="headerlink" href="#id93" title="此标题的永久链接"></a></h3>
+<p>内核态TWI功能是在Linux内核空间与I2C设备通信，实现I2C设备的访问、数据读写等功能。</p>
+</section>
+<section id="id95">
+<span id="id96"></span><h3>开发流程<a class="headerlink" href="#id95" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>步骤1：调用i2c_add_driver注册I2C驱动</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">i2c_add_driver</span><span class="p">(</span><span class="o">&amp;</span><span class="n">eeprom_driver</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤2：实现读写函数</p></li>
+</ul>
+<p>读操作：</p>
+<p>调用i2c_master_send(client, &amp;addr, 1);发送从eeprom读取的起始地址</p>
+<p>调用i2c_master_recv(client, data, length);读取指定长度的数据</p>
+<p>写操作:</p>
+<p>构建数据缓冲区，将地址和数据一起写入</p>
+<p>调用i2c_master_send(client, buffer, length + 1);发送地址和数据</p>
+<div class="note docutils">
+<p>示例代码，简要说明读写函数使用方法, 不提供实际应用功能</p>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">eeprom_read</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">i2c_client</span><span class="w"> </span><span class="o">*</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 发送地址</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i2c_master_send</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span>
+<span class="w">    </span><span class="c1">// 读取数据</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i2c_master_recv</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">eeprom_write</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">i2c_client</span><span class="w"> </span><span class="o">*</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">u8</span><span class="w"> </span><span class="o">*</span><span class="n">buffer</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 分配缓冲区</span>
+<span class="w">    </span><span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kmalloc</span><span class="p">(</span><span class="n">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">GFP_KERNEL</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">buffer</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">ENOMEM</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">addr</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 写入数据</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i2c_master_send</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">kfree</span><span class="p">(</span><span class="n">buffer</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>步骤3：调用i2c_del_driver注销I2C驱动</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">i2c_del_driver</span><span class="p">(</span><span class="o">&amp;</span><span class="n">eeprom_driver</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id97">
+<span id="id98"></span><h3>注意事项<a class="headerlink" href="#id97" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>确保设备树中正确配置I2C的相关信息，如地址、大小等。</p></li>
+</ul>
+</section>
+<section id="id99">
+<span id="id100"></span><h3>编程示例<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h3>
+<p>在内核源码中有现成的i2c设备驱动实例：sdk/kernel/linux-{KERN_VER}/drivers/misc/eeprom/at24.c ,这是一个EEPROM的TWI设备驱动，为了验证TWI总线驱动，所以其中通过sysfs节点实现读写访问。</p>
+</section>
+</section>
+<section id="id101">
+<span id="id102"></span><h2>调试方法<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h2>
+<section id="i2c-tools">
+<span id="id103"></span><h3>i2c-tools调试工具<a class="headerlink" href="#i2c-tools" title="此标题的永久链接"></a></h3>
+<p>i2c-tools是一个开源工具，专门用来调试TWI设备。可以用i2c-tools来获取twi设备的相关信息（默认集成在内核里面），并且读写相关的twi设备的数据。</p>
+<p>i2c-tools主要是通过读写/dev/i2c-*文件获取TWI设备，所以需要在menuconfig里面把TWI的device interface节点打开，具体的i2c-tools使用方法如下：</p>
+<section id="i2cdetect">
+<span id="id104"></span><h4>i2cdetect<a class="headerlink" href="#i2cdetect" title="此标题的永久链接"></a></h4>
+<section id="id105">
+<span id="id106"></span><h5>参数说明<a class="headerlink" href="#id105" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cdetect</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cdetect</span>
+<span class="nl">Usage</span><span class="p">:</span><span class="w"> </span><span class="n">i2cdetect</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">y</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">q</span><span class="o">|-</span><span class="n">r</span><span class="p">]</span><span class="w"> </span><span class="n">TWIBUS</span><span class="w"> </span><span class="p">[</span><span class="n">FIRST</span><span class="w"> </span><span class="n">LAST</span><span class="p">]</span><span class="w"></span>
+<span class="w">       </span><span class="n">i2cdetect</span><span class="w"> </span><span class="o">-</span><span class="n">F</span><span class="w"> </span><span class="n">TWIBUS</span><span class="w"></span>
+<span class="w">       </span><span class="n">i2cdetect</span><span class="w"> </span><span class="o">-</span><span class="n">l</span><span class="w"></span>
+<span class="w">  </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">TWI</span><span class="w"> </span><span class="n">bus</span><span class="w"> </span><span class="n">name</span><span class="w"></span>
+<span class="w">  </span><span class="n">If</span><span class="w"> </span><span class="n">provided</span><span class="p">,</span><span class="w"> </span><span class="n">FIRST</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">LAST</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">probing</span><span class="w"> </span><span class="n">range</span><span class="p">.</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>-y:关闭交互式，不会显示警告信息</p></li>
+<li><p>-a:扫描总线上所有设备</p></li>
+<li><p>-q:使用SMBus的”quick write”命令进行检测，不建议使用</p></li>
+<li><p>-r:使用SMBus的”receive byte”命令进行检测，不建议使用</p></li>
+<li><p>TWIBUS:指定查询某个总线编号</p></li>
+<li><p>FIRST LAST：扫描的地址范围</p></li>
+</ul>
+</section>
+<section id="id107">
+<span id="id108"></span><h5>使用示例<a class="headerlink" href="#id107" title="此标题的永久链接"></a></h5>
+<p>在小机端运行:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="p">.</span><span class="o">/</span><span class="n">i2cdetect</span><span class="w"> </span><span class="o">-</span><span class="n">l</span><span class="w"></span>
+</pre></div>
+</div>
+<p>运行结果如下图所示，探测设备中所有的i2c总线：</p>
+<p><img alt="i2cdetect命令结果" src="../../../_images/i2cdetectjieguo.png" /></p>
+</section>
+</section>
+<section id="i2cdump">
+<span id="id109"></span><h4>i2cdump<a class="headerlink" href="#i2cdump" title="此标题的永久链接"></a></h4>
+<section id="id110">
+<span id="id111"></span><h5>参数说明<a class="headerlink" href="#id110" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cdump</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cdump</span>
+<span class="nl">Usage</span><span class="p">:</span><span class="w"> </span><span class="n">i2cdump</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">f</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">y</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">r</span><span class="w"> </span><span class="n">first</span><span class="o">-</span><span class="n">last</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">]</span><span class="w"> </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">ADDRESS</span><span class="w"> </span><span class="p">[</span><span class="n">MODE</span><span class="w"> </span><span class="p">[</span><span class="n">BANK</span><span class="w"> </span><span class="p">[</span><span class="n">BANKREG</span><span class="p">]]]</span><span class="w"></span>
+<span class="w">  </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">TWI</span><span class="w"> </span><span class="n">bus</span><span class="w"> </span><span class="n">name</span><span class="w"></span>
+<span class="w">  </span><span class="n">ADDRESS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="p">(</span><span class="mh">0x08</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mh">0x77</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="mh">0x00</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mh">0x7f</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="o">-</span><span class="n">a</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">given</span><span class="p">)</span><span class="w"></span>
+<span class="w">  </span><span class="n">MODE</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="n">of</span><span class="o">:</span><span class="w"></span>
+<span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="p">(</span><span class="n">byte</span><span class="p">,</span><span class="w"> </span><span class="k">default</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">w</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">W</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="n">on</span><span class="w"> </span><span class="n">even</span><span class="w"> </span><span class="k">register</span><span class="w"> </span><span class="n">addresses</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="p">(</span><span class="n">SMBus</span><span class="w"> </span><span class="n">block</span><span class="p">,</span><span class="w"> </span><span class="n">deprecated</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="p">(</span><span class="n">TWI</span><span class="w"> </span><span class="n">block</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w"> </span><span class="p">(</span><span class="n">consecutive</span><span class="w"> </span><span class="n">byte</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">Append</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">SMBus</span><span class="w"> </span><span class="n">PEC</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>-r:指定寄存器范围，只能扫描从 first 到 last 区域;</p></li>
+<li><p>-f:强制访问设备;</p></li>
+<li><p>-y:关闭人机交互模式</p></li>
+<li><p>TWIBUS:总线编号</p></li>
+<li><p>ADDRESS:指定设备地址</p></li>
+<li><p>MODE:指定读取的大小，b字节，w字，s是SMBus块，i是twi块</p></li>
+</ul>
+</section>
+<section id="id112">
+<span id="id113"></span><h5>使用示例<a class="headerlink" href="#id112" title="此标题的永久链接"></a></h5>
+<p>在小机端运行:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cdump</span><span class="w"> </span><span class="o">-</span><span class="n">f</span><span class="w"> </span><span class="o">-</span><span class="n">y</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mh">0x50</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cdump -f -y 0 0x50</span>
+</pre></div>
+</div>
+<p>运行结果如下图所示，打印出i2c-0总线上0x50设备中所有寄存器的值:</p>
+<p><img alt="i2cdump结果分析" src="../../../_images/i2cdumpjieguo.png" /></p>
+</section>
+</section>
+<section id="i2cset">
+<span id="id114"></span><h4>i2cset<a class="headerlink" href="#i2cset" title="此标题的永久链接"></a></h4>
+<section id="id115">
+<span id="id116"></span><h5>参数说明<a class="headerlink" href="#id115" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cset</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cset</span>
+<span class="nl">Usage</span><span class="p">:</span><span class="w"> </span><span class="n">i2cset</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">f</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">y</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">m</span><span class="w"> </span><span class="n">MASK</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">r</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">]</span><span class="w"> </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">CHIP</span><span class="o">-</span><span class="n">ADDRESS</span><span class="w"> </span><span class="n">DATA</span><span class="o">-</span><span class="n">ADDRESS</span><span class="w"> </span><span class="p">[</span><span class="n">VALUE</span><span class="p">]</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">[</span><span class="n">MODE</span><span class="p">]</span><span class="w"></span>
+<span class="w">  </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">TWI</span><span class="w"> </span><span class="n">bus</span><span class="w"> </span><span class="n">name</span><span class="w"></span>
+<span class="w">  </span><span class="n">ADDRESS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="p">(</span><span class="mh">0x08</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mh">0x77</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="mh">0x00</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mh">0x7f</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="o">-</span><span class="n">a</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">given</span><span class="p">)</span><span class="w"></span>
+<span class="w">  </span><span class="n">MODE</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="n">of</span><span class="o">:</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w"> </span><span class="p">(</span><span class="n">byte</span><span class="p">,</span><span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="p">(</span><span class="n">byte</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">default</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">w</span><span class="w"> </span><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="p">(</span><span class="n">TWI</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="p">(</span><span class="n">SMBus</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">Append</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">SMBus</span><span class="w"> </span><span class="n">PEC</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>-r:写入后立即回读寄存器的值，并将结果与写入的值进行比较;</p></li>
+<li><p>TWIBUS：总线编号;</p></li>
+<li><p>CHIP-ADDRESS:twi设备地址;</p></li>
+<li><p>DATA-ADDRESS:twi寄存器地址;</p></li>
+<li><p>VALUE: 要写入的值</p></li>
+<li><p>MODE：指定读取的大小，b字节，w字，s是SMBus块，i是twi块</p></li>
+</ul>
+</section>
+<section id="id117">
+<span id="id118"></span><h5>使用示例<a class="headerlink" href="#id117" title="此标题的永久链接"></a></h5>
+<p>在小机端运行:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cset</span><span class="w"> </span><span class="o">-</span><span class="n">f</span><span class="w"> </span><span class="o">-</span><span class="n">y</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mh">0x50</span><span class="w"> </span><span class="mh">0x00</span><span class="w"> </span><span class="mh">0xff</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cset -f -y 0 0x50 0x00 0xff</span>
+</pre></div>
+</div>
+<p>运行结果如下图所示，向i2c-0总线上0x50设备中地址为0x00寄存器中写入0xff数据:</p>
+<p><img alt="i2cset运行结果" src="../../../_images/i2csetjieguo.png" /></p>
+</section>
+</section>
+<section id="i2cget">
+<span id="id119"></span><h4>i2cget<a class="headerlink" href="#i2cget" title="此标题的永久链接"></a></h4>
+<section id="id120">
+<span id="id121"></span><h5>参数说明<a class="headerlink" href="#id120" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cget</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cget</span>
+<span class="nl">Usage</span><span class="p">:</span><span class="w"> </span><span class="n">i2cget</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">f</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">y</span><span class="p">]</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">]</span><span class="w"> </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">CHIP</span><span class="o">-</span><span class="n">ADDRESS</span><span class="w"> </span><span class="p">[</span><span class="n">DATA</span><span class="o">-</span><span class="n">ADDRESS</span><span class="w"> </span><span class="p">[</span><span class="n">MODE</span><span class="w"> </span><span class="p">[</span><span class="n">LENGTH</span><span class="p">]]]</span><span class="w"></span>
+<span class="w">  </span><span class="n">TWIBUS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">TWI</span><span class="w"> </span><span class="n">bus</span><span class="w"> </span><span class="n">name</span><span class="w"></span>
+<span class="w">  </span><span class="n">ADDRESS</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">an</span><span class="w"> </span><span class="n">integer</span><span class="w"> </span><span class="p">(</span><span class="mh">0x08</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mh">0x77</span><span class="p">,</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="mh">0x00</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mh">0x7f</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="o">-</span><span class="n">a</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">given</span><span class="p">)</span><span class="w"></span>
+<span class="w">  </span><span class="n">MODE</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="n">of</span><span class="o">:</span><span class="w"></span>
+<span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="p">(</span><span class="n">read</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">default</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">w</span><span class="w"> </span><span class="p">(</span><span class="n">read</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">c</span><span class="w"> </span><span class="p">(</span><span class="n">write</span><span class="w"> </span><span class="n">byte</span><span class="o">/</span><span class="n">read</span><span class="w"> </span><span class="n">byte</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="p">(</span><span class="n">read</span><span class="w"> </span><span class="n">SMBus</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="p">(</span><span class="n">read</span><span class="w"> </span><span class="n">TWI</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="n">data</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="n">Append</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">SMBus</span><span class="w"> </span><span class="n">PEC</span><span class="w"></span>
+<span class="w">  </span><span class="n">LENGTH</span><span class="w"> </span><span class="n">is</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">TWI</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="p">(</span><span class="n">between</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>-f:强制访问</p></li>
+<li><p>-y:关闭交互模式，不会提示警告信息</p></li>
+<li><p>TWIBUS:总线编号</p></li>
+<li><p>CHIP-ADDRESS:twi设备地址</p></li>
+<li><p>DATA-ADDRESS:twi寄存器地址</p></li>
+<li><p>MODE:指定读取的大小，b字节，w字，s是SMBus块，i是twi块</p></li>
+</ul>
+</section>
+<section id="id122">
+<span id="id123"></span><h5>使用示例<a class="headerlink" href="#id122" title="此标题的永久链接"></a></h5>
+<p>在小机端运行:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(.</span><span class="o">/</span><span class="n">i2cget</span><span class="w"> </span><span class="o">-</span><span class="n">f</span><span class="w"> </span><span class="o">-</span><span class="n">y</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mh">0x50</span><span class="w"> </span><span class="mh">0x00</span><span class="p">)</span><span class="o">=</span><span class="w"></span>
+<span class="cp">## ./i2cget -f -y 0 0x50 0x00</span>
+</pre></div>
+</div>
+<p>运行结果如下图所示，读取出i2c-0总线上0x50设备中地址为0x00寄存器的值:</p>
+<p><img alt="i2cget运行结果" src="../../../_images/i2cgetjieguo.png" /></p>
+</section>
+</section>
+<section id="i2ctransfer">
+<span id="id124"></span><h4>i2ctransfer<a class="headerlink" href="#i2ctransfer" title="此标题的永久链接"></a></h4>
+<p>注意：i2ctransfer接口是在v4.0版本之后才支持的，因要使用该命令需要获取4.0以上的i2c-tools工具；源码包可在下方网站中进行获取(需注意，要获取4.0以及以上版本)：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="nl">https</span><span class="p">:</span><span class="c1">//mirrors.edge.kernel.org/pub/software/utils/i2c-tools/</span>
+</pre></div>
+</div>
+<section id="id125">
+<span id="id126"></span><h5>参数说明<a class="headerlink" href="#id125" title="此标题的永久链接"></a></h5>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+(./i2ctransfer)=
+## ./i2ctransfer
+Usage: i2ctransfer [-f] [-y] [-v] [-V] [-a] TWIBUS DESC [DATA] [DESC [DATA]]...
+  TWIBUS is an integer or an TWI bus name
+  DESC describes the transfer in the form: {r|w}LENGTH[@address]
+    1) read/write-flag 2) LENGTH (range 0-65535, or &#39;?&#39;)
+    3) TWI address (use last one if omitted)
+  DATA are LENGTH bytes for a write message. They can be shortened by a suffix:
+    = (keep value constant until LENGTH)
+    + (increase value by 1 until LENGTH)
+    - (decrease value by 1 until LENGTH)
+    p (use pseudo random generator until LENGTH with value as seed)
+
+Example (bus 0, read 8 byte at offset 0x64 from EEPROM at 0x50):
+  # i2ctransfer 0 w1@0x50 0x64 r8
+Example (same EEPROM, at offset 0x42 write 0xff 0xfe ... 0xf0):
+  # i2ctransfer 0 w17@0x50 0x42 0xff-
+</pre></div>
+</div>
+</section>
+<section id="id127">
+<span id="id128"></span><h5>使用示例<a class="headerlink" href="#id127" title="此标题的永久链接"></a></h5>
+<p>在小机端运行</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>
+(./i2ctransfer -f -y 0 w42@0x50 0x00 0xaa=)=
+## ./i2ctransfer -f -y 0 w42@0x50 0x00 0xaa=
+</pre></div>
+</div>
+<p>运行结果如下图所示，向i2c-0总线的0x50设备的0x00地址写入41个字节的数据，数据内容为0xaa(因为是drv-mode，且传输数据数量大于32个字节，因此采用DMA传输)：</p>
+<p><img alt="i2ctransfer运行结果" src="../../../_images/i2ctransferjieguo.png" /></p>
+<p>在小机端运行</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">./</span><span class="n">i2ctransfer</span> <span class="o">-</span><span class="n">f</span> <span class="o">-</span><span class="n">y</span> <span class="mi">6</span> <span class="n">w1</span><span class="o">@</span><span class="mh">0x36</span> <span class="mh">0x00</span> <span class="n">r50</span>
+</pre></div>
+</div>
+<p>运行结果如下图所示，向i2c-6总线的0x36设备的0x00地址读50个字节的数据(因为是drv-mode，且传输数据数量大于32个字节，因此采用DMA传输)：</p>
+<p><img alt="i2ctransfer读结果" src="../../../_images/i2ctransferdujieguo.png" /></p>
+</section>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id129"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id130">
+<span id="id131"></span><h3>TWI数据未完全发送<a class="headerlink" href="#id130" title="此标题的永久链接"></a></h3>
+<p><strong>问题现象</strong>： incomplete xfer。具体的log如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="w"> </span><span class="mf">1658.926643</span><span class="p">]</span><span class="w"> </span><span class="n">sunxi_twi_do_xfer</span><span class="p">()</span><span class="mi">1936</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">[</span><span class="n">twi0</span><span class="p">]</span><span class="w"> </span><span class="n">incomplete</span><span class="w"> </span><span class="n">xfer</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="o">:</span><span class="w"> </span><span class="mh">0x20</span><span class="p">,</span><span class="w"> </span><span class="n">dev</span><span class="w"> </span><span class="n">addr</span><span class="o">:</span><span class="w"> </span><span class="mh">0x50</span><span class="p">)</span><span class="w"></span>
+<span class="p">[</span><span class="w"> </span><span class="mf">1658.926643</span><span class="p">]</span><span class="w"> </span><span class="n">sunxi_twi_do_xfer</span><span class="p">()</span><span class="mi">1936</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">[</span><span class="n">twi0</span><span class="p">]</span><span class="w"> </span><span class="n">incomplete</span><span class="w"> </span><span class="n">xfer</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="o">:</span><span class="w"> </span><span class="mh">0x48</span><span class="p">,</span><span class="w"> </span><span class="n">dev</span><span class="w"> </span><span class="n">addr</span><span class="o">:</span><span class="w"> </span><span class="mh">0x50</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>问题分析</strong>：此错误表示主控已经发送了数据（status值为0x20时，表示发送了SLAVE ADDR + WRITE；status值为0x48时，表示发送了SLAVE ADDR + READ），但是设备没有回ACK，这表明设备无响应，应该检查是否未接设备、接触不良、设备损坏和上电时序不正确导致的设备未就绪等问题。</p>
+<p><strong>问题排查步骤</strong>：</p>
+<p>步骤1：通过设备树里面的配置信息，核对引脚配置是否正确。每组TWI都有好几组引脚配置。</p>
+<p>步骤2：更换TWI总线下的设备为at24c16，用i2ctools读写at24c16看看是否成功，成功则表明总线工作正常；</p>
+<p>步骤3：排查设备是否可以正常工作以及设备与TWI之间的硬件接口是否完好；</p>
+<p>步骤4：详细了解当前需要操作的设备的初始化方法，工作时序，使用方法，排查因初始化设备不正确导致通讯失败；</p>
+<p>步骤5：用示波器检查TWI引脚输出波形，查看波形是否匹配。</p>
+</section>
+<section id="id132">
+<span id="id133"></span><h3>TWI起始信号无法发送<a class="headerlink" href="#id132" title="此标题的永久链接"></a></h3>
+<p><strong>问题现象</strong>： START can’t sendout!。具体的log如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>sunxi_twi_do_xfer()1865 - [twi1] START can&#39;t sendout!
+</pre></div>
+</div>
+<p><strong>问题分析</strong>：此错误表示TWI无法发送起始信号，一般跟TWI总线的引脚配置以及时钟配置有关。应该检查引脚配置是否正确，时钟配置是否正确，引脚是否存在上拉电阻等等。</p>
+<p><strong>问题排查步骤</strong>：</p>
+<p>步骤1：重新启动内核，通过查看log，分析TWI是否成功初始化，如若存在引脚配置问题，应核对引脚信息是否正确；</p>
+<p>步骤2：根据原理图，查看TWI-SCK和TWI-SDA是否经过合适的上拉电阻接到3.3v电压；</p>
+<p>步骤3：用万用表量SDA与SCL初始电压，看电压是否在3.3V附近（断开此TWI控制器所有外设硬件连接与软件通讯进程）；</p>
+<p>步骤4：核查引脚配置以及clk配置是否进行正确设置；</p>
+<p>步骤5： 测试PIN的功能是否正常，利用寄存器读写的方式，将PIN功能直接设为INPUT功能（echo [reg] [val] &gt; /sys/class/sunxi_dump/write），然后将PIN上拉和接地改变PIN状态，读PIN的状态(echo [reg,reg] &gt; /sys/class/sunxi_dump/dump;cat dump)，看是否匹配。</p>
+<p>步骤6：测试CLK的功能是否正常，利用寄存器读写的方式，将TWI的CLK gating等打开，（echo [reg] [val] &gt; /sys/class/sunxi_dump/write），然后读取相应TWI的寄存器信息，读TWI寄存器的数据（echo [reg],[len]&gt; /sys/class/sunxi_dump/dump)，查看寄存器数据是否正常。</p>
+</section>
+<section id="id134">
+<span id="id135"></span><h3>TWI终止信号无法发送<a class="headerlink" href="#id134" title="此标题的永久链接"></a></h3>
+<p><strong>问题现象</strong>： STOP can’t sendout。具体的log如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>twi_stop()511 - [twi4] STOP can&#39;t sendout!
+sunxi_twi_core_process()1726 - [twi4] STOP failed!
+</pre></div>
+</div>
+<p><strong>问题分析</strong>：此错误表示TWI无法发送终止信号，一般跟TWI总线的引脚配置。应该检查引脚配置是否正确，引脚电压是否稳定等等。</p>
+<p><strong>问题排查步骤</strong>：</p>
+<p>步骤1：根据原理图，查看TWI-SCK和TWI-SDA是否经过合适的上拉电阻接到3.3v电压；</p>
+<p>步骤2：用万用表量SDA与SCL初始电压，看电压是否在3.3V附近（断开此TWI控制器所有外设硬件连接与软件通讯进程）；</p>
+<p>步骤3：测试PIN的功能是否正常，利用寄存器读写的方式，将PIN功能直接设为INPUT功能（echo [reg] [val] &gt; /sys/class/sunxi_dump/write），然后将PIN上拉和接地改变PIN状态，读PIN的状态(echo [reg,reg] &gt; /sys/class/sunxi_dump/dump;cat dump)，看是否匹配；</p>
+<p>步骤4: 查看设备树配置，把其他用到SCK/SDA引脚的节点关闭，重新测试TWI通信功能。</p>
+</section>
+<section id="id136">
+<span id="id137"></span><h3>TWI传送超时<a class="headerlink" href="#id136" title="此标题的永久链接"></a></h3>
+<p><strong>问题现象</strong>： xfer timeout。具体的log如下所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mf">123.681219</span><span class="p">]</span><span class="w"> </span><span class="n">sunxi_twi_do_xfer</span><span class="p">()</span><span class="mi">1914</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">[</span><span class="n">twi3</span><span class="p">]</span><span class="w"> </span><span class="n">xfer</span><span class="w"> </span><span class="n">timeout</span><span class="w"> </span><span class="p">(</span><span class="n">dev</span><span class="w"> </span><span class="n">addr</span><span class="o">:</span><span class="mh">0x50</span><span class="p">)</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>问题分析</strong>:此错误表示主控已经发送完起始信号，但是在与设备通信的过程中无法正常完成数据发送与接收，导致最终没有发出终止信号来结束TWI传输，导致的传输超时问题。应该检查引脚配置是否正常，CLK配置是否正常，TWI寄存器数据是否正常，是否有其他设备干扰，中断是否正常等问题。</p>
+<p><strong>问题排查步骤</strong>：</p>
+<p>步骤1：核实TWI控制器配置是否正确；</p>
+<p>步骤2：根据原理图，查看TWI-SCK和TWI-SDA是否经过合适的上拉电阻接到3.3v电压；</p>
+<p>步骤3：用万用表量SDA与SCL初始电压，看电压是否在3.3V附近（断开此TWI控制器所有外设硬件连接与软件通讯进程）；</p>
+<p>步骤4：关闭其他TWI设备，重新进行烧录测试TWI功能是否正常；</p>
+<p>步骤5： 测试PIN的功能是否正常，利用寄存器读写的方式，将PIN功能直接设为INPUT功能（echo [reg] [val] &gt; /sys/class/sunxi_dump/write），然后将PIN上拉和接地改变PIN状态，读PIN的状态(echo [reg,reg] &gt; /sys/class/sunxi_dump/dump;cat dump)，看是否匹配；</p>
+<p>步骤6：测试CLK的功能是否正常，利用寄存器读写的方式，将TWI的CLK gating等打开，（echo [reg] [val] &gt; /sys/class/sunxi_dump/write），然后读取相应TWI的寄存器信息，读TWI寄存器的数据（echo [reg] ,[len]&gt; /sys/class/sunxi_dump/dump)，查看寄存器数据是否正常；</p>
+<p>步骤7：根据相关的LOG跟踪TWI代码执行流程，分析报错原因。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_TIMER_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_Thermal_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

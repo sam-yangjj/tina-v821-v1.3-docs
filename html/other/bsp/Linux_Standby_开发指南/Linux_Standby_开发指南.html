@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_Standby_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_TIMER_开发指南" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_SPI_NG_开发指南" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_Standby_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">相关术语介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#uboot">uboot</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#kernel">kernel</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#u-boot-defconfig">u-boot defconfig配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id22">源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id24">驱动框架介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id27">调试方法</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id29">调试节点</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id31">常见问题</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id33">系统被错误唤醒</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id35">系统被定时器唤醒</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id37">系统被其他唤醒源唤醒</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id39">系统不能被唤醒</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id41">休眠后无法唤醒</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id43">唤醒源不支持唤醒</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id45">红外遥控器不能唤醒系统</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#usb">USB设备不能唤醒系统</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#cpus">cpus退出休眠失败</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id49">系统无法休眠</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id51">系统持锁无法休眠</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#android">Android系统持锁无法休眠</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id54">休眠唤醒过程中挂掉</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id56">分阶段过程挂掉</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_Standby_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-standby">
+<h1>Linux_Standby_开发指南<a class="headerlink" href="#linux-standby" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍Standby模块配置和调试方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Standby模块开发、维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+————–+——————-+————————–+
+| 产品名称     | 内核版本          |     驱动文件             |
++==============+===================+==========================+
+| T507/T507-H  | Linux-5.10        | kernel/power/            |
++————–+——————-+————————–+
+| T517/T517-H  | Linux-5.10        | kernel/power/            |
++————–+——————-+————————–+
+| A133         | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| A523         | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| MR527        | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| AI985        | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| T527         | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| H618         | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| H728         | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+
+| MR536        | Linux-5.15-origin | kernel/power/            |
++————–+——————-+————————–+
+| T536         | Linux-5.10-origin | kernel/power/            |
++————–+——————-+————————–+
+| A733         | Linux-6.6         | kernel/power/            |
++————–+——————-+————————–+
+| A537         | Linux-6.6         | kernel/power/            |
++————–+——————-+————————–+
+| A333         | Linux-6.6         | kernel/power/            |
++————–+——————-+————————–+
+| T736         | Linux-5.15        | kernel/power/            |
++————–+——————-+————————–+</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>模块介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>模块功能介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>休眠唤醒指系统进入低功耗和退出低功耗模式，一般称之为Standby。standby分为super standby和normal standby，区别是cpu是否掉电。</p></li>
+<li><p>假关机是类似standby的一种低功耗模式。进入假关机，系统会先复位，再进入低功耗模式，等待唤醒源；检测到唤醒源，系统退出假关机，直接从低功耗模式复位重启。适用于OTT类产品代替常规的关机，实现红外/蓝牙遥控开机功能。</p></li>
+</ul>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>相关术语介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>Table:术语介绍</p>
+<p>+—————-+——————————————————————-+
+| 术语           |     说明                                                          |
++================+===================================================================+
+| Super standby  | Vdd_cpu掉电或Core掉电，dram进入self refresh状态。                 |
++—————-+——————————————————————-+
+| Normal standby | CPUX WFI，dram进入自刷新状态。                                    |
++—————-+——————————————————————-+
+| WFI            | Wait for interrupt，低功耗待机模式。                              |
++—————-+——————————————————————-+
+| Fake Poweroff  | 假关机，类似standby，主要区别是系统退出假关机会重启，而不是唤醒。 |
++—————-+——————————————————————-+
+| SCP/CPUS       | 全志平台辅助进行电源管理的协处理器。                              |
++—————-+——————————————————————-+</p>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>模块配置介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<p>Standby模块在dtsi中无用户可用配置。</p>
+<section id="device-tree">
+<span id="id17"></span><h4>Device Tree配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<section id="uboot">
+<span id="id18"></span><h5>uboot<a class="headerlink" href="#uboot" title="此标题的永久链接"></a></h5>
+<ol class="arabic simple">
+<li><p>假关机是u-boot深度绑定功能，需要系统启动时根据dts配置检测，所以使用u-boot dts配置假关机参数</p></li>
+<li><p>只有部分平台支持假关机功能；假关机属于方案定制化功能，每个方案存在差异，不同方案支持的假关机的功能也不尽相同。以下仅以H618 OTT方案为例，对假关机参数配置进行说明</p></li>
+</ol>
+<p>在uboot中，主要有以下配置：</p>
+<ol class="arabic simple">
+<li><p>假关机参数配置</p></li>
+</ol>
+<ul class="simple">
+<li><p>假关机参数配置</p></li>
+</ul>
+<p>描述假关机的功能配置。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">box_start_os0</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,box_start_os&quot;</span><span class="p">;</span>
+	<span class="n">start_type</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">irkey_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pmukey_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pmukey_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">led_power</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">led_state</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">standby_blue</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">standby_red</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">2</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">standby_bt</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">/*</span><span class="n">pinctrl</span><span class="o">-</span><span class="mi">3</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">standby_bt</span><span class="o">&gt;</span><span class="p">;</span><span class="o">*/</span>
+<span class="p">}</span>
+
+<span class="o">...</span>
+
+<span class="o">&amp;</span><span class="n">pio</span> <span class="p">{</span>
+	<span class="n">standby_red</span><span class="p">:</span> <span class="n">standby</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PH5&quot;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_out&quot;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="p">};</span>
+	<span class="n">standby_blue</span><span class="p">:</span> <span class="n">standby</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PH9&quot;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_out&quot;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="p">};</span>
+	<span class="n">standby_bt</span><span class="p">:</span> <span class="n">standby</span><span class="o">@</span><span class="mi">2</span> <span class="p">{</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PG16&quot;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">}</span>
+
+<span class="o">...</span>
+
+<span class="n">s_cir0</span> <span class="p">{</span>
+	<span class="n">s_cir0_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code0</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x40</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code0</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xfe01</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code1</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x1a</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code1</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xfb04</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code2</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xf2</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code2</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x2992</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code3</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x57</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code3</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x9f00</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code4</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xdc</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code4</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x4cb3</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code5</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x18</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code5</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xff00</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code6</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xdc</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code6</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xdd22</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code7</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0d</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code7</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xbc00</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_power_key_code8</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x4d</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">ir_addr_code8</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x4040</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">wakeup</span><span class="o">-</span><span class="n">source</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>box_start_os0 {
+	start_type &lt;u32&gt;
+		0x0: 当系统启动时检测到是适配器上电启动，则进入假关机（如H700 TV）；如果是其他方式上电启动，如power按键，则不进入假关机。
+		0x1: 当系统启动时不做适配器上电启动检测，即适配器上电启动也不进入假关机
+
+	pinctrl-0、pinctrl-1 &lt;u32&gt;
+		LED显示控制pin在假关机时对应的pinctrl配置，详见standby_red说明
+
+	pinctrl-2、pinctrl-3 &lt;u32&gt;
+		外部pin唤醒源（如蓝牙/wifi/rtc模块）在假关机时对应pinctrl配置，详见standby_bt说明
+		pinctrl-2: 高脉冲有效，高脉冲持续时间需要大于200 ms
+		pinctrl-3: 低脉冲有效，低脉冲持续时间需要大于200 ms
+
+	irkey_used、pmukey_num、pmukey_num、led_power、led_state &lt;u32&gt;
+		当前代码并未解析该节点，为无用节点，不影响假关机流程
+}
+
+&amp;pio {
+	standby_red: standby@0 {
+		allwinner,pins = &quot;PH5&quot;;
+		allwinner,function = &quot;gpio_out&quot;;
+		allwinner,muxsel = &lt;1&gt;;
+		allwinner,data = &lt;1&gt;;
+		allwinner,drive = &lt;0&gt;;
+		allwinner,pull = &lt;0&gt;;
+	};
+	假关机时PH5设置为输出高电平，控制红色LED显示
+
+	standby_bt: standby@2 {
+		allwinner,pins = &quot;PG16&quot;;
+		allwinner,function = &quot;gpio_in&quot;;
+		allwinner,muxsel = &lt;0&gt;;
+		allwinner,data = &lt;0&gt;;
+		allwinner,drive = &lt;0&gt;;
+		allwinner,pull = &lt;0&gt;;
+	};
+	假关机时PG16设置为输入，检测蓝牙脉冲唤醒
+}
+
+s_cir0 {
+	ir_power_key_code &lt;u32&gt;
+		ir模块特定数据的码值，根据方案需求进行配置
+
+	ir_addr_code &lt;u32&gt;
+		ir模块特定地址的码值，根据方案需求进行配置
+}
+</pre></div>
+</div>
+</section>
+<section id="kernel">
+<span id="id19"></span><h5>kernel<a class="headerlink" href="#kernel" title="此标题的永久链接"></a></h5>
+<p>在内核中，主要有以下配置：</p>
+<ol class="arabic simple">
+<li><p>aliases配置</p></li>
+<li><p>standby参数配置</p></li>
+<li><p>唤醒源配置</p></li>
+<li><p>假关机参数配置</p></li>
+</ol>
+<ul class="simple">
+<li><p>aliases配置</p></li>
+</ul>
+<p>aliases节点的别名信息。</p>
+<p>“pmu0 = &amp;pmu0;”，用于引用pmu0节点，解析pmu相关参数。</p>
+<p>“standby_param = &amp;standby_param;”，用于引用standby_param 节点，解析standby相关参数。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">aliases</span> <span class="p">{</span>
+	<span class="o">...</span>
+	<span class="n">pmu0</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">pmu0</span><span class="p">;</span>
+	<span class="n">standby_param</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">standby_param</span><span class="p">;</span>
+	<span class="o">...</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>standby参数配置</p></li>
+</ul>
+<p>描述系统资源的相关信息：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">standby_param</span><span class="p">:</span> <span class="n">standby_param</span> <span class="p">{</span>
+	<span class="n">vdd</span><span class="o">-</span><span class="n">cpu</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000006</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">vdd</span><span class="o">-</span><span class="n">sys</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000008</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">vcc</span><span class="o">-</span><span class="n">pll</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000100</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">osc24m</span><span class="o">-</span><span class="n">on</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">...</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>vdd-xxx &lt;u32&gt;
+	各个bit代表PMU的各路供电
+	以vdd-cpu为例，这里会关闭使用PMU的第二、三路供电。
+	具体是关闭第几路电由具体pmu和硬件方案决定。
+
+osc24m-on &lt;u32&gt;
+	表示系统休眠后osc24m是否关闭，默认不关闭。
+	在休眠后需要使用WiFi的场景下，osc24m不关闭。
+    0x0：关闭
+    0x1：不关闭
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>唤醒源配置</p></li>
+</ul>
+<p>一般模块在配置上<code class="docutils literal notranslate"><span class="pre">wakeup-source</span></code>后即可设置成唤醒源，以RTC模块为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rtc</span><span class="p">:</span> <span class="n">rtc</span><span class="o">@</span><span class="mi">07000000</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-rtc&quot;</span><span class="p">;</span>
+	<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;rtc&quot;</span><span class="p">;</span>
+	<span class="n">wakeup</span><span class="o">-</span><span class="n">source</span><span class="p">;</span>
+	<span class="o">...</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>wakeup-source &lt;bool&gt;
+	配置wakeup-source后，该模块可以设置为唤醒源。
+</pre></div>
+</div>
+<p>而GPIO为唤醒源配置略微不同，需要额外配置gpio，以wlan驱动为例:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>wlan {
+	……
+	wlan_hostwake = &lt;&amp;r_pio PM 0 GPIO_ACTIVE_HIGH&gt;;   (1)
+	wakeup-source;                                    (2)
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>wlan_hostwake:
+	配置GPIO中断，具体参数含义如下：
+	wlan_hostwake = &lt;&amp;r_pio PM 0 GPIO_ACTIVE_HIGH&gt;;
+                         |   |   |
+                         |   |   `-gpio active时状态，如果需要上下拉，还可以或上GPIO_PULL_UP、GPIO_PULL_DOWN标志
+                         |   `-----哪个bank
+                         `---------指向哪个pio，属于cpus要用&amp;r_pio
+
+wakeup-source &lt;bool&gt;
+	配置wakeup-source后，该模块可以设置为唤醒源。
+</pre></div>
+</div>
+<p>Table:平台支持唤醒源列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>平台/唤醒源</th>
+<th>GPIO</th>
+<th>GPIO-cpus</th>
+<th>电源按键</th>
+<th>RTC</th>
+<th>USB</th>
+<th>红外</th>
+<th>蓝牙/WiFi</th>
+<th>MAD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T507/T507-H</td>
+<td>否</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>T517/T517-H</td>
+<td>否</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>A133</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>A523</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>MR527</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>AI985</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>T527</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>H618</td>
+<td>normal standby</td>
+<td>否</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>H728</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>MR536</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>T536</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>A733</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>T736</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>A537</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>A333</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p>Table:平台支持假关机开机源列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>平台/唤醒源</th>
+<th>GPIO</th>
+<th>GPIO-cpus</th>
+<th>电源按键</th>
+<th>RTC</th>
+<th>USB</th>
+<th>红外</th>
+<th>蓝牙/WiFi</th>
+<th>MAD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H618</td>
+<td>normal standby</td>
+<td>否</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>normal standby</td>
+<td>否</td>
+</tr>
+<tr>
+<td>H728</td>
+<td>否</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>super standby</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="kernel-menuconfig">
+<span id="id20"></span><h4>kernel menuconfig 配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>在命令行中进入longan目录，执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>，并按以下步骤操作。</p>
+<ul class="simple">
+<li><p>内核PSCI选项</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Kernel</span> <span class="n">Features</span>  <span class="o">---&gt;</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">the</span> <span class="n">ARM</span> <span class="n">Power</span> <span class="n">State</span> <span class="n">Coordination</span> <span class="n">Interface</span> <span class="p">(</span><span class="n">PSCI</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>内核CPUIDLE相关选项（可选）</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CPU</span> <span class="n">Power</span> <span class="n">Management</span>  <span class="o">---&gt;</span>
+    <span class="n">CPU</span> <span class="n">Idle</span>  <span class="o">---&gt;</span>
+        <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">CPU</span> <span class="n">idle</span> <span class="n">PM</span> <span class="n">support</span>
+        <span class="n">ARM</span> <span class="n">CPU</span> <span class="n">Idle</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+            <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Generic</span> <span class="n">ARM</span><span class="o">/</span><span class="n">ARM64</span> <span class="n">CPU</span> <span class="n">idle</span> <span class="n">Driver</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>内核POWER相关选项</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Power</span> <span class="n">management</span> <span class="n">options</span>  <span class="o">---&gt;</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Suspend</span> <span class="n">to</span> <span class="n">RAM</span> <span class="ow">and</span> <span class="n">standby</span>
+    <span class="p">[</span> <span class="p">]</span> <span class="n">Opportunistic</span> <span class="n">sleep</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">User</span> <span class="n">space</span> <span class="n">wakeup</span> <span class="n">sources</span> <span class="n">interface</span>
+    <span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="n">Maximum</span> <span class="n">number</span> <span class="n">of</span> <span class="n">user</span> <span class="n">space</span> <span class="n">wakeup</span> <span class="n">sources</span> <span class="p">(</span><span class="mi">0</span> <span class="o">=</span> <span class="n">no</span> <span class="n">limit</span><span class="p">)</span>
+    <span class="o">-*-</span> <span class="n">Device</span> <span class="n">power</span> <span class="n">management</span> <span class="n">core</span> <span class="n">functionality</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Power</span> <span class="n">Management</span> <span class="n">Debug</span> <span class="n">Support</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span>     <span class="n">Extra</span> <span class="n">PM</span> <span class="n">attributes</span> <span class="ow">in</span> <span class="n">sysfs</span> <span class="k">for</span> <span class="n">low</span><span class="o">-</span><span class="n">level</span> <span class="n">debugging</span><span class="o">/</span><span class="n">testing</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>内核假关机FAKE_POWEROFF相关选项</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Real</span> <span class="n">Time</span> <span class="n">Clock</span>  <span class="o">---&gt;</span>
+		<span class="p">[</span><span class="o">*</span><span class="p">]</span>     <span class="n">support</span> <span class="n">ir</span> <span class="n">fake</span> <span class="n">poweroff</span>
+</pre></div>
+</div>
+</section>
+<section id="u-boot-defconfig">
+<span id="id21"></span><h4>u-boot defconfig配置说明<a class="headerlink" href="#u-boot-defconfig" title="此标题的永久链接"></a></h4>
+<p>在uboot中，主要有以下配置：</p>
+<ul class="simple">
+<li><p>uboot-2018假关机FAKE_POWEROFF相关配置</p></li>
+</ul>
+<p>在平台的defconfig中，将 <code class="docutils literal notranslate"><span class="pre">CONFIG_ATF_BOX_STANDBY</span></code> 配置为Y后即可打开假关机配置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_ATF_BOX_STANDBY</span> <span class="o">=</span> <span class="n">Y</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id22">
+<span id="id23"></span><h3>源码结构介绍<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h3>
+<p>Standby的源代码位于内核<code class="docutils literal notranslate"><span class="pre">kernel/power/</span></code>目录下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>kernel/power/
+├── autosleep.c
+├── console.c
+├── hibernate.c
+├── Kconfig
+├── main.c
+├── Makefile
+├── modules.builtin
+├── modules.order
+├── power.h
+├── poweroff.c
+├── process.c
+├── qos.c
+├── snapshot.c
+├── suspend.c
+├── suspend_test.c
+├── swap.c
+├── user.c
+├── wakelock.c
+└── wakeup_reason.c
+</pre></div>
+</div>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>驱动框架介绍<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<p>休眠唤醒指系统进入低功耗和退出低功耗模式，一般称之为Standby。休眠过程由应用发起，经由内核的电源管理框架来进行休眠唤醒管理工作，如果存在CPUS（一颗集成在IC内部的对电源进行管理的openrisc核，是SoC内置的超低功耗硬件管理模块），最终会传递到到CPUS。因此休眠唤醒类出现问题的可能为应用层、内核层、CPUS层，如果不存在CPUS，则CPU进入WFI。休眠唤醒流程图如下，虚线部分为部分内核实现。</p>
+<p><img alt="standby驱动总体结构" src="../../../_images/standbyqudongzongtijiegou.png" /></p>
+<p><img alt="linux standby流程" src="../../../_images/linux_standbyliucheng.png" /></p>
+</section>
+</section>
+<section id="faq">
+<span id="id26"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id27">
+<span id="id28"></span><h3>调试方法<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="id29">
+<span id="id30"></span><h4>调试节点<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>pm_test节点</p></li>
+</ul>
+<p>该节点可用于测试linux部分休眠唤醒功能。</p>
+<blockquote>
+<div><p>echo x &gt; /sys/power/pm_test。</p>
+</div></blockquote>
+<p>Freezer：表明，任务冻结后，等待5s，即返回，执行唤醒动作。</p>
+<p>Devices: 表明，设备冻结后，等待5s, 即返回，执行唤醒动作。</p>
+<p>Platform： 在<code class="docutils literal notranslate"><span class="pre">a1x,</span> <span class="pre">a2x,</span> <span class="pre">a3x</span></code>上，与devices相同；</p>
+<p>Processors: 冻结non-boot cpu 后，等待5s, 即返回，执行唤醒动作。</p>
+<p>Core: 冻结timer等系统资源后，等待5s, 即返回，执行唤醒动作。</p>
+<p>None: 表明，整个休眠流程全部走完，等待唤醒源唤醒。</p>
+<ul class="simple">
+<li><p>wake_lock节点</p></li>
+</ul>
+<p>该节点可查看安卓系统wake lock状态，安卓系统在持锁时不会进入深度睡眠流程(Suspend-to-mem)。</p>
+<blockquote>
+<div><p>cat /sys/power/wake_lock。</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>wakeup_sources节点</p></li>
+</ul>
+<p>该节点可查看系统唤醒源的情况。</p>
+<blockquote>
+<div><p>cat /sys/kernel/debug/wakeup_sources。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="id31">
+<span id="id32"></span><h3>常见问题<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h3>
+<section id="id33">
+<span id="id34"></span><h4>系统被错误唤醒<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<section id="id35">
+<span id="id36"></span><h5>系统被定时器唤醒<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+休眠后，自动被唤醒，过会自动进入休眠，屏幕黑屏，串口有输出。</p>
+<p><strong>问题分析</strong><br />
+系统休眠后自动被唤醒，原因可能是，某些应用或者后台进程，通过设置闹钟的方式，定时唤醒系统。</p>
+<p>当出现如下打印，表示Linux已经休眠完成，准备进入CPUS休眠阶段：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span> <span class="mf">3465.885063</span><span class="p">]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">noirq</span> <span class="n">suspend</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mf">16.487</span> <span class="n">msecs</span>
+<span class="p">[</span> <span class="mf">3465.892225</span><span class="p">]</span> <span class="n">Disabling</span> <span class="n">non</span><span class="o">-</span><span class="n">boot</span> <span class="n">CPUs</span> <span class="o">...</span>
+
+<span class="o">......</span>
+</pre></div>
+</div>
+<p>当出现以上打印后自动唤醒，则查看如下打印：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>PM: PM: Pending Wakeup Sources: 7090000.rtc 
+
+后面的字符代表唤醒源名字，rtc指的是闹钟
+</pre></div>
+</div>
+<p><strong>使用范围</strong></p>
+<p>常见场景：android某些应用或者后台进程，会通过设置闹钟的方式，定时唤醒系统</p>
+<p><strong>问题解决</strong><br />
+确认是某些应用或者后台进程设置闹钟定时唤醒系统，方案开发人员可以自行解决。</p>
+</section>
+<section id="id37">
+<span id="id38"></span><h5>系统被其他唤醒源唤醒<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+休眠后，被异常唤醒。</p>
+<p><strong>问题分析</strong><br />
+系统休眠后被异常唤醒，原因可能是，被其他非预期的唤醒源唤醒。</p>
+<p>查看关键打印：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PM</span><span class="p">:</span> <span class="n">PM</span><span class="p">:</span> <span class="n">Pending</span> <span class="n">Wakeup</span> <span class="n">Sources</span><span class="p">:</span> <span class="n">NETLINK</span>
+</pre></div>
+</div>
+<p>后面的字符代表唤醒源名字，可以跟据名字排查对应驱动</p>
+<p><strong>问题解决</strong></p>
+<p>确认是其他非预期的唤醒源唤醒系统，方案开发人员可以自行解决。</p>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h4>系统不能被唤醒<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h4>
+<section id="id41">
+<span id="id42"></span><h5>休眠后无法唤醒<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+系统休眠后无法唤醒。</p>
+<p><strong>问题分析</strong><br />
+系统休眠后无法唤醒，原因可能有：</p>
+<ul class="simple">
+<li><p>模块休眠失败。</p></li>
+</ul>
+<p>查看是否模块休眠失败，输入以下命令，确认是否在内核休眠唤醒模块出异常。</p>
+<p>由于在GKI默认配置配置下部分节点不可用</p>
+<p>建议调试时打开<code class="docutils literal notranslate"><span class="pre">CONFIG_PM_ADVANCED_DEBUG</span></code>、<code class="docutils literal notranslate"><span class="pre">CONFIG_PM_DEBUG</span></code>的配置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_PM_DEBUG</span><span class="o">=</span><span class="n">y</span>
+<span class="n">CONFIG_PM_ADVANCED_DEBUG</span><span class="o">=</span><span class="n">y</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="n">N</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">module</span><span class="o">/</span><span class="n">printk</span><span class="o">/</span><span class="n">parameters</span><span class="o">/</span><span class="n">console_suspend</span>
+<span class="n">echo</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">power</span><span class="o">/</span><span class="n">pm_print_times</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>若上述无异常打印，则认为是Linux 后的阶段出现异常。</p></li>
+</ul>
+<p>不断电重启系统，将启动时候的RTC寄存器的信息发给休眠模块负责人，根据RTC寄存器信息判断。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[2341]HELLO! pmu_init stub called!
+[2645]set pll start
+[2648]set pll end
+[2649]try to probe rtc region
+[2652]rtc[0] value = 0x00000000
+[2655]rtc[1] value = 0x000000e0
+[2658]rtc[2] value = 0xf1f18000
+[2661]rtc[3] value = 0x0000000f
+[2663]rtc[4] value = 0x00000000
+[2666]rtc[5] value = 0x00000000
+</pre></div>
+</div>
+<p><strong>问题解决</strong></p>
+<ul class="simple">
+<li><p>模块休眠失败。
+确认是模块休眠失败，方案开发人员可以自行解决。</p></li>
+<li><p>Linux后，即cpus的阶段中出现异常。
+将复位重启时的RTC寄存器信息发给相关负责人。</p></li>
+</ul>
+</section>
+<section id="id43">
+<span id="id44"></span><h5>唤醒源不支持唤醒<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+休眠后，唤醒源无法唤醒系统，串口没有输出。</p>
+<p><strong>问题分析</strong><br />
+休眠后，唤醒源无法唤醒，可能是唤醒源不支持。</p>
+<ul class="simple">
+<li><p>cpus休眠后异常。</p></li>
+</ul>
+<p>当出现如下打印时表示Linux 休眠已经完毕，此时唤醒不了，则可能是cpus 退出休眠失败，或者唤醒源不对。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span> <span class="mf">3465.885063</span><span class="p">]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">noirq</span> <span class="n">suspend</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mf">16.487</span> <span class="n">msecs</span>
+<span class="p">[</span> <span class="mf">3465.892225</span><span class="p">]</span> <span class="n">Disabling</span> <span class="n">non</span><span class="o">-</span><span class="n">boot</span> <span class="n">CPUs</span> <span class="o">...</span>
+<span class="o">......</span>
+</pre></div>
+</div>
+<p>通过以下手段可以判断cpus休眠后是否正常运行，以下命令表示休眠后cpus过一定时间软件自动唤醒。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">1000</span> <span class="o">&gt;</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">module</span><span class="o">/</span><span class="n">suspend</span><span class="o">/</span><span class="n">parameters</span><span class="o">/</span><span class="n">time_to_wakeup</span> <span class="o">//</span><span class="n">休眠1000ms后自动唤醒</span>
+</pre></div>
+</div>
+<p>如果串口能正常打印，wake up source为0x400000，则表示cpus是正常运行的，这时应该排查一下系统是否支持相应的唤醒源。</p>
+<ul class="simple">
+<li><p>唤醒源不支持。</p></li>
+</ul>
+<p>确认唤醒源不支持的情况。</p>
+<p><strong>问题解决</strong></p>
+<ul class="simple">
+<li><p>cpus休眠后异常。</p></li>
+</ul>
+<p>将复位重启时的RTC寄存器信息发给相关负责人。</p>
+<ul class="simple">
+<li><p>唤醒源不支持。</p></li>
+</ul>
+<p>将唤醒源的情况发给相关负责人。</p>
+</section>
+<section id="id45">
+<span id="id46"></span><h5>红外遥控器不能唤醒系统<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+红外遥控不能唤醒系统。</p>
+<p><strong>问题分析</strong><br />
+红外遥控唤醒需要配置唤醒源。</p>
+<p><strong>问题解决</strong><br />
+红外遥控器默认支持NEC红外协议遥控器唤醒，也支持RC5红外协议遥控器唤醒，但是需要在sys_config.fex进行配置，配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>;--------------------------------------------------------------------------------
+;ir --- infra remote configuration
+;ir_protocol_used : 0 = NEC / 1 = RC5
+;--------------------------------------------------------------------------------
+[s_cir0]
+s_cir0_used = 1
+ir_used = 1
+ir_protocol_used = 0 //置为0 支持NEC 红外协议遥控唤醒，配置为0 支持RC5 红外协议遥控唤醒
+</pre></div>
+</div>
+<p>对于同一协议的红外遥控器，能支持唤醒的个数也是有限的，具体在sys_config.fex配置s_cir0节点。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ir_power_key_code0</span> <span class="o">=</span> <span class="mh">0x57</span> <span class="o">//</span><span class="n">遥控POWER</span> <span class="n">值</span>
+<span class="n">ir_addr_code0</span> <span class="o">=</span> <span class="mh">0x9f00</span> <span class="o">//</span><span class="n">遥控设备码</span>
+<span class="n">ir_power_key_code1</span> <span class="o">=</span> <span class="mh">0x1a</span>
+<span class="n">ir_addr_code1</span> <span class="o">=</span> <span class="mh">0xfb04</span>
+</pre></div>
+</div>
+</section>
+<section id="usb">
+<span id="id47"></span><h5>USB设备不能唤醒系统<a class="headerlink" href="#usb" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+USB不能唤醒系统。</p>
+<p><strong>问题分析</strong><br />
+USB需要设置为唤醒源。</p>
+<p><strong>问题解决</strong><br />
+USB设备唤醒需要系统支持USB_STANDBY，需要在board.dts配置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;usbc0 {
+……
+	usb_wakeup_suspend = &lt;1&gt;;
+	wakeup-source;
+……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">usb_wakeup_suspend</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+	<span class="mi">1</span><span class="p">:</span> <span class="n">支持USB0唤醒</span>
+	<span class="mi">0</span><span class="p">:</span> <span class="n">屏蔽该唤醒源</span>
+</pre></div>
+</div>
+</section>
+<section id="cpus">
+<span id="id48"></span><h5>cpus退出休眠失败<a class="headerlink" href="#cpus" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+休眠后，无法唤醒，串口没有输出。</p>
+<p><strong>问题分析</strong><br />
+可能是cpus退出休眠失败。</p>
+<p>如果通过写time_to_wakeup命令，系统没法正常唤醒，则考虑是cpus退出休眠失败的了，这时需要短接reset脚重启系统（注意不是完全断电，完全断电将无法保留RTC值），然后将boot阶段打印的RTC码值发送给休眠唤醒负责人，定位问题。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[2341]HELLO! pmu_init stub called!
+[2645]set pll start
+[2648]set pll end
+[2649]try to probe rtc region
+[2652]rtc[0] value = 0x00000000
+[2655]rtc[1] value = 0x000000e0
+[2658]rtc[2] value = 0xf1f18000
+[2661]rtc[3] value = 0x0000000f
+[2663]rtc[4] value = 0x00000000
+[2666]rtc[5] value = 0x00000000
+</pre></div>
+</div>
+<p><strong>问题解决</strong></p>
+<ul class="simple">
+<li><p>确认是否dram错误。</p></li>
+<li><p>确认是否上下电时序错误。</p></li>
+<li><p>将复位重启时的RTC寄存器信息发给相关负责人。</p></li>
+</ul>
+</section>
+</section>
+<section id="id49">
+<span id="id50"></span><h4>系统无法休眠<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h4>
+<section id="id51">
+<span id="id52"></span><h5>系统持锁无法休眠<a class="headerlink" href="#id51" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+系统持锁，suspend失败。</p>
+<p><strong>问题分析</strong><br />
+suspend失败，可能是系统持锁阻止休眠。</p>
+<p><strong>问题解决</strong></p>
+<ul class="simple">
+<li><p>安卓查看是否有持锁相关信息：</p></li>
+</ul>
+<blockquote>
+<div><p>dumpsys power | grep PART</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>内核中是否有相关持锁信息：</p></li>
+</ul>
+<blockquote>
+<div><p>cat /sys/kernel/debug/wakeup_sources</p>
+</div></blockquote>
+<p>查看active_since项，若对应模块不为0，则该模块一直阻止系统进入休眠，查看该模块是否异常；</p>
+<blockquote>
+<div><p>cat /sys/power/wake_lock</p>
+</div></blockquote>
+<p>查看是否有安卓申请的锁。</p>
+</section>
+<section id="android">
+<span id="id53"></span><h5>Android系统持锁无法休眠<a class="headerlink" href="#android" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+定时休眠到时后，屏幕亮屏，串口可以输入，系统无法休眠。</p>
+<p><strong>问题分析</strong><br />
+系统无法休眠，确认Android是否支持，是否禁止定时休眠。</p>
+<p>串口输入dumpsys power，查看如下打印。如果发现mStayOn=true，则系统是不支持定时休眠功能，可以将该属性设置成false；</p>
+<p>另外screen off timeout 表示休眠时间，可通过该值判断你设置的定时时间是否正确；</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Power Manager State:
+......
+mStayOn=true //true 保持常亮，false 可以支持定时休眠
+Sleep timeout: -1 ms //只有androidN 平台无该该值，定时休眠时间
+Screen off timeout: 1800000 ms //定时灭屏时间
+Screen dim duration: 7000 ms //屏保时间
+</pre></div>
+</div>
+<p>常见场景：eng 固件开发阶段为了测试长时间老化的测试项，会禁止系统定时进入休眠。</p>
+<p><strong>问题解决</strong><br />
+确认是Android 系统持锁阻止休眠，方案开发人员可以自行解决。</p>
+</section>
+</section>
+<section id="id54">
+<span id="id55"></span><h4>休眠唤醒过程中挂掉<a class="headerlink" href="#id54" title="此标题的永久链接"></a></h4>
+<section id="id56">
+<span id="id57"></span><h5>分阶段过程挂掉<a class="headerlink" href="#id56" title="此标题的永久链接"></a></h5>
+<p><strong>问题现象</strong><br />
+在Linux某个阶段出现的休眠或者唤醒失败。</p>
+<p><strong>问题分析</strong><br />
+打开内核选项。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_PM_DEBUG</span><span class="o">=</span><span class="n">y</span>
+<span class="n">CONFIG_PM_ADVANCED_DEBUG</span><span class="o">=</span><span class="n">y</span>
+</pre></div>
+</div>
+<p>查看具体失败在哪个阶段：</p>
+<blockquote>
+<div><p>echo freezer &gt; /sys/power/pm_test</p>
+</div></blockquote>
+<p>查看freezer 阶段是否正常；</p>
+<blockquote>
+<div><p>echo devices &gt; /sys/power/pm_test</p>
+</div></blockquote>
+<p>查看<code class="docutils literal notranslate"><span class="pre">freezer/devices</span></code> 阶段是否正常；</p>
+<blockquote>
+<div><p>echo platform &gt; /sys/power/pm_test</p>
+</div></blockquote>
+<p>查看<code class="docutils literal notranslate"><span class="pre">freezer/devices/platform</span></code> 阶段是否正常；</p>
+<blockquote>
+<div><p>echo processors &gt; /sys/power/pm_test</p>
+</div></blockquote>
+<p>查看<code class="docutils literal notranslate"><span class="pre">freezer/devices/platform/processors</span></code> 阶段是否正常；</p>
+<blockquote>
+<div><p>echo core &gt; /sys/power/pm_test</p>
+</div></blockquote>
+<p>查看<code class="docutils literal notranslate"><span class="pre">freezer/devices/platform/processors/core</span></code> 阶段是否正常；</p>
+<blockquote>
+<div><p>echo mem &gt; /sys/power/state</p>
+</div></blockquote>
+<p>测试分阶段休眠唤醒。</p>
+<p><strong>问题解决</strong><br />
+确认是哪个阶段出现的休眠或者唤醒失败，方案开发人员可以自行解决。</p>
+</section>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_SPI_NG_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_TIMER_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

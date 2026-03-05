@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_快启功耗管理_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_打包流程_使用指南" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_快启_使用指南" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_快启功耗管理_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#ultra-standby-v821">ultra standby           V821的一种低功耗场景，功耗尽量接近关机的同时启动时间较冷启动快。</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id19">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id21">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">Menuconfig配置</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">软件框架</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#ultra-standby">ultra standby快启执行流程</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id30">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id32">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id34">进入ultra standby场景</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id36">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id38">ultra standby执行日志</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_快启功耗管理_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux">
+<h1>Tina_Linux_快启功耗管理_开发指南<a class="headerlink" href="#tina-linux" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍 V821 平台快启功耗管理功能，及其配置项与软件流程。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>V821 快启功耗管理的开发、维护及测试人员</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>产品名称</th>
+<th>内核版本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V821</td>
+<td>Linux-5.4</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<p>Table:术语说明</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>CPUS                    全志平台上，用于低功耗管理的协处理器单元。</p>
+<p>CPUX                    主处理器单元，被协处理器控制进入低功耗的处理器。</p>
+<p>CSI                     图像传感器接口。</p>
+</section>
+</section>
+<section id="ultra-standby-v821">
+<h2>ultra standby           V821的一种低功耗场景，功耗尽量接近关机的同时启动时间较冷启动快。<a class="headerlink" href="#ultra-standby-v821" title="此标题的永久链接"></a></h2>
+</section>
+<section id="id19">
+<span id="id20"></span><h2>模块介绍<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h2>
+<section id="id21">
+<span id="id22"></span><h3>模块功能<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>V821 平台支持三种低功耗场景，功耗从高到低（同时退出场景的耗时从快到慢）排序分别称为super standby、ultra standby、hibernation。其中super standby属于系统休眠场景，系统走唤醒流程退出该场景，恢复休眠前的现场。ultra standby与hibernation属于系统关机场景，退出关机场景需要系统走开机流程重新启动。</p>
+<p>super standby是一种CPUX域供电关闭的休眠场景，休眠期间dram数据保持，随时可恢复成休眠前的状态。关于super standby的详细说明请参考《Tina_Linux_功耗管理_开发指南》。</p>
+<p>hibernation即是完全关机场景，只保留RTC域电源，dram掉电，仅RTC闹钟、RTC域的wakeup io与wakeup timer能触发开机。开机后所有软硬件会被重新初始化。</p>
+<p>ultra standby是完全关机场景的基础上额外保留了小部分供电资源，在功耗尽量接近关机场景的同时，提供更快的启动速度。</p>
+<p>ultra standby模式下，除了RTC域电源，额外保留了AON域电源，dram仍掉电，但sram保持工作。开机后CPUX重启，但RISCV协处理器从低功耗断点处恢复现场，执行开机前期的准备工作，以加速系统启动。此外，ultra standby除了支持关机场景已有的开机源外，还能支持IC内部无线模块保活，以及根据Sensor供电的需求配置保留IC的LDO_1V8与LDO_2V8两路供电。遗留工作的模块越多，功耗越高。</p>
+<p>Table:ultra standby低功耗场景与关机场景差异</p>
+<p>| 场景  | RTC域  | AON域 |  LDO1V8与LDO2V8 | dram | sram | wlan保活 | CSI sensor工作 | 场景退出动作 |
+| —   | —— | —- | —- | —- | —- | —- | —- |
+| hibernation  | 保留 | 掉电   | 掉电 | 掉电 | 掉电 | 不支持 | 不支持 | 不支持 | 从休眠处唤醒 |
+| ultra standby  | 保留  | 保留 | 可配置保留 | 掉电 | 保留 | 可支持 | 可支持 | 重启 |
+| super standby  | 保留  | 保留 | 可配置保留 | 保留 | 保留 | 可支持 | 可支持 | 重启 |</p>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>模块配置<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<section id="device-tree">
+<span id="id25"></span><h4>Device Tree配置<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>1， 在设备树中，存在hibernation场景与ultra standby场景的开机源信息配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>poweron‑source {
+    hib_poweron_source = &lt;0x000007FF&gt;;      //hibernation场景 开机源配置
+    ultra_poweron_source = &lt;0x000007FF&gt;;    //ultra standby场景 开机源配置
+};
+
+hib_poweron_source、ultra_poweron_source均作为32位数，每个bit表示一种特定开机源，bit为1表示支持该开机源。
+
+bit与开机源的对应关系如下：
+bit0-7： wakeup IO 0-7
+bit9  :  rtc alarm0
+bit10 :  rtc alarm1
+bit11 :  wakeup timer
+
+注：不需要配置wlan开机源：wlan保活是低功耗协处理器上的功能，保活时由wlan模块自行判断是否需要拉起系统。
+</pre></div>
+</div>
+<p>2， 此外，使用wakeup IO触发开机时，需要增加以下对wakeup IO的配置项：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;wakeup_io {
+    status = &quot;okay&quot;;
+    wakeup_pins {
+        wakeup_pin1:wakeup‑pin@1 {      //若有多个wakeupIO，响应增加序号，例如wakeup_pin2/3/4
+            gpio_info = &lt;&amp;rtc_pio PL 03 GPIO_ACTIVE_LOW&gt;;   //GPIO标准配置，此处使用了PL3
+            edge_mode = &quot;negative&quot;;     //事件触发类型，positive 表示高电平，negative 表示低电平
+            clk_src = &lt;0&gt;;              //时钟源选择，用于与debounce_us组合配置硬件，可任写 0 和 1 两种，驱动会自动配置
+            debounce_us = &lt;2000000&gt;;    //保持事件触发类型多久后，触发事件，此处表示低电平持续2秒后触发事件
+        };
+    };
+};
+
+注：
+（1）只有PL0-7可被配置为wakeup IO；
+（2）选定PL不能被其他模块复用，若存在复用，请失能使用了选定PL的模块；
+（3）内核menuconfig配置需使能wakeupIO驱动宏 AW_WUPIO 。
+</pre></div>
+</div>
+</section>
+<section id="menuconfig">
+<span id="id26"></span><h4>Menuconfig配置<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<p>内核Menuconfig配置项：</p>
+<ul class="simple">
+<li><p>休眠框架配置</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(1)
+Power management options ‑‑‑&gt;
+    [*] Suspend to RAM and standby             # suspend to ram 休眠功能
+    [ ] Opportunistic sleep
+    [*] User space wakeup sources interface     # 使能用户空间可阻止休眠
+    (100) Maximum number of user space wakeup sources (0 = no limit)
+    ‑*‑ Device power management core functionality  # 休眠框架
+    [*] Power Management Debug Support         # 调试节点
+    [*]   Extra PM attributes in sysfs for low‑level debugging/testing  # 调试节点
+
+（2）
+Allwinner BSP ‑‑‑&gt;
+    Device Drivers ‑‑‑&gt;
+      RISCV suspend Drivers ‑‑‑&gt;
+        [*] Allwinner sunxi riscv suspend support     # 全志平台休眠驱动
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>wakeup IO配置</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Allwinner BSP ‑‑‑&gt;
+    Device Drivers ‑‑‑&gt;
+        WUPIO Drivers ‑‑‑&gt;
+            &lt;*&gt; WUPIO Support for Allwinner SoCs    # wakeup IO驱动
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>软件框架<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<section id="ultra-standby">
+<span id="id29"></span><h4>ultra standby快启执行流程<a class="headerlink" href="#ultra-standby" title="此标题的永久链接"></a></h4>
+<p>ultra standby被触发开机后，低功耗协处理首先恢复自身现场，并初始化外部存储介质及DRAM，为CPUX的运行准备环境，随后拉起CPUX，此后如有必要，执行快启出图的准备工作。CPUX启动后对自身运行环境进行初始化，加载并初始化Linux系统，此后执行正常的开机流程。若有出图需求，CPUX会在初始化过程中，与协处理器通信同步信息，并完成出图工作。因协处理器的协助初始化，CPUX的早期初始化执行内容较之冷启动有所精简，例如移除了dram初始化、协处理器加载、必要的时钟电源配置等内容。</p>
+<p><img alt="ultra standby快启执行流程图" src="../../../_images/ultra_standbykuaiqizhixingliuchengtu.png" /></p>
+</section>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h2>功能开发<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h2>
+<section id="id32">
+<span id="id33"></span><h3>功能概述<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h3>
+<p>快启功耗管理主要提供了一种低功耗场景，从该场景下启动系统的耗时较冷启动更少。</p>
+<p>本章节主要介绍进入ultra standby的方式，以及相关配置命令。</p>
+</section>
+<section id="id34">
+<span id="id35"></span><h3>进入ultra standby场景<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>进入ultra standby：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(1) 使能ultra standby功能
+echo 1 &gt; /sys/class/ae350_standby/use_ultra_standby
+
+(2) 关机，若执行过第一步，此次关机将会进入ultra standby，否则进入hibernation
+poweroff
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>LDO1V8与LDO2V8的保留配置</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>进入ultra standby后，同时保留LDO1V8与LDO2V8供电：
+echo 3 &gt; /sys/class/ae350_standby/standby_ldo_onoff
+此处输入的数值 3 可以是 0~3，将其以16进制表示，该数值的bit0为1表示保留LDO1V8，bit1为1表示保留LDO2V8
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>设置开机源</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(1) 设置wakeup timer
+echo 7000 &gt; /sys/class/ae350_standby/time_to_wakeup_ms
+7000 表示进入ultra standby 7000 ms后，触发开机，用于短时间定时，若以天为单位，请使用RTC闹钟
+
+(2) 设置rtc闹钟
+echo +10 &gt; /sys/class/rtc/rtc0/wakealarm
+10 表示命令输入 10 秒后，触发开机
+
+(3) 设置wakeup io
+请参考 “模块配置” 章节，完成wakeup IO的dts配置，并使能驱动，系统启动后由wakeup IO驱动完成配置；
+将配置对象的IO按配置触发方式拉高或拉低指定时间，触发开机
+
+(4) wlan触发开机
+wifi连接服务器后，进入ultra standby前需要设置低功耗命令，输入：
+wifi ‑e “xrlink user: wlan set_lp_param p=10”
+进入ultra standby后，wlan会与服务器保持连接，并在收到数据包后自行判断是否拉起系统
+注：该命令需要编译wifimanager软件包前，使能CONFIG_WMG_SUPPORT_EXPAND宏
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id36">
+<span id="id37"></span><h2>调试方法<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h2>
+<section id="id38">
+<span id="id39"></span><h3>ultra standby执行日志<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h3>
+<p>若出现问题，可通过执行日志初步判断出错流程阶段，请提供CPUX与协处理器的执行日志信息，联系全志进一步处理。</p>
+<p>执行日志说明如下：</p>
+<ul class="simple">
+<li><p>流程第一部分 CPUX关机日志</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>root@(none):/# echo 1 &gt; /sys/class/ae350_standby/use_ultra_standby      # 使能 ultra standby
+ac327 send hard syn message: 0x300202
+ac327 receive hard syn message feedback: 0x300202
+root@(none):/# echo +10 &gt; /sys/class/rtc/rtc0/wakealarm     # 设置RTC闹钟
+root@(none):/# poweroff                                    # 触发关机
+The system is going down NOW!
+Sent SIGTERM to all processes
+Requesting system poweroff
+[  218.364539] sunxi:rtc:[INFO]: reboot_deal(): empty arg
+[  218.370410] sunxi:sunxi_riscv_pm:[INFO]: hib poweron_source is 0x7ff
+ac327 send hard syn message: 0x260202
+ac327 receive hard syn message feedback: 0x260202
+[  218.380856] sunxi:sunxi_riscv_pm:[INFO]: hib ultra_poweron_source is 0x7ff
+ac327 send hard syn message: 0x260202
+ac327 receive hard syn message feedback: 0x260202
+[  218.402577] sunxi:twi-42502000.twi0:[INFO]: shutdown finish
+[  218.412871] sunxi-rproc 43030000.e907_rproc: skip shutdown
+[  218.419122] sunxi:vin:[WARN]: video4 device have been closed!
+[  218.425636] sunxi:vin:[WARN]: video0 device have been closed!
+[  218.432300] reboot: Power down
+ae350_system_reset(): CPU[0] SHUTDOWN
+ac327 send hard syn message: 0x80240202
+ac327 receive hard syn message feedback: 0x240202
+///////////////////////////////  CPUX 关闭 ////////////////
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>流程第二部分 低功耗协处理器关机日志</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">at</span> <span class="n">pm_suspend_task</span><span class="p">:</span><span class="mi">191</span> <span class="n">suspend</span> <span class="n">begin</span><span class="o">.</span>   <span class="c1"># 协处理器开始关机流程</span>
+<span class="n">xrlink</span> <span class="n">txrx</span> <span class="n">deinit</span> <span class="n">finish</span><span class="o">.</span>
+<span class="p">[</span><span class="n">RPBUF_INFO</span><span class="p">][</span><span class="n">rpbuf_free_buffer_internal</span><span class="p">:</span><span class="mi">1350</span><span class="p">]</span><span class="n">buffer</span> <span class="s2">&quot;xradio_mtx&quot;</span> <span class="p">(</span><span class="nb">id</span><span class="p">:</span><span class="mi">0</span><span class="p">):</span> <span class="n">buffers</span> <span class="o">-&gt;</span> <span class="n">remote_dummy_buffers</span>
+<span class="p">[</span><span class="n">RPBUF_INFO</span><span class="p">][</span><span class="n">rpbuf_free_buffer_internal</span><span class="p">:</span><span class="mi">1350</span><span class="p">]</span><span class="n">buffer</span> <span class="s2">&quot;xradio_mrx&quot;</span> <span class="p">(</span><span class="nb">id</span><span class="p">:</span><span class="mi">1</span><span class="p">):</span> <span class="n">buffers</span> <span class="o">-&gt;</span> <span class="n">remote_dummy_buffers</span>
+<span class="n">rpmsg_xradio_deinit</span>
+<span class="p">[</span><span class="n">RV</span><span class="p">]</span> <span class="p">[</span><span class="n">AMP_INFO</span><span class="p">][</span><span class="n">rpmsg_unregister_driver</span><span class="p">:</span><span class="mi">186</span><span class="p">]</span><span class="n">Unsupport</span> <span class="n">rpmsg_unregister_driver</span>
+<span class="p">[</span><span class="n">RV</span><span class="p">]</span> <span class="p">[</span><span class="n">AMP_INFO</span><span class="p">][</span><span class="n">rproc_common_remove</span><span class="p">:</span><span class="mi">68</span><span class="p">]</span><span class="n">remove</span> <span class="n">rproc</span><span class="o">...</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">task</span> <span class="n">start</span> <span class="n">freeze</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">task</span> <span class="n">task</span> <span class="n">num</span><span class="p">:</span> <span class="mi">11</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">pm_suspend</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">IDLE</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">BH</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">wpas</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">Tmr</span> <span class="n">Svc</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">tcpip</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">workqueue</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">rx_proc</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">umac</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">freeze</span> <span class="n">task</span><span class="p">:</span> <span class="n">pm_client</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">skip</span> <span class="n">suspend</span> <span class="n">task</span><span class="p">:</span> <span class="n">Looper</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">task</span> <span class="n">end</span> <span class="n">freeze</span>
+<span class="n">gpt</span> <span class="n">get</span> <span class="n">partition</span> <span class="n">success</span><span class="p">:</span> <span class="n">riscv0</span>
+<span class="n">sector</span><span class="p">:</span> <span class="mi">13952</span> <span class="n">sector_num</span><span class="p">:</span> <span class="mi">2432</span>
+<span class="n">gpt</span> <span class="n">get</span> <span class="n">partition</span> <span class="n">success</span><span class="p">:</span> <span class="n">riscv0</span>
+<span class="n">sector</span><span class="p">:</span> <span class="mi">13952</span> <span class="n">sector_num</span><span class="p">:</span> <span class="mi">2432</span>
+<span class="n">bootpkg</span> <span class="n">init</span> <span class="n">malloc_1</span><span class="p">:</span> <span class="mh">0x00000200</span>
+<span class="n">bootpkg</span> <span class="n">init</span> <span class="n">malloc_2</span><span class="p">:</span> <span class="mh">0x00000620</span>
+<span class="n">find</span> <span class="n">bootpkt</span> <span class="n">success</span><span class="p">:</span> <span class="n">pmboot</span>
+<span class="n">data_offset</span><span class="p">:</span> <span class="mh">0x000b9c00</span>
+<span class="n">data_len</span><span class="p">:</span> <span class="mh">0x00007000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">a27l2</span> <span class="n">enter</span> <span class="n">wfi</span> <span class="n">success</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">a27l2</span> <span class="n">reset</span> <span class="ow">and</span> <span class="n">power</span> <span class="n">down</span>           <span class="c1"># 协处理器关闭CPUX</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">e907</span> <span class="n">deinit</span> <span class="n">pm</span> <span class="n">client</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">real_wakeup_mask</span><span class="p">:</span> <span class="mh">0x000007ff</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">enable</span> <span class="n">wakesrc</span> <span class="n">irq</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_PREPARED</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">3</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">msgbox</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">msgbox</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">58</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_SUSPEND</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">10</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="c1">##image standby_boot0 info##</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">dst_addr</span><span class="p">:</span> <span class="mh">0x80f80000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">src_addr</span><span class="p">:</span> <span class="mh">0x000c9c00</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">size</span><span class="p">:</span> <span class="mh">0x00007000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="c1">##image rtos fw info##</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">dst_addr</span><span class="p">:</span> <span class="mh">0x81444000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">src_addr</span><span class="p">:</span> <span class="mh">0x006d0000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">size</span><span class="p">:</span> <span class="mh">0x00130000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="c1">##image rtos elf info##</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">section_num</span><span class="p">:</span> <span class="mh">0x00000001</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">section</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">dst_addr</span><span class="p">:</span> <span class="mh">0x81000000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">section</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">src_addr</span><span class="p">:</span> <span class="mh">0x006d1000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">section</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">file_size</span><span class="p">:</span> <span class="mh">0x0012a660</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">section</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">mem_size</span><span class="p">:</span> <span class="mh">0x00132c54</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">dram_size</span><span class="p">:</span> <span class="mh">0x00000040</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="c1">##ccu_app clock and reset check##</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001004</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x81000000</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x80000000</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x4200100c</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x80000000</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x80000000</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001040</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x80000000</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x80000000</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001064</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x82000002</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x80000000</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001074</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x82010013</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x80000000</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x4200107c</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x00000198</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x0000006f</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001080</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x401aa299</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0xfff7effd</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001084</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x00086143</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0xe3ffe17f</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001088</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x00000404</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x1c00073f</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001090</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x099aa29b</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x9fffefff</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001094</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x1008114b</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x1fbc1d7b</span>
+<span class="p">[</span><span class="n">W</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">reg</span><span class="p">(</span><span class="mh">0x42001098</span><span class="p">)</span> <span class="o">-</span> <span class="n">value</span><span class="p">:</span> <span class="mh">0x00000005</span> <span class="o">-</span> <span class="n">mask</span><span class="p">:</span> <span class="mh">0x80000007</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">xradio</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">xradio</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">11760</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">xrlink</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">TXRX</span> <span class="n">ERR</span><span class="p">]</span> <span class="n">xrlink_tranc_early_deinit</span><span class="p">():</span><span class="mi">1278</span><span class="p">,</span> <span class="n">xrlink_tranc</span> <span class="ow">is</span> <span class="n">null</span><span class="o">.</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">xrlink</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">2098</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_SUSPEND_LATE</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">25</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">xradio</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">xradio</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">7</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">lwip</span> <span class="o">...</span>
+<span class="n">func</span><span class="p">:</span><span class="n">lwip_suspend</span> <span class="n">has</span> <span class="n">run</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">lwip</span> <span class="k">return</span> <span class="mi">0</span>
+<span class="o">////////////////////</span> <span class="n">协处理器关闭</span> <span class="o">//////////////</span>
+
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>流程第三部分 低功耗协处理器开机日志</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">lwip</span> <span class="o">...</span>
+<span class="n">func</span><span class="p">:</span><span class="n">lwip_pool_resume</span> <span class="n">has</span> <span class="n">run</span>
+<span class="n">func</span><span class="p">:</span><span class="n">lwip_resume</span> <span class="n">has</span> <span class="n">run</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">lwip</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">501</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">xradio</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">xradio</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">22</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_RESUME_NOIRQ</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">12</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">xrlink</span> <span class="o">...</span>
+<span class="n">xrlink_tranc_early_init</span> <span class="n">init</span> <span class="n">sucess</span><span class="o">.</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">xrlink</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">3294</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">xradio</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">xradio</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">11555</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_RESUME_EARLY</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">29</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">at</span> <span class="n">pm_suspend_devices_and_enter</span><span class="p">:</span><span class="mi">352</span> <span class="n">suspend</span> <span class="n">resume</span><span class="o">.</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="c1">##memory backup info##</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__firmware_size__</span><span class="p">:</span> <span class="mh">0x000056a8</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__bss_size__</span><span class="p">:</span> <span class="mh">0x000085f4</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__data_size__</span><span class="p">:</span> <span class="mh">0x000017dc</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__heap_payload_size__</span><span class="p">:</span> <span class="mh">0x0000d3a8</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__heap_backup_size__</span><span class="p">:</span> <span class="mh">0x0000d970</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__sram_backup_size__</span><span class="p">:</span> <span class="mh">0x0001cde8</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__bss_unsaved_size__</span><span class="p">:</span> <span class="mh">0x00022b7c</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">__data_unsaved_size__</span><span class="p">:</span> <span class="mh">0x00005fc0</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">calling</span> <span class="n">msgbox</span> <span class="o">...</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)(</span><span class="n">devops</span><span class="p">)]:</span> <span class="n">call</span> <span class="n">msgbox</span> <span class="k">return</span> <span class="mi">0</span> <span class="n">after</span> <span class="mi">64</span> <span class="n">usec</span><span class="o">.</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_RESUME</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">10</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">T</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">call</span> <span class="n">pm_devops_call</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="p">[</span><span class="n">STAGE</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">PM</span><span class="p">:</span> <span class="n">PM_DEVOPS_TYPE_COMPLETE</span> <span class="n">of</span> <span class="n">devices</span> <span class="n">complete</span> <span class="n">after</span> <span class="mi">3</span> <span class="n">msecs</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">disable</span> <span class="n">wakesrc</span> <span class="n">irq</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">rtos_fw_info</span><span class="o">-&gt;</span><span class="n">src_addr</span><span class="p">:</span> <span class="mh">0x006d0000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">rtos_fw_info</span><span class="o">-&gt;</span><span class="n">dst_addr</span><span class="p">:</span> <span class="mh">0x81444000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">rtos_fw_info</span><span class="o">-&gt;</span><span class="n">size</span><span class="p">:</span> <span class="mh">0x00130000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">standby_boot0</span><span class="o">-&gt;</span><span class="n">src_addr</span><span class="p">:</span> <span class="mh">0x000c9c00</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">standby_boot0</span><span class="o">-&gt;</span><span class="n">dst_addr</span><span class="p">:</span> <span class="mh">0x80f80000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">standby_boot0</span><span class="o">-&gt;</span><span class="n">size</span><span class="p">:</span> <span class="mh">0x00007000</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">standby_boot0</span> <span class="n">dram_size</span><span class="p">:</span> <span class="mh">0x00000040</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">e907</span> <span class="n">init</span> <span class="n">pm</span> <span class="n">client</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">power</span> <span class="n">up</span> <span class="ow">and</span> <span class="n">release</span> <span class="n">a27l2</span> <span class="mh">0x80f80000</span>     <span class="c1"># 协处理器开启CPUX</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">task</span> <span class="n">start</span> <span class="n">restore</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">task</span> <span class="n">num</span><span class="p">:</span> <span class="mi">11</span>
+<span class="p">[</span><span class="n">L</span><span class="p">(</span><span class="n">pm</span><span class="p">)]</span> <span class="n">pm</span> <span class="n">task</span> <span class="n">end</span> <span class="n">restore</span>
+<span class="o">/////////////</span> <span class="n">协处理器恢复</span> <span class="o">///////////////////////</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>流程第四部分 CPUX开机</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[1]HELLO! PMBOOT is starting!           # CPUX开始初始化自身运行环境
+[3]PMBOOT commit : b628c72c9c
+[6]set pll end
+[7]board init ok: use hosc 40M
+[10]rtc[0] value = 0x1
+[12]rtc[7] value = 0x2
+[14]dram size =64
+[17]set spif freq:100000000
+[19]spi sample_mode:0 sample_delay:15
+[23]spinor id is: 20 40 18, read cmd: ed
+[27]Succeed in reading toc file head.
+[30]The size of toc is c4000.
+[43]Entry_name        = opensbi
+[46]Entry_name        = u-boot
+[50]Entry_name        = pmboot
+[52]Jump to OpenSBI: opensbi_base = 0x80fc0000, dtb_base = 0x0, uboot_base = 0x82000000
+//////// CPUX早期初始化完毕，后续继续执行正常启动流程 ///////
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id40"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<p>暂无</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_快启_使用指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_打包流程_使用指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

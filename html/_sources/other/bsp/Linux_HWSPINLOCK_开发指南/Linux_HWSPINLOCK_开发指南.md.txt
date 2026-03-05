@@ -1,0 +1,505 @@
+---
+title: Linux HWSPINLOCK
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2024.1.22
+  author: XAA0309
+  desc: |
+	创建文档初版
+---
+
+# Linux_HWSPINLOCK_开发指南
+
+
+(1 概述)=
+## 1 概述
+
+
+(1.1 编写目的)=
+### 1.1 编写目的
+
+介绍linux内核中hwspinlock的使用方法，为hwspinlock设备驱动开发提供参考。
+
+
+(1.2 适用范围)=
+### 1.2 适用范围
+
+| **内核版本**  | **驱动文件**                              |
+| ------------- | ----------------------------------------- |
+| Linux-5.10    | bsp/drivers/hwspinlock/sunxi_hwspinlock.c |
+| Linux-5.15    | bsp/drivers/hwspinlock/sunxi_hwspinlock.c |
+
+
+(1.3 相关人员)=
+### 1.3 相关人员
+
+hwspinlock驱动的开发/维护人员。
+
+
+(2 相关术语介绍)=
+## 2 相关术语介绍
+
+
+(2.1 硬件术语)=
+### 2.1 硬件术语
+
+| **术语**   | **解释说明**                                                    |
+| ---------- | --------------------------------------------------------------- |
+| hwspinlock | 硬件自旋锁模块,为同步提供硬件辅助以及异构系统中处理器之间的互斥 |
+
+
+(2.2 软件术语)=
+### 2.2 软件术语
+
+暂无
+
+
+(3 模块介绍)=
+## 3 模块介绍
+
+
+(3.1 模块功能介绍)=
+### 3.1 模块功能介绍
+
+在多核系统中，hwspinlock提供一种硬件同步机制，lock操作可以防止多处理器同时处理共享数据，保证数据的一致性。
+
+- 有32个lock单位
+
+- 两种lock状态：Locked 和 Unlocked
+
+- 处理器的Lock时间是可预见的（少于200cycles）
+
+
+(3.2 模块配置介绍)=
+### 3.2 模块配置介绍
+
+
+(3.2.1 Device Tree配置说明)=
+#### 3.2.1 Device Tree配置说明
+
+在BSP独立仓库中dtsi的文件路径为：`sdk/bsp/configs/linux-{KERN_VER}/sun***.dtsi`。下面以A523AW1890为例进行介绍：
+
+```c
+hwspinlock: hwspinlock@3005000 {
+    compatible = "allwinner,sunxi-hwspinlock";
+    reg = <0x0 0x3005000 0x0 0x1000>;
+    #hwlock-cells = <1>;
+    clocks = <&ccu CLK_SPINLOCK>;
+    clock-names = "clk_hwspinlock_bus";
+    resets = <&ccu RST_BUS_SPINLOCK>;
+    reset-names = "rst";
+    num-locks = <32>;
+    status = "okay";
+};
+```
+
+- compatible: 用来匹配驱动，固定为**allwinner,sunxi-hwspinlock**
+
+- reg: 寄存器地址
+
+- hwlock-cells : 用于指定其他驱动使用mbox的时候要传的参数个数
+
+- clocks: 时钟源
+
+- clock-names: 时钟名
+
+- resets: reset_control控制模块复位
+
+- resets-names: 模块复位控制器名称
+
+- num-locks: hwspinlock锁个数
+
+- status: 模块设备的打开或关闭，当打开该模块时，`status="okay";`关闭该模块时，`status="disabled";`
+
+**注意**：上述配置使用过程中无需修改，直接采用默认配置即可
+
+
+(3.2.2 kernel menuconfig配置说明)=
+#### 3.2.2 kernel menuconfig配置说明
+
+1.直接在SDK的根目录执行./build.sh menuconfig或者make kernel_menuconfig，进入menuconfig配置界面。
+
+2.搜索选择并打开配置：`CONFIG_AW_HWSPINLOCK`
+
+- y 选择将此模块build-in 编译进内核镜像
+- m 选择将此模块编译成ko
+
+
+(3.3 模块源码结构)=
+### 3.3 模块源码结构
+
+```
+kernel端
+================================================================
+linux-5.15/drivers/hwspinlock/hwspinlock_core.c    hwspinlock核心框架代码
+bsp/drivers/hwspinlock/sunxi_hwspinlock.c   hwspinlock驱动代码
+================================================================
+
+用户层接口
+================================================================
+include/linux/hwspinlock.h               提供hwspinlock调用接口
+================================================================
+```
+
+外部使用的接口目录文件：linux5.15/include/linux/hwspinlock.h
+
+![外部接口](figures/waibujiekou.png)
+
+
+(3.4 典型使用场景)=
+### 3.4 典型使用场景
+
+在多核系统中，Hwspinlock提供一种硬件同步机制，lock操作可以防止多处理器同时处理共享数据。保证数据的一致性。
+
+当某处理器lock spinlock0，状态锁定后，执行特定的代码，完成后进行解锁，释放其他处理器进行读写操作。
+
+<img src="figures/2.png" title="" alt="spinlock典型应用" data-align="center">
+
+当处理器使用hwspinlock的时候，需要通过SPINLOCK_STATUS_REG寄存器读取hwspinlock状态。
+
+![SPINLOCK_STATUS_REG寄存器](figures/3.png)
+
+- 读操作：读SPINLOCK_LOCK_REG返回0时，说明进入locked状态；再次读SPINLOCK_STATUS_REG该状态位，返回1，说明已经成为locked状态
+
+- 写操作：当spinlock处于locked状态时，写SPINLOCK_LOCK_REG为0可转化为unlocked状态，其他状态写操作均无效
+
+- reset操作：reset操作后，默认为unlocked
+
+![SPINLOCK状态机转换图](figures/4.png)
+
+**hwspinlock状态总结:**
+
+1）当spinlock处于unlocked状态时，写0/1均无效
+
+2）当spinlock处于unlocked状态，读操作，返回0说明进入locked状态
+
+3）当spinlock处于locked状态时，写0可转换为unlocked状态
+
+4）当spinlock处于locked状态，写1无效
+
+5）当spinlock处于locked状态时，再次读该状态位，返回1，说明已经是locked状态
+
+6）reset操作后默认为unlocked状态
+
+**注**:当Free lock动作产生(即lock状态由locked变为unlocked时)，即可产生中断
+
+
+(3.5 软硬通路分析)=
+### 3.5 软硬通路分析
+
+
+(3.5.1 硬件通路)=
+#### 3.5.1 硬件通路
+
+![系统框架图](figures/1.png)
+
+
+(3.5.2 软件通路)=
+#### 3.5.2 软件通路
+
+![hwspinlock驱动框架图](figures/spinlock_driver.png)
+
+- driver里probe函数中的的hwspin_lock_register填充hwspinlock_tree数据结构
+- core中的hwspin_lock_request函数申请得到hwspinlock_tree数据结构
+
+
+(3.6 工作方式)=
+### 3.6 工作方式
+
+
+(3.6.1 切换状态)=
+#### 3.6.1 切换状态
+
+- SPINLOCKN_LOCK_REG(0~31)读0，进入locked状态
+
+- 执行应用代码，当前SPINLOCK_STATUS_REG对应位状态为1
+
+- SPINLOCKN_LOCK_REG(0~31)写0，进入unlocked状态，释放相应的spinlock
+
+
+(3.6.2 中断应用)=
+#### 3.6.2 中断应用
+
+- 首先使能中断寄存器SPINLOCK_IRQ_EN_REG;将对应的通道位置1开启中断
+
+- 当锁n被释放，产生中断，SPINLOCK_IRQ_STA_REG的第 n bit位置1，通知其他CPU执行中断处理函数，中断处理函数中会检测32个硬件锁对应的中断状态寄存器（SPINLOCK_IRQ_STA_REG）每个bit位，如果检测到自己申请的n通道的lock已经被free释放，则拿到锁
+
+- 执行完中断处理函数，清pending位
+
+
+(4 软件设计)=
+## 4 软件设计
+
+
+(4.1 关键数据结构)=
+### 4.1 关键数据结构
+
+
+(4.1.1 hwspinlock结构体)=
+#### 4.1.1 hwspinlock结构体
+
+```c
+/**
+ * struct hwspinlock - this struct represents a single hwspinlock instance
+ * @bank: the hwspinlock_device structure which owns this lock
+ * @lock: initialized and used by hwspinlock core
+ * @priv: private data, owned by the underlying platform-specific hwspinlock drv
+ */
+struct hwspinlock {
+    struct hwspinlock_device *bank;  /* 拥有此锁的 hwspinlock_device 结构 */
+    spinlock_t lock;
+    void *priv;
+};
+```
+
+
+(4.1.2 hwspinlock_device结构体)=
+#### 4.1.2 hwspinlock_device结构体
+
+```c
+/**
+ * struct hwspinlock_device - a device which usually spans numerous hwspinlocks
+ * @dev: underlying device, will be used to invoke runtime PM api
+ * @ops: platform-specific hwspinlock handlers
+ * @base_id: id index of the first lock in this device
+ * @num_locks: number of locks in this device
+ * @lock: dynamically allocated array of 'struct hwspinlock'
+ */
+struct hwspinlock_device {
+    struct device *dev;  /* 底层设备 */
+    const struct hwspinlock_ops *ops;  /* 各个平台的hwspinlock处理程序 */
+    int base_id;   /* 此设备中第一个锁的id索引 */
+    int num_locks;  /* 此设备中的锁数 */
+    struct hwspinlock lock[];  /* 动态分配的“struct hwspinlock”数组 */
+};
+```
+
+
+(4.1.3 sunxi_hwspinlock_device结构体)=
+#### 4.1.3 sunxi_hwspinlock_device结构体
+
+```c
+struct sunxi_hwspinlock_device {
+    struct hwspinlock_device *bank;
+    struct clk *bus_clk;
+    struct reset_control *reset;
+};
+```
+
+
+(4.1.4 hwspinlock_ops结构体)=
+#### 4.1.4 hwspinlock_ops结构体
+
+```c
+/**
+ * struct hwspinlock_ops - platform-specific hwspinlock handlers
+ *
+ * @trylock: make a single attempt to take the lock. returns 0 on
+ *         failure and true on success. may _not_ sleep.
+ * @unlock:  release the lock. always succeed. may _not_ sleep.
+ * @relax:   optional, platform-specific relax handler, called by hwspinlock
+ *         core while spinning on a lock, between two successive
+ *         invocations of @trylock. may _not_ sleep.
+ */
+struct hwspinlock_ops {
+    int (*trylock)(struct hwspinlock *lock);  /* 尝试一次获取锁 */
+    void (*unlock)(struct hwspinlock *lock);  /* 释放锁 */
+    void (*relax)(struct hwspinlock *lock);
+};
+```
+
+
+(4.2 接口介绍)=
+### 4.2 接口介绍
+
+
+(4.2.1 对外提供的接口)=
+#### 4.2.1 对外提供的接口
+
+内核提供了一系列的hwspinlock接口，都定义在了`drivers/hwspinlock/hwspinlock_core.c`，下面介绍一些重要的hwspinlock接口。
+
+
+(hwspin_lock_register())=
+##### hwspin_lock_register()
+
+- 函数原型：int hwspin_lock_register(struct hwspinlock_device *bank, struct device *dev, const struct hwspinlock_ops *ops, int base_id, int num_locks)
+
+- 功能描述：注册一个新的硬件自旋锁设备实例
+
+- 参数说明：
+
+	- bank: hwspinlock 设备，通常提供大量硬件锁
+
+	- dev：支持的设备
+
+	- ops：此设备的 hwspinlock 处理程序
+
+	- base_id：这个bank中第一个硬件自旋锁的id
+
+	- num_locks：这个设备能提供的hwspinlock的数量
+
+- 返回值：成功时返回 0，失败时返回错误码
+
+
+(hwspin_lock_unregister())=
+##### hwspin_lock_unregister()
+
+- 函数原型：int hwspin_lock_unregister(struct hwspinlock_device *bank)
+
+- 功能描述：注销硬件自旋锁设备
+
+- 参数说明：
+
+	- bank: hwspinlock 设备，通常提供大量硬件锁
+
+- 返回值：成功时返回 0，失败时返回错误码
+
+
+(hwspin_lock_request())=
+##### hwspin_lock_request()
+
+- 函数原型：struct hwspinlock *hwspin_lock_request(void)
+
+- 功能描述：请求 hwspinlock。hwspinlock设备用户调用此函数，以便为他们动态分配未使用的 hwspinlock,**(动态申请)**。应该从进程上下文调用（可能睡眠）。
+
+- 参数说明：无
+
+- 返回值：返回分配的 hwspinlock 的地址，或在错误时返回 NULL
+
+
+(hwspin_lock_request_specific())=
+##### hwspin_lock_request_specific()
+
+- 函数原型：struct hwspinlock *hwspin_lock_request_specific(unsigned int id)
+
+- 功能描述：请求特定的 hwspinlock，用户应该调用此函数，以便为他们分配特定的 hwspinlock,**(静态申请)**。应该从进程上下文调用（可能睡眠）。
+
+- 参数说明：
+
+	- id：请求的特定 hwspinlock 的索引
+
+- 返回值：返回分配的 hwspinlock 的地址，或在错误时返回 NULL
+
+
+(hwspin_lock_free())=
+##### hwspin_lock_free()
+
+- 函数原型：int hwspin_lock_free(struct hwspinlock *hwlock)
+
+- 功能描述：释放特定的 hwspinlock。应该从进程上下文调用（可能睡眠）
+
+- 参数说明：
+
+	- hwlock：要释放的特定hwspinlock。
+
+- 返回值：成功时返回 0，失败时返回错误码
+
+
+(4.2.2 内部使用的接口)=
+#### 4.2.2 内部使用的接口
+
+
+(sunxi_hwspinlock_trylock())=
+##### sunxi_hwspinlock_trylock()
+
+- 函数原型：static int sunxi_hwspinlock_trylock(struct hwspinlock *lock)
+
+- 功能描述：获取锁资源
+
+- 参数说明：
+
+	- lock：要获取的特定hwspinlock。
+
+- 返回值：成功时返回 1，失败时返回0
+
+
+(sunxi_hwspinlock_unlock())=
+##### sunxi_hwspinlock_unlock()
+
+- 函数原型：static void sunxi_hwspinlock_unlock(struct hwspinlock *lock)
+
+- 功能描述：释放锁资源
+
+- 参数说明：
+
+	- lock：要释放的特定hwspinlock。
+
+- 返回值：无
+
+
+(sunxi_hwspinlock_relax())=
+##### sunxi_hwspinlock_relax()
+
+- 函数原型：static void sunxi_hwspinlock_relax(struct hwspinlock *lock)
+
+- 功能描述：获取锁资源
+
+- 参数说明：
+
+- 返回值：无
+
+
+
+(5 使用示例)=
+## 5 使用示例
+在下述示例中，USE_HWSPINLOCK_ID表示我们需要使用的hwspinlock的ID号，在上锁前先调用hwspin_lock_request_specific()获取锁资源，然后调用__hwspin_trylock()执行上锁行为；在解锁时需要先调用__hwspin_unlock()解锁，再调用hwspin_lock_free()接口释放锁资源。
+
+```c
+##define	USE_HWSPINLOCK_ID	10
+
+struct sunxi_hwspinlock_test {
+        struct hwspinlock *hwlock;
+        unsigned long flag;
+};
+
+static int sunxi_hwspinlock_taken(struct sunxi_hwspinlock_test *hwlock_test)
+{
+	int err;
+
+	if (!hwlock_test->hwlock) {
+		hwlock_test->hwlock = hwspin_lock_request_specific(USE_HWSPINLOCK_ID);
+		if (!hwlock_test->hwlock) {
+			pr_err("Lock request is failed!\n");
+			return -EIO;
+		}
+	}
+
+	err =  __hwspin_trylock(hwlock_test->hwlock, HWLOCK_IN_ATOMIC, &hwlock_test->flag);
+	if (err){
+		pr_err("lock is already taken!\n");
+		return -EBUSY;
+	}
+	pr_info("lock-%d is taken successfully!\n", USE_HWSPINLOCK_ID);
+
+	return err;
+}
+
+static int sunxi_hwspinlock_free(struct sunxi_hwspinlock_test *hwlock_test)
+{
+	int err;
+
+	if (!hwlock_test->hwlock) {
+		pr_err("lock is already free!\n");
+		return -EIO;
+	}
+	__hwspin_unlock(hwlock_test->hwlock, HWLOCK_IN_ATOMIC, &hwlock_test->flag);
+
+	err = hwspin_lock_free(hwlock_test->hwlock);
+	if (err < 0) {
+		pr_info("Lock release failed!\n");
+		return -EIO;
+	}
+	pr_info("Lock-%d free successfully!\n", USE_HWSPINLOCK_ID);
+
+	return err;
+}
+```
+
+
+(6 FAQ)=
+## 6 FAQ
+
+暂无
+

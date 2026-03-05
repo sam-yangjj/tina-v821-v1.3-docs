@@ -1,0 +1,1589 @@
+---
+title: Tina Linux 图形系统
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2019.07.03
+  author: AWA1422
+  desc: |
+    第1次正式版本发布
+- ver: 1.1
+  date: 2020.06.06
+  author: AWA1422
+  desc: |
+    更新MiniGUI相关说明
+- ver: 1.2
+  date: 2020.06.09
+  author: AWA1359
+  desc: |
+    添加QT应用的配置方法
+- ver: 1.3
+  date: 2021.04.07
+  author: AWA1422
+  desc: |
+    添MiniGUI G2D使用说明
+- ver: 1.4
+  date: 2022.02.14
+  author: AWA1041
+  desc: |
+    添加V系列MiniGUI配置说明以及fb驱动路径以及LVGL相关说明
+- ver: 1.5
+  date: 2022.04.28
+  author: AWA1422
+  desc: |
+    添加LVGL G2D、Flutter说明
+- ver: 1.6
+  date: 2023.12.07
+  author: AWA1422
+  desc: |
+    删除MiniGUI说明，更新LVGL、Flutter配置
+---
+
+# Tina_Linux_图形系统_开发指南
+
+
+(概述)=
+## 概述
+
+本文档将介绍Allwinner Tina Linux中已经移植好的窗口系统，以及怎么使用，包括QT5、EFL、GTK+（WebkitGtk、Midori）、DirectFB、Wayland，整体结构如下：
+
+![Tina窗口系统框架](figures/tu1.1_Tinachuangkouxitongkuangjia.png)
+
+
+(适用范围)=
+### 适用范围
+
+Tina Linux v3.5及以上版本。
+
+
+(相关人员)=
+### 相关人员
+
+UI程序开发相关人员。
+
+
+(QT5)=
+## QT5
+
+
+(QT5配置)=
+### QT5配置
+
+目前Tina中移植了QT5.12.9版本，Qt配置可以参考如下说明：
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Global build settings
+	Binary stripping method (strip)	--->	strip
+Gui --->
+	Qt --->
+		-*- qt5-core
+		<*> qt5-examples
+```
+
+这个将原本的库的制表符信息裁剪，来减小库的大小，Qt的某些库需要用到库的头信息strtab这个符号表，因此选择strip这种轻度的裁剪，留下strtab这个符号表，默认的选择是sstrip。
+
+为了加快编译速度，提供了不同编译工具链预编译的QT包：
+
+```c
+tina/dl/qt-everywhere-opensource-src-5.12.9-prebuilt_glibc_32bit.tar.gz
+tina/dl/qt-everywhere-opensource-src-5.12.9-prebuilt_glibc_64bit.tar.gz
+tina/dl/qt-everywhere-opensource-src-5.12.9-prebuilt_musl_32bit.tar.gz
+tina/dl/qt-everywhere-opensource-src-5.12.9-prebuilt_musl_64bit.tar.gz
+tina/dl/qt-everywhere-opensource-src-5.12.9.tar.xz
+```
+
+Tina5.0以上版本路径为：
+```c
+tina/platform/thirdparty/gui/qt/qt-5.12.9-prebuilt_glibc_32bit.tar.gz
+tina/platform/thirdparty/gui/qt/qt-5.12.9-prebuilt_glibc_64bit_mali.tar.gz
+tina/platform/thirdparty/gui/qt/qt-5.12.9-prebuilt_glibc_64bit.tar.gz
+tina/platform/thirdparty/gui/qt/qt-5.12.9-prebuilt_musl_64bit.tar.gz
+```
+
+如果源码编译有问题，查看alsa-lib配置是否选上。
+
+通过在make menuconfig中选择Qt--> qt5 use prebuilt来判断使用哪种编译方法。
+
+```c
+make menuconfig
+Libraries --->
+	-*- alsa-lib
+Gui --->
+	Qt --->
+		[*] qt5 use prebuilt
+```
+
+qt5 use prebuilt的值会在tina/package/qt/qt5/Makefile文件中使用。
+
+Tina5.0及以上版本路径为tina/openwrt/package/thirdparty/gui/qt/qt5/Makefile，下面是Tina5.0的示例：
+
+```c
+ifeq ($(CONFIG_QT5_USE_PREBUILT),y)
+ifeq ($(CONFIG_USE_GLIBC),y)
+ifeq ($(CONFIG_ARCH),"aarch64")
+ifeq ($(CONFIG_PACKAGE_kmod-mali-g57-km),y)
+    PKG_MD5SUM:=292023ad68c937c364529d195981e4de
+    PKG_SOURCE:=qt-$(PKG_VERSION)-prebuilt_glibc_64bit_mali.tar.gz
+    PKG_BUILD_DIR=$(BUILD_DIR)/qt-$(PKG_VERSION)-prebuilt_glibc_64bit_mali
+else
+    PKG_MD5SUM:=e529955c417a87993f904ddf94117cc3
+    PKG_SOURCE:=qt-$(PKG_VERSION)-prebuilt_glibc_64bit.tar.gz
+    PKG_BUILD_DIR=$(BUILD_DIR)/qt-$(PKG_VERSION)-prebuilt_glibc_64bit
+endif
+else
+    PKG_MD5SUM:=6fc40f289dd51ad2bf2403ad2da85bf9
+    PKG_SOURCE:=qt-$(PKG_VERSION)-prebuilt_glibc_32bit.tar.gz
+    PKG_BUILD_DIR=$(BUILD_DIR)/qt-$(PKG_VERSION)-prebuilt_glibc_32bit
+endif
+else ifeq ($(CONFIG_USE_MUSL),y)
+ifeq ($(CONFIG_ARCH),"aarch64")
+    PKG_MD5SUM:=ac9d792f142cb12292584c7aad265cca
+    PKG_SOURCE:=qt-$(PKG_VERSION)-prebuilt_musl_64bit.tar.gz
+    PKG_BUILD_DIR=$(BUILD_DIR)/qt-$(PKG_VERSION)-prebuilt_musl_64bit
+else
+    PKG_MD5SUM:=9d1e2d3b5673976b3277142f047d2c90
+    PKG_SOURCE:=qt-$(PKG_VERSION)-prebuilt_musl_32bit.tar.gz
+    PKG_BUILD_DIR=$(BUILD_DIR)/qt-$(PKG_VERSION)-prebuilt_musl_32bit
+endif
+endif
+else
+    PKG_MD5SUM:=ee34105c3c253e40b3d9522caa750f6f
+    PKG_SOURCE:=qt-$(PKG_VERSION).tar.xz
+    PKG_BUILD_DIR=$(BUILD_DIR)/qt-$(PKG_VERSION)
+endif
+```
+
+
+(QT5 platforms选择)=
+### QT5 platforms选择
+
+1. eglfs，在绘图的时候会使用GPU渲染UI，如果平台有GPU，尽量使用eglfs。
+2. libqlinuxfb，linux标准的显示框架，会打开/dev/fb0节点进行绘图和显示。
+
+平台插件的参数配置在tina/package/qt/qt5/files/qt-env.sh这个文件，如下所示，默认的platforms是eglfs，其中MALI_NOCLEAR环境变量的作用是调用eglInitialize函数时不清屏，不然在显示开机logo之后，会有一段黑屏时间，用户体验不好。
+
+Tina5.0及以上版本路径为tina/openwrt/package/thirdparty/gui/qt/qt5/files/qt-env.sh。
+
+```c
+##!/bin/sh
+
+export QT_QPA_PLATFORM=eglfs:size=800x480
+export QT_QPA_PLATFORM_PLUGIN_PATH=/usr/lib/qt5/plugins
+export QT_QPA_FONTDIR=/usr/lib/fonts
+export QT_QPA_GENERIC_PLUGINS=tslib
+export QT_QPA_GENERIC_PLUGINS=evdevmouse:/dev/input/event1
+export QT_QPA_GENERIC_PLUGINS=evdevkeyboard:/dev/input/event2
+export MALI_NOCLEAR=1
+```
+
+通常生成的平台插件在小机端的：
+
+```c
+/usr/lib/qt5/plugins/platforms/libqeglfs.so
+```
+
+linuxfb平台插件动态库为libqlinuxfb.so。
+
+如需更改为linuxfb，需要修改qt-env.sh文件内容，还需要make menuconfig选上qt5-drivers-linuxfb，如下所示：
+
+```c
+Gui --->
+	Qt --->
+		-*- qt5-core
+		<*> qt5-drivers-linuxfb
+		<*> qt5-examples
+```
+
+linuxfb可以通过以下环境变量进行配置：
+
+```c
+##!/bin/sh
+
+export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0:size=800x480:mmSize=800x480:offset=0x0:tty=/dev/tty1
+export QT_QPA_PLATFORM_PLUGIN_PATH=/usr/lib/qt5/plugins
+export QT_QPA_FONTDIR=/usr/lib/fonts
+export QT_QPA_GENERIC_PLUGINS=tslib
+export QT_QPA_GENERIC_PLUGINS=evdevmouse:/dev/input/event1
+export QT_QPA_GENERIC_PLUGINS=evdevkeyboard:/dev/input/event2
+```
+
+```c
+fb=/dev/fbN				// 指定帧缓冲设备;
+size=<width>x<height>	// 指定屏幕大小，以像素为单位;
+mmsize=<width>x<height>	// 物理宽度和高度;
+offset=<width>x<height>	// 屏幕左上角像素偏移量
+nographicsmodeswitch-	// 不要将虚拟终端切换到图形模式;
+tty=/dev/ttyN 			// 覆盖虚拟控制台，仅在nographicsmodeswitch未设置时使用;
+```
+
+eglfs可以通过以下环境变量进行配置:
+
+```c
+export QT_QPA_EGLFS_WIDTH=800		// 包含屏幕宽度（以像素为单位）
+export QT_QPA_EGLFS_HEIGHT=480		// 包含屏幕高度（以像素为单位）
+export QT_QPA_EGLFS_FB=/dev/fb0 	// 覆盖帧缓冲设备，默认是/dev/fb0
+export QT_QPA_EGLFS_DEPTH=32		// 覆盖屏幕的颜色深度，默认值为32
+```
+
+
+(QT5鼠标触摸屏配置)=
+### QT5鼠标触摸屏配置
+
+Qt中使用鼠标，需要启动udev，将鼠标设备标记为输入设备，然后Qt的libinput来处理输入事件，才能够识别鼠标。设置udev为自启动，默认已经将udev设置为自启动。
+
+屏幕为触摸屏，因此需要make menuconfig选上Qt触摸模块qt5-drivers-touchscreen，如下所示：
+
+```c
+Gui --->
+	Qt --->
+		-*- qt5-core
+		<*> qt5-drivers-touchscreen
+		<*> qt5-examples
+```
+
+触摸屏驱动在小机端的：
+
+```c
+/usr/lib/qt5/plugins/generic/libqtslibplugin.so
+```
+
+如果触摸没效果，执行如下环境变量：
+
+```c
+export QT_QPA_GENERIC_PLUGINS=tslib
+```
+
+
+(QT5示例运行)=
+### QT5示例运行
+
+QT的应用示例在小机端的如下路径：
+
+```c
+usr/share/qt5/examples     /这是QT自带的测试应用/
+```
+
+下面是新添加的三个QT应用,如果运行此应用有问题，请参照package/qt/qt-washing-machine/src/doc文档。
+
+Tina5.0及以上版本路径为tina/openwrt/package/thirdparty/gui/qt/qt-washing-machine/src/doc。
+
+```c
+make menuconfig
+Gui --->
+	Qt --->
+		<*> qt-easing
+		<*> qt-textures
+		<*> qt-washing-machine
+```
+
+运行QT应用需要指定插件平台，目前QT支持的插件平台有eglfs或者linuxfb，运行示例如下所示：
+
+```c
+./application -platform eglfs
+./application -platform linuxfb
+```
+
+或者先执行下面的命令，导入QT的环境变量，再执行程序。
+
+```c
+./etc/qt-env.sh
+```
+
+
+
+(QT5问题锦集)=
+### QT5问题锦集
+
+
+(strip)=
+#### strip
+
+运行QT的应用程序会出现如下问题，需要将libqeglfs.so库重新推到/usr/lib/qt5/plugins/platforms路径下。
+
+这里如果多个插件平台库都出现这个问题，可能是由于，Tina系统中将编译生成的库进行裁剪，使其更小，Qt在进行动态加载的时候，需要找到库头信息中的strtab制表符。
+
+因此在make menuconfig中选择轻度裁剪模式-strip，并且取消选择CONFIG_REDUCE_ROOTFS_SIZE。
+
+![QT5问题锦集strip](figures/tu3.1_QT5wentijinjistrip.png)
+
+
+(eglfs)=
+#### eglfs
+
+出现下面错误，申请不上native window有可能是缺少libqeglfs-mali-integration.so 这个库，需要将其adb push 到小机端的/usr/lib/qt5/plugins/egldeviceintegrations路径下。
+
+![QT5问题锦集eglfs](figures/tu3.2_QT5wentijinjieglfs.png)
+
+
+(runtime)=
+#### runtime
+
+出现下面错误，传入环境变量：
+
+```c
+export QT_QPA_EGLFS_INTEGRATION=none
+export XDG_RUNTIME_DIR=/dev/shm
+```
+
+![QT5问题锦集runtime](figures/tu3.3_QT5wentijinjiruntime.png)
+
+
+(触摸使用不了)=
+#### 触摸使用不了
+出现这个原因有可能是下面步骤导致：
+
+1.qt没有配置触摸屏的节点。
+
+参考《2.2 QT5 platforms选择》。
+
+2.如果还是不行单独执行。
+
+```c
+export QT_QPA_GENERIC_PLUGINS=tslib
+```
+
+
+(EFL)=
+## EFL
+
+
+(EFL说明)=
+### EFL说明
+
+Enlightenment Foundation Libraries (EFL) 驱动 Enlightenment，它们也可以独立使用或者构建在其他库之上以提供有用的功能并创建强大的应用程序。
+
+核心库EFL在速度和大小方面都比其GTK +和Qt等的效率更高，并且具有更小的内存占用量。
+
+目前Tina中移植了EFL 1.20.6的核心库以及其组件，下表列出EFL相关包说明。
+
+Table:EFL相关包说明
+
+| 包名        | 说明                  |
+| ----------- | --------------------- |
+| efl         | EFL功能函数库         |
+| ephoto      | 依赖与EFL的相册应用   |
+| terminology | 依赖于EFL的终端仿真器 |
+
+下面是应用截图：
+
+![efl-on-wayland](figures/tu4.1_efl-on-wayland.png)
+
+
+(EFL配置)=
+### EFL配置
+
+EFL可以使用Framebuffer或者Wayland显示图像，如果使用Wayland，需按照本文档第8小节配置好Wayland。在Tina系统中，已经默认配置好了Framebuffer。执行如下命令配置EFL：
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Gui --->
+	EFL --->
+		-*- efl
+		<*> ephoto
+		<*> terminology
+```
+
+![配置EFL选项](figures/tu4.2_EFLxuanxiang.png)
+
+efl是核心库，ephoto是一个相册应用，该应用可以选择板子里的图片进行浏览与幻灯片播放，terminology是一个终端仿真器，类似于ubuntu中的终端，进入到efl的配置界面，可以配置efl支持的功能。如下图所示：
+
+![配置EFL支持的功能选项](figures/tu4.3_EFLxuanxiang.png)
+
+主要关注以下几项配置：
+
+Table:EFL配置说明
+
+| 配置                                | 说明                                           |
+| ----------------------------------- | ---------------------------------------------- |
+| Enable raw Framebuffer access       | 使用framebuffer显示efl的界面                   |
+| Enabel wayland display server       | 使用wayland显示efl的界面                       |
+| Enabel sunxi-mali opengl es support | 使用opengl es                                  |
+| Enable bidirectional text support   | 是否支持双向文本，从左到右，或从右到左显示文字 |
+| Enable tslib for touchscreen events | 是否支持触摸                                   |
+
+如果使用framebuffer显示efl的界面，则不需要再做其他配置什么，因为在Tina中默认开启framebuffer的，如果使用wayland，则需要参考本文档第8小节配置好wayland。
+
+
+(EFL运行)=
+### EFL运行
+
+成功烧写固件后，如果使用Wayland的话，需要保证Weston已经运行，在小机端使用EFL，执行以下命令运行测试程序：
+
+```c
+elementary_test
+```
+
+elementary_test是官方的小程序，包含efl中各种控件的使用示例。其他两个测试程序也是这样执行：
+
+```c
+ephoto
+```
+
+```c
+terminology
+```
+
+还可以执行elementary_config去配置elf，可以配置界面渲染的模式，字体、控件的大小等等。
+
+```c
+elementary_config
+```
+
+也可以手动指定渲染引擎，比如：
+
+```c
+ECORE_EVAS_ENGINE=wayland_egl elementary_test
+// 或者
+ELM_ACCEL=gl elementary_test
+// 或者
+ELM_DISPLAY=wl elementary_test
+```
+
+如果想看efl的调试信息，可以在运行程序前加上：
+
+```c
+EINA_LOG_LEVEL=4 elementary_test
+```
+
+如果是使用wayland显示efl界面的，并且想测试opengl es，则执行：
+
+```c
+ELM_ACCEL=gl elementary_test
+```
+
+然后点击GLView Gears，GLView Many Gears，GLViewSimple查看结果，执行elementary_test的时候界面可能是黑的，移动一下界面，滚动一下界面，或者最大化界面，就可以显示界面了，如果elementary_test没有响应，可以结束进程，再次尝试。使用kill -9 PID命令结束。
+
+
+(GTK+)=
+## GTK+
+
+
+(GTK+说明)=
+### GTK+说明
+
+GTK+是用来创造图形界面的库，它可以运行在许多类UNIX系统，Windows和OSX。GTK+按照GNU LGPL许可证发布，这个许可证对程序来说相对宽松。GTK+有一个基于C的面向对象的灵活架构，它有对于许多其他语言的版本, 包括C++, Objective-C, Guile/Scheme, Perl, Python, TOM, Ada95, Free Pascal和Eiffel。GTK+依赖于以下库：
+
+1. GLib是一个多方面用途的库, 不仅仅针对图形界面。GLib提供了有用的数据类型、宏、类型转换，字符串工具，文件工具，主循环抽象等等。
+2. GObject是一个提供了类型系统、包括一个元类型的基础类型集合、信号系统的库。
+3. GIO是一个包括文件、设备、声音、输入输出流、网络编程和DBus通信的现代的易于使用的VFS应用程序编程接口。
+4. cairo Cairo是一个支持复杂设备输出的2D图形库。
+5. Pango Pango是一个国际化正文布局库。它围绕一个表现正文段落的PangoLayout object。Pango提供GtkTextView、GtkLabel、GtkEntry和其他表现正文的引擎。
+6. ATK是一个友好的工具箱。它提供了一个允许技术和图形用户界面交互的界面的集合。例如，一个屏幕阅读程序用ATK去发现界面上的文字并为盲人用户阅读。GTK＋部件已经被制作方便支持ATK框架。
+7. GdkPixbuf是一个允许你从图像数据或图像文件创建GdkPixbuf("pixel buffer")的小的库。用一个GdkPixbuf与显示图像的GtkImage结合。
+8. GDK是一个允许GTK＋支持复杂图形系统的抽象层。GDK支持X11、wayland、Windows和OS X的图形系统工具。
+9. GTK+是GTK+库本身包含的部件，确切的说是GUI零件，比如GtkButton或者GtkTextView。
+
+更多GTK应用编程可参考：[示例](https://yjhenan.gitbooks.io/gtk-3-chinese-reference-manual/content/content/basic.html)
+
+Gtk+(GIMP Tool Kit，GIMP工具包)是一个用于创造图形用户接口的图形库，下面是GIMP on GNU/Linux的截图：
+
+![GTK+GIMP运行截图](figures/tu5.1_GTK+GIMPyunxingjietu.png)
+
+Tina系统移植了GTK+3的库及其组件，对应GTK包及依赖说明如下：
+
+gtk+-3.22.10.tar.xz：Gtk+3对应源代码。
+
+Pkgconf、gettext-full、atk、glib2、libcairo、pango、gdk-pixbuf、libepoxy、libxkbcommon、libpixman、libinput、wayland、wayland-protocols、udev、libdrm、sunxi-mali：Openwrt系统Gtk+3依赖包名称；对应Makefile位于package/libs/libgtk3/。
+
+
+(GTK+配置)=
+### GTK+配置
+
+GTK仅基于R18系统平台验证过，其它平台暂未验证；默认GTK配置成wayland port，理论上GTK可以运行于所有支持Wayland的平台；其中R40使用Wayland+FBDEV作为显示后端，R18使用Wayland+DRM。
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+以R18平台为例，主要配置项如下：
+
+```c
+Gui --->
+	Libs --->
+		-*- libcairo --->
+			[*] Enable cairo postscript support
+			[*] Enable cairo pdf support
+			[*] Enable cairo png support
+			[ ] Enable script support
+			[*] Enable cairo svg support
+			[ ] Enable cairo tee support
+			[ ] Enable cairo xml support
+	Gtk --->
+		<*> libgtk3 --->
+			[*] Broadway GDK backend
+			[*] Wayland GDK backend
+			[*] Install libgtk3 demo program
+```
+
+因为Gtk+3依赖于Wayland，Wayland依赖于Weston合成器，配置时需要选上Weston和Wayland，需按照本文档第8小节配置好Wayland。
+
+
+(GTK+运行)=
+### GTK+运行
+
+成功烧写固件后，如果使用Wayland的话，需要保证Weston已经运行，然后在小机终端运行：
+
+```c
+/usr/bin/gdk-pixbuf-query-loaders --update-cache
+gdk-pixbuf-query-loaders > /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
+```
+
+然后运行gtk3-demo：
+
+```c
+gtk3-demo
+```
+
+![GTK+Demo运行截图](figures/tu5.2_GTK+Demoyunxingjietu.png)
+
+
+(GTK+示例)=
+### GTK+示例
+
+```c
+##include <gtk/gtk.h>
+
+int main( int argc, char *argv[] ){
+    GtkWidget *window;
+
+    gtk_init (&argc, &argv);
+
+    window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+    gtk_widget_show(window);
+
+    gtk_main ();
+
+    return(0);
+}
+```
+
+
+(WebKitGtk)=
+## WebKitGtk
+
+
+(WebkitGtk说明)=
+### WebkitGtk说明
+
+Tina系统移植了WebKitGtk的库及其组件，对应WebKitGtk包及依赖说明如下：
+
+webkitgtk-2.18.6.tar.xz、midori_0.5.11_all_.tar.bz2、package/libs/webkitgtk、package/utils/midori：WebKitGtk和Midori浏览器对应源代码及Makefile。
+
+ruby/host、flex/host、bison/host、gperf/host、enchant、harfbuzz、icu、libjpeg、libgtk3、libsecret、libsoup、libxml2、libxslt、libsqlite3、libegl、libgles、libwebp libgles、lcms2、libtasn1、gstreamer1、gst1-libav 、gst1-plugins-bas、gst1-plugins-good、gst1-plugins-ugly、gst1-plugins-bad：Openwrt系统WebkitGtk依赖包名称。
+
+下面是WebKitGtk的截图：
+
+![WebKitGtk运行截图](figures/tu6.1_WebKitGtkyunxingjietu.png)
+
+
+(WebKitGtk配置)=
+### WebKitGtk配置
+
+WebKitGtk仅基于R18系统平台验证过，其它平台暂未验证；默认WebKitGtk配置成wayland port，R18使用Wayland+DRM。
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Gui --->
+	Gtk　--->
+		<*> webkitgtk
+		<*> midori
+```
+
+因为WebKitGtk依赖于Gtk+3和Wayland，Wayland依赖于Weston合成器，配置时需要选上Gtk+3、Weston和Wayland，需按照本文档第5和8小节配置好Gtk+3和Wayland。
+
+
+(WebKitGtk运行)=
+### WebKitGtk运行
+
+成功烧写固件后，如果使用Wayland的话，需要保证Weston已经运行，然后在小机终端运行：
+
+```c
+/usr/bin/gdk-pixbuf-query-loaders --update-cache
+gdk-pixbuf-query-loaders > /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
+```
+
+然后运行Midori或minibrowser：
+
+```c
+midori
+```
+
+或者：
+
+```c
+minibrowser
+```
+
+
+(WebKitGtk问题锦集)=
+### WebKitGtk问题锦集
+
+报错：
+
+```c
+error: Package `gee-0.8' not found in specified Vala API directories or GObject-Introspection GIR directories
+```
+
+原因是主机环境安装了Vala这个工具，但是需要的是tina中编译出的这个工具，卸载主机Vala工具即可。
+
+
+(DirectFB)=
+## DirectFB
+
+
+(DirectFB说明)=
+### DirectFB说明
+
+DirectFB（直接帧缓冲区）是在Linux帧缓冲区（fbdev）抽象层之上实现的一组图形API。
+
+- 最大化硬件加速的实用程序。
+- 支持高级图形操作，例如多种alpha混合模式。
+- 没有内核修改没有库依赖项，libc除外。
+- 符合MHP规范的要求。
+
+目前在Tina中，还没有对接过GPU。
+
+目前Tina中移植了DirectFB的核心库以及其Demo，下表列出DirectFB相关包说明：
+
+Table:DirectFB相关包说明
+
+| 包名              | 说明           |
+| ----------------- | -------------- |
+| directfb          | directfb核心库 |
+| directfb-examples | directfb demo  |
+
+
+(DirectFB配置)=
+### DirectFB配置
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Gui --->
+	Directfb --->
+		-*- directfb
+		<*> directfb-examples
+```
+
+
+(DirectFB运行)=
+### DirectFB运行
+
+在小机端可以执行一些df_开头的测试用例，比如df_andi，df_dok：
+
+```c
+df_andi
+```
+
+![DirectFB运行截图](figures/tu7.1_DirectFByunxingjietu.png)
+
+
+(Wayland)=
+## Wayland
+
+
+(Wayland说明)=
+### Wayland说明
+
+Wayland是一套display server(Wayland compositor)与client间的通信协议，而Weston是Wayland compositor的参考实现，定位于在Linux上替换X图形系统。
+
+目前Tina中移植了Wayland的核心库以及其组件，下表列出Wayland相关包说明：
+
+Table:Wayland相关包说明
+
+| 包名              | 作用                                                        |
+| ----------------- | ----------------------------------------------------------- |
+| glmark2           | 使用Wayland作为运行后端的GPU测试程序，或者使用FBDEV进行显示 |
+| wayland           | 编译Weston需要用到的主机端工具                              |
+| wayland-protocols | Wayland协议，相当于插件                                     |
+| weston            | 核心库                                                      |
+
+
+(Wayland配置)=
+### Wayland配置
+
+
+(menuconfig)=
+#### menuconfig
+
+Wayland目前可以在R18与R40上运行，其他平台暂未测试，其中在R40只能使用FBDEV作为运行后端，在R18上可以使用DRM与FBDEV。执行如下命令进行配置：
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Gui --->
+	Wayland --->
+		< > glmark2
+			[ ] Enabel fbdev support
+			[*] Enabel wayland support
+		-*- wayland
+		-*- wayland-protocols
+		<*> weston --->
+			[ ] Enabel dbus support
+			[ ] Enabel weston-launch linux pam support
+			[*] Enabel opengl es support
+			[ ] Enabel fbdev compositor support
+			[*] Enabel drm compositor support
+			[ ] Enabel lcms supports support
+			[ ] Enabel junit xml support
+			[ ] Enabel demo clients install
+```
+
+如下图所示：
+
+![Wayland选项](figures/tu8.1_Waylandxuanxiang.png)
+
+glmark2是使用GPU的跑分测试程序，可以在R18上使用DRM作为Wayland后端的时候使用，除此之外还可以使用FBDEV进行显示并测试GPU性能。wayland，wayland-protocols在编译weston的时候用到，进入到weston的配置界面，可以配置weston支持的功能。如下图所示：
+
+![Weston选项](figures/tu8.2_Westonxuanxiang.png)
+
+主要关注以下几项配置：
+
+Table:Wayland配置说明
+
+---------------------------------------------------------------------------------------------
+选项                               说明
+------------------                 ----------------------------------------------------------
+Enabel opengl es support           只能在使用DRM作为weston后端的时候选上，支持opengl es GPU加速
+
+Enabel fbdev compositor support    使用framebuffer作为显示引擎
+
+Enabel drm compositor support      使用DRM作为显示引擎
+
+Enabel demo clients install        编译出Wayland测试Demo
+---------------------------------------------------------------------------------------------
+
+如果使用FBDEV，需要选上kmod-mali-utgard-km与kmod-sunxi-disp：
+
+```c
+Kernel modules --->
+	Video Support --->
+		<*> kmod-mali-utgard-km
+		<*> kmod-sunxi-disp
+		< > kmod-sunxi-drm
+```
+
+如果使用DRM与GPU加速，需要选上kmod-mali-utgard-km与kmod-sunxi-drm：
+
+```c
+Kernel modules --->
+	Video Support --->
+		<*> kmod-mali-utgard-km
+		< > kmod-sunxi-disp
+		<*> kmod-sunxi-drm
+```
+
+选择DRM与GPU加速的如下图所示：
+
+![Kernel modules配置](figures/tu8.3_Kernel_modulespeizhi.png)
+
+注意FBDEV与DRM是互斥的，不能同时选择。
+
+如果需要Weston开机自启动，需要修改tina/package/wayland/weston目录下的Makefile，把$(CP) ./weston $(1)/etc/init.d的注释去除即可。
+
+如果选择了DRM作为显示引擎，还可以把DRM的测试Demo给选上，选项如下：
+
+```c
+Gui --->
+	Libs --->
+		libdrm --->
+			[*] install libdrm test programs
+			[ ] Enable support for vc4's API
+```
+
+weston依赖的库cairo也可以配置，其中Enable cairo pdf support与Enable cairo png support是必须选择上的，不然编译的时候会报错，如果编译GTK+的话，需要多选择一些，参考本文档第5.2小节。
+
+```c
+Gui --->
+	Libs --->
+		-*- libcairo --->
+				[ ] Enable cairo postscript support
+				[*] Enable cairo pdf support
+				[*] Enable cairo png support
+				[ ] Enable script support
+				[ ] Enable cairo svg support
+				[ ] Enable cairo tee support
+				[ ] Enable cairo xml support
+```
+
+![Cairo选项](figures/tu8.4_Cairoxuanxiang.png)
+
+
+(kernel_menuconfig)=
+#### kernel_menuconfig
+
+
+(FBDEV)=
+##### FBDEV
+
+如果menuconfig选择的是使用FBDEV作为后端，已经选择kmod-sunxi-disp，R18平台会自动配置下面的选项，不用再执行这一小节的步骤，其他平台暂未实现自动配置，下面的主要是记录使用FBDEV作为后端，需要的内核配置。其他平台内核已经默认配置使用FBDEV。
+
+执行以下命令，以R18的为例：
+
+```c
+make kernel_menuconfig
+```
+
+选上Framebuffer Console Support(sunxi)、DISP Driver Support(sunxi-disp2)、Framebuffer Console support与Transform Driver Support(sunxi)：
+
+```c
+Device Drivers --->
+	Graphics support --->
+		Frame buffer Devices --->
+			<*> Support for frame buffer devices --->
+				Video support for sunxi --->
+					[*] Framebuffer Console Support(sunxi)
+					<*> DISP Driver Support(sunxi-disp2)
+		Console display driver support --->
+			<*> Framebuffer Console support
+	Character devices --->
+		<*> Transform Driver Support(sunxi)
+```
+
+如下图所示：
+
+![Video support for sunxi选项](figures/tu8.5_Video_support_for_sunxixuanxiang.png)
+
+![Console display driver support选项](figures/tu8.6_Console_display_driver_supportxuanxiang.png)
+
+![Character devices选项](figures/tu8.7_Character_devicesxuanxiang.png)
+
+
+(DRM)=
+##### DRM
+
+如果menuconfig选择的是使用DRM作为后端，由于内核中默认使用FBDEV，所以先要取消原本的配置，再选择上DRM的配置，在menuconfig的配置中取消kmod-sunxi-disp，选上kmod-sunxi-drm，R18平台会自动配置下面的选项，不用在执行这一小节的步骤，其他平台暂未实现自动配置。
+
+执行以下命令，以R18的为例。现阶段只有R18支持DRM：
+
+```c
+make kernel_menuconfig
+```
+
+取消选择Framebuffer Console Support(sunxi)、DISP Driver Support(sunxi-disp2)、Framebuffer Console support与Transform Driver Support(sunxi)：
+
+```c
+Device Drivers --->
+	Graphics support --->
+		Frame buffer Devices --->
+			< > Support for frame buffer devices --->
+				Video support for sunxi --->
+					[ ] Framebuffer Console Support(sunxi)
+					< > DISP Driver Support(sunxi-disp2)
+		Console display driver support --->
+			< > Framebuffer Console support
+	Character devices --->
+		< > Transform Driver Support(sunxi)
+```
+
+选上DRM配置：
+
+```c
+Device Drivers --->
+	Graphics support --->
+		<*> Direct Rendering Manager (XFree86 4.1.0 and higher DRI support)
+		<*> DRM Support for Allwinnertech SoC A and R Series
+```
+
+如下图所示：
+
+![Graphics support选项](figures/tu8.8_Graphics_supportxuanxiang.png)
+
+DRM配置好之后，以前可能编译过不使用DRM的固件，需要先把out删除掉，并且需要清理之前内核编译的文件，不然可能会遇到一些编译问题，在内核目录下执行：
+
+```c
+make clean
+```
+
+
+(Wayland使用)=
+### Wayland使用
+
+
+(weston运行)=
+#### weston运行
+
+成功烧写固件后，在小机端使用Wayland，需要执行以下命令：
+
+```c
+chmod 0700 /dev/shm/
+export XDG_RUNTIME_DIR=/dev/shm
+export XDG_CONFIG_HOME=/etc/xdg
+weston --backend=drm-backend.so --tty=1 --idle-time=0 &
+// 或者
+weston --backend=fbdev-backend.so --tty=1 --idle-time=0 &
+```
+
+如果没有/dev/shm/文件夹，手动创建即可：
+
+```c
+mkdir /dev/shm/
+```
+
+需要开启调试的话，运行weston前执行以下命令：
+
+```c
+export MESA_DEBUG=1
+export EGL_LOG_LEVEL=debug
+export LIBGL_DEBUG=verbose
+export WAYLAND_DEBUG=1
+```
+
+如果有编译Wayland Demo的话，运行weston之后，可以运行Demo，在/usr/bin下：
+
+wayland-scanner、weston-calibrator、weston-clickdot、weston-cliptest、weston-confine、weston-dnd、weston-eventdemo、weston-flower、weston-fullscreen、weston-image、weston-info、weston-multi-resource、weston-presentation-shm、weston-resizor、weston-scaler、weston-simple-damage、weston-simple-dmabuf-intel、weston-simple-dmabuf-v4l、weston-simple-egl、weston-simple-shm、weston-simple-touch、weston-smoke、weston-stacking、weston-subsurfaces、weston-terminal、weston-transformed。
+
+GPU跑分测试程序可以执行以下命令，前提是编译了glmark2：
+
+```c
+glmark2-es2-wayland
+```
+
+鼠标、键盘等输入设备，插上就可以使用。如果没有反应的话，确定是否编译了鼠标，键盘的驱动。
+
+
+(weston.ini)=
+#### weston.ini
+
+weston.ini是Wayland的桌面配置文件，比如说想要去掉背景与状态栏，则可以修改以下的参数值。注释掉background-image，background-color改成黑色0xff000000，panel-position改成none：
+
+```c
+vi /etc/xdg/weston.ini
+```
+
+```c
+[shell]
+
+(background-image=/usr/share/weston/background.png)=
+## background-image=/usr/share/weston/background.png
+background-color=0xff000000
+panel-position=none
+```
+
+如果需要旋转屏幕的话：
+
+```c
+
+([output])=
+## [output]
+[output]
+
+(name=LVDS1，mipi屏DSI-1)=
+## name=LVDS1，mipi屏DSI-1
+name=DSI-1
+
+(mode=1680x1050，修改成对应的分辨率)=
+## mode=1680x1050，修改成对应的分辨率
+mode=480*800
+
+(transform=90，旋转的角度)=
+## transform=90，旋转的角度
+transform=90
+```
+
+更多具体参数，请参考[weston.ini（5） - Arch手册页](http://jlk.fjfi.cvut.cz/arch/manpages/man/weston.ini.5)。
+
+
+(Wayland问题锦集)=
+### Wayland问题锦集
+
+报错：
+
+```c
+no "wayland-egl" found
+```
+
+原因可能是在之前已经编译过了没有wayland的图形系统，GPU库被编译成不支持wayland的库，在配置weston的时候一定要把Enabel opengl es support选择上，在tina/package/libs/gpu-um/目录下执行mm -B重新编译GPU的库，如果还报no "wayland-egl" found，可以删除tina/out/目录再重新编译。
+
+
+(LVGL)=
+## LVGL
+
+
+(LVGL说明)=
+### LVGL说明
+
+LVGL是一个免费的开源图形库，提供了创建嵌入式GUI所需的一切，具有易于使用的图形元素，美观的视觉效果和低内存占用，采用MIT许可协议，可以访问[LittlevGL](https://littlevgl.com/)获取更多资料。
+
+- 强大的构建块：按钮、图表、列表、滑块、图像等。
+- 高级图形引擎：动画、抗锯齿、不透明度、平滑滚动、混合模式等。
+- 支持各种输入设备：触摸屏、鼠标、键盘、编码器、按钮等。
+- 支持多显示器。
+- 独立于硬件，可与任何微控制器和显示器一起使用。
+- 可扩展以使用少量内存（64 kB 闪存、16 kB RAM）运行。
+- 多语言支持，支持UTF-8处理、CJK、双向和阿拉伯语。
+- 通过类CSS样式完全可定制的图形元素。
+- 受CSS启发的强大布局：Flexbox和Grid。
+- 支持操作系统、外部内存和GPU，但不是必需的。
+- 使用单个帧缓冲区也能平滑渲染。
+- 用C编写并与C++兼容。
+- Micropython Binding在Micropython中公开LVGL API。
+- 可以在PC上使用模拟器开发。
+- 100多个简单的例子。
+- 在线和PDF格式的文档和API参考。
+
+目前Tina中移植了LVGL 8.3.2核心组件与Demo，下表列出LVGL相关库说明：
+
+Table:LVGL相关库说明
+
+| 包名        | 说明                  |
+| ----------- | --------------------- |
+| lv_drivers  | lvgl的官方设备驱动程序，集成了sunxifb、sunxig2d和sunximem   |
+| lv_examples | lvgl测试用例，最终调用的是lv_demos中的函数 |
+| lv_86_boxes | lvgl测试用例，86盒demo |
+| lvgl        | lvgl核心库 |
+| lv_g2d_test | g2d测试用例，专门测试已经对接好的g2d接口 |
+| lv_monitor  | 压力测试与状态监测软件 |
+| sunxifb.mk  | 公共配置文件，写应用Makefile时需要包含进去 |
+
+
+下面是应用lv_examples截图：
+
+![lv_demo_widgets主页截图](figures/tu9.1_lv_demo_widgets.png)
+
+![lv_demo_music主页截图](figures/tu9.2_lv_demo_music.png)
+
+下面是应用lv_monitor截图：
+
+![lv_monitor主页截图](figures/tu9.3_lv_monitor.png)
+
+
+(LVGL配置)=
+### LVGL配置
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Gui --->
+	Littlevgl --->
+		< > lv_86_boxes								（86盒demo）
+		<*> lv_examples								（lvgl官方demo）
+		-*- lvgl-8.3.2 use sunxifb double buffer	（使能双缓冲，解决撕裂问题）
+		[ ] lvgl-8.3.2 use sunxifb cache			（使能fb cache）
+		[ ] lvgl-8.3.2 use sunxifb g2d				（使能G2D硬件加速）
+		[ ] lvgl-8.3.2 use sunxifb g2d rotate		（使能G2D硬件旋转）
+		[ ] lvgl-8.3.2 use freetype					（自动链接freetype）
+		[ ] lvgl-8.3.2 use sunxifb direct mode		（使用direct mode，lvgl不再申请一块绘图内存）
+		< > lv_g2d_test								（g2d 接口测试用例）
+		< > lv_monitor								（压力测试与数据监测软件）
+```
+
+
+(LVGL使用)=
+### LVGL使用
+
+lvgl路径：
+
+```c
+tina/package/gui/littlevgl-8
+```
+
+Tina5.0及以上版本一个是放Makefile，一个是放源码。
+
+```c
+tina/openwrt/package/thirdparty/gui/lvgl-8
+tina/platform/thirdparty/gui/lvgl-8
+```
+
+
+(sunxifb)=
+#### sunxifb
+
+在sunxifb中，我们提供了一组接口，如下：
+
+Table:sunxifb相关接口说明
+
+| 接口                | 说明                                                                  |
+| -----------------   | --------------------------------------------------------------------- |
+| sunxifb_init        | 该函数主要功能是初始化显示引擎。带一个旋转参数，使能g2d旋转的话，就用这个参数指定旋转方向 |
+| sunxifb_exit        | 该函数比较简单，实现关闭cache，关闭g2d，释放旋转buffer，关闭fb0 |
+| sunxifb_flush       | 该函数比较重要，负责把draw buffer拷贝到back buffer中，并且绘制最后一帧后，交换front与back buffer。应用不要调用该函数 |
+| sunxifb_get_sizes   | 该函数获取屏幕分辨率，这样应用程序就可以不用写死初始化时的分辨率了 |
+| sunxifb_alloc       | 该函数主要用来申请系统绘图内存，使能部分G2D功能后，会申请连续物理内存 |
+| sunxifb_free        | 该函数用来释放sunxifb_alloc申请的内存 |
+| sunxifb_flush_cache | 该函数用来刷新sunxifb_alloc申请的内存，内存被修改后需要调用此接口刷新内存 |
+
+代码位置如下：
+
+```c
+tina/package/gui/littlevgl-8/lv_drivers/display/sunxifb.c
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_drivers/display/sunxifb.c
+```
+
+在sunxifb_init(rotated)，中rotated的值为LV_DISP_ROT_NONE，LV_DISP_ROT_90，LV_DISP_ROT_180，LV_DISP_ROT_270。
+
+最后还有赋值disp_drv.rotated = rotated。如果没有g2d旋转，也可以指定disp_drv.sw_rotate = 1使用软件旋转。
+
+
+(sunxig2d)=
+#### sunxig2d
+
+在sunxig2d中，实现了对g2d ioctl的封装，这些函数都不需要应用调用，如下：
+
+Table:sunxig2d相关接口说明
+
+| 接口                   | 说明                                                                 |
+| ---------------------- | -------------------------------------------------------------------- |
+| sunxifb_g2d_init       | g2d模块初始化函数，打开/dev/g2d节点，设置g_format。初始化时，根据使能的宏，打印相应的log |
+| sunxifb_g2d_deinit     | 该函数关闭g2d设备 |
+| sunxifb_g2d_get_limit  | 该函数获取g2d使用阈值 |
+| sunxifb_g2d_blit_to_fb | 该函数用来拷贝fb0的front和back buffer这两块buffer，也可以把rotate buffer旋转到back buffer |
+| sunxifb_g2d_fill       | 该函数使用g2d填充一个颜色矩形，颜色可以带透明度 |
+| sunxifb_g2d_blit       | 该函数用来拷贝图像，不能blend图像 |
+| sunxifb_g2d_blend      | 该函数可以进行图像blend |
+| sunxifb_g2d_scale      | 该函数用来缩放图像 |
+
+代码位置如下：
+
+```c
+tina/package/gui/littlevgl-8/lv_drivers/display/sunxig2d.c
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_drivers/display/sunxig2d.c
+```
+
+以上g2d函数，都已经对接lvgl绘图框架，使用lvgl的lv_draw_map、lv_img_set_zoom和lv_canvas_draw_img函数就可以使用起来。
+
+lv_g2d_test应用中有完整的使用示例。
+
+
+(sunximem)=
+#### sunximem
+
+在sunximem中，实现了管理物理内存的封装，这些函数都不需要应用调用，如下：
+
+Table:sunximem相关接口说明
+
+| 接口                       | 说明                                                    |
+| -------------------------- | ------------------------------------------------------- |
+| sunxifb_mem_init           | 该函数会在sunxifb_init中调用，初始化物理内存申请接口，使用的是libuapi中间件 |
+| sunxifb_mem_deinit         | 该函数通过调用SunxiMemClose，释放申请的接口资源 |
+| sunxifb_mem_alloc          | 该函数比较重要，许多地方都会用到，需要传入申请的字节数和使用说明 |
+| sunxifb_mem_free           | 该函数用来释放调用sunxifb_mem_alloc申请的内存 |
+| sunxifb_mem_get_phyaddr    | 该函数把sunxifb_mem_alloc申请内存的虚拟地址转换为物理地址，g2d驱动只接受buffer的物理地址或者fd |
+| sunxifb_mem_flush_cache    | 该函数用来刷sunxifb_mem_alloc申请buffer的cache |
+
+代码位置如下：
+
+```c
+tina/package/gui/littlevgl-8/lv_drivers/display/sunxigmem.c
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_drivers/display/sunxigmem.c
+```
+
+因为g2d驱动只能使用物理连续内存，因此解码图片时，必须要通过sunxifb_mem_alloc来申请内存。
+
+:::note
+当前只实现了bmp、png和gif图片的内存申请，jpeg图片暂未实现。
+:::
+
+当使用lv_canvas_set_buffer时，传入的buffer需要是sunxifb_alloc申请的buffer，sunxifb_alloc中会判断是否需要申请物理连续内存。
+
+如果使用了sunxifb_alloc申请连续的物理内存，那么往申请的buffer写数据后，需要调用sunxifb_flush_cache来刷新缓存。
+
+:::note
+自定义画布lv_canvas暂未对接g2d缩放功能。
+:::
+
+
+(evdev)=
+#### evdev
+
+触摸我们用的是lvgl官方的evdev。
+
+代码位置如下：
+
+```c
+tina/package/gui/littlevgl-8/lv_drivers/indev/evdev.c
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_drivers/indev/evdev.c
+```
+
+在应用lv_drv_conf.h中修改EVDEV_NAME为触摸屏对应生成的event节点，例如lv_examples的配置文件：
+
+```c
+tina/package/gui/littlevgl-8/lv_examples/src/lv_drv_conf.h
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_examples/src/lv_drv_conf.h
+```
+
+另外也可以用命令生成软连接touchscreen，就会直接以touchscreen为触摸节点，方便调试。命令如下：
+
+```c
+ln -s /dev/input/eventX /dev/input/touchscreen
+```
+
+如果disp_drv.rotated指定了旋转90或者180度，lvgl内部会自行旋转触摸坐标，不用触摸驱动内部去旋转触摸坐标。
+
+
+(LVGL新建应用)=
+### LVGL新建应用
+
+推荐以lv_g2d_test为模板，复制一个新项目：
+
+```c
+tina/package/gui/littlevgl-8/lv_g2d_test
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/openwrt/package/thirdparty/gui/lvgl-8/lv_g2d_test
+tina/platform/thirdparty/gui/lvgl-8/lv_g2d_test
+```
+
+在Makefile中，需要包含sunxifb.mk公共配置，在编译应用时会把宏传递下去。方式如下：
+
+```c
+tina/package/gui/littlevgl-8/lv_g2d_test/Makefile
+
+include ../sunxifb.mk
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/openwrt/package/thirdparty/gui/lvgl-8/lv_g2d_test/Makefile
+
+include ../sunxifb.mk
+```
+
+另外可以注意到有以下配置，这些配置需要按需开启，在部分芯片上是不支持G2D_BLEND等操作的，只支持简单的旋转功能：
+
+```c
+ifeq ($(CONFIG_LVGL8_USE_SUNXIFB_G2D),y)
+TARGET_CFLAGS+=-DLV_USE_SUNXIFB_G2D_FILL \
+				-DLV_USE_SUNXIFB_G2D_BLEND \
+				-DLV_USE_SUNXIFB_G2D_BLIT \
+				-DLV_USE_SUNXIFB_G2D_SCALE
+endif
+```
+
+在应用编译的实际Makefile中，可以只编译需要的文件，缩减可执行文件的大小，像下面的示例就是不编译examples文件夹：
+
+```c
+tina/package/gui/littlevgl-8/lv_g2d_test/src/Makefile
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_g2d_test/src/Makefile
+```
+
+```c
+include $(LVGL_DIR)/lvgl/lvgl.mk
+include $(LVGL_DIR)/lv_drivers/lv_drivers.mk
+
+##Do not compile the example
+EXCSRCS += $(shell find -L $(LVGL_DIR)/$(LVGL_DIR_NAME)/examples -name \*.c)
+CSRCS := $(filter-out $(EXCSRCS),$(CSRCS))
+```
+
+关于lvgl的配置文件，也是建议用lv_g2d_test中的，可以对比原始未修改过的配置，然后再根据实际场景开关相应配置。配置文件如下：
+
+```c
+tina/package/gui/littlevgl-8/lv_g2d_test/src/lv_conf.h
+tina/package/gui/littlevgl-8/lv_g2d_test/src/lv_drv_conf.h
+```
+
+```c
+tina/package/gui/littlevgl-8/lvgl/lv_conf_template.h
+tina/package/gui/littlevgl-8/lv_drivers/lv_drv_conf_template.h.h
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lv_g2d_test/src/lv_conf.h
+tina/platform/thirdparty/gui/lvgl-8/lv_g2d_test/src/lv_drv_conf.h
+```
+
+```c
+tina/platform/thirdparty/gui/lvgl-8/lvgl/lv_conf_template.h
+tina/platform/thirdparty/gui/lvgl-8/lvgl/lv_drv_conf_template.h.h
+```
+
+最后就是应用的初始化了，在lv_g2d_test中，有比较清晰的调用流程了，需要注意的是sunxifb_init需要传入旋转参数和sunxifb_alloc申请内存即可。
+
+
+(LVGL运行)=
+### LVGL运行
+
+我们提供了几个测试用例，执行命令如下：
+
+```c
+lv_examples 0
+```
+
+```c
+lv_examples 0, is lv_demo_widgets
+lv_examples 1, is lv_demo_music
+lv_examples 2, is lv_demo_benchmark
+lv_examples 3, is lv_demo_keypad_encoder
+lv_examples 4, is lv_demo_stress
+```
+
+```c
+lv_g2d_test
+```
+
+```c
+lv_g2d_test 0 5 0 1
+one num is rotate, range is 0~3
+tow num is gif, range is 0~11, 11 is no show gif
+three num is bmp, range is 0~2, 2 is no show bmp
+four num is png, range is 0~3, 3 is no show png
+```
+
+```c
+lv_monitor
+```
+
+在初始化时，会有如下打印，根据配置的不同会有差异，表示打开了某项配置：
+
+```c
+wh=1280x800, vwh=1280x1600, bpp=32, rotated=0
+Turn on double buffering.
+Turn on 2d hardware acceleration.
+Turn on 2d hardware acceleration fill.
+Turn on 2d hardware acceleration blit.
+Turn on 2d hardware acceleration blend.
+Turn on 2d hardware acceleration scale.
+Turn on 2d hardware acceleration rotate.
+```
+
+
+(Flutter)=
+## Flutter
+
+
+(Flutter说明)=
+### Flutter说明
+
+[Flutter](https://flutter.dev/)为应用开发带来了革新：只要一套代码库，即可构建、测试和发布适用于移动、Web、桌面和嵌入式平台的精美应用。Flutter特性如下：
+
+- 快速：Flutter代码可以编译为ARM 32、ARM 64、x86和JavaScript代码，确保了有原生平台的性能。
+- 高效：使用热重载 (Hot Reload) 快速构建和迭代你的产品，更新代码之后可以立即看到变化，且不会丢失应用状态。
+- 灵活：屏幕的每一个像素皆可由你创作，创建高定制性、自适应的设计，在所有屏幕上都有优雅的体验。
+- 多平台：部署到多种设备，只需要一份代码库，支持移动、网页、桌面和嵌入式设备。
+- 开发体验：在工程中可以使用插件、自动化测试、开发者工具以及任何可以用来帮助构建高质量应用的工具。
+- 稳定可依赖：Flutter由Google支持并广泛使用，全球性的开发者社区广泛参与和维护，并得到众多世界知名品牌的信任。
+- 编程语言：Flutter由Dart强力驱动，为全平台优化，构建快速应用。
+- 本地迭代：部署到设备之前，你可以在本地调试代码，并在Web或移动平台运行产品原型。
+- 灵活扩展：任何嵌入式设备，Flutter灵活且轻量级的UI引擎都能轻松扩展以满足你的需求。
+- 蓬勃发展的生态：通过Flutter成熟的package生态，你可以为众多嵌入式设备创造新的可能。
+
+目前Tina中移植了Flutter 3.3.7与Demo，注意Flutter应用只能在glibc编译工具链下运行。下表列出Flutter相关库说明：
+
+Table:Flutter相关库说明
+
+| 包名                                | 说明                  |
+| ----------------------------------- | --------------------- |
+| complex_layout                      | 滑动列表测试app应用 |
+| gallery                             | flutter的官方大型app应用 |
+| video_player                        | 视频播放测试app应用 |
+| virtual_keyboard_pinyin_ime_example | 输入法测试应用 |
+| flutter_eglfs                       | 预编译加载app的程序，gpu渲染，支持旋转 |
+| flutter_fbdev                       | 预编译加载app的程序，cpu渲染，不支持旋转 |
+| flutter-client                      | 预编译加载app的程序，gpu渲染，支持旋转与视频播放 |
+| libvideo_player_plugin.so           | 视频播放插件，目前仅供测试使用 |
+| libflutter_elinux_eglfs.so          | 如果需要自定义插件，需要链接该库 |
+| libflutter_engine.so                | flutter核心库 |
+| gen_snapshot                        | flutter app编译AOT所需要的工具 |
+| libpinyinime.so                     | 输入法核心库 |
+
+下面是应用complex_layout截图：
+
+![complex_layout主页截图](figures/tu10.1_complex_layout.png)
+
+下面是应用gallery截图：
+
+![gallery主页截图](figures/tu10.2_gallery.png)
+
+![gallery_1主页截图](figures/tu10.3_gallery_1.png)
+
+
+(Flutter配置)=
+### Flutter配置
+
+```c
+source build/envsetup.sh
+lunch XXX平台名称
+make menuconfig
+```
+
+```c
+Gui --->
+	Flutter --->
+		flutter-sunxi --->
+			--- flutter-sunxi
+			-*-   flutter use fbdev
+			[*]   flutter use eglfs
+			[ ]   flutter use client
+			[ ]   flutter use elinux so
+			[ ]   flutter use pinyin ime so
+			[*]   flutter demo complex layout
+			[*]   flutter demo gallery
+			[ ]   flutter demo video player
+			[ ]   flutter demo pinyin ime
+```
+
+
+(Flutter运行)=
+### Flutter运行
+
+flutter路径如下：
+
+```c
+tina/package/gui/flutter/flutter-sunxi
+tina/dl/flutter-sunxi-1.0.7.tar.gz
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/openwrt/package/thirdparty/gui/flutter/flutter-sunxi
+```
+
+当配置上flutter之后，会把flutter_fbdev，complex_layout等放到/usr/bin目录下，libflutter_engine.so等放到/usr/lib目录下，执行如下命令：
+
+```c
+flutter_eglfs /usr/bin/bundle_complex_layout/
+flutter_eglfs /usr/bin/usr/bin/bundle_gallery/
+```
+
+```c
+flutter_fbdev /usr/bin/bundle_complex_layout/
+flutter_fbdev /usr/bin/usr/bin/bundle_gallery/
+```
+
+```c
+flutter-client -b /usr/bin/bundle_complex_layout/
+flutter-client -b /usr/bin/bundle_gallery/
+```
+
+初始化时会打印一些信息和探测触摸节点，log如下：
+
+```c
+root@TinaLinux:/# flutter_eglfs /usr/bin/bundle_gallery/
+flutter: egl version: 1.4 (1.4 build 1.11@5516664)
+flutter: egl vendor: Imagination Technologies
+flutter: red OK: 8
+flutter: green OK: 8
+flutter: blue OK: 8
+flutter: alpha OK: 8
+flutter: found input device <sunxi-keyboard>
+flutter: input props: <none>
+flutter: found input device <axp806-pek>
+flutter: input props: <none>
+flutter: found input device <gt82x>
+flutter: input props: <INPUT_PROP_DIRECT>
+```
+
+如果没有识别到INPUT_PROP_DIRECT，那么需要在触摸驱动中加上如下代码：
+
+```c
+set_bit(INPUT_PROP_DIRECT, ts->input_dev->propbit);
+```
+
+另外也可以用命令生成软连接touchscreen，就会直接以touchscreen为触摸节点，方便调试。命令如下:
+
+```c
+ln -s /dev/input/eventX /dev/input/touchscreen
+```
+
+还可以看更详细的信息，增加旋转参数，命令如下：
+
+```c
+root@TinaLinux:/# flutter_eglfs -h
+flutter_eglfs - run flutter apps on your device.
+
+USAGE:
+  flutter_eglfs [options] <bundle path>
+
+OPTIONS:
+  -f, --fps-print      Print frame rates.
+  -p, --touch-print    Print touch points.
+  -r, --rotate-screen  Rotate the screen, the values are 0, 90, 180, 270.
+  -v, --version        Show flutter_eglfs version and exit.
+  -h, --help           Show this help and exit.
+
+BUNDLE PATH TREE:
+  ./app_bundle/data/flutter_assets
+  ./app_bundle/data/icudtl.dat
+  ./app_bundle/lib/libapp.so
+
+EXAMPLES:
+  flutter_eglfs ./app_bundle
+  flutter_eglfs -r 90 ./app_bundle
+  LD_LIBRARY_PATH=./ flutter_eglfs ./app_bundle
+    LD_LIBRARY_PATH can ensure that libflutter_engine.so is found.
+
+OTHER:
+  Some applications may require system information.
+  export LANG="en_US.UTF-8"
+```
+
+关于如何编译flutter应用，可以看readme.txt中的说明，路径如下：
+
+```c
+tina/out/{BOARD}/compile_dir/target/flutter-sunxi-1.0.7/readme.txt
+```
+
+Tina5.0及以上版本路径：
+
+```c
+tina/out/{ic}/{BOARD}/openwrt/build_dir/target/flutter-sunxi-1.0.8/readme.txt
+```

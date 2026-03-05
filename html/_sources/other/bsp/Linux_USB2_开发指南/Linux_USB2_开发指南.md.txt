@@ -1,0 +1,2789 @@
+---
+title: Linux USB2
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2023.3.9
+  author: AWA1881
+  desc: |
+    初始版本。
+
+- ver: 1.1
+  date: 2023.8.14
+  author: AWA1881
+  desc: |
+    更新usbc0及usbc1节点配置。
+
+- ver: 1.2
+  date: 2023.11.22
+  author: AWA1927
+  desc: |
+    删除Linux-5.10以下的区分配置。
+
+- ver: 1.3
+  date: 2023.11.26
+  author: AWA1881
+  desc: |
+    更新快充及OTG功能配置。
+
+- ver: 1.4
+  date: 2024.3.11
+  author: AWA1927
+  desc: |
+    更新调试节点、FAQ等。
+
+- ver: 1.5
+  date: 2024.11.13
+  author: AWA1927
+  desc: |
+    更新查看phy_range含义说明方法。
+
+- ver: 1.6
+  date: 2024.11.26
+  author: AWA1881
+  desc: |
+    1.更新部分描述。\
+    2.更新dts配置示例及注意事项。\
+    3.删除“BOOST供电配置方法”小节，通过USB1作为充电口配置进行说明。
+
+- ver: 1.7
+  date: 2025.3.28
+  author: AWA1881
+  desc: |
+    更新自研PHY相关配置及眼图测试方法。
+---
+
+# Linux_USB2_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍USB模块配置和调试方法。
+
+
+(目标读者)=
+### 目标读者
+
+USB模块开发、维护人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table:产品、内核版本及驱动文件
+
+| 产品名称| 内核版本   | 驱动文件                         |
+| -------- | ---------- | ------------------------------ |
+| T507     | Linux-5.10        | drivers/usb/*、bsp/drivers/usb |
+| A40i     | Linux-5.10        | drivers/usb/*、bsp/drivers/usb |
+| A523     | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| T527     | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| MR527    | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| A527     | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| H728     | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| T113-i   | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| H618     | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| A133     | Linux-5.15        | drivers/usb/*、bsp/drivers/usb |
+| MR536    | Linux-5.15-origin | drivers/usb/*、bsp/drivers/usb |
+| T536     | Linux-5.10-rt     | drivers/usb/*、bsp/drivers/usb |
+| H135     | Linux-6.6-xuantie | drivers/usb/*、bsp/drivers/usb |
+| A733     | Linux-6.6         | drivers/usb/*、bsp/drivers/usb |
+| A333     | Linux-6.6         | drivers/usb/*、bsp/drivers/usb |
+| A537     | Linux-6.6         | drivers/usb/*、bsp/drivers/usb |
+
+*注：本文档描述仅适用于Linux-5.10及以上的内核版本。
+
+| 产品名称 | EHCI1/OHCI1  | EHCI2/OHCI2  |EHCI3/OHCI3  | USB2.0 OTG   |
+| -------- | ----------- | ------------ | ----------- | ------------ |
+| T507     |       1     |       1      |      1      |       1      |
+| A40I     |       1     |       1      |      0      |       1      |
+| A523     |       1     |       0      |      0      |       1      |
+| T527     |       1     |       0      |      0      |       1      |
+| MR527    |       1     |       0      |      0      |       1      |
+| A527     |       1     |       0      |      0      |       1      |
+| H728     |       1     |       0      |      0      |       1      |
+| T113-i   |       1     |       0      |      0      |       1      |
+| H618     |       1     |       1      |      1      |       1      |
+| A133     |       1     |       0      |      0      |       1      |
+| MR536    |       1     |       0      |      0      |       1      |
+| T536     |       1     |       0      |      0      |       1      |
+| H135     |       1     |       0      |      0      |       1      |
+| A733     |       1     |       0      |      0      |       1      |
+| A333     |       1     |       0      |      0      |       1      |
+| A537     |       1     |       0      |      0      |       1      |
+
+:::note
+1.表格中，数字1表示支持，数字0表示不支持;\
+2.表格中，"EHCIx/OHCIx"表示该USB控制器集成了EHCI控制器和OHCI控制器，x是套数,"USB2.0 OTG"表示该SOC支持Host模式(EHCI0和OHCI0)以及Device模式。
+:::
+
+
+(模块介绍)=
+## 模块介绍
+
+
+
+(模块功能介绍)=
+### 模块功能介绍
+USB有主机功能和从设备功能。做主机时，能连接U盘、USB鼠标等USB设备；做从设备时，具有ADB调试等从设备功能。
+
+AW SOC通常内置多个USB控制器，不同控制器互相独立，每套USB2.0控制器都包含EHCI和OHCI，能够向下兼容多种协议。关于每个平台的具体的USB套数、参数、特性、模块结构图等，请参考发布文档中 **《XXX_User_Manual_Vx.x.pdf》** 对应模块的描述。
+
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table:术语介绍
+
++----------------+--------------------------------------------------------+
+| 术语           |     说明        |
++================+========================================================+
+| USB            | Universal Serial Bus, 通用串行总线 |
++----------------+--------------------------------------------------------+
+| OTG            | On-The-Go |
++----------------+--------------------------------------------------------+
+| ADB            | Android Debug Bridge，Android调试桥|
++----------------+--------------------------------------------------------+
+| Gadget         | 小配件 |
++----------------+--------------------------------------------------------+
+| HCD            | Host Controller Driver，主机控制器驱动 |
++----------------+--------------------------------------------------------+
+| UDC            | USB Device Controller, USB设备控制器 |
++----------------+--------------------------------------------------------+
+| HCI            | Host Controller Interface，主机控制器接口 |
++----------------+--------------------------------------------------------+
+| EHCI           | Enhanced Host Controller Interface，增强型主机控制器接口 |
++----------------+--------------------------------------------------------+
+| OHCI           | Open Host Controller Interface，开放式主机控制器接口 |
++----------------+--------------------------------------------------------+
+
+
+(模块硬件介绍)=
+### 模块硬件介绍
+
+USB模块使用USB0、USB1、USB2、USB3的形式来标记USB接口。
+
+其中USB0默认为OTG口，默认使用Micro-B/type-C接口，其他的默认为HOST接口，默认使用Type-A接口（注意，这里仅讨论USB2.0）。烧录程序只能使用0口，在产品功能定义上需要注意区别。
+
+USB模块的配置涉及到了信号引用、pin脚配置、供电配置等，需要结合硬件原理图，具体请参考发布文档中 **《XXX硬件设计指南.pdf》** 对应USB模块的描述。
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+
+(模块配置释义)=
+#### 模块配置释义
+AW USB相关的设备树配置列表及释义如下表所示。
+
+Table:配置释义
+
+\begin{longtable}{|l|l|}
+\hline
+% 此处使用latex语法绘制表格，请注意特殊字符如下划线等需要转义!!
+% --------------------------------------------------------------------
+         配置           &                 说明             \\ \hline
+% --------------------------------------------------------------------
+  device\_type		&  控制器名称，如"usbc0"，"usbc01"……\\ \hline
+
+  usb\_port\_type	&  usb0 默认的模式，仅加载usb0时有效。\\
+			&  0：devcie only模式；\\
+			&  1：host only模式；\\
+			&  2：otg模式（device/host自动检测切换）。\\ \hline
+
+  usb\_detect\_type	&  usb0 OTG role 检测源，仅usb\_port\_type=2时有效。\\
+			&  0：none，不做检测；\\
+			&  1：vbus/id，读取vbus和id合并检测，一般用于micro口；\\
+			&  2：pmu，读取pmu寄存器检测，一般用于type-c口。\\
+			&  3：tcpm，通过外部CC逻辑芯片（如HUSB311）进行检测，一般用\\
+			&  于type-c口。\\ \hline
+
+  usb\_detect\_mode	&  usb0 OTG 状态检测模式，仅usb\_port\_type=2时有效。\\
+			&  0：thread scan，线程轮询；\\
+			&  1：gpio interrupt，id中断触发。\\
+			&  2：中断notify，pmu中断通知。\\
+			&  （注意，此方式可以提高OTG的检测速度）。\\ \hline
+
+  usb\_id\_gpio		&  USB ID pin脚配置，检测插入设备是host还是device。\\
+			&  当usb\_detect\_type=pmu时该引脚配置可删除；\\
+			&  使用方法参考《Linux\_gpio\_开发指南》；\\
+			&  配置参数参考具体产品的原理图。\\ \hline
+
+  usb\_det\_vbus\_gpio	&  USB DET\_VBUS pin脚配置，用于检测vbus是否被拉高。\\
+			&  当配置为"axp\_ctrl"时，表示axp提供；\\
+			&  使用方法参考《Linux\_gpio\_开发指南》；\\
+			&  配置参数参考具体产品的原理图。\\ \hline
+
+  det\_vbus\_supply	&  属性引用，当usb\_det\_vbus\_gpio="axp\_ctrl"时，\\
+			&  由PMU模块提供节点用于引用。\\ \hline
+
+  drvvbus-supply	&  属性引用，可由vbus节点提供，也可由PMU模块提供。\\ \hline
+
+  usb\_wakeup\_suspend	&  USB standby远程唤醒（满足所有条件才能真正生效）。\\
+			&  0：super standby；\\
+			&  1：usb standby。\\ \hline
+
+  wakeup-source		&  设置为唤醒源，需要配合usb\_wakeup\_suspend一起使用。\\ \hline
+
+  hci\_ctrl\_no		&  控制器编号，如0，1，2……\\ \hline
+
+  usb\_regulator\_io	&  linux-3.10后不再使用。\\ \hline
+
+  usb\_hsic\_used	&  linux-3.10后不再使用。\\ \hline
+
+  usb\_hsic\_ctrl	&  linux-3.10后不再使用。\\ \hline
+
+  usb\_hsic\_rdy\_gpio	&  linux-3.10后不再使用。\\ \hline
+
+  usb\_hsic\_regulator\_io&  linux-3.10后不再使用\\ \hline
+
+  usb\_luns		&  linux-3.10后不再使用。\\ \hline
+
+  rndis\_wceis		&  linux-3.10后不再使用。\\ \hline
+
+  usb\_serial\_unique	&  linux-4.9后不再使用。\\ \hline
+
+  usb\_serial\_number	&  linux-4.9后不再使用。\\ \hline
+
+  usb\_host\_init\_state&  linux-4.4后不再使用。\\ \hline
+
+  usb\_drv\_vbus\_gpio	&  linux-4.9后不再使用。\\ \hline
+
+  usb\_drvvbus\_en\_gpio	&  linux-5.4后新增，用于支持acin方案。\\ \hline
+
+  usb\_gma340\_oe\_gpio	&  linux-5.15后新增，用于仅支持2.0控制器的标准Type-C。\\ \hline
+
+% ---------------------------------------------------------------------
+\end{longtable}
+
+
+(Device Tree配置说明)=
+#### Device Tree配置说明
+
+(路径定义)=
+##### 路径定义
+设备树中定义的是该类芯片对应于IC规格的所有配置，设备树文件路径如下：
+
+* linux-5.10（含linux-5.10）之后：
+> 32/64位平台：bsp/configs/linux-x.x/{CHIP}.dtsi
+
+:::note
+1.linux-x.x为内核版本，如linux-5.10；\
+2.{CHIP}.dtsi为具体芯片型号，如sun50iw10p1.dtsi。\
+:::
+
+
+
+(配置示例)=
+##### 配置示例
+设备树配置示例参考如下所示：（以linux-5.10为例进行说明）
+
+* USB0 配置（OTG接口类型）
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+usbc0: usbc0@10 {
+	device_type = "usbc0";
+	compatible = "allwinner,sunxi-otg-manager";
+	reg = <0x0 0x10 0x0 0x1000>;
+	usb_port_type = <2>;
+	usb_detect_type = <1>;
+	usb_detect_mode = <0>;
+	usb_id_gpio;
+	usb_det_vbus_gpio;
+	usb_wakeup_suspend = <0>;
+	/* for some ICs, there is a bcten0, sunch as A537 */
+	bcten-gpios = <&r_pio PL 13 GPIO_ACTIVE_HIGH>;
+	status = "disabled";
+};
+
+udc: udc-controller@5100000 {
+	compatible = "allwinner,sunxi-udc";
+	reg = <0x0 0x05100000 0x0 0x1000>, /*udc base*/
+	      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
+	      <0x0 0x05200000 0x0 0x1000>; /*usb1 base, for common circuit*/
+	      <0x0 0x03001000 0x0 0x20>;   /*ccmu base, for common circuit*/
+	interrupts = <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>; /*设备使用的中断*/
+	clocks = <&ccu CLK_BUS_OTG>, <&ccu CLK_USB_PHY0>; /*设备使用的时钟*/
+	clock-names = "bus_otg", "phy";
+	resets = <&ccu RST_BUS_OTG>, <&ccu RST_USB_PHY0>;
+	reset-names = "otg", "phy";
+	phys = <&u2phy0>;
+	phy-names = "usb2-phy";
+	aw,dma_addr_extend;
+	aw,dma_wordaddr_bypass = <0x1>;
+	status = "disabled"; /*是否使能该设备*/
+};
+
+ehci0: ehci0-controller@5101000 {
+	compatible = "allwinner,sunxi-ehci0";
+	reg = <0x0 0x05101000 0x0 0xFFF>,  /*ehci0 base*/
+	      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
+	      <0x0 0x05100000 0x0 0x1000>, /*otg base*/
+	      <0x0 0x07010250 0x0 0x10>,   /*prcm base, for usb standby*/
+	      <0x0 0x03001000 0x0 0x20>,   /*ccmu base, for common circuit*/
+	      <0x0 0x05200000 0x0 0x1000>; /*usb1 base, for common circuit*/
+	interrupts = <GIC_SPI 30 IRQ_TYPE_LEVEL_HIGH>;
+	clocks = <&ccu CLK_BUS_EHCI0>, <&ccu CLK_USB_PHY0>;
+	clock-names = "bus_hci", "phy";
+	resets = <&ccu RST_BUS_EHCI0>, <&ccu RST_USB_PHY0>;
+	reset-names = "hci", "phy";
+	hci_ctrl_no = <0>; /*主机控制器的序列*/
+	phys = <&u2phy0>;
+	phy-names = "usb2-phy";
+	status = "disabled";
+};
+
+ohci0: ohci0-controller@5101400 {
+	compatible = "allwinner,sunxi-ohci0";
+	reg = <0x0 0x05101400 0x0 0xFFF>,  /*ohci0 base*/
+	      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
+	      <0x0 0x05100000 0x0 0x1000>, /*otg base*/
+	      <0x0 0x07010250 0x0 0x10>,   /*prcm base, for usb standby*/
+	      <0x0 0x03001000 0x0 0x20>,   /*ccmu base, for common circuit*/
+	      <0x0 0x05200000 0x0 0x1000>; /*usb1 base, for common circuit*/
+	interrupts = <GIC_SPI 31 IRQ_TYPE_LEVEL_HIGH>;
+	clocks = <&ccu CLK_BUS_OHCI0>, <&ccu CLK_USB_OHCI0>, <&ccu CLK_USB_PHY0>;
+	clock-names = "bus_hci", "ohci", "phy";
+	resets = <&ccu RST_BUS_OHCI0>, <&ccu RST_USB_PHY0>;
+	reset-names = "hci", "phy";
+	hci_ctrl_no = <0>;
+	phys = <&u2phy0>;
+	phy-names = "usb2-phy";
+	status = "disabled";
+};
+```
+:::note
+详细的otg配置及逻辑可参考“OTG配置”小节。
+:::
+
+* USB1 配置（HOST接口类型）
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+usbc1: usbc1@11 {
+	device_type = "usbc1";
+	reg = <0x0 0x11 0x0 0x1000>;
+	usb_wakeup_suspend = <0>;
+	status = "disabled";
+};
+
+ehci1: ehci1-controller@5200000 {
+	compatible = "allwinner,sunxi-ehci1";
+	reg = <0x0 0x05200000 0x0 0xFFF>,  /*ehci1 base*/
+	      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
+	      <0x0 0x05100000 0x0 0x1000>, /*otg base*/
+	      <0x0 0x07010250 0x0 0x10>;   /*prcm base, for usb standby*/
+	interrupts = <GIC_SPI 33 IRQ_TYPE_LEVEL_HIGH>;
+	clocks = <&ccu CLK_BUS_EHCI1>, <&ccu CLK_USB_PHY1>;
+	clock-names = "bus_hci", "phy";
+	resets = <&ccu RST_BUS_EHCI1>, <&ccu RST_USB_PHY1>;
+	reset-names = "hci", "phy";
+	hci_ctrl_no = <1>;
+	phys = <&u2phy0>;
+	phy-names = "usb2-phy";
+	status = "disabled";
+};
+
+ohci1: ohci1-controller@5200400 {
+	compatible = "allwinner,sunxi-ohci1";
+	reg = <0x0 0x05200400 0x0 0xFFF>,  /*ohci1 base*/
+	      <0x0 0x00000000 0x0 0x100>,  /*sram base*/
+	      <0x0 0x05100000 0x0 0x1000>, /*otg base*/
+	      <0x0 0x07010250 0x0 0x10>;   /*prcm base, for usb standby*/
+	interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>;
+	clocks = <&ccu CLK_BUS_OHCI1>, <&ccu CLK_USB_OHCI1>, <&ccu CLK_USB_PHY1>;
+	clock-names = "bus_hci", "ohci", "phy";
+	resets = <&ccu RST_BUS_OHCI1>, <&ccu RST_USB_PHY1>;
+	reset-names = "hci", "phy";
+	hci_ctrl_no = <1>;
+	phys = <&u2phy0>;
+	phy-names = "usb2-phy";
+	status = "disabled";
+};
+```
+
+(注意事项)=
+##### 注意事项
+
+1. 配置项reg最多有六个参数,按照index顺序如下：\
+   (1)udc/ehciX/ohciX base:填写控制器base及length；\
+   (2)sram base:填写sram base及length，一般无需配置；\
+   (3)otg base:填写USB0的udc base及length，USB0无需配置；\
+   (4)prcm base:仅部分平台（如sun50iw9、sun50iw10）需要配置，其他平台一般无需配置；\
+   (5)ccmu base:仅部分平台（如sun50iw9、sun50iw10）需要配置，其他平台一般无需配置；\
+   (6)usb1 base:仅部分平台（如sun50iw9、sun50iw10）需要配置，其他平台一般无需配置；\
+   (7)usbc0和usbc1节点reg属性:需要配置，修复编译警告，便于Android平台序列化。\
+2. **aw,dma_addr_extend**和**aw,dma_wordaddr_bypass**：表示USB2.0 Device控制器是否支持DMA地址扩展特性。
+3. bcten-gpios：对于A537平台，支持双Type-C接口，需要额外配置OVP使能。
+4. **phys**和**phy-names**：表示USB2.0 Device及HOST控制器是否支持通过框架配置PHY。
+
+
+(board.dts 配置说明)=
+#### board.dts 配置说明
+
+(路径定义)=
+##### 路径定义
+
+board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。
+> device/config/chips/${IC}/configs/${BOARD}/${内核版本}/board.dts
+
+
+(配置示例)=
+##### 配置示例
+
+* Vbus配置
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+reg_boost_vbus: boost-vbus {
+	compatible = "regulator-fixed";
+	regulator-name = "boost-vbus";
+	regulator-min-microvolt = <5000000>;
+	regulator-max-microvolt = <5000000>;
+	regulator-enable-ramp-delay = <1000>;
+	gpio = <&r_pio PL 12 GPIO_ACTIVE_HIGH>;
+	enable-active-high;
+};
+
+reg_usb1_vbus: usb1-vbus {
+	compatible = "regulator-fixed";
+	regulator-name = "usb1-vbus";
+	regulator-min-microvolt = <5000000>;
+	regulator-max-microvolt = <5000000>;
+	regulator-enable-ramp-delay = <1000>;
+	gpio = <&r_pio PL 8 GPIO_ACTIVE_HIGH>;
+	enable-active-high;
+	vin-supply = <&reg_boost_vbus>;
+};
+```
+
+* USB0配置
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+&usbc0 {
+	device_type = "usbc0";
+	usb_port_type = <0x2>;
+	usb_detect_type = <0x1>;
+	usb_detect_mode = <0x0>;
+	usb_id_gpio = <&pio PH 8 GPIO_ACTIVE_HIGH>;
+	enable-active-high;
+	usb_det_vbus_gpio   = "axp_ctrl";
+	det_vbus_supply = <&usb_power_supply>;
+	usb_wakeup_suspend = <0>;
+	status = "okay";
+};
+
+&udc {
+	det_vbus_supply = <&usb_power_supply>
+	status = "okay";
+}
+
+&ehci0 {
+	drvvbus-supply = <&reg_drivevbus>;
+	status = "okay";
+};
+
+&ohci0 {
+	drvvbus-supply = <&reg_drivevbus>;
+	status = "okay";
+};
+```
+
+* USB1配置
+
+``` {#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+&usbc1 {
+	device_type = "usbc1";
+	usb_wakeup_suspend = <0>;
+	status = "okay";
+};
+
+&ehci1 {
+	drvvbus-supply = <&reg_usb1_vbus>;
+	status = "okay";
+};
+
+&ohci1 {
+	drvvbus-supply = <&reg_usb1_vbus>;
+	status = "okay";
+};
+```
+
+:::note
+若使用usb standby模式，需同时满足以下条件：\
+1、IC支持远程唤醒，具体参考IC对应的《XXX_User_Manual_Vx.x.pdf》；\
+2、硬件支持远程唤醒，硬件部分需严格按照《硬件设计文档》设计；\
+3、系统支持远程唤醒，具体参考《Linux_Standby_开发指南》；\
+4、添加属性“wakeup-source”，并配置usb_wakeup_suspend = 1；\
+
+若使用外挂BOOST供电，则需要额外配置**“reg_boost_vbus”**，并在**“reg_usb1_vbus”**节点通过**vin-supply**属性引用该节点。
+:::
+
+* 快充及OTG功能配置
+
+	HUSB311外挂CC芯片部分配置：
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+&twi5 {
+	husb311: husb311@4e {
+		compatible = "hynetek,husb311"; /* 设备匹配名，对应Type-C PD控制器的型号。 */
+		reg = <0x4e>; /* HUSB311芯片的I2C地址。 */
+		interrupt-parent = <&r_pio>;
+		husb311,intr_gpio = <&r_pio PL 13 GPIO_ACTIVE_LOW>; /* CC Logic的中断pin，根据中断触发TCPM状态机。 */
+		/* interrupts = <PM 5 GPIO_ACTIVE_LOW>;可按照上述配置，增加“wakeup-source;”支持HUSB311作为唤醒源 */
+		/* interrupt-names = "wakeup"; */
+		/* power_gpios = <&r_pio PL 5 GPIO_ACTIVE_LOW>;可以不配置，D10板型与LT7911D共用TWI总线，手动开启避免被拉低。 */
+		vbus-supply = <&reg_usb0_vbus>; /* VBUS输出的开关，根据CC状态通过regulator框架设置Vbus的开启和关闭。 */
+		/* det_usb_supply = <&usb_power_supply>;通过TCPC的ops在PD握手过程中进行电压和电流的设置，实现快充等功能，非快充不建议配置。 */
+		/* aw,vbus-debounce-quirk;用于规避UGREEN的CD275适配器未接入电源时连接到HUSB311导致反复对外放电异常。 */
+		/* aw,vbus-tryon-debounce = <1200>;Vbus开启与上一次关闭的时间差。 */
+		/* aw,vbus-check-debounce = <600>;Vbus关闭与上一次开启的时间差。 */
+		/* aw,port-reset-quirk;用于配置HUSB311唤醒SoC后是否进行复位。 */
+		wakeup-source;
+		status = "okay";
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+				usbc0_role_sw: endpoint@0 {
+					remote-endpoint = <&usbc0_role_switch>; /* 使用port描述，husb311与远程usbc0 manager关联，用于实现OTG角色切换。 */
+				};
+			};
+		};
+
+		usb_con: connector {
+			compatible = "usb-c-connector"; /* 设备匹配名，USB连接器的型号，一般有A、B、C。 */
+			label = "USB-C"; /* 标签，标注当前USB口为C口。 */
+			data-role = "dual"; /* 数据传输方向：dual：双向，host/device：主机/从机。*/
+			power-role = "dual"; /* 充电/供电方向：dual：双向，sink/source：充电/放电。*/
+			try-power-role = "sink"; /* 优先匹配充电/供电方向，sink/source：充电/放电；对于DP设备误识别，可配置为“source”。*/
+			op-sink-microwatt = <1000000>; /* 最小充电功率。 */
+			slow-charger-loop; /* 匹配档位时，是否从最低默认档位开始。 */
+			//pd-disable;
+			//typec-power-opmode = "default";
+			sink-pdos = < PDO_FIXED(5000, 500, (0x1<<29)|(0x1<<25))
+						 PDO_VAR(5000, 5000, 2000)
+						 PDO_VAR(9000, 9000, 2000)
+						 PDO_VAR(12000, 12000, 3000)
+						 PDO_VAR(15000, 15000, 3000)
+						 PDO_VAR(20000, 20000, 2250)
+						>; /* 配置充电档位，例子中配置的档位如下：默认档：5V 0.5A，档1：5V 2A，档2：9V 2A。*/
+			source-pdos = < PDO_FIXED(5000, 500, (0x1<<29)|(0x1<<25))
+							PDO_VAR(5000, 5000, 1200) >; /* 配置放电档位，例子中配置的档位如下：默认档：5V 0.5A，档1：5V 1.2A。*/
+			/* fixme */
+			sink-vdos = <0xd1002e99 0x00 0x03110000>; /* 定义VDO消息，使TCPM框架可以获取caps。*/
+			sink-vdos-v1 = <0xd1002e99 0x00 0x03110000>; /* 定义VDO v1消息。*/
+
+			altmodes {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				altmode@0 {
+					reg = <0>;
+					svid = <0xff01>; /* 用于识别配件模式altmode为DP。*/
+					vdo = <0xffffffff>; /* 定义VDO消息，用于displayport.c加载驱动。*/
+				};
+			};
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+					usbc0_orien_sw: endpoint {
+						remote-endpoint = <&usbdp_orientation_switch>;
+					};
+				};
+				port@1 {
+					reg = <1>;
+					dp_altmode_mux: endpoint {
+						remote-endpoint = <&usbdp_dp_altmode_mux>;
+					};
+				};
+			};
+		};
+	};
+};
+```
+
+​		USBC0节点部分配置：
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+&usbc0 {
+	usb-role-switch; /* 用于USB Manager识别是否通过Type-C框架进行DRD切换。*/
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		usbc0_role_switch: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&usbc0_role_sw>; /* 使用port描述，USB Manager与远程husb311关联，用于实现OTG角色切换。 */
+		};
+	};
+};
+
+&usbc0 {
+	device_type = "usbc0";
+	usb_port_type = <0x2>;
+	usb_detect_type = <0x3>; /* 用于配置USB Manager使用TCPM的方式进行OTG逻辑切换。 */
+	usb_detect_mode = <0x0>;
+	usb_id_gpio;
+	usb_det_vbus_gpio = "axp_ctrl";
+	det_vbus_supply = <&usb_power_supply>;
+	usb_regulator_io = "nocare";
+	usb_wakeup_suspend = <1>;
+	usb_luns = <3>;
+	usb_serial_unique = <0>;
+	usb_serial_number = "20080411";
+	rndis_wceis = <1>;
+	wakeup-source;
+	status = "okay";
+};
+
+&udc {
+	det_vbus_supply = <&usb_power_supply>;
+	status = "okay";
+};
+
+&ehci0 {
+	drvvbus-supply = <&reg_drivevbus>; /* 可以不配置，Vbus由husb311的vbus-supply节点进行管理。 */
+	status = "okay";
+};
+
+&ohci0 {
+	drvvbus-supply = <&reg_drivevbus>; /* 可以不配置，Vbus由husb311的vbus-supply节点进行管理。 */
+	status = "okay";
+};
+```
+
+:::note
+1、若不使用PD快充模式，需同时添加以下配置：`pd-disable; `和 `typec-power-opmode = "default";`。\
+2、使用HUSB311进行USB0口的OTG切换需要将`usb_detect_type`属性配置为3，用于otg manager驱动向TCPM框架注册role switch描述符；\
+3、对于此配置，一般需要由husb311管理Vbus，ehci0和ohci0的drvvbus-supply不必配置。\
+:::
+
+* USB1作为充电口时，参考以下配置：
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+extcon_usb1: extcon-usb1 {
+	compatible = "allwinner,extcon-usb-gpio", "linux,extcon-usb-gpio";
+	reg = <0x0 0x10 0x0 0x0>;
+	interrupt-parent = <&r_pio>;
+	id-gpios = <&r_pio PL 3 GPIO_ACTIVE_HIGH>;
+	vbus-gpios = <&pio PJ 27 GPIO_ACTIVE_HIGH>;
+	id-set-debounce = <0x1>;
+	wakeup-source;
+	status = "okay";
+};
+
+&usbc1 {
+	compatible = "allwinner,sunxi-plat-extcon";
+	device_type = "usbc1";
+	usb_regulator_io = "nocare";
+	usb_wakeup_suspend = <1>;
+	extcon = <&extcon_usb1>;
+	bcten-gpios = <&r_pio PL 9 GPIO_ACTIVE_HIGH>;
+	wakeup-source;
+	status = "okay";
+};
+
+&ehci1 {
+	phy_range = <0x188>;
+	drvvbus-supply = <&reg_usb1_vbus>;
+	status = "okay";
+};
+
+&ohci1 {
+	phy_range = <0x188>;
+	drvvbus-supply = <&reg_usb1_vbus>;
+	status = "okay";
+};
+```
+
+:::note
+1、添加**extcon_usb1**节点用于匹配**"allwinner,extcon-usb-gpio"**或**"linux,extcon-usb-gpio"**驱动。\
+2、在原理图上，**id-gpios**一般标注为**KD-EINT**，**vbus-gpios**一般标注为**USB20-EINT**，**bcten-gpios**一般标注为**BCTEN1**。\
+3、**usbc1**节点添加compatible用于匹配**"allwinner,sunxi-plat-extcon"**驱动，通过**extcon**属性引用**extcon_usb1**节点获取插拔外设或适配器事件的通知。\
+4、还需要在menuconfig开启**CONFIG_USB_SUNXI_EXTCON**、**CONFIG_EXTCON_SUNXI_PLAT**、**CONFIG_EXTCON_SUNXI_USB_GPIO**配置项。\
+:::
+
+
+(注意事项)=
+##### 注意事项
+
+1. usb_det_vbus_gpio有两种配置方式：
+   * 当配置为axp_ctrl控制时，需要添加det_vbus_supply属性，引用的节点由PMU模块提供。
+   ```c
+   usb_det_vbus_gpio = "axp_ctrl"; //添加至usbc0节点
+   det_vbus_supply   = <&usb_power_supply>; //添加至udc节点
+   ```
+   * 当配置为gpio控制时，只需要直接配置即可。
+   ```c
+   usb_det_vbus_gpio = <&pio PH 8 GPIO_ACTIVE_HIGH>; //添加至usbc0节点
+   ```
+
+2. drvvbus-supply属性引用有两种来源，可通过引用Vbus或PMU模块提供的节点完成，另外，**regulator-fixed**支持通过**vin-supply**属性级联使用。
+  ```c
+  PMU引用：
+  drvvbus-supply   = <&reg_drivevbus>; //添加至ehciX/ohciX节点
+  Vbus引用：
+  drvvbus-supply = <&reg_usb1_vbus>;//添加至ehciX/ohciX节点
+  ```
+
+3. 一般在dtsi中应该将status置为"disabled"，在板级配置中置为"okay"。
+
+4. 板级dts中支持通过**phy_range**属性设置USB2.0 PHY参数。
+
+5. 某些平台，如A537，需要额外配置**u2phy**节点为"okay"，否则可能会由于未配置PHY导致驱动加载失败。
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+&u2phy {
+	status = "okay";
+};
+```
+
+
+(kernel menuconfig 配置说明)=
+#### kernel menuconfig 配置说明
+
+在SDK根目录下，执行./build.sh menuconfig，进入配置主界面;
+
+* 执行以下操作（直接按“/”即可进入搜索）。\
+    (1)搜索“CONFIG_USB_SUPPORT”，并打开配置项（USB功能依赖项）；\
+    (2)搜索“CONFIG_USB”，并打开配置项（Host驱动依赖项）；\
+    (3)搜索“CONFIG_USB_GADGET”，并打开配置项（Device驱动依赖项）；\
+    (4)按照下面指示开启对应的配置。\
+    注：该步骤已配的后续无需再重复配置。\
+
+```
+Allwinner BSP  --->
+    Device Drivers  --->
+        USB Drivers --->
+            USB Host Controller Drivers  --->
+                <*> Allwinner EHCI HCD
+                <*> Allwinner OHCI HCD
+                <*> Allwinner USB Host Controller
+                <*>   Allwinner USB HCI
+                <*>     Allwinner USB EHCI0
+                <*>     Allwinner USB EHCI1
+                <*>     Allwinner USB OHCI0
+                <*>     Allwinner USB OHCI1
+            USB Device Drivers  --->
+                <*> Allwinner USB2.0 Dual Role Controller support  --->
+                    <*>   Allwinner USB2.0 Manager
+                    <*>   Allwinner USB driver debug message
+                    <*>   Allwinner USB driver use adb source
+                <*> Allwinner USB Peripheral Controller
+```
+
+* 搜索"CONFIG_SCSI"，启用SCSI子系统配置；\
+  -打开 SCSI device support\
+  -打开 legacy /proc/scsi/ support\
+  -打开 SCSI disk support\
+  -打开/dev/bsg suppert(SG v4)\
+  -打开 SCSI low-level drivers\
+  -如下图所示：
+
+  ![SCSI 选项配置](figures/menuconfig/0.png)
+
+* 选择Device Drivers选项进入下一级配置，如下图所示。
+
+![Device Drivers 选项配置](figures/menuconfig/1.png)
+
+* 选择USB support选项，进入下一级配置，如下图所示。
+
+![USB Support 选项配置](figures/menuconfig/2.png)
+
+* 打开如下五张图所示的详细配置，如下图所示。
+
+![USB Support 详细配置1](figures/menuconfig/3.png)
+
+![USB Support 详细配置2](figures/menuconfig/4.png)
+
+![USB Support 详细配置3](figures/menuconfig/5.png)
+
+![USB Support 详细配置4](figures/menuconfig/6.png)
+
+![USB Support 详细配置5](figures/menuconfig/7.png)
+
+* 选择USB Gadget Support，进入下一级配置，如下图所示。
+
+![USB Gadget Support 选项配置](figures/menuconfig/8.png)
+
+* 打开下图的选项，并在对应配置中打开所需的功能性配置,如:需要存储功能时,需打开下图中的"mass storage"配置,如下图所示。
+
+![USB Gadget Support  详细配置](figures/menuconfig/9.png)
+
+* 若需支持MTP PTP等功能需开启TYPEC配置，返回上一级，即USB support，进入USB Type-C Support，并打开下图选项，如下图所示：
+
+![USB Type-C Support 详细配置](figures/menuconfig/10.png)
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+USB驱动的源代码位于如下：
+> linux-5.10及之后 ：bsp/drivers/usb
+
+如下是sunxi平台相关源码：
+
+* Host
+
+```
+drivers/usb/host/
+├── ehci_sunxi.c
+├── ohci_sunxi.c
+├── sunxi_hci.c
+├── sunxi_hci.h
+```
+
+* UDC和Manager
+
+```
+drivers/usb/sunxi_usb/
+├── include
+│   ├── sunxi_hcd.h
+│   ├── sunxi_sys_reg.h
+│   ├── sunxi_udc.h
+│   ├── sunxi_usb_board.h
+│   ├── sunxi_usb_bsp.h
+│   ├── sunxi_usb_config.h
+│   ├── sunxi_usb_debug.h
+│   └── sunxi_usb_typedef.h
+├── Kconfig
+├── Makefile
+├── manager
+│   ├── usbc0_platform.c
+│   ├── usbc_platform.h
+│   ├── usb_hcd_servers.c
+│   ├── usb_hcd_servers.h
+│   ├── usb_hw_scan.c
+│   ├── usb_hw_scan.h
+│   ├── usb_manager.c
+│   ├── usb_manager.h
+│   ├── usb_msg_center.c
+│   └── usb_msg_center.h
+├── misc
+│   └── sunxi_usb_debug.c
+├── udc
+│   ├── sunxi_udc_board.c
+│   ├── sunxi_udc_board.h
+│   ├── sunxi_udc.c
+│   ├── sunxi_udc_config.h
+│   ├── sunxi_udc_debug.c
+│   ├── sunxi_udc_debug.h
+│   ├── sunxi_udc_dma.c
+│   └── sunxi_udc_dma.h
+└── usbc
+    ├── usbc.c
+    ├── usbc_dev.c
+    ├── usbc_i.h
+    └── usbc_phy.c
+```
+
+* EXTCON
+
+```
+drivers/usb/extcon/
+|-- Kconfig
+|-- Makefile
+|-- extcon-sunxi-plat.c
+`-- extcon-usb-gpio.c
+```
+
+* PHY
+
+```
+drivers/usb/phy/
+|-- Kconfig
+|-- Makefile
+`-- sunxi-awphy-plat.c
+```
+
+
+(驱动框架介绍)=
+### 驱动框架介绍
+
+Linux内核提供了完整的USB驱动程序框架。USB总线采用树形结构，在一条总线上只能有唯一的主机设备。Linux内核从主机和设备两个角度观察USB总线结构。下图是Linux内核从主机和设备两个角度观察USB总线结构的示意图。
+
+![USB驱动总体结构](figures/usbqudongzongtijiegou.png)
+
+USB 子系统主要任务包括：\
+a. 注册和管理设备驱动；\
+b. USB 设备寻找驱动，并初始化和配置设备；\
+c. 内核中表现设备的树形结构；\
+d. 与设备交互。
+
+
+
+(OTG配置与使用)=
+## OTG配置与使用
+
+OTG（On-The-Go）通过“ID”确定设备，使得接口既能充当HOST，亦能充当DEVICE。在AW IC设计中，默认USB0为OTG接口。
+
+
+(OTG检测原理)=
+### OTG检测原理
+
+OTG功能主要通过检测ID以及det_vbus的高低来确认加载host驱动还是device驱动。其中，根据版型的不同，检测方式也可以个性化定制，可以通过dts中的usb_port_type、usb_detect_type、usb_detect_mode、usb_id_gpio、usb_det_vbus_gpio来配置，具体参考 **模块配置释义** 小节。
+
+OTG设备识别是根据VBUS和ID的状态来决定的。对应的usb0的状态功能如下表所示：
+
+Table: OTG组合检测状态
+
+  | ID   | VBUS | vbus_id_state |      role      |
+  | ---- | ---- | ------------- | -------------- |
+  | 0    | 0    | 0x00          | **otg-host**   |
+  | 0    | 1    | 0x01          | **otg-host**   |
+  | 1    | 0    | 0x02          | **otg-null**   |
+  | 1    | 1    | 0x03          | **otg-device** |
+
+
+(OTG功能实现)=
+### OTG功能实现
+OTG功能的实现源码位于如下，OTG功能是依赖于manager驱动来实现的。
+> /drivers/usb/sunxi_usb/manager
+
+
+关于manager驱动的具体流程如下图所示：
+
+![manager实现流程图](figures/otg/1.jpg)
+
+
+
+(KO配置与使用)=
+## KO配置与使用
+
+Linux内核模块分为两种形态，一种是静态编译到内核，一种是通过insmod动态加载，通过在menuconfig中配置就能够实现。按照 **kernel menuconfig配置说明** 小节中的配置方式（配置为Y），就是配置为静态编译。本章节主要介绍动态加载，即将模块配置为M，再通过insmod对应的ko文件来实现加载。
+
+
+(模块KO配置)=
+### 模块KO配置
+
+下面以linux5.10内核为例，介绍USB模块ko化配置。
+
+步骤1：选择板型；
+
+> ./build.sh config
+
+步骤2：打开内核配置菜单界面，将USB模块相关项配置为M（能改尽改），注意CONFIG_USB_GADGET以及CONFIG_USB_CONFIGFS要保持Y(其他模块对此存在依赖)；
+
+> ./build.sh menuconfig
+
+修改后的设置项参考如下：
+
+```
+CONFIG_USB=y
+CONFIG_USB_EHCI_HCD=m
+CONFIG_USB_EHCI_HCD_SUNXI=m
+CONFIG_USB_OHCI_HCD=m
+CONFIG_USB_OHCI_HCD_SUNXI=m
+CONFIG_USB_SUNXI_HCD=m
+CONFIG_USB_SUNXI_HCI=m
+CONFIG_USB_SUNXI_EHCI0=m
+CONFIG_USB_SUNXI_EHCI1=m
+CONFIG_USB_SUNXI_EHCI2=m
+CONFIG_USB_SUNXI_OHCI0=m
+CONFIG_USB_SUNXI_OHCI1=m
+CONFIG_USB_SUNXI_OHCI2=m
+CONFIG_USB_STORAGE=m
+CONFIG_USB_STORAGE_REALTEK=m
+CONFIG_USB_STORAGE_DATAFAB=m
+CONFIG_USB_STORAGE_FREECOM=m
+CONFIG_USB_STORAGE_ISD200=m
+CONFIG_USB_STORAGE_USBAT=m
+CONFIG_USB_STORAGE_SDDR09=m
+CONFIG_USB_STORAGE_SDDR55=m
+CONFIG_USB_STORAGE_JUMPSHOT=m
+CONFIG_USB_STORAGE_ALAUDA=m
+CONFIG_USB_STORAGE_KARMA=m
+CONFIG_USB_STORAGE_CYPRESS_ATACB=m
+CONFIG_USB_STORAGE_ENE_UB6250=m
+CONFIG_USB_UAS=m
+CONFIG_USB_GADGET=y
+CONFIG_USB_SUNXI_UDC0=m
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_UEVENT=y
+CONFIG_USB_CONFIGFS_MASS_STORAGE=y
+CONFIG_USB_CONFIGFS_F_FS=y
+CONFIG_USB_SUNXI_USB=m
+CONFIG_USB_SUNXI_USB_MANAGER=m
+CONFIG_USB_SUNXI_USB_DEBUG=m
+CONFIG_USB_SUNXI_USB_ADB=m
+CONFIG_USB_ROLE_SWITCH=m
+```
+
+步骤3：将修改好的配置保存到配置文件中。
+
+> ./build.sh saveconfig
+
+
+(模块KO使用)=
+### 模块KO使用
+
+步骤1：编译、烧录、启动，进入如下目录（不同版本文件路径可能会有轻微差异）；
+
+> /lib/modules/5.10.149
+
+步骤2：手动insmod以下ko文件(顺序有先后要求)。
+
+```
+// 公共部分：
+insmod usb-common.ko
+insmod usbcore.ko
+insmod ehci-hcd.ko
+
+// 基础模块
+insmod sunxi-hci.ko
+insmod ehci-hcd.ko
+insmod ehci-sunxi.ko
+insmod ohci-hcd.ko
+insmod ohci-sunxi.ko
+insmod sunxi_usb_udc.ko
+insmod sunxi_usbc.ko
+
+// U盘功能
+insmod uas.ko
+insmod usb-storage.ko
+insmod ums-realtek.ko
+insmod ums-datafab.ko
+insmod ums-freecom.ko
+insmod ums-isd200.ko
+insmod ums-usbat.ko
+insmod ums-sddr09.ko
+insmod ums-sddr55.ko
+insmod ums-jumpshot.ko
+insmod ums-alauda.ko
+insmod ums-karma.ko
+insmod ums-cypress.ko
+insmod ums-eneub6250.ko
+```
+
+
+(Gadget配置与使用)=
+## Gadget配置与使用
+
+Gadget是指具有USB设备控制器的USB设备，根据具体的功能配置，连接到PC后可以作为mass storage、uac等设备。Linux有原生gadget框架，通用的配置流程可参考下文。
+
+
+(Gadget内核配置)=
+### Gadget内核配置
+
+需在"USB functions configurable through configfs"下选择需要的功能。
+
+![usb gadget配置选择](figures/peizhi.png)
+
+
+(Gadget配置流程)=
+### Gadget配置流程
+
+Linux使用configfs框架实现composite gadget功能。具体流程如下：
+
+- 挂载configs：
+
+```shell
+mount -t configfs none /sys/kernel/config
+```
+
+挂载完成之后在/sys/kernel/config  目录下就会生成usb_gadget/目录。
+
+- 建立gadgets：
+
+```shell
+mkdir /sys/kernel/config/usb_gadget/g1
+```
+
+创建`g1/`目录之后，该目录下会生成很多配置目录，这里的`g1`表示gadget 1，一个UDC对应一个gadget，如果你的SOC上有多个gadget，可以创建多个`gx`目录。
+
+- 写入gadget的PID、VID、序列号等信息 ：
+
+```shell
+echo "VID" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "PID" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+echo "manufacturer" > /sys/kernel/config/usb_gadget/g1/strings/0x409/manufacturer
+echo "product" > /sys/kernel/config/usb_gadget/g1/strings/0x409/product
+```
+
+- 建立gadget相关配置configurations
+
+```shell
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+```
+
+- 建立功能functions
+
+```shell
+mkdir /sys/kernel/config/usb_gadget/g1/functions/<name>.<instance name>
+```
+
+<name> ： function name   <instance name>：任意字符串
+
+- 建立功能和配置的链接
+
+```shell
+ln -s /sys/kernel/config/usb_gadget/g1/functions/<name>.<instance name> /sys/kernel/config/usb_gadget/g1/configs/c.1
+```
+
+- 使能gadget
+
+```shell
+echo <udc name> > UDC
+```
+
+常见Gadget功能的配置方式见附录。
+
+
+(Gadget功能切换)=
+### Gadget功能切换
+如果系统中已经配置了某个gadget功能，此时要配置另一个功能，需要先将上一功能清理干净。
+
+AW系统中默认启动执行adb配置脚本，因此这里以清理adb功能为例进行说明。
+```
+//停止守护进程
+./etc/adb_conf.sh stop
+
+//清理相关功能链接
+rm -fr /sys/kernel/config/usb_gadget/g1/configs/c.1/ffs.adb
+
+//取消挂载
+umount  /sys/kernel/config
+```
+
+执行以上操作，正常关闭adb后，根据需要的gadget功能，参考【附录】章节进行配置即可。
+
+
+(端点配置与使用)=
+## 端点配置与使用
+
+在Gadget配置使用过程中，可能出现端点的默认配置方式无法满足需求的情况，故需对端点进行修改满足需求。可参考现有的端点进行修改。譬如将批量端点改成中断端点，参考现有的中断端点进行修改即可。
+改动内容包括端点fifo大小，端点属性，端点方向。
+
+
+(分配端点fifo)=
+### 分配端点fifo
+
+通过drivers/usb/sunxi_usb/include/sunxi_udc.h文件下的ep_fifo结构体数组来定义端点的fifo分配。
+
+* name：端点名称；
+* fifo_addr：端点在fifo中的起始地址，通过上一端点的fifo_addr+fifo_size得出；
+* fifo_size：端点分配的fifo大小，一般与协议中规定的传输类型长度一致；
+* double_fifo：是否启动双fifo功能，若启用，fifo_size需要填写double_fifo分配的长度。
+
+``` c
+以8k平台为例：
+static const struct sw_udc_fifo ep_fifo[] = {
+	/*name，		fifo_addr，	fifo_size,	double_fifo*/
+	{ep0name,		0,		512,		0},
+	{ep1in_bulk_name,	512, 		1024,		1},
+	{ep1out_bulk_name,	1536,		1024,		1},
+	{ep2in_bulk_name,	2560,		1024,		1},
+	{ep2out_bulk_name,	3584,		1024,		1},
+	{ep3_iso_name,		4608,		1024,		0},
+	{ep4_int_name,		5632,		512,		0},
+	{ep5in_bulk_name,	6144,		1024,		1},
+	{ep5out_bulk_name,	7168,		1024,		1},
+};
+```
+
+
+(定义端点方向)=
+### 定义端点方向
+
+通过drivers/usb/sunxi_usb/include/sunxi_udc.h文件下的ep_fifo_in、ep_fifo_out结构体数组来定义端点的fifo分配。
+
+修改了ep_fifo的name属性后（如果修改了in/out或控制类型），则需要将对应的in端点和out端点分类更新，相应改动如下。
+
+``` c
+/**
+ * ep_fifo_in[i] = {n} i: the physic ep index, n: ep_fifo's index for the ep
+ * eg: ep_fifo_in[2] = {3} ===> ep2_in is in ep_fifo[3]
+ * ep3_iso_name and ep4_int_name cannot be tx or rx simultaneously.
+ */
+static const int ep_fifo_in[] = {0, 1, 3, 5, 6, 7};
+static const int ep_fifo_out[] = {0, 2, 4, 5, 6, 8};
+};
+```
+:::note
+查看ep_fifo表来确认方向，参考流程如下：\
+1）ep0为控制传输，单独使用端点0传输，in/out均占用，端点0同时加入ep_fifo_in/ep_fifo_out；\
+2）ep1为批量传输，占用1/2端点分别in/out，端点1加入ep_fifo_in，端点2加入ep_fifo_out；\
+3）ep2为批量传输，占用3/4端点分别in/out，端点3加入ep_fifo_in，端点4加入ep_fifo_out；\
+4）ep3为同步传输，占用5端点in/out，端点5同时加入ep_fifo_in/ep_fifo_out；\
+5）ep4为中断传输，占用6端点in/out，端点6同时加入ep_fifo_in/ep_fifo_out；\
+6）ep5为批量传输，占用7/8端点分别in/out，端点7加入ep_fifo_in，端点8加入ep_fifo_out。\
+:::
+
+
+(设置端点属性)=
+### 设置端点属性
+
+通过drivers/usb/sunxi_usb/udc/sunxi_udc.c文件下的sunxi_udc结构体数组来配置端点，修改了上述的端点属性之后，也需要同步修改端点的配置。
+``` c
+.ep[2] = {
+	.num			= 1,
+	.ep = {
+		.name		 = ep1out_bulk_name,
+		.ops		 = &sunxi_udc_ep_ops,
+		.maxpacket	 = SW_UDC_EP_FIFO_SIZE,
+		.maxpacket_limit = SW_UDC_EP_FIFO_SIZE,
+		.caps		 = USB_EP_CAPS(USB_EP_CAPS_TYPE_BULK,
+				   USB_EP_CAPS_DIR_OUT),
+	},
+	.dev		  = &sunxi_udc,
+	.bEndpointAddress = (USB_DIR_OUT | 1),
+	.bmAttributes	  = USB_ENDPOINT_XFER_BULK,
+},
+```
+
+
+(ACIN配置方法)=
+## ACIN配置方法
+
+对于AXP2202的方案，硬件设计上可能会支持ACIN，原理图及相关详细说明参考《Linux_PMIC_开发指南》FAQ部分的"**ACIN属性配置**"章节。
+
+USB驱动需要配置USB0-DRVVBUS-EN引脚，在usbc0节点增加如下配置即可：
+
+```c
+usb_drvvbus_en_gpio = <&pio PH 7 GPIO_ACTIVE_HIGH>;
+enable-active-high;
+```
+
+* 不配置时打印如下信息:
+
+```c
+get drvvbus-en is fail, 22
+```
+
+* 添加空属性usb_drvvbus_en_gpio时打印如下信息:
+
+```c
+get drvvbus-en is fail, 84
+```
+
+* 加载host驱动获取gpio成功时无额外打印，gpio request失败时打印如下信息:
+
+```c
+hci: request ohci0-controller gpio:231
+```
+
+
+(USB Standby调试方法)=
+## USB Standby调试方法
+
+对于支持**usb2鼠标点击唤醒**的场景，在5.10以后的内核版本，为符合Android的GKI要求，不能够直接修改内核源码。
+
+目前的应对策略为：
+
+* Android场景：通过VendorHook进行支持，详细实现可参考**sunxi-vendor-hooks.c**的`sunxi_usb_new_device_added`接口，其主要原理为在非RootHub设备接入时遍历其接口描述符，若确认为鼠标则调用`device_init_wakeup`重新初始化唤醒源。
+* Linux场景：对于Tina等，若无GKI要求，则可以通过直接修改内核源码进行支持，修改方法如下：
+
+```c
+diff --git a/drivers/hid/usbhid/hid-core.c b/drivers/hid/usbhid/hid-core.c
+index be4c731aaa65..d3a6755cca09 100644
+--- a/drivers/hid/usbhid/hid-core.c
++++ b/drivers/hid/usbhid/hid-core.c
+@@ -1189,6 +1189,14 @@ static int usbhid_start(struct hid_device *hid)
+                device_set_wakeup_enable(&dev->dev, 1);
+        }
+
++       /**
++        * NOTE: enable remote wakeup by default for all mouse devices
++        * supporting the boot protocol.
++        */
++       if (interface->desc.bInterfaceSubClass == USB_INTERFACE_SUBCLASS_BOOT &&
++           interface->desc.bInterfaceProtocol == USB_INTERFACE_PROTOCOL_MOUSE)
++               device_set_wakeup_enable(&dev->dev, 1);
++
+        mutex_unlock(&usbhid->mutex);
+        return 0;
+
+diff --git a/drivers/hid/usbhid/usbmouse.c b/drivers/hid/usbhid/usbmouse.c
+index 3fd93c2e4f4a..2fbc3f49e420 100644
+--- a/drivers/hid/usbhid/usbmouse.c
++++ b/drivers/hid/usbhid/usbmouse.c
+@@ -188,6 +188,7 @@ static int usb_mouse_probe(struct usb_interface *intf, const struct usb_device_i
+                goto fail3;
+
+        usb_set_intfdata(intf, mouse);
++       device_set_wakeup_enable(&dev->dev, 1);
+        return 0;
+
+ fail3:
+```
+
+当然，也可以通过SYSFS下的调试节点手动使能鼠标的唤醒源，操作方法如下：
+
+![修改节点支持鼠标休眠唤醒](figures/xiugaijiedianzhichishubiaoxiumianhuanxing.png)
+
+测试指令为：（注，其路径与设备枚举时的具体路径有关）
+
+```c
+cat /sys/bus/usb/devices/usb4/4-1/power/wakeup
+echo enabled > /sys/bus/usb/devices/usb4/4-1/power/wakeup
+```
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试仪器和软件工具)=
+### 调试仪器和软件工具
+* 万用表：用于简单的电压测试，如测量USB VBUS，OTG_ID，USB 控制器和PHY供电等。
+* 高带宽的示波器：用于测量USB眼图信号质量、USB充电检测和握手信号、USB VBUS 电压塌陷等。
+* USB电流计：用于直观显示HOST口对外供电是否正常，电流属性如何等。
+* USB协议硬件分析仪：用于抓取USB总线数据包，分析USB通信协议，定位问题。
+* Windows工具：BusHound软件用于抓取USB总线数据包的工具；Usbview软件用于查看USB设备的详细描述符信息。
+* Linux工具：usbmon用于抓取USB总线数据包的工具，是linux内置的usb抓包工具；wirshark用于解析usbmon抓取到的数据。lsusb用于查看USB设备的详细描述符信息。
+* 关于usbmon的使用方法，请参考内核如下文档：
+
+内核文档：Documentation/usb/usbmon.rst;
+
+
+(常用内核调试接口)=
+### 常用内核调试接口
+
+
+(USB HOST内核调试接口:)=
+#### USB HOST内核调试接口:
+* 查看系统支持USB Host 设备驱动
+
+```shell
+/sys/bus/usb/drivers # ls
+cdc_acm        ums-cypress    ums-karma      ums-usbat      usbhid
+hub            ums-datafab    ums-onetouch   ums_eneub6250  uvcvideo
+option         ums-freecom    ums-realtek    usb
+uas            ums-isd200     ums-sddr09     usb-storage
+ums-alauda     ums-jumpshot   ums-sddr55     usbfs
+```
+
+* 查看USB Host 端口枚举的设备信息
+
+以 003 BUS为例：
+
+```shell
+/sys/bus/usb/devices # ls
+1-0:1.0    3-0:1.0    3-1.4      3-1:1.0    usb1       usb3
+2-0:1.0    3-1        3-1.4:1.0  4-0:1.0    usb2       usb4
+/sys/bus/usb/devices # cd 3-1
+/sys/devices/platform/soc@3000000/4200000.ehci1-controller/usb3/3-1 # ls
+3-1.4                busnum               power
+3-1:1.0              configuration        product
+authorized           descriptors          quirks
+avoid_reset_quirk    dev                  removable
+bConfigurationValue  devnum               remove
+bDeviceClass         devpath              rx_lanes
+bDeviceProtocol      devspec              speed
+bDeviceSubClass      driver               subsystem
+bMaxPacketSize0      ep_00                tx_lanes
+bMaxPower            idProduct            uevent
+bNumConfigurations   idVendor             urbnum
+bNumInterfaces       ltm_capable          version
+bcdDevice            maxchild
+bmAttributes         port
+```
+通过以上节点可获取host口枚举的设备VID、PID、bNumInterfaces、bInterfaceProtocol、bInterfaceSubClass等信息。
+
+* USB Host 控制器动态初始化接口
+
+/sys/bus/usb/driver/usb/bind,unbind
+
+使用方法：
+
+/sys/bus/usb/driver/usb/ 路径下的每个'usb*'节点，分别对应一个USBhost控制器，比如要重新初始化USB Host控制器'usb1',则执行如下命令：
+> echo usb1 > /sys/bus/usb/driver/usb/unbind
+
+> echo usb1 > /sys/bus/usb/driver/usb/bind
+
+执行上述命令后，就会重新初始化对应的'usb1'控制器，并重新枚举该控制器连接的USB外设。
+
+
+(USB HOST内核Debugfs接口:)=
+#### USB HOST内核Debugfs接口:
+
+* 挂载 debugfs 文件系统：
+> mount -t debugfs none /sys/kernel/debug
+
+* 查看USB总线上的所有USB设备信息
+> cat /sys/kernel/debug/usb/devices
+
+* usbmon抓包工具的调试接口
+> /sys/kernel/debug/usb/usbmon
+
+* 查看UVC外设的调试接口
+> /sys/kernel/debug/usb/uvcvideo
+
+:::note
+注意1：内核配置需开启CONFIG_DEBUG_FS宏方可使用debugfs；
+注意2：内核配置需开启CONFIG_USB_MON宏方可使用usbmon调试接口；
+注意3：接入UVC设备至HOST口uvcvideo目录才有相关调试接口。
+:::
+
+前提：内核配置打开debugfs： 即 CONFIG_DEBUG_FS = y。
+
+* 查看XHCI控制器的调试接口
+> cd /sys/kernel/debug/usb/xhci
+
+:::note
+注：具体用法请参考《Linux_USB3_开发指南》文档。
+:::
+
+
+(USB Gadget Trace 调试接口 :)=
+#### USB Gadget Trace 调试接口 :
+
+* Trace USB Gadget Driver与USB Device Controller Driver 交互数据的调试接口：
+> /sys/kernel/debug/tracing/events/gadget
+
+:::note
+注意：内核配置需开启CONFIG_FUNCTION_TRACER宏。
+:::
+
+
+(USB Gadget UDC调试接口)=
+#### USB Gadget UDC调试接口
+
+* USB Gadget 动态断开重连的调试接口：
+
+> 断开连接：echo disconnect > /sys/class/udc/[usb controller name]/soft_connect
+
+> 使能连接：echo connect > /sys/class/udc/[usb controller name]/soft_connect
+
+* USB Gadget 查询当前的枚举速率
+> cat /sys/class/udc/[usb controller name]/current_speed
+
+* USB Gadget 查询当前的枚举状态 (如: not attached/configured)
+> cat /sys/class/udc/[usb controller name]/state
+
+:::note
+命令中'[usb controller name]'需要修改为芯片对应的USB Device控制器的名称。如T527则修改为4100000.udc-controller。
+:::
+
+(AW USB调试节点)=
+### AW USB调试节点
+
+本章节主要说明Allwinner平台USB驱动特有的命令。
+usb的调试节点一般位于/sys/devices/platform/soc/目录下，因型号差异会略有不同，可通过搜索找到对应的节点，参考命令如下：
+
+> find /sys/devices/ -name "节点名"
+
+:::note
+注意：以下不同节点的调试需要进入对应节点的路径下使用。
+:::
+
+
+(OTG调试节点)=
+#### OTG调试节点
+
+* 查看当前otg的role角色：
+> cat otg_role
+
+* 手动切换到Device模式
+> 方法1：cat usb_device\
+> 方法2：echo usb_device > otg_role
+
+* 手动切换到Host模式：
+> 方法1：cat usb_host\
+> 方法2：echo usb_host > otg_role
+
+* 手动切换到Null模式：
+> 方法1：cat usb_null\
+> 方法2：echo null > otg_role
+
+* 重新启动OTG检测：
+> cat usb_otg\
+
+* 开启manager的debug功能：
+> echo 1 > hw_scan_debug
+
+:::note
+注意：手动切换otg之后，USB0会关闭自动主从切换功能。开启debug也不会有信息打印。
+:::
+
+
+
+(HCI调试节点)=
+#### HCI调试节点
+
+* 卸载主机驱动（可复位控制器）
+> echo 0 > ehci_enable\
+> echo 0 > ohci_enable
+
+* 加载主机驱动
+> echo 1 > ehci_enable\
+> echo 1 > ohci_enable
+
+
+(DEVICE调试)=
+#### DEVICE调试
+
+* 手动设置dma debug调试功能：
+> 打开：echo 1 > dma_debug\
+> 关闭：echo 0 > dma_debug
+
+* 手动设置中断debug调试功能：
+> 打开：echo 1 > irq_debug\
+> 关闭：echo 0 > irq_debug
+
+* 手动设置请求队列debug调试功能：
+> 打开：echo 1 > queue_debug\
+> 关闭：echo 0 > queue_debug
+
+* 手动设置read fifo debug调试功能：
+> 打开：echo 1 > read_debug\
+> 关闭：echo 0 > read_debug
+
+* 手动设置write fifo debug调试功能：
+> 打开：echo 1 > write_debug\
+> 关闭：echo 0 > write_debug
+
+* 手动设置dma传输功能（linux-5.4及以上版本支持）：
+> 打开：echo 1 > dma_enable\
+> 关闭：echo 0 > dma_enable
+
+:::note
+注意1：以上节点除dma_enable默认开启，其余均默认关闭。\
+注意2：拔插usb时触发reset中断将会自动关闭`dma_debug`、`irq_debug`和`queue_debug`功能。\
+注意3：所有节点均可通过“cat 节点名”的方式查看当前值。
+:::
+
+
+(读写寄存器)=
+### 读写寄存器
+
+
+(通过sunxi_dump读写寄存器)=
+#### 通过sunxi_dump读写寄存器
+
+开启`CONFIG_AW_DUMP_REG`配置后，可以通过小机端`/sys/class/sunxi_dump`下的节点打印寄存器的值，一般需要通过Spec知道寄存器的地址，简单用法如下：
+
+* 进入节点所在目录
+> cd /sys/class/sunxi_dump/
+
+* 查看单个寄存器值（0x410为例）
+> echo 0x04100410 > dump; cat dump
+
+* 修改单个寄存器值（0x410为例）
+> echo 0x04100410 0x30 > write; cat write
+
+* 查看批量寄存器值（以ehci为例）
+> echo 0x04200000,0x04200050 > dump; cat dump
+
+
+(通过usb node读写寄存器)=
+#### 通过usb node读写寄存器
+
+USB驱动加载过程中会初始化相关节点，用于查看寄存器，但未提供修改寄存器的功能。
+
+* 查看udc寄存器值
+> cd /sys/class/udc-debug\
+> cat udc_reg
+
+:::note
+注意：当device驱动未加载时使用此节点会引起空指针死机。device仅提供udc_reg用于查看寄存器。
+:::
+
+* 查看hci寄存器值
+> cd /sys/class/hci_reg\
+> 查看hci寄存器：cat all_reg\
+> 查看ehci寄存器：cat ehci_reg\
+> 查看ohci寄存器：cat ohci_reg\
+> 查看phy寄存器：cat phy_reg
+
+* 查看指定接口寄存器值
+> echo 0 > phy_reg\
+> echo 1 > phy_reg
+
+
+(眼图测试)=
+### 眼图测试
+
+(USB2.0 Device眼图测试)=
+#### USB2.0 Device眼图测试
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+find /sys -name usb_device|xargs cat # 手动切Device模式
+echo test_pack > /sys/devices/platform/soc@3000000/4100000.udc-controller/otg_ed_test
+
+(节点如果有变化，可以用下面命令找到所有相关节点后替换即可)=
+## 节点如果有变化，可以用下面命令找到所有相关节点后替换即可
+find /sys/ -name otg_ed_test
+```
+
+
+(USB2.0 Host眼图测试)=
+#### USB2.0 Host眼图测试
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+find /sys -name usb_host|xargs cat # 手动切Host模式
+echo test_pack > /sys/devices/platform/soc@3000000/4101000.ehci0-controller/ed_test
+
+(节点如果有变化，可以用下面命令找到所有相关节点后替换即可)=
+## 节点如果有变化，可以用下面命令找到所有相关节点后替换即可
+find /sys/ -name ed_test
+```
+
+
+(USB2.0 外接HUB眼图测试)=
+#### USB2.0 外接HUB眼图测试
+
+提供两种方式测试眼图。
+
+* 驱动补丁方式
+
+驱动默认不支持，需打入相关补丁（由于修改到了内核原生代码，无法合并），注意：hub上不能接其他USB设备。
+
+Step1：关闭OCHI模式，让HUB仅跑再ECHI上。
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+echo 0 > /sys/devices/platform/soc@3000000/4200400.ohci1-controller/ohci_enable
+echo 0 > /sys/devices/platform/soc@3000000/4200000.ehci1-controller/ehci_enable
+echo 1 > /sys/devices/platform/soc@3000000/4200000.ehci1-controller/ehci_enable
+```
+
+Step2：外接hub或板载有hub，输入如下命令 （具体路径视实际情况而定，以USB1为例）。
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+echo on > /sys/devices/platform/soc@3000000/4200000.ehci1-controller/usb1/1-1/power/control
+```
+
+Step3：输入测试眼图命令 测试对应端口眼图 （序号1为待测hub的端口号，如hub的端口2则为hub_test_pack_port2）。
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+echo hub_test_pack_port1 > /sys/devices/platform/soc@3000000/4200000.ehci1-controller/ed_test
+```
+
+* 上层应用方式
+
+	目前已支持Linux通过bsptest工具以及Android通过usbtools工具方式进行测试。
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+console:/data # ./usb2_hub_ed_test
+
+LinuxEye - select one of the following hub for testing.
+
+        [ 0]       4-port High-Speed hub at tier 2 of Bus 1
+                  (VID: 1A86, PID: 8091, Address: 2)
+
+Please enter [0 ~ 0] to select a hub or 'q' to quit: 0 # 选择要测试哪个hub
+
+                [ 1] is open
+                [ 2] is open
+                [ 3] is open
+                [ 4] is open
+Please enter [1 ~ 4] to select a port or 'q' to quit: 2 # 选择要测试HUB上的哪个port
+
+ 1: Test_J
+ 2: Test_K
+ 3: Test_SE0_NAK
+ 4: Test_Packet
+ 5: Test_Force_Enable
+Please enter [1 ~ 5] to select Test Mode or 'q' to quit: 4 # 选择要测试的模式类型
+LinuxEye - Start Test_Packet on port 2 of device 2 on bus 1
+                Type 'q' to stop the test: q # 测试完成后输入q退出
+```
+
+
+(驱动能力调节)=
+### 驱动能力调节
+
+
+(USB Device驱动能力调节)=
+#### USB Device驱动能力调节
+
+* 寻找otg_phy_range节点；
+> find ./ -name otg_phy_range
+
+* 根据寻找到的路径，读取usb device口对应的otg_phy_range值，打开CONFIG_USB_SUNXI_USB_DEBUG宏，即可在小机中看到各参数含义；
+> cat /sys/devices/xxx/.../otg_phy_range
+
+* 调节otg_phy_range值，不同版型的含义不同，具体修改值需请教硬件相关同事
+> echo XXXX > /sys/devices/xxx/.../otg_phy_range
+
+* 确认otg_phy_range值修改成功
+> cat /sys/devices/xxx/.../otg_phy_range
+
+
+(USB Host驱动能力调节)=
+#### USB Host驱动能力调节
+
+* 寻找phy_range节点；
+> find ./ -name phy_range
+
+* 根据寻找到的路径，读取usb host口对应的phy_range值，打开CONFIG_USB_SUNXI_USB_DEBUG宏，即可在小机中看到各参数含义；
+> cat /sys/devices/xxx/.../phy_range
+
+* 调节phy_range值，不同版型的含义不同，具体修改值需请教硬件相关同事
+> echo XXXX > /sys/devices/xxx/.../phy_range
+
+* 确认phy_range值修改成功
+> cat /sys/devices/xxx/.../phy_range
+
+
+(日志分析)=
+## 日志分析
+
+本章节主要提供kernel阶段初始化时相关的日志，以供分析和参考。不同的平台和不同版本的kernel之间可能会有轻微差异，但是大致流程是不变的。
+
+在Linux系统中，USB驱动分为Host端和Device端，两个角度所使用到的驱动是不一样的，具体可以参考 **驱动框架介绍** 小节。
+
+以下按照初始化的时间顺序来展示相关的log。
+
+
+(USB Host日志分析)=
+### USB Host日志分析
+
+* 注册USB文件系统，生成/sys/bus/usb/目录。
+
+```
+[0.328384] usbcore: registered new interface driver usbfs
+```
+
+* 注册USB HUB驱动。
+
+```
+[0.334047] usbcore: registered new interface driver hub
+```
+
+* 注册USB HUB通用设备驱动，即usb_generic_driver。通常USB设备都是以设备的身份先与usb_generic_driver匹配，匹配成功后再生成对应接口，并调用device_add() ，从而完成接口与接口驱动的匹配。
+
+```
+[0.339454] usbcore: registered new device driver usb
+```
+
+* 注册设备类驱动，具体项可以通过menuconfig配置。
+
+```
+[1.316453] usbcore: registered new interface driver uas
+[1.316644] usbcore: registered new interface driver usb-storage
+[1.316769] usbcore: registered new interface driver ums-alauda
+[1.316894] usbcore: registered new interface driver ums-cypress
+[1.317030] usbcore: registered new interface driver ums-datafab
+[1.317158] usbcore: registered new interface driver ums_eneub6250
+[1.317292] usbcore: registered new interface driver ums-freecom
+[1.317429] usbcore: registered new interface driver ums-isd200
+[1.317564] usbcore: registered new interface driver ums-jumpshot
+[1.317686] usbcore: registered new interface driver ums-karma
+[1.317814] usbcore: registered new interface driver ums-onetouch
+[1.317964] usbcore: registered new interface driver ums-realtek
+[1.318095] usbcore: registered new interface driver ums-sddr09
+[1.318220] usbcore: registered new interface driver ums-sddr55
+[1.318356] usbcore: registered new interface driver ums-usbat
+[1.643335] usbcore: registered new interface driver usbhid
+[1.643337] usbhid: USB HID core driver
+```
+
+* 初始化EHCI控制器驱动。USB0默认为OTG模式，因此在初始化的时候不加载驱动。其余的接口则逐个加载驱动。从log中可以获取控制器基本信息（中断号、设备虚拟地址、控制器版本等），比如，ehci1控制器被枚举为一个USB2.0 USB hub，分配了bus number 1。该阶段由于各种因素影响，初始化时序各不相同，因此打印的时间点可能会有点不一样。
+
+```
+[1.384213] ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[1.391500] sunxi-ehci: EHCI SUNXI driver
+[2.799023] [sunxi-ehci0]: probe, pdev->name: 4101000.ehci0-controller, sunxi_ehci: 0xc153f528, 0x:f1215000, irq_no:4e
+[2.810951] [sunxi-ehci0]: Not init ehci0
+[2.815839] [sunxi-ehci1]: probe, pdev->name: 4200000.ehci1-controller, sunxi_ehci: 0xc153fa48, 0x:f1219000, irq_no:50
+[2.841003] sunxi-ehci 4200000.ehci1-controller: EHCI Host Controller
+[2.848197] sunxi-ehci 4200000.ehci1-controller: new USB bus registered, assigned bus number 1
+[2.857992] sunxi-ehci 4200000.ehci1-controller: irq 80, io mem 0x04200000
+[2.878599] sunxi-ehci 4200000.ehci1-controller: USB 2.0 started, EHCI 1.00
+[2.886565] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 5.04
+[2.895783] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[2.903832] usb usb1: Product: EHCI Host Controller
+[2.909267] usb usb1: Manufacturer: Linux 5.10.149 ehci_hcd
+[2.915281] usb usb1: SerialNumber: sunxi-ehci
+[2.920771] hub 1-0:1.0: USB hub found
+[2.924980] hub 1-0:1.0: 1 port detected
+```
+
+* 初始化OHCI控制器驱动。同理初始化的时候不加载USB0驱动。该ohci1控制器被枚举为一个USB1.1 USB hub，分配了bus number 3。
+
+```
+[1.396360] ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[1.403250] sunxi-ohci: OHCI SUNXI driver
+[3.054393] [sunxi-ohci0]: probe, pdev->name: 4101400.ohci0-controller, sunxi_ohci: 0xc153f7b8
+[3.064000] [sunxi-ohci0]: Not init ohci0
+[3.068901] [sunxi-ohci1]: probe, pdev->name: 4200400.ohci1-controller, sunxi_ohci: 0xc153fcd8
+[3.090625] sunxi-ohci 4200400.ohci1-controller: OHCI Host Controller
+[3.097816] sunxi-ohci 4200400.ohci1-controller: new USB bus registered, assigned bus number 3
+[3.107572] sunxi-ohci 4200400.ohci1-controller: irq 81, io mem 0x04200400
+[3.178739] usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 5.04
+[3.187945] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[3.195991] usb usb3: Product: OHCI Host Controller
+[3.201423] usb usb3: Manufacturer: Linux 5.10.149 ohci_hcd
+[3.207437] usb usb3: SerialNumber: sunxi-ohci
+[3.212916] hub 3-0:1.0: USB hub found
+[3.217118] hub 3-0:1.0: 1 port detected
+```
+
+* 插入一个设备，例如：U盘。
+
+```
+[6.078261] usb 1-1: new high-speed USB device number 2 using sunxi-ehci
+[6.240654] usb 1-1: New USB device found, idVendor=048d, idProduct=1234, bcdDevice= 2.00
+[6.249870] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[6.257946] usb 1-1: Product: Disk 3.0
+[6.262173] usb 1-1: Manufacturer: USB
+[6.266418] usb 1-1: SerialNumber: 4147281022783708332
+[6.274430] usb-storage 1-1:1.0: USB Mass Storage device detected
+[6.282739] scsi host0: usb-storage 1-1:1.0
+[7.291439] scsi 0:0:0:0: Direct-Access     VendorCo ProductCode      2.00 PQ: 0 ANSI: 4
+[7.303355] sd 0:0:0:0: [sda] 65536000 512-byte logical blocks: (33.6 GB/31.3 GiB)
+[7.312854] sd 0:0:0:0: [sda] Write Protect is off
+[7.318308] sd 0:0:0:0: [sda] Mode Sense: 03 00 00 00
+[7.324848] sd 0:0:0:0: [sda] No Caching mode page found
+[7.330899] sd 0:0:0:0: [sda] Assuming drive cache: write through
+[7.383596]  sda: sda1
+[7.402650] sd 0:0:0:0: [sda] Attached SCSI removable disk
+```
+
+* 拔出一个设备，例如：U盘。
+
+```
+[8.851554] usb 3-1: USB disconnect, device number 4
+```
+
+* 卸载主机驱动。通过cat usb_null（USB0用usb_null）节点，可以卸载当前驱动。
+
+```
+[8.091190] [ehci1-controller]: sunxi_usb_disable_ehci
+[8.097040] [sunxi-ehci1]: remove, pdev->name: 4200000.ehci1-controller, sunxi_ehci: 0xc153fa48
+[8.109470] sunxi-ehci 4200000.ehci1-controller: remove, state 4
+[8.118266] usb usb1: USB disconnect, device number 1
+[8.126850] sunxi-ehci 4200000.ehci1-controller: USB bus 1 deregistered
+```
+
+
+
+(USB Device日志分析)=
+### USB Device日志分析
+
+* 初始化Device控制器驱动。
+```
+[5.497364] insmod_device_driver
+[5.497364]
+device_chose finished!
+```
+
+* 作为设备插入主机端，如：通过usb线连接到PC（adb）。
+```
+[8.528955] android_work: sent uevent USB_STATE=CONNECTED
+[8.561758] configfs-gadget gadget: high-speed config #1: b
+[8.577329] android_work: sent uevent USB_STATE=CONFIGURED
+```
+
+* 作为设备拔出，如：拔掉连接到PC的usb线（adb）。
+```
+[7.511214] sunxi_vbus_det_work()3310 WARN: get power supply failed
+[7.521785] android_work: sent uevent USB_STATE=DISCONNECTED
+[7.567262] regulator-dummy: Underflow of regulator enable count
+[7.574047] android_work: did not send uevent (0 0 00000000)
+```
+
+
+* 卸载设备驱动。通过cat usb_null（或者拔掉usb线）节点，可以卸载当前驱动。
+```
+[8.268634] rmmod_device_driver
+[8.268634]
+[8.275559] rmmod_device_driver()223 WARN: get power supply failed
+[8.282630] android_work: did not send uevent (0 0 00000000)
+```
+* 表示已支持UDC内部DMA地址扩展特性。
+
+```
+[   19.177958] sunxi_usb_udc 4100000.udc-controller: sunxi:sunxi_usb_udc UDC Inner DMA Feature - wordaddr: 1, extend: enabled
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(USB 基本功能异常排查)=
+### USB 基本功能异常排查
+
+(USB Host基本功能异常排查步骤)=
+#### USB Host基本功能异常排查步骤
+* 多找几个USB设备试试，排除个别USB设备本身的问题。
+* 多更换几根USB线缆试试，排除个别USB线缆的问题。
+* 多找几个PC主机或竞品做相同的实验，作为参考对比。若在PC有相同现象，则认为正常。
+* 若硬件有多个USB口，尝试同样条件下测试其他USB口的主机功能是否正常。
+* 样机设备USB口外接独立供电的USB-HUB设备，再将USB设备连接到USB-HUB上，排除USB设备对供电电流要求高，而主机口供电不足导致的异常，确认主机功能是否正常。
+* 确认主机驱动是否加载成功。
+
+    （1）若为USB0口，则可通过如下方式确认:
+
+    ```
+    cat /sys/devices/platform/soc/usbc0/otg_role
+    ```
+
+    （2）若为USB1口，可通过如下方式确认:
+
+    ```
+    cat sys/devices/platform/soc/5200000.ehci1-controller/ehci_enable
+    cat sys/devices/platform/soc/5200000.ohci1-controller/ohci_enable
+    若为0，则没有加载Host驱动。
+    ```
+
+* 重新加载Host驱动，确认此时功能是否正常。
+
+    （1）若为USB0口，则可通过如下方式:
+    ```
+    方式1：重新插拔OTG线。
+    方式2：手动切换到Host模式。
+    ```
+
+    （2）若为USB1口，则可通过卸载驱动、再加载驱动。
+
+* 对比SDK代码与最新发布的代码或者补丁,确认代码是否更新到最新。
+* 同样条件下，分别打印出功能异常板子和功能正常板子的相关寄存器，并进行对比，确认是否有不同之处。
+* 同样条件下，使用USB分析仪抓取正常及异常时候的数据包，并进行对比，确认是否有不同之处。
+* 出现异常时，测试USB高速眼图是否正常。若眼图测试未通过，可尝试调节眼图参数。
+
+
+(USB Device基本功能异常排查步骤)=
+#### USB Device基本功能异常排查步骤
+* 多换几个PC主机做相同的测试，排除个别PC的问题。
+* 多更换几根USB线缆做相同的测试，排除个别USB线缆的问题。
+* 确认Device驱动是否加载成功，可通过如下方式:
+
+    （1）通过Log。
+
+    ```
+    [  104.732695] insmod_device_driver
+    [  104.732695]
+    device_chose finished!
+    ```
+
+    （2）通过节点查看当前Role。
+
+* 重新加载Device驱动，确认此时功能是否恢复正常。
+
+    （1）重新插拔USB线。
+
+    （2）手动切换到Device模式。
+
+* 对比SDK代码与最新发布的代码或者补丁,确认代码是否更新到最新。
+* 同样条件下，分别打印出功能异常板子和功能正常板子的相关寄存器，并进行对比，确认是否有异常。
+* 同样条件下，使用USB分析仪抓取正常及异常时候的数据包，，并进行对比，确认是否有不同之处。
+* 同样条件下，使用调试节点章节，关闭usb dma传输功能，对比确认问题是否仍复现，排查与usb dma的关联性。
+* 出现异常时，确认USB高速眼图是否正常。
+
+
+(USB常见问题思路分析)=
+### USB常见问题思路分析
+
+
+(插拔设备后无法识别)=
+#### 插拔设备后无法识别
+
+样机设备USB口插入USB设备后，日志中未看到有效信息。该问题分两种情况，常规情况插入所有的设备均无反应和概率性情况排查插入个别设备无反应，概率性情况从步骤三开始排查
+
+步骤1，如果是usb0口，检查对应方案的sys_config配置是否正确；
+
+![usb0口sys_config配置](figures/FAQ/image3.png){width="5.89375in" height="3.0743055555555556in"}
+
+步骤2，如果是usb0口，确认当前是否为host模式；
+
+> \# **cat \`busybox find /sys/devices/ -name "otg\_role"\`**
+
+若为host，则cat 结果为：usb\_host，若非host模式，则可以通过下述命令切换:
+
+> \# **cat \`busybox find /sys/devices/ -name "usb_host"\`**\
+> （关键信息）\
+> [67823.051097] insmod_host_driver\
+> [67823.051097]\
+> [67823.057952] [ehci0-controller]: sunxi_usb_enable_ehci\
+> [67823.064383] [sunxi-ehci0]: probe, pdev->name: 5101000.ehci0-controller, sunxi_ehci: 0xc10b0e14, 0x:f08fb000, irq_no:cb\
+> [67823.076901] sunxi-ehci 5101000.ehci0-controller: SW USB2.0 'Enhanced' Host Controller (EHCI) Driver\
+> [67823.087856] sunxi-ehci 5101000.ehci0-controller: new USB bus registered, assigned bus number 1\
+> [67823.098241] sunxi-ehci 5101000.ehci0-controller: irq 203, io mem 0xc014c1f8\
+> [67823.125814] sunxi-ehci 5101000.ehci0-controller: USB 0.0 started, EHCI 1.00\
+> [67823.134458] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002\
+> [67823.142255] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1\
+> [67823.151283] usb usb1: Product: SW USB2.0 'Enhanced' Host Controller (EHCI) Driver\
+> [67823.160367] usb usb1: Manufacturer: Linux 4.9.118 ehci_hcd\
+> [67823.166845] usb usb1: SerialNumber: sunxi-ehci\
+> [67823.173215] hub 1-0:1.0: USB hub found\
+> [67823.177592] hub 1-0:1.0: 1 port detected\
+> [67823.182663] [ohci0-controller]: sunxi_usb_enable_ohci\
+> [67823.188386] [sunxi-ohci0]: probe, pdev->name: 5101000.ohci0-controller, sunxi_ohci: 0xc10b05c4\
+> [67823.198349] sunxi-ohci 5101000.ohci0-controller: SW USB2.0 'Open' Host Controller (OHCI) Driver\
+> [67823.208321] sunxi-ohci 5101000.ohci0-controller: new USB bus registered, assigned bus number 2\
+> [67823.218255] sunxi-ohci 5101000.ohci0-controller: irq 204, io mem 0xef10fd54\
+> [67823.288067] usb usb2: New USB device found, idVendor=1d6b, idProduct=0001\
+> [67823.295836] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1\
+> [67823.304140] usb usb2: Product: SW USB2.0 'Open' Host Controller (OHCI) Driver\
+> [67823.312173] usb usb2: Manufacturer: Linux 4.9.118 ohci_hcd\
+> [67823.318493] usb usb2: SerialNumber: sunxi-ohci\
+> [67823.325126] hub 2-0:1.0: USB hub found\
+> [67823.329636] hub 2-0:1.0: 1 port detected\
+> **host_chose finished!**\
+
+步骤3，样机设备USB口外接独立供电的USB-HUB设备，将USB设备连接到USB-HUB上，检查是否正常初始化和挂载。
+
+步骤4，如果经过步骤3仍然无法正常识别，请按照*USB Host基本功能异常排查步骤*进一步排查。
+
+
+(插入设备后反复重连)=
+#### 插入设备后反复重连
+
+样机设备USB口插入USB设备后，循环打印connect、disconnect，即表现为如下log
+
+```
+[11:1615:02:01:483]ehci_irq: highspeed device connect
+[11:1615:02:01:491]ehci_irq: highspeed device disconnect
+[11:1615:02:01:512]ehci_irq: highspeed device connect
+[11:1615:02:01:513]ehci_irq: highspeed device disconnect
+[11:1615:02:01:532]ehci_irq: highspeed device connect
+[11:1615:02:01:533]ehci_irq: highspeed device disconnect
+```
+
+请按照*USB Host基本功能异常排查步骤*进行排查，重点排除设备、信号、断连阈值电压、眼图等原因。
+
+
+(高速设备异常切换OHCI)=
+#### 高速设备异常切换OHCI
+
+样机设备USB口插入USB高速设备后，ehci对设备枚举异常，切换到使用ohci。即表现为如下log。
+
+```
+[   89.260115] usb 1-1: new high-speed USB device number 33 using sunxi-ehci
+[   89.400152] usb 1-1: device descriptor read/64, error -71
+[   89.640231] usb 1-1: device descriptor read/64, error -71
+[   90.350260] usb 2-1: new full-speed USB device number 14 using sunxi-ohci
+[   90.563274] usb 2-1: not running at top speed; connect to a high speed hub
+[   90.582287] usb 2-1: New USB device found, idVendor=12d1, idProduct=107e
+```
+
+请按照*USB Host基本功能异常排查步骤*进行排查，重点排除设备、信号、眼图原因。
+
+
+(插入设备再启动不识别)=
+#### 插入设备再启动不识别
+
+样机的USB口插入USB设备开机，不识别设备。
+
+步骤1，若为usb0口，根据*模块配置介绍*检查确认usb的配置；
+
+步骤2，确认启动后插盘是否可以识别——排查开机时序；
+
+步骤3，确认插盘启动不识别是否是个别usb设备行为——排查设备兼容性；
+
+步骤4，若当前使用的是usb0口，确认其他usb口插盘启动是否可正常识别——排查接口差异；
+
+步骤5，分别就启动后和再次切到host模式后两种场景，依次打印0x0\~0x54，0x400\~0x454，0x800\~0x830寄存器，对比是否有异常，基本操作方法：
+
+> **echo 0x5101800,0x5101830 > /sys/class/sunxi_dump/dump**\
+> **cat /sys/class/sunxi_dump/dump**\
+
+步骤6，如果经过步骤3没确定异常原因，请按照*USB Host基本功能异常排查步骤*进行排查。
+
+::: note
+基地址请参考对应的SPEC。
+:::
+
+
+(休眠唤醒后设备无法识别)=
+#### 休眠唤醒后设备无法识别
+
+系统进入super standby休眠，唤醒后，USB设备无法识别。
+
+步骤1，确认vbus是否可控，需保证设备是在休眠中断电，唤醒时上电的前提下进行测试。
+
+步骤2，卸载主机驱动、再重新加载；查看设备是否可以正常识别（需根据具体路径，以下仅供参考）
+
+> **echo 0 > /sys/devices/platform/soc/5101000.ehci0-controller/ehci_enable**\
+> **echo 1 > /sys/devices/platform/soc/5101000.ehci0-controller/ehci_enable**\
+
+步骤3，用协议分析仪抓取异常时的包，跟正常对比。
+
+步骤4，若上述无发现，请根据*USB Host基本功能异常排查步骤*进行排查。
+
+
+(休眠唤醒后设备枚举失败)=
+#### 休眠唤醒后设备枚举失败
+
+插着设备的情况下，系统进入super standby休眠，唤醒过程中拔掉设备，唤醒后进行插拔设备测试，会概率性出现枚举不上，如无法识别设备、降速使用ohci等。
+
+步骤1，确认vbus是否可控，需保证设备是在休眠中断电，唤醒时上电的前提下进行测试。
+
+步骤2，延长唤醒时开vbus的时间（同步修改sunxi\_ehci\_resume\_work和sunxi\_ohci\_resume\_work），测试能否复现；
+
+![延长唤醒时开vbus的时间](figures/FAQ/image4.png){width="5.6in"
+height="1.7513888888888889in"}
+
+步骤3，异常出现后，卸载主机驱动、再重新加载，再进行设备插拔，测试能否复现；
+
+> **echo 0 > /sys/devices/soc/1c14000.ehci0-controller/ehci_enable**\
+> **echo 0 > /sys/devices/soc/1c14000.ohci0-controller/ohci_enable**\
+> \
+> **echo 1 > /sys/devices/soc/1c14000.ehci0-controller/ehci_enable**\
+> **echo 1 > /sys/devices/soc/1c14000.ohci0-controller/ohci_enable**\
+
+步骤4，用示波器分别抓取开机、唤醒阶段VCC\_USB、VDD\_SYS，VBUS的上电时序，并测试电压值，对比唤醒过程中上述三路电压是否有异常。
+
+步骤5，测试异常时候的usb眼图，确认是否有异常。
+
+步骤6，若上述无发现，请按照*USB Host基本功能异常排查步骤*进行排查。
+
+
+(使用MTP互传数据卡死)=
+#### 使用MTP互传数据卡死
+
+PC和设备之间，使用MTP协议传输数据时概率性卡住，比如非常多文件、超大文件的时候。
+
+步骤1，确定mtp设备被PC正常枚举，且驱动加载正确。
+
+步骤2，同样测试条件下，用协议分析仪分别对正常传输和异常传输的情况抓包，并对比。
+
+步骤3，mtp设备被PC正确识别后，分别打印正常和异常设备的寄存器，并对比。
+
+步骤4，若上述无发现，请按照*USB Device基本功能异常*进行排查。
+
+
+(Camera设备帧率低)=
+#### Camera设备帧率低
+
+在H3(linux-3.4)上，usb摄像头达不到720p@15规格，但是在H6(linux-3.10)上，该摄像头可以达到该规格，怀疑带宽不足引起该问题。
+
+步骤1，确认在H3上的现象，是单个摄像头的个性问题还是所有摄像头共性的问题。
+
+步骤2，抓包确认复现问题时采用的格式。
+
+步骤3，根据抓包的枚举信息，确认步骤2中采用的格式是否支持规格720p@15。
+
+
+(UAC数据丢失)=
+#### UAC数据丢失
+
+使用UAC播放pcm格式的wav文件，dump的数据和源文件匹配不上，怀疑同步传输丢包。
+
+步骤1，用协议分析仪抓包，确认数据传输的端点（默认端点3为ISO）。
+
+步骤2，增加debug信息，确认该数据传输端点对应的中断数和整个传输过程中fifo中收到的总数据量；对比是否跟抓包数据相匹配。
+
+步骤3，将udc中断绑定到其他cpu，再次确认步骤2中的数据是否相匹配。
+
+步骤4，禁止掉串口打印；再次确认步骤2中的数据是否相匹配。
+
+
+(USB3.0转千兆网口吞吐量低)=
+#### USB3.0转千兆网口吞吐量低
+
+对USB3.0转千兆网口进行吞吐量测试，测试吞吐量数据只有 82.9 Mbits/sec。
+
+步骤1，使用移动硬盘对usb3.0口进行读写速率测试，确认usb主控的实际速写性能。
+
+步骤2，更换网卡驱动，确认吞吐量是否有改善。
+
+步骤3，将usb 0x05200800寄存器从0x701修改为0x1。
+
+
+(插入OTG U盘（3.0）无法识别)=
+#### 插入OTG U盘（3.0）无法识别
+
+对于标准的Type-C接口，通过USB3.0的OTG线连接USB3.0的外设，有一侧总是无法正常识别（仅针对DPDM引到USB2.0控制器，而不连接3.0控制器的情况）。
+
+* 方法1：需要调试GMA340分离器件以支持USB3接口Type-C线的正反插功能。
+
+* 方法2：在仅开启USB2.0控制器驱动的场景需要将GMA340配置为关断状态，也能够正常使用USB2.0的控制器进行USB3.0外设的正反插。
+
+	在usbc0节点增加如下配置即可：
+
+```{#idcpp .cpp .numberLines startFrom="1" caption="Example"}
+usb_gma340_oe_gpio = <&pio PH 8 GPIO_ACTIVE_HIGH>;
+enable-active-high;
+```
+
+(USB主机功能驱动异常)=
+#### USB主机功能驱动异常
+
+现象：串口有Host枚举USB设备的log，但是没有出现class驱动的打印信息
+
+方法：kernel没有加载相应class驱动，需重新配置kernel，开启对应class驱动支持即可。
+
+
+(如何确定USB的枚举速率)=
+#### 如何确定USB的枚举速率
+
+* 通过打印的USB枚举的关键log进行确认
+
+* "usb 3-1.4: new high-speed USB device number 3 using sunxi-ehci" 该log出现high-speed表示高速，用ehci控制器。
+
+* "usb 6-1: new full-speed USB device number 2 using sunxi-ohci" 该log出现full-speed表示全速，用ohci控制器。
+
+* "usb 6-1: new low-speed USB device number 3 using sunxi-ohci" 该log出现low-speed表示低速，用ohci控制器。
+
+* "usb 1-1: new high-speed USB device number 2 using xhci-hcd" 该log出现high-speed表示高速，用xhci控制器。
+
+* "usb 2-1: new SuperSpeed USB device number 2 using xhci-hcd" 该log出现SuperSpeed表示超速，用xhci控制器。
+
+
+(USB传输速率低)=
+#### USB传输速率低
+
+影响USB传输速率的主要因素：
+
+* USB信号质量
+
+* USB控制器总线频率 AHB CLK 和DMA Burst Length
+
+* CPU 运行频率
+
+* 存储介质读写性能的影响
+
+* 存储设备的文件系统格式
+
+
+(同样是device功能，为何storage与adb性能差异如此大？)=
+#### 同样是device功能，为何storage与adb性能差异如此大？
+
+原因：设备类协议不同导致，通过抓包发现，adb的包是4k一次，且有短包数据交互，而mass storage是大片连续读写，故mass storage能更好的利用dma提高性能。
+
+
+(附录)=
+## 附录
+
+
+(Gadget配置示例)=
+### Gadget配置示例
+
+(小机做mass storage)=
+#### 小机做mass storage
+
+依赖配置项：
+
+```
+CONFIG_USB_CONFIGFS_MASS_STORAGE=y
+
+Device Drivers  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Mass storage
+```
+
+configfs配置方法：
+
+```shell
+dd if=/dev/zero of=/dev/a.bin bs=1M count=100
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x18d1" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0001" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0
+echo /dev/a.bin > /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/lun.0/file
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+:::note
+如果需要增加lun，在functions/mass_storage.usb0下：\
+mkdir lun.1\
+mkdir lun.2\
+:::
+
+
+(小机做cdrom)=
+#### 小机做cdrom
+
+依赖配置项：
+
+```
+CONFIG_USB_CONFIGFS_MASS_STORAGE=y
+
+Device Drivers  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Mass storage
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1f3a" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0xa4ac" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0
+echo 1 > /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/lun.0/cdrom
+echo /tmp/phoenixcard.iso > /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/lun.0/file
+ln -s /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/mass_storage.usb0
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+:::note
+/tmp/phoenixcard.iso根据实际情况更改（任意文件修改后缀即可）。
+:::
+
+
+(小机做UAC1)=
+#### 小机做UAC1
+
+依赖配置项：
+
+```
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_USB_CONFIGFS_F_UAC1=y
+
+Device Drivers  --->
+  <*> Sound card support  --->
+    <*>   Advanced Linux Sound Architecture  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Audio Class 1.0
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1d61" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0101" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uac1.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uac1.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+注意：默认代码UDC的endpoint中仅有一个ISO端点，如果出现以下报错，可通过修改udc的端点配置修复（将int端点配置为iso）。
+
+```
+[ 4342.289380] ERR: sunxi_udc_dequeue: driver is null
+[ 4342.294854] configfs-gadget 4100000.udc-controller: failed to start g1: -19
+echo: write error: No such device
+```
+
+
+(小机做UAC2)=
+#### 小机做UAC2
+
+依赖配置项：
+
+```
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_USB_CONFIGFS_F_UAC2=y
+
+Device Drivers  --->
+  <*> Sound card support  --->
+    <*>   Advanced Linux Sound Architecture  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Audio Class 2.0
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1d61" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0101" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uac2.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uac2.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+
+(小机做UVC)=
+#### 小机做UVC
+
+依赖配置项：
+
+```
+CONFIG_MEDIA_CAMERA_SUPPORT=y
+CONFIG_USB_CONFIGFS_F_UVC=y
+
+Device Drivers  --->
+  <*> Multimedia support  --->
+    [*]   Cameras/video grabbers support
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Audio Class 2.0
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1f3a" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x100d" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0
+mkdir -p /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p
+echo 1280 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/wWidth
+echo 720 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/wHeight
+echo 333333 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwFrameInterval
+echo 333333 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwDefaultFrameInterval
+echo 442368000 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwMinBitRate
+echo 442368000 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwMaxBitRate
+echo 1843200 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwMaxVideoFrameBufferSize
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/class/fs
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/class/hs
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/class/ss
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/header/h
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/class/fs/
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/class/ss/
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+注意：
+
+```
+如果测试UAC时将int端点配置为iso端点会由于申请不到int端点出现以下报错:
+[  218.744777] configfs-gadget gadget: uvc: uvc_function_bind()
+[  218.751185] configfs-gadget gadget: uvc: Unable to allocate control EP
+[  218.758534] ERR: sunxi_udc_dequeue: driver is null
+[  218.763923] configfs-gadget 4100000.udc-controller: failed to start g1: -22
+echo: write error: Invalid argument
+
+如果测试过程中发现会有如下报错，检查上述配置是否存在SuperSpeed的描述符未配置。
+[   41.788046] configfs-gadget gadget: uvc: uvc_function_bind()
+[   41.794433] udc 4d00000.xhci2-controller: failed to start g1: -19
+echo: write error: No such device
+```
+
+
+(小机做HID)=
+#### 小机做HID
+
+依赖配置项：
+
+```
+CONFIG_USB_CONFIGFS_F_HID=y
+
+Device Drivers  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     HID function
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config/
+mkdir /sys/kernel/config/usb_gadget/g1
+echo 0x0525 >/sys/kernel/config/usb_gadget/g1/idVendor
+echo 0xa4ac >/sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/hid.usb0
+echo 512 >/sys/kernel/config/usb_gadget/g1/functions/hid.usb0/report_length
+echo -ne <report_desc> >/sys/kernel/config/usb_gadget/g1/functions/hid.usb0/report_desc
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 >/sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 >/sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/hid.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+:::note
+report_desc根据需求自定义，示例如下。
+
+:::
+
+```
+\\x05\\x01\\x09\\x06\\xa1\\x01\\x05\\x07\\x19\\xe0\\x29\\xe7\\x15\\x00\\x25\\x01\\x75\\x01\\x95\\x08\\x81\\x02\\x95\\x01\\x75\\x08\\x81\\x03\\x95\\x05\\x75\\x01\\x05\\x08\\x19\\x01\\x29\\x05\\x91\\x02\\x95\\x01\\x75\\x03\\x91\\x03\\x95\\x06\\x75\\x08\\x15\\x00\\x25\\x65\\x05\\x07\\x19\\x00\\x29\\x65\\x81\\x00\\xc0
+```
+
+注意：默认代码UDC的endpoint中仅有一个INT端点，如果出现以下报错，可通过修改udc的端点配置修复（将iso端点配置为int）。
+
+```
+[  272.667636] configfs-gadget gadget: hidg_bind FAILED
+[  272.673219] ERR: sunxi_udc_dequeue: driver is null
+[  272.678634] configfs-gadget 4100000.udc-controller: failed to start g1: -19
+echo: write error: No such device
+```
+
+
+(小机做rndis)=
+#### 小机做rndis
+
+依赖配置项：
+
+```
+CONFIG_USB_CONFIGFS_RNDIS=y
+
+Device Drivers  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     RNDIS
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1f3a" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x200a" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/rndis.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/rndis.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/rndis.usb0
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+
+(小机做acm)=
+#### 小机做acm
+
+依赖配置项：
+
+```
+CONFIG_USB_ACM=y
+CONFIG_USB_CONFIGFS_ACM=y
+
+Device Drivers  --->
+  [*] USB support  --->
+    <*>   USB Modem (CDC ACM) support
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Abstract Control Model (CDC ACM)
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1f3a" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0007" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/acm.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/acm.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/acm.usb0
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+注意：出现以下报错时，检查CONFIG_USB_ACM配置是否打开。
+
+```
+[   87.430781] Config c/1 of g1 needs at least one function.
+[   87.436844] ERR: sunxi_udc_dequeue: driver is null
+[   87.442269] configfs-gadget 4100000.udc-controller: failed to start g1: -22
+echo: write error: Invalid argument
+```
+
+
+(小机做adb)=
+#### 小机做adb
+
+依赖配置项：
+
+```
+CONFIG_NET=y
+CONFIG_UNIX=y
+CONFIG_INET=y
+CONFIG_USB_CONFIGFS_F_FS=y
+
+[*] Networking support  --->
+  Networking options  --->
+    <*> Unix domain sockets
+    [*] TCP/IP networking
+Device Drivers  --->
+  [*] USB support  --->
+    <*>   USB Gadget Support  --->
+      <*>   USB functions configurable through configfs
+        [*]     Function filesystem (FunctionFS)
+```
+
+configfs配置方法：
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x18d1" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0002" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+echo "20080411" > /sys/kernel/config/usb_gadget/g1/strings/0x409/serialnumber
+echo "Android" > /sys/kernel/config/usb_gadget/g1/strings/0x409/manufacturer
+mkdir /sys/kernel/config/usb_gadget/g1/functions/ffs.adb
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/ffs.adb/ /sys/kernel/config/usb_gadget/g1/configs/c.1/ffs.adb
+mkdir /dev/usb-ffs
+mkdir /dev/usb-ffs/adb
+mount -o uid=2000,gid=2000 -t functionfs adb /dev/usb-ffs/adb/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+注意：按照上述配置出现以下报错时需要执行`adbd &`开启adb守护进程。
+
+```
+[   69.369687] ERR: sunxi_udc_dequeue: driver is null
+[   69.375097] configfs-gadget 4100000.udc-controller: failed to start g1: -19
+echo: write error: No such device
+```
+
+
+(小机做mass storage+adb)=
+#### 小机做mass storage+adb
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x18d1" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0003" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+echo "20080411" > /sys/kernel/config/usb_gadget/g1/strings/0x409/serialnumber
+echo "Android" > /sys/kernel/config/usb_gadget/g1/strings/0x409/manufacturer
+mkdir /sys/kernel/config/usb_gadget/g1/functions/ffs.adb
+mkdir /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0
+echo ${BLOCK_PATH} > /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/lun.0/file
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/mass_storage.usb0
+ln -s /sys/kernel/config/usb_gadget/g1/functions/ffs.adb/ /sys/kernel/config/usb_gadget/g1/configs/c.1/ffs.adb
+mkdir /dev/usb-ffs
+mkdir /dev/usb-ffs/adb
+mount -o uid=2000,gid=2000 -t functionfs adb /dev/usb-ffs/adb/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+
+
+(小机做uvc+uac1)=
+#### 小机做uvc+uac1
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1f3a" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x100d" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uac1.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0
+mkdir -p /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p
+echo 1280 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/wWidth
+echo 720 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/wHeight
+echo 333333 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwFrameInterval
+echo 333333 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwDefaultFrameInterval
+echo 442368000 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwMinBitRate
+echo 442368000 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwMaxBitRate
+echo 1843200 > /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/720p/dwMaxVideoFrameBufferSize
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/mjpeg/m/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/class/fs
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/class/hs
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/streaming/class/ss
+mkdir /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/header/h
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/class/fs/
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/header/h/ /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/control/class/ss/
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uvc.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ln -s /sys/kernel/config/usb_gadget/g1/functions/uac1.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+
+
+(小机做hid+cdrom)=
+#### 小机做hid+cdrom
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x1f3a" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0xa4ac" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 > /sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 > /sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/hid.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0
+echo 512 >/sys/kernel/config/usb_gadget/g1/functions/hid.usb0/report_length
+echo -ne <report_desc> >/sys/kernel/config/usb_gadget/g1/functions/hid.usb0/report_desc
+ln -s /sys/kernel/config/usb_gadget/g1/functions/hid.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/hid.usb0
+echo 1 > /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/lun.0/cdrom
+echo /tmp/phoenixcard.iso > /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/lun.0/file
+ln -s /sys/kernel/config/usb_gadget/g1/functions/mass_storage.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/mass_storage.usb0
+ls /sys/class/udc/ | xargs echo > /sys/kernel/config/usb_gadget/g1/UDC
+```
+
+
+
+(小机做rndis+adb)=
+#### 小机做rndis+adb
+
+```shell
+mount -t configfs none /sys/kernel/config
+mkdir /sys/kernel/config/usb_gadget/g1
+echo "0x18d1" > /sys/kernel/config/usb_gadget/g1/idVendor
+echo "0x0010" > /sys/kernel/config/usb_gadget/g1/idProduct
+mkdir /sys/kernel/config/usb_gadget/g1/strings/0x409
+mkdir /sys/kernel/config/usb_gadget/g1/functions/ffs.adb
+mkdir /sys/kernel/config/usb_gadget/g1/functions/rndis.usb0
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1
+echo 0xc0 >/sys/kernel/config/usb_gadget/g1/configs/c.1/bmAttributes
+echo 500 >/sys/kernel/config/usb_gadget/g1/configs/c.1/MaxPower
+mkdir /sys/kernel/config/usb_gadget/g1/configs/c.1/strings/0x409
+ln -s /sys/kernel/config/usb_gadget/g1/functions/rndis.usb0/ /sys/kernel/config/usb_gadget/g1/configs/c.1/rndis.usb0
+ln -s /sys/kernel/config/usb_gadget/g1/functions/ffs.adb/ /sys/kernel/config/usb_gadget/g1/configs/c.1/ffs.adb
+mkdir /dev/usb-ffs
+mkdir /dev/usb-ffs/adb
+mount -o uid=2000,gid=2000 -t functionfs adb /dev/usb-ffs/adb/
+ls/sys/class/udc/|xargs echo>/sys/kernel/config/usb_gadget/g1/UDC
+```

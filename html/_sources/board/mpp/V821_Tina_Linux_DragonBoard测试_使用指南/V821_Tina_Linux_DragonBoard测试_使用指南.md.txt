@@ -1,0 +1,685 @@
+---
+title: V821 Tina Linux DragonBoard测试
+subtitle: 使用指南
+author: AWA1685
+changelog:
+- ver: 1.0
+  date: 2024.10.16
+  author: AWA1685
+  desc: |
+		初始版本
+---
+
+# V821_Tina_Linux_DragonBoard测试_使用指南
+
+
+(1. 前言)=
+## 1. 前言
+
+
+(文档简介)=
+### 文档简介
+
+DragonBoard是基于Linux BSP和MPP，集成LVGL图形化板卡测试系统。该系统旨在检测板卡能够在特定的环境下正常工作。DragonBoard测试系统的固件可以直接烧录到板卡上，同时也支持卡启动，减少对PC的依赖。
+
+DragonBoard测试系统包括DDR、RTC、VENC等模块的自动测试，系统上电运行后会自动加载、运行用户启用的测试用例，并将结果显示到界面，用户可从中看到哪些测试项通过，哪些失败。
+
+
+(目标读者)=
+### 目标读者
+
+本文档主要向用户阐述DragonBoard测试系统的使用方法及其测试用例的使用方法。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用产品列表
+
+-------------------------------------------------------------------------------------
+**产品名称** **内核版本**
+------------ ----------------------- ------------------------------------------------
+V821         Linux-5.4
+-------------------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table:相关术语介绍
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**
+----------------------- -------------------------------------------------------------
+DragonBoard               测试工具名称
+
+-------------------------------------------------------------------------------------
+
+
+(2. DragonBoard工具的使用)=
+## 2. DragonBoard工具的使用
+
+
+(使用入门)=
+### 使用入门
+
+DragonBoard测试系统基于Tina5.0系统，源码位于platform/allwinner/eyesee-mpp/dragonboard目录下面，SDK默认不会开启DragononBoard需要在menuconfig中选中。
+
+
+(配置测试项)=
+### 配置测试项
+
+DragonBoard测试系统提供了一个灵活的配置脚本test_config.fex，方便用户定制自己的测试项目，从而提高系统的效率。test_config.fex位于platform/allwinner/eyesee-mpp/dragonboard/apps/DragonBoard/core目录下，测试项目的各项配置说明详见第2.2节配置文件。
+
+
+(编译DragonBoard)=
+### 编译DragonBoard
+
+在SDK根目录下执行如下指令：
+
+
+(配置环境变量)=
+#### 配置环境变量
+
+```
+source build/envsetup.sh
+```
+
+
+(选择板级配置)=
+#### 选择板级配置
+
+```
+lunch xxxxx
+```
+
+
+(测试用例前置条件)=
+#### 测试用例前置条件
+
+
+(LED测试打开GPIO)=
+##### LED测试打开GPIO
+
+- 内核选项
+```
+Symbol: GPIO_SYSFS [=y]
+Type  : bool
+Prompt: /sys/class/gpio/... (sysfs interface)
+  Location:
+    -> Device Drivers
+(1)   -> GPIO Support (GPIOLIB [=y])
+Defined at drivers/gpio/Kconfig:61
+Depends on: GPIOLIB [=y] && SYSFS [=y]
+```
+
+
+(CE测试)=
+##### CE测试
+
+- 内核选项
+
+```
+Symbol: AW_CE_IOCTL [=n]
+Type  : tristate
+Prompt: CE support the systemcall interface for user api
+  Location:
+    -> Allwinner BSP
+      -> Device Drivers
+        -> CE Drivers
+Defined at bsp/drivers/ce/Kconfig:14
+Depends on: AW_BSP [=y]
+```
+
+
+(开启DragonBoard)=
+#### 开启DragonBoard
+
+- TINA环境选项
+
+```
+CONFIG_libcedarc_compile_dynamic_lib:
+
+compile dynamic lib for libcedarc.
+
+Symbol: libcedarc_compile_dynamic_lib [=n]
+Type  : bool
+Defined at /home/haoguo/.workspace/exdroid/AW1882/tina-v821-musl/openwrt/package/allwinner/multimedia/tina_multimedia/libcedarc_mpp/machinfo/v821/Config.in:58
+Prompt: compile dynamic lib
+Depends on: <choice>
+Location:
+  -> Allwinner
+    -> Multimedia
+      -> libcedarc_mpp................................ libcedarc_mpp for Allwinner (PACKAGE_libcedarc_mpp [=y])
+        -> select compile libcedarc to static or dynamic library (<choice> [=y])
+```
+
+```
+CONFIG_mpp_compile_dynamic_lib:
+
+compile dynamic lib of all capable modules.
+Symbol: mpp_compile_dynamic_lib [=n]
+Type  : bool
+Defined at /home/haoguo/.workspace/exdroid/AW1882/tina-v821-musl/openwrt/package/allwinner/eyesee-mpp/middleware/machinfo/v821/Config.in:471
+Prompt: compile dynamic lib
+Depends on: <choice>
+Location:
+  -> Allwinner
+    -> eyesee-mpp
+      -> eyesee-mpp-middleware............... eyesee-mpp-middleware for Tina Linux (PACKAGE_eyesee-mpp-middleware [=y])
+        -> select compile mpp as static/dynamic library (<choice> [=y])
+```
+
+```
+CONFIG_PACKAGE_eyesee-mpp-dragonboard:
+
+eyesee-mpp-dragonboard wraps uses of eyesee-mpp-middleware, be used for test board hardware function.
+
+Symbol: PACKAGE_eyesee-mpp-dragonboard [=n]
+Type  : tristate
+Defined at tmp/.config-package.in:3409
+  Prompt: eyesee-mpp-dragonboard............. eyesee-mpp-dragonboard for Tina Linux
+  Depends on: mips [=n] || mipsel [=n] || mips64 [=n] || x86_64 [=n] || arm [=n] || aarch64 [=n] || riscv32 [=y] || riscv64 [=n] || USE_GLIBC [=n] && (powerpc [=n] || i386 [=n])
+  Location:
+    -> Allwinner
+      -> eyesee-mpp
+Selects: PACKAGE_libpthread [=y] && PACKAGE_librt [=y] && PACKAGE_libc [=y] && PACKAGE_eyesee-mpp-middleware [=y]
+```
+
+
+(源码结构)=
+### 源码结构
+
+```
+platform/allwinner/eyesee-mpp/dragonboard
+
+├── apps
+│   └── DragonBoard
+│       ├── config
+│       ├── core
+│       │   └── gui
+│       │       └── lvgl
+│       ├── inc
+│       ├── lib
+│       ├── res
+│       │   ├── audio
+│       │   ├── CVE
+│       │   ├── EVE
+│       │   ├── ISE
+│       │   └── jpeg
+│       └── testcase
+│           ├── cetester
+│           ├── csitester
+│           ├── ddrtester
+│           ├── ethernettester
+│           ├── g2dtester
+│           ├── gsensortester
+│           ├── isetester
+│           ├── isptester
+│           ├── keytester
+│           ├── ledtester
+│           ├── mictester
+│           ├── nandtester
+│           ├── nortester
+│           ├── rtctester
+│           ├── tftester
+│           ├── tptester
+│           ├── usbtester
+│           ├── vdectester
+│           ├── venctester
+│           └── votester
+└── include
+    └── dragonboard
+```
+
+Table:源码结构
+
+-------------------------------------------------------------------------------------
+**源码路径**                       **解释说明**
+------------------------------- -----------------------------------------------------
+apps/DragonBoard/config           配置文件
+
+apps/DragonBoard/core             主程序源码
+
+apps/DragonBoard/core/gui         UI源码
+
+apps/DragonBoard/res              测试素材
+
+apps/DragonBoard/testcase         测试用例
+-------------------------------------------------------------------------------------
+
+
+(编译打包固件)=
+### 编译打包固件
+
+```
+make -j32 && pack
+```
+
+
+(烧写固件)=
+### 烧写固件
+
+
+(SD卡启动)=
+#### SD卡启动
+
+使用PhoenixCard工具烧写制作卡启动固件，将做好的启动卡，插入卡槽，上电，系统自动进入DragonBoard测试系统。
+
+
+(板卡启动)=
+#### 板卡启动
+
+使用量产工具PhoenixUSBpro或升级工具PhoenixSuit将固件直接烧录到板卡上的falsh上，烧录完成系统自动进入DragonBoard测试系统。
+
+
+(测试流程)=
+### 测试流程
+
+板卡上电之后系统自动启动，测试程序依照test_config.fex配置依次加载，并显示主界面。根据配置的不同，主页面的布局也将不同。当进入主页面之后，用户即看到各个测试项目的状态。待测试项为蓝色并显示Waiting，测试项通过测试显示为绿色PASS，不通过显示为红色FAIL。
+
+![主页面](./figures/main.jpg){position=center}
+
+
+(3. 测试项配置与描述)=
+## 3. 测试项配置与描述
+
+DragonBoard测试系统提供了一个灵活的配置脚本test_config.fex，方便用户定制自己的测试项目，从而提高系统的效率。test_config.fex位于external/eyesee-mpp/dragonboard/apps/DragonBoard/core目录下，方便用户定制自己的测试项目。
+
+
+(模块配置示例)=
+### 模块配置示例
+
+```
+[example]
+enabled   = 1
+category  = 0
+run_type  = 0
+```
+
+Table:测试项配置与描述
+
+---------------------------------------------------------------------------------------------------------------
+**配置名称**                                          **解释说明**
+------------ --------------------------------------------------------------------------------------------------
+example      表示一个模块配置
+
+enabled      表示是否启动当前配置模块
+
+category     测试模式。0代表自动测试模块，1代表手动测试模块。
+
+run_type     0代表当前等待测试程序执行完毕再运行下一模块的测试程序，1代表不等待当前模块的测试程序执行完毕。
+
+---------------------------------------------------------------------------------------------------------------
+
+
+(RTC配置)=
+### RTC配置
+
+RTC测试系统时钟, 测试用例会获取三次系统事件并通过串口输出。
+
+时钟测试配置如下。
+
+```
+[RTC]
+enabled = 1
+category = 0
+run_type = 0
+```
+
+
+(LED配置)=
+### LED配置
+
+LED测试LED指示灯，由于开发板没有额外的LED指示灯，所以测试用例默认使用GPIO 145，通过设置该GPIO，判断其高低电平确认是否测试成功。
+
+LED指示灯测试配置如下。
+
+```
+[LED]
+enabled = 1
+category = 0
+run_type = 0
+```
+
+
+(U盘配置)=
+### U盘配置
+
+USB测试板端U盘模式，需在板端启动前通过OTG连接线接入U盘。测试用例检测U盘设备节点，确认是否测试成功。
+
+U盘测试配置如下。
+
+```
+[USB]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(DDR配置)=
+### DDR配置
+
+DDR测试系统内存，内存测试配置。
+
+```
+[DDR]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(TF配置)=
+### TF配置
+
+TF测试TF卡，通过检测TF卡设备节点判断是否测试成功。
+
+TF测试配置如下。
+
+```
+[TF]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(NOR flash配置)=
+### NOR flash配置
+
+NOR测试板端NOR flash，NOR配置测试如下。
+
+```
+[NOR]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(NAND falsh配置)=
+### NAND falsh配置
+
+NAND测试板端NAND flash，Nand测试配置如下。
+
+```
+[NAND]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(CSI配置)=
+### CSI配置
+
+CSI测试视频采集通路， 测试用例会在tmp目录下胜场csitester_result.yuv文件，该文件为分辨率为640x480格式为nv21的YUV图像，可使用YUVView工具查看。
+
+```
+root@TinaLinux:/tmp# ll /tmp/csitester_result.yuv
+-rw-r--r--    1 root     root       9216000 Jan  1 01:23 /tmp/csitester_result.yuv
+```
+
+CSI测试配置如下。
+
+```
+[CSI]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(MIC配置)=
+### MIC配置
+
+MIC测试采集麦克风的音频数据，并通过喇叭进行播放。
+
+MIC测试配置如下。
+
+```
+[MIC]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(VENC配置)=
+### VENC配置
+
+VENC测试视频编码，测试用例会在/tmp目录下生成vetester_result.mp4文件。可使用potplayer工具进行查看。
+
+```
+root@TinaLinux:/tmp# ll ve_tester_result.mp4
+-rw-r--r--    1 root     root       3049692 Jan  1 01:53 ve_tester_result.mp4
+```
+
+VENC测试配置如下。
+
+```
+[VENC]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(VDEC配置)=
+### VDEC配置
+
+VDEC测试视频解码，测试用例会解码一张JPEG图片并在/tmp目录下生成480x320分辨率NV21格式的vdectester_result.yuv文件，可使用YUVView工具打开。
+
+VDEC测试配置如下。
+
+```
+[VDEC]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(ISP测试)=
+### ISP测试
+
+ISP测试ISP功能，测试用例会在/tmp目录下生成/fb0_yuv.bin，该文件分辨率为 512x288，nv21格式的YUV图像。可使用YUVView工具查看。
+
+ISP配置如下。
+
+```
+[ISP]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(G2D测试)=
+### G2D测试
+
+G2D测试G2D硬件功能，/tmp目录下生成g2d_tester_result.yuv文件，该文件分辨率为320x480，nv21格式的YUV图像。可使用YUVView工具打开。
+
+G2D测试配置如下。
+
+```
+[G2D]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(CE配置)=
+### CE配置
+
+CE测试硬件加密模块，通过将编码帧加密再解密，与未加密之前的编码帧对比，来测试硬件加密模块。
+
+CE测试配置如下。
+
+```
+[CE]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(VO配置)=
+### VO配置
+
+VO测试显示功能，通过将摄像头采集的图像在屏幕下方显示。
+
+ ![votester页面](./figures/votester.jpg){position=center}
+
+VO测试配置如下。
+
+```
+[VO]
+enabled = 1
+category = 0
+runtype = 0
+```
+
+
+(4. DragonBoard测试用例的添加)=
+## 4. DragonBoard测试用例的添加
+
+
+(编写测试用例)=
+### 编写测试用例
+
+
+(创建模块测试用例的目录)=
+#### 创建模块测试用例的目录
+
+```
+cd platform/allwinner/eyesee-mpp/dragonboard
+mkdir -p apps/DragonBoard/testcase/<testcase>
+```
+
+
+(编写测试用例源码)=
+#### 编写测试用例源码
+
+DragonBoard主程序通过测试用例返回值来判断测试结果，所以一个简单的测试如下：
+
+```
+##include <stdio.h>
+
+int main(int argc, char *argv[])
+{
+
+    if (test_fail) {
+        printf("testcase failure!\n");
+        return -1;
+    } else {
+        printf("testcase success!\n");
+        return 0;
+    }
+}
+```
+
+
+(编写Makefile)=
+#### 编写Makefile
+
+可参考cetester中的Makefile，只需替换SRCCS和LOCAL_TARGET_BIN。
+
+```
+platform/allwinner/eyesee-mpp/dragonboard/apps/DragonBoard/testcase/cetester/Makefile
+
+...
+SRCCS := <testcase.c>
+
+LOCAL_TARGET_BIN := <testcase>
+...
+```
+
+
+(进行编译)=
+#### 进行编译
+
+修改DragonBoard根目录下Makefile加入对添加的<testcase>进行编译。
+
+```
+platform/allwinner/eyesee-mpp/dragonboard/Makefile
+
+...
+make -C apps/DragonBoard/testcase/<testcase>    all
+
+make -C apps/DragonBoard/testcase/<testcase>    clean
+...
+```
+
+
+(主程序调用并判断测试结果)=
+### 主程序调用并判断测试结果
+
+
+(主程序中添加UI框)=
+#### 主程序中添加UI框
+
+在主程序中创建一个UI框实例，进行名称、位置设置。
+
+```
+platform/allwinner/eyesee-mpp/dragonboard/apps/DragonBoard/core/dragonboard.cpp
+
+lvgl_table testcase_table;
+lvgl_table_size size = {x, y, w, h, position};
+testcase_table.create(size, "[TESTCASE] waiting", color_cyan, color_black);
+```
+
+
+(调用测试用例)=
+#### 调用测试用例
+
+创建线程调用测试用例并获取测试结果。
+
+```
+platform/allwinner/eyesee-mpp/dragonboard/apps/DragonBoard/core/dragonboard.cpp
+
+void testcase_thread(void *arg)
+{
+    result = super_system("testcase", retmsg, sizeof(tetMsg));
+    if (!result)
+        printf("testcase test success\n");
+    else
+        printf("testcase test failure\n");
+}
+```
+
+
+(判断测试结果)=
+#### 判断测试结果
+
+根据测试结果更新UI框。
+
+```
+lvgl_table_size size = {x, y, w, h, position};
+testcase_table.create(size, "[TESTCASE] PASS", color_green, color_white);
+testcase_table.create(size, "[TESTCASE] FAIL", color_red, color_white);
+```

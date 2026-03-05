@@ -1,0 +1,467 @@
+---
+title: Tina Linux 内存优化
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.07.22
+  author: AWA0916
+  desc: |
+    first version
+- ver: 1.1
+  date: 2021.04.20
+  author: AWA0916
+  desc: |
+    新增硬件平台支持。
+- ver: 1.2
+  date: 2023.01.30
+  author: AWA0985
+  desc: |
+    改成R528作为例子展示内存信息。
+- ver: 1.3
+  date: 2023.10.23
+  author: AWA1982
+  desc: |
+    适用范围增加AI系列芯片
+- ver: 1.4
+  date: 2024.05.06
+  author: AWA0916
+  desc: |
+    新增CONFIG_DEBUG_RODATA说明
+- ver: 1.5
+  date: 2024.09.26
+  author: AWA1730
+  desc: |
+    整理格式
+---
+
+# Tina_Linux_内存优化_开发指南
+
+
+(1 概述)=
+## 1 概述
+
+
+(1.1 编写目的)=
+### 1.1 编写目的
+介绍Tina Linux下减少系统使用内存的方法。
+
+
+(1.2 适用范围)=
+### 1.2 适用范围
+硬件平台: 全志R/V/F/MR/H/T/AI系列芯片。
+软件平台: Tina v3.5及后续版本。
+
+
+(1.3 相关人员)=
+### 1.3 相关人员
+适用于TinaLinux平台的客户及相关技术人员。
+
+
+(2 内存使用情况分析)=
+## 2 内存使用情况分析
+
+内存优化通常分为三个阶段：
+
+- 明确目标
+
+>  优化无止境，优化程度越大，优化难度与工作量就越大，代码也会变得越不通用。明确优化的目标非常重要。
+
+- 了解现状
+
+>  了解当前系统的总内存，剩余内存，各部分内存占用情况等。
+
+- 评估优化
+
+>  对内存使用现状进行评估，针对性的进行优化。
+
+本章说明系统当前内存的使用情况。
+
+
+(2.1 DRAM大小)=
+### 2.1 DRAM大小
+硬件上DDR确定之后，DRAM大小就已经确定。
+
+uboot会根据DRAM驱动提供的接口获取DRAM的大小，然后修改dts中的memory节点，Linux启动时解析dts获取DRAM的大小。
+
+uboot启动log中会打印dram的大小。比如R528方案uboot启动时会有如下log：
+
+```
+[01.300]DRAM:  128 MiB
+```
+
+执行```hexdump -C /sys/firmware/devicetree/base/memory@40000000/reg```也可以获取dram的起始地址与大小。如下面R528例子所示，其中0x40000000为起始地址，0x08000000为dram的size。
+
+```
+root@TinaLinux:/# hexdump -C /sys/firmware/devicetree/base/memory@40000000/reg
+00000000  00 00 00 00 40 00 00 00  00 00 00 00 08 00 00 00  |....@...........|
+00000010
+```
+
+
+(2.2 系统内存使用情况)=
+### 2.2 系统内存使用情况
+
+
+(2.2.1 free命令)=
+#### 2.2.1 free命令
+进入Linux用户空间，执行free命令可获得当前系统的内存使用情况。
+
+比如R528方案，某次执行free命令的结果如下：
+
+```
+root@OpenWrt:/# free
+              total        used        free      shared  buff/cache   available
+Mem:         106468       16568       74016          40       15884       57364
+Swap:             0           0           0
+```
+
+free命令输出说明如下：
+
+- 第一行 ```Mem```，当前系统内存的使用情况。
+
+>	- total： Linux内核可支配的内存。
+>	- used： 系统已使用的内存。
+>	- free： 系统尚未使用的内存。
+>	- shared： 共享内存以及tmpfs、devtmpfs所占用的内存。共享内存指使用shmget、shm_open、mmap等接口创建的共享内存。
+>	- buff/cache： /proc/meminfo节点中的```Buffers + Cached + SReclaimable```。
+>	- available: 使用/proc/meminfo节点中的MemFree，Active(file)，Inactive(file)，SReclaimable和low watermark根据特定算法计算得出，是一个估值，并不精确。
+
+```
+ total = used + free + buff/cache
+```
+
+- 第二行： ```Swap```， 交换分区的使用情况。 Tina产品上使用flash作为存储器，读写次数是有限的，而swap分区特点是会被频繁地读写，导致flash寿命变短，因此tina上没有创建swap分区。
+
+>	- total: 交换分区总大小。
+>	- used: 已使用的交换分区大小。
+>	- free: 空闲的交换分区大小。
+
+
+(2.2.2 /proc/meminfo节点)=
+#### 2.2.2 /proc/meminfo节点
+
+实际上free命令信息来源是从/proc/meminfo节点。
+
+比如R528方案，某次执行```cat /proc/meminfo```命令的结果如下：
+
+```
+root@TinaLinux:/# cat /proc/meminfo
+MemTotal:         106468 kB
+MemFree:           73956 kB
+MemAvailable:      57304 kB
+Buffers:            3668 kB
+Cached:             8068 kB
+SwapCached:            0 kB
+Active:            11360 kB
+Inactive:           2380 kB
+Active(anon):       2032 kB
+Inactive(anon):       12 kB
+Active(file):       9328 kB
+Inactive(file):     2368 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          2004 kB
+Mapped:             2688 kB
+Shmem:                40 kB
+KReclaimable:       4148 kB
+Slab:              12552 kB
+SReclaimable:       4148 kB
+SUnreclaim:         8404 kB
+KernelStack:         488 kB
+PageTables:          240 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:       53232 kB
+Committed_AS:      29128 kB
+VmallocTotal:     901120 kB
+VmallocUsed:        3568 kB
+VmallocChunk:          0 kB
+Percpu:              144 kB
+CmaTotal:           8192 kB
+CmaFree:            6248 kB
+```
+
+相关说明如下：
+
+- MemTotal、MemFree、Buffers、Cached、Shmem，即free命令第一行。
+
+- MemAvailable： 使用MemFree, Active(file), Inactive(file), SReclaimable和/proc/zoneinfo中的low watermark根据特定算法计算得出，是一个估值，并不精确。可用来评估应用程序层面可用的内存。
+
+- Active/Inactive： Active表示最近使用的内存，回收的优先级低； Inactive表示最近较少使用的内存，回收的优先级高。可细分为Active/Inactive匿名页与文件页。所谓文件页，就是与文件对应的内存页，如进程的代码、映射的文件都属于文件页，当内存不足时，这部分的内存可以写回到存储器中；与之对应的就属于匿名页，即没有与具体文件对应的页，如进程的堆栈等，内存不足时，如果存在swap分区，可以将匿名页写入到交换分区，如果没有swap分区，则只能常驻内存中。
+
+- AnonPages：匿名页。
+
+- Mapped： 设备或文件映射的大小。比如共享内存、动态库、mmap的文件等都统计在该内存中。
+
+- slab/SReclaimable/SUnreclaim： 内核slab使用的内存，包含可回收与不可回收部分。
+
+- KernelStack： 内核栈大小
+
+- PageTables： 页表的大小（用于将虚拟地址翻译为物理地址），内存分配越多，此块内存就会增大。
+
+- CommitLimit/Committed_AS：overcommit的阈值/已经申请的内存大小（不是已分配）。Overcommit是Linux一种内存申请处理方式，为了跑更多更大的程序，大部分申请内存的请求都回复"yes"，总申请的内存大于总物理内存。
+
+- VmallocTotal/VmallocUsed/VmallocChunk： vmalloc区域大小/vmalloc区域使用大小/vmalloc区域中最大可用的连续区块大小。这部分在新版本内核上移除了（详见https://github.com/torvalds/linux/commit/a5ad88ce8c7fae7ddc72ee49a11a75aa837788e0）。
+
+- CmaTotal/CmaFree： 总CMA内存/空闲CMA内存。
+
+
+(2.3 保留内存)=
+### 2.3 保留内存
+
+R528 DRAM大小为128M，而free命令中显示系统可支配总内存只有106468KB=103M，这些看不到的内存属于保留内存（Reserved Memory）。
+
+保留内存是指把系统中的一部分内存保留起来用作特殊用途，这部分内存通常不会被释放，也不会被转移到交换分区。
+
+进入控制台，执行```cat /sys/kernel/debug/memblock/memory```与```cat /sys/kernel/debug/memblock/reserved```可以查看reserved memory使用情况。
+
+当前R528安全方案reserved memory使用情况如下：
+
+```
+
+(memory节点，表示当前内存地址范围，可以看到中间缺少了一块（dts中reserved-memory方式预留）。)=
+## memory节点，表示当前内存地址范围，可以看到中间缺少了一块（dts中reserved-memory方式预留）。
+root@OpenWrt:/# cat /sys/kernel/debug/memblock/memory 
+   0: 0x40000000..0x41ffffff
+   1: 0x42110000..0x47ffffff
+
+
+(reserved节点，表示哪些内存预留出来（dts中的memreserve方式预留）。)=
+## reserved节点，表示哪些内存预留出来（dts中的memreserve方式预留）。
+root@OpenWrt:/# cat /sys/kernel/debug/memblock/reserved 
+   0: 0x40004000..0x40007fff
+   1: 0x40100000..0x40c8271f
+   2: 0x41800000..0x4181ffff
+   3: 0x418ff000..0x41ffffff
+   4: 0x43f00000..0x442e7fff
+   5: 0x47697cc0..0x476affc3
+   6: 0x476b0000..0x476cdfff
+   ......
+   9: 0x476d07f0..0x477fefff
+   ......
+  32: 0x477fffb0..0x47ffffff
+```
+
+在内核cmdline加上```memblock=debug bootmem_debug=1```参数，在内核启动时，会打印上述reserved memory详细信息。由于内容太多，这里不展示了。
+
+经分析对比，当前R528 reserved memory主要包含如下几个部分：
+
+- 0: 0x40004000..0x40007fff, size: 16K
+
+  页全局目录(Page Global Directory)，是多级页表的抽象最高层。查看 Linux 代码知道此保留内存的大小为PTRS_PER_PGD * sizeof(pgd_t)，前者为 2048，后者为 8，因此总大小为 16 KB。ARM 是两级页表，PGD 和 PTE。
+
+- 1: 0x40100000..0x40c8271f, size: 11785K
+
+  内核代码段、数据段。详细包括text，init，data，bss四段，其中init在内核启动完成后会被释放。
+
+- 2: 0x41800000..0x4181ffff, size: 128K
+
+  device tree占用。
+
+- 3: 0x418ff000..0x41ffffff, size: ~7M
+
+  主要是安全可执行环境TEE使用内存，分为如下几段：
+
+  3.1 0x418ff000-0x418fffff, size: 4K, 占用较少，略。 
+
+  3.2 0x41900000-0x41afffff，size: 2M, shmem，共享内存。
+
+  3.3 0x41b00000-0x41bfffff，size: 1M, optee os使用的内存
+
+  3.4 0x41c00000-0x41ffffff, size: 4M, TA使用的内存。
+
+- 4: 0x42000000..0x42110000, size: 1088K
+
+  主要是dsp使用的内存，分为两个部分：
+
+  4.1 0x42000000..0x42100000, size: 1M, DSP OS运行内存。
+
+  4.2 0x42100000..0x42110000, size: 64K, DSP与ARM核通信的共享内存。
+
+- 5: 0x43f00000..0x442e7fff, size: 4000K
+
+  显示模块预留的内存。
+
+- 6: 0x47697cc0..0x476affc3, size: 96K
+
+  主要是vfs cache，包括Dentry和Inode的hash table，存放最近访问的Dentry和Inode节点，加速对虚拟文件系统的访问。
+
+- 7: 0x476b0000..0x476cdfff, size: 120K
+
+  percpu变量，R528两个CPU，每个CPU 15个page。
+
+- 8: 0x476d07f0..0x477fefff, size: 1210K
+
+  主要是struct page所占的内存（0x476f5000-0x477f4fff，size: 1M）。struct page结构体用来描述物理上的页帧。当前R528上配置一个页的大小为4K，因此总共有128M / 4K = 32768个页，而sizeof(struct page)的值为32B，因此这一块共32768 * 32 = 1024 KB。 注： aarch64内核sizeof(struct page)的值为64B， arm32内核sizeof(struct page)的值为32B。
+
+- 9: 0x477fffb0..0x47ffffff, size: 8M
+
+  CMA内存，共8M，在cmdline中通过```cma=8M```配置而来。
+  在初始化的过程中，CMA内存会全部导入伙伴系统（具体是通过cma_init_reserved_areas函数来实现），所以内核是可以支配CMA内存的。
+
+
+(2.4 buffers & cached)=
+### 2.4 buffers & cached
+
+通常认为buffers与cached内存都属于空闲内存，实际上并非如此。
+
+Linux为加速IO访问速度，会使用空闲内存来缓存文件以及元数据等内容，这就是buffers和cached内存。当内存不足时，这些内存会被回收，供内核与应用使用。
+
+所以buffer与cache实际上是已经使用了的内存，由于可以回收，属于潜在的空闲内存。
+
+但是并非所有的buffer和cache都可以回收，比如：
+
+- 如果有某个进程访问块设备或者普通文件，就需要buffers和cached空间，这部分就不能释放。
+- shared、tmpfs也包含在cached空间中。
+
+###2.5 系统使用的内存
+
+####2.5.1 进程使用的内存
+
+新增一个进程使用了哪些内存？
+
+首先，访问文件系统加载进程的可执行文件、库等，导致buffer/cache增大；其次，进程本身在用户空间运行时需要有自己的地址空间信息（用mm_struct结构体来表示，包含代码段、数据段、用户栈等地址空间描述）；再次，内核会为进程创建进程描述符（task_struct）、内存描述符（mm_struct）等结构体，用于管理进程；此外，进程还有对应的内核栈，当进程陷入内核时需要内核栈来支持内核函数调用等等。
+
+我们常说的进程使用的内存，指的是在用户空间所使用的内存。
+
+关于用户进程的内存使用，涉及几个通用概念：
+
+- VSS： Virtual Set Size 使用的虚拟内存（包含共享库占用的内存）
+
+- RSS： Resident Set Size 实际使用物理内存（包含共享库占用的内存）
+
+- PSS： Proportional Set Size 实际使用的物理内存（比例分配共享库占用的内存）
+
+- USS： Unique Set Size 进程独自占用的物理内存（不包含共享库占用的内存）
+
+一般来说：VSS >= RSS >= PSS >= USS
+
+在```/proc/<PID>/smaps```节点中包含了进程的每一个内存映射的统计值，包含了PSS、RSS等信息。所以对```/proc/<PID>/smaps```节点中所有的PSS进行累加，即可统计出所有进程在用户空间所使用的内存，具体命令如下：
+
+```
+grep ^Pss /proc/[0-9]*/smaps | awk '{total+=$2}; END {print total}'
+```
+
+
+(2.5.2 总使用内存)=
+#### 2.5.2 总使用内存
+
+单一个进程，涉及到了很多种类的内存使用，完全统计起来不太现实。为统计系统总使用内存，可将其划分为用户空间使用内存与内核使用内存。
+
+用户空间使用的内存 = Buffers + Cached + AnonPages。
+
+内核使用的内存 = Slab + PageTable + KernelStack + CmaUsed + Vmalloc + X。
+
+其中，
+
+- CmaUsed = CmaTotal - CmaFree。
+
+- Vmalloc表示/proc/vmallocinfo中的vmalloc分配的内存，包含了内核模块使用的内存。 计算方法为```grep vmalloc /proc/vmallocinfo | awk '{total+=$2}; END {print total}'```。
+
+- X 表示直接通过```alloc_pages/get_free_page```分配的内存，这部分内存未纳入统计，属于内存黑洞。
+
+
+##3 内存优化
+本章将介绍一些通用的优化方法， 主要包括：
+
+- 保留内存优化。
+
+- 内核使用内存优化。
+
+- 用户空间使用内存优化。
+
+
+(3.1 保留内存优化)=
+### 3.1 保留内存优化
+
+
+(3.1.1 内核静态内存优化)=
+#### 3.1.1 内核静态内存优化
+内核静态内存包括内核代码段数据段。优化方法主要有如下几种：
+
+1) 关闭不需要的模块，关闭模块下不需要的功能。
+
+> 在内核根目录，执行```scripts/ksize vmlinux```各个模块的代码段数据段的统计信息。
+
+2) 关闭内核调试功能。
+
+3) 开启CONFIG_CC_OPTIMIZE_FOR_SIZE宏，使能```-Os```编译参数。
+
+4) 排查内核占用空间大的符号。
+
+> 执行```nm --size -r vmlinux```， 可以列出所有符号占用的内存。
+
+5) 对于cortex-A7架构，可以开启CONFIG_THUMB2_AVOID_R_ARM_THM_JUMP11和CONFIG_THUMB2_KERNEL。
+
+::: note
+  开启THUMB相关配置，会带来性能损失，具体损失根据实际平台典型应用场景进行测试。
+:::
+
+6) 如果内核开启了CONFIG_DEBUG_RODATA宏，可以关闭以节省内存。基于部分平台测试能节省1M左右。
+
+::: warning
+打开该宏，可以让内核text与rodata只读，让rodata不能执行；目的是对text/rodata内存进行保护，同时能抵御攻击。关闭该宏将失去对应的保护功能。
+:::
+
+
+(3.1.2 DTB内存优化)=
+#### 3.1.2 DTB内存优化
+
+Tina内核中提供的DTS一般来说比较全面，对于特定的方案，往往用不了那么多，可以针对性的删除一些节点。
+
+
+(3.1.3 TEE内存优化)=
+#### 3.1.3 TEE内存优化
+
+Tina中一些平台，会默认配置一些TEE保留内存。对于特定方案来说，很有可能用不了那么多内存。TEE默认保留配置与```bl31.bin```、```optee-${CHIP}.bin```是配套的，因此修改时需要注意同步更新。
+
+比如R528安全方案默认配置了7M内存（SHM 2M,OS 1M,TA 4M），但是对于不使用TA的安全方案，只需要保留OS的1M内存就可以了。
+
+
+(3.2 内核使用内存优化)=
+### 3.2 内核使用内存优化
+由2.5.2小节可知，内核使用的内存包括Slab、PageTable、KernelStack、CmaUsed、Vmalloc等。
+
+###3.2.1 Slab优化
+
+目前Tina上大部分方案默认选用的是SLUB分配器。
+
+1) 关闭slab调试宏COFNIG_SLUB_DEBUG与CONFIG_SLABINFO。
+
+2) 尝试使用针对微小的嵌入式系统的SLOB。
+
+
+(3.2.2 内核模块优化)=
+### 3.2.2 内核模块优化
+
+1) 不要开机全部加载，实时加载，实时卸载。
+
+2) 将内核模块编译到内核镜像中。
+
+
+(3.3 用户空间使用内存优化)=
+### 3.3 用户空间使用内存优化
+
+1) 使用更小的C库。
+
+2) 使用size优化的编译选项，比如```-Os```， ```-mthumb```等。
+
+3) 将tmpfs下大文件保持到flash上。
+
+4) 对于64位CPU，可以使用32位的rootfs。
+
+5) 使用更小的库或应用程序。比如使用mbedtls，而不是openssl。
+
+6) 减少守护进程数量，实时运行/关闭特定程序。
+
+7) 将只被一次依赖的动态库转化为静态库。
+
+8) 使用dlopen来控制动态库的生存周期。
+
+9) 优化程序源码。

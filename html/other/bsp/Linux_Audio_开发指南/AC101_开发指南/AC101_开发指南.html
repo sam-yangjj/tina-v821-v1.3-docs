@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AC101_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../../" id="documentation_options" src="../../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../../search.html" />
+    <link rel="next" title="Linux_Audio_开发指南" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_Audio_开发指南" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">bsp</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">Linux_Audio_开发指南</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">AC101_开发指南</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id7">适用平台</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id9">相关术语</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id11">AC101介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id13">特性概述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#board-dts">board.dts配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id16">配置路径</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id18">配置示例</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id20">配置项说明</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#ac101-kernel-menuconfig">AC101 kernel menuconfig 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ko">加载与卸载方法（ko方式）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id24">声卡控件介绍</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id26">常用使用方法</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../Linux_I2S%E6%8C%82%E8%BD%BDCODEC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_I2S%E6%8C%82%E8%BD%BDCODEC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_I2S挂载CODEC_开发指南</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../%E5%8A%9F%E6%94%BE%E6%94%AF%E6%8C%81%E5%88%97%E8%A1%A8/%E5%8A%9F%E6%94%BE%E6%94%AF%E6%8C%81%E5%88%97%E8%A1%A8.html">功放支持列表</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../%E9%9F%B3%E6%95%88%E8%B0%83%E4%BC%98_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/%E9%9F%B3%E6%95%88%E8%B0%83%E4%BC%98_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">音效调优_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">bsp</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Linux_Audio_开发指南</a></li>
+      <li class="breadcrumb-item active">AC101_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ac101">
+<h1>AC101_开发指南<a class="headerlink" href="#ac101" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档基于sunxi平台，介绍AC101的使用。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>音频系统相关开发人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用平台<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table: 适用平台列表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>产品列表</th>
+<th>内核版本</th>
+<th>驱动文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sun60iw2</td>
+<td>linux-6.6</td>
+<td>bsp/drivers/sound/platform/ac101.*</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>相关术语<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<p>Table: 硬件术语</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>相关术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC101</td>
+<td>外挂codec。</td>
+</tr>
+<tr>
+<td>I2S/PCM</td>
+<td>外置数字音频接口，常用于外接codec模块。</td>
+</tr>
+</tbody>
+</table>
+<p>Table: 软件术语</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>相关术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ALSA</td>
+<td>Advanced Linux Sound Architecture。</td>
+</tr>
+<tr>
+<td>ASoC</td>
+<td>ALSA System on Chip。</td>
+</tr>
+<tr>
+<td>DAPM</td>
+<td>动态音频电源管理。</td>
+</tr>
+<tr>
+<td>samplebit</td>
+<td>样本精度，记录音频数据最基本的单位，常见的有16位。</td>
+</tr>
+<tr>
+<td>channel</td>
+<td>通道数，该参数为1表示单声道，2表示立体声，大于2表示多声道。</td>
+</tr>
+<tr>
+<td>rate</td>
+<td>采样率，每秒钟采样次数，该次数是针对帧而言。</td>
+</tr>
+<tr>
+<td>frame</td>
+<td>帧，记录了一个声音单元，其长度为样本精度与通道数的乘积。</td>
+</tr>
+<tr>
+<td>period size</td>
+<td>每次硬件中断处理音频数据的帧数。</td>
+</tr>
+<tr>
+<td>period count</td>
+<td>处理完一个 buffer 数据所需的硬件中断次数。</td>
+</tr>
+<tr>
+<td>buffer size</td>
+<td>数据缓冲区大小 (period size * period count)</td>
+</tr>
+<tr>
+<td>DRC</td>
+<td>音频输出动态范围控制。</td>
+</tr>
+<tr>
+<td>HPF</td>
+<td>高通滤波。</td>
+</tr>
+<tr>
+<td>XRUN</td>
+<td>音频流异常状态，分为 underrun 和 overrun 两种状态。</td>
+</tr>
+<tr>
+<td>交错模式</td>
+<td>一种音频数据记录模式，数据以连续帧形式存放。</td>
+</tr>
+<tr>
+<td>非交错模式</td>
+<td>一种音频数据记录模式，数据是以连续通道形式存放。</td>
+</tr>
+<tr>
+<td>tinyalsa</td>
+<td>在 Linux 内核中与 ALSA 接口对接的库，可用于基本播录。</td>
+</tr>
+<tr>
+<td>alsalib</td>
+<td>在 Linux 内核中与 ALSA 接口对接的库，可用于播录。</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id11">
+<span id="id12"></span><h2>AC101介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h2>
+<section id="id13">
+<span id="id14"></span><h3>特性概述<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>AC101特性如下。</p>
+<ul class="simple">
+<li><p>DAC x2</p></li>
+<li><p>ADC x2</p></li>
+<li><p>HPOUTL/R</p></li>
+<li><p>LINEOUTP/N x2</p></li>
+<li><p>MICP/N x2</p></li>
+<li><p>LINEINL/R</p></li>
+</ul>
+<div class="note docutils">
+<p>接口具体特性请参考发布文档 <strong>《XXX_User_Manual_Vx.x.pdf》</strong>。</p>
+</div>
+</section>
+<section id="board-dts">
+<span id="id15"></span><h3>board.dts配置<a class="headerlink" href="#board-dts" title="此标题的永久链接"></a></h3>
+<section id="id16">
+<span id="id17"></span><h4>配置路径<a class="headerlink" href="#id16" title="此标题的永久链接"></a></h4>
+<p>board.dts 用于保存每一个板级平台的设备信息（如demo板，perf1板等），里面的配置信息会覆盖上面的Device Tree中dtsi默认配置信息。
+不同IC、版型及内核版本对应的board.dts具体路径如下。</p>
+<blockquote>
+<div><p>device/config/chips/{PLATFORM}/configs/{BOARD}/{KERNEl_VER}/board.dts</p>
+</div></blockquote>
+</section>
+<section id="id18">
+<span id="id19"></span><h4>配置示例<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="p">&amp;</span>twix <span class="o">{</span>
+	ac101: ac101@1a <span class="o">{</span>
+		<span class="c1">#sound-dai-cells		= &lt;0&gt;;</span>
+		<span class="nv">compatible</span>			<span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-ac101&quot;</span><span class="p">;</span>
+		<span class="nv">reg</span>				<span class="o">=</span> &lt;0x1a&gt;<span class="p">;</span>
+		pllclk-src			<span class="o">=</span> <span class="s2">&quot;MCLK&quot;</span><span class="p">;</span>
+		sysclk-src			<span class="o">=</span> <span class="s2">&quot;MCLK&quot;</span><span class="p">;</span>
+		pcm-bit-first			<span class="o">=</span> <span class="s2">&quot;MSB&quot;</span><span class="p">;</span>
+		frame-sync-width		<span class="o">=</span> &lt;<span class="m">1</span>&gt;<span class="p">;</span>
+
+		/* note: jack param <span class="k">for</span> typec */
+        	irq-gpio	<span class="o">=</span> &lt;<span class="p">&amp;</span>pio xxx&gt;<span class="p">;</span>
+		<span class="nv">extcon</span>		<span class="o">=</span> &lt;<span class="p">&amp;</span>usb_power_supply&gt;<span class="p">;</span>
+		jack-swpin-max	<span class="o">=</span> &lt;<span class="m">3</span>&gt;<span class="p">;</span>
+		jack-swpin-0	<span class="o">=</span> &lt;<span class="p">&amp;</span>pio xxx&gt;<span class="p">;</span>
+		jack-swpin-1	<span class="o">=</span> &lt;<span class="p">&amp;</span>pio xxx&gt;<span class="p">;</span>
+		jack-swpin-2	<span class="o">=</span> &lt;<span class="p">&amp;</span>pio xxx&gt;<span class="p">;</span>
+		jack-mode-off	<span class="o">=</span> &lt;0xf <span class="m">0</span> <span class="m">0</span>&gt;<span class="p">;</span>
+		jack-mode-usb	<span class="o">=</span> &lt;0xf <span class="m">1</span> <span class="m">1</span>&gt;<span class="p">;</span>
+		jack-mode-hp	<span class="o">=</span> &lt;0xf <span class="m">1</span> <span class="m">0</span>&gt;<span class="p">;</span>
+		jack-mode-micn	<span class="o">=</span> &lt;<span class="m">1</span> 0xf 0xf&gt;<span class="p">;</span>
+		jack-mode-mici	<span class="o">=</span> &lt;<span class="m">0</span> 0xf 0xf&gt;<span class="p">;</span>
+		jack-det-level	<span class="o">=</span> &lt;<span class="m">1</span>&gt;<span class="p">;</span>
+		jack-det-threshold		<span class="o">=</span> &lt;<span class="m">1</span>&gt;<span class="p">;</span>
+		jack-key-det-threshold		<span class="o">=</span> &lt;<span class="m">10</span>&gt;<span class="p">;</span>
+		jack-det-debouce-time		<span class="o">=</span> &lt;<span class="m">15</span>&gt;<span class="p">;</span>
+		jack-key-det-debouce-time	<span class="o">=</span> &lt;<span class="m">2</span>&gt;<span class="p">;</span>
+
+		/* jack-key-det-voltage <span class="o">=</span> &lt;min max&gt; */
+		jack-key-det-voltage-hook	<span class="o">=</span> &lt;<span class="m">23</span> <span class="m">24</span>&gt;<span class="p">;</span>
+		jack-key-det-voltage-up		<span class="o">=</span> &lt;<span class="m">21</span> <span class="m">22</span>&gt;<span class="p">;</span>
+		jack-key-det-voltage-down	<span class="o">=</span> &lt;<span class="m">18</span> <span class="m">20</span>&gt;<span class="p">;</span>
+
+		/* rglt */
+		rglt-max	<span class="o">=</span> &lt;n&gt;<span class="p">;</span>             /* n: rglt cnt */
+		rglt<span class="o">{</span>n<span class="o">}</span>-mode	<span class="o">=</span> <span class="s2">&quot;xxx&quot;</span><span class="p">;</span>           /* PMU<span class="p">;</span> AUDIO<span class="p">;</span> */
+		rglt<span class="o">{</span>n<span class="o">}</span>-voltage	<span class="o">=</span> &lt;n&gt;<span class="p">;</span>             /* n: vcc voltage */
+		rglt<span class="o">{</span>n<span class="o">}</span>-supply	<span class="o">=</span> &lt;<span class="p">&amp;</span>pmu_node&gt;<span class="p">;</span>     /* AUDIO mode unnecessary */
+
+		/* pa */
+		pa-pin-max	<span class="o">=</span> &lt;<span class="m">4</span>&gt;<span class="p">;</span>
+		pa-cfg-mode-0	<span class="o">=</span> &lt;<span class="m">2</span>&gt;<span class="p">;</span>
+		pa-cfg-mode-1	<span class="o">=</span> &lt;<span class="m">2</span>&gt;<span class="p">;</span>
+		pa-cfg-mode-2	<span class="o">=</span> &lt;<span class="m">2</span>&gt;<span class="p">;</span>
+		pa-cfg-mode-3	<span class="o">=</span> &lt;<span class="m">2</span>&gt;<span class="p">;</span>
+
+		<span class="nv">status</span>		<span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="o">}</span><span class="p">;</span>
+<span class="o">}</span><span class="p">;</span>
+
+<span class="p">&amp;</span>i2s<span class="o">{</span>n<span class="o">}</span>_mach <span class="o">{</span>
+	soundcard-mach,format		<span class="o">=</span> <span class="s2">&quot;i2s&quot;</span><span class="p">;</span>
+	soundcard-mach,frame-master	<span class="o">=</span> &lt;<span class="p">&amp;</span>i2s<span class="o">{</span>n<span class="o">}</span>_cpu&gt;<span class="p">;</span>
+	soundcard-mach,bitclock-master	<span class="o">=</span> &lt;<span class="p">&amp;</span>i2s<span class="o">{</span>n<span class="o">}</span>_cpu&gt;<span class="p">;</span>
+	/* soundcard-mach,frame-inversion<span class="p">;</span> */
+	/* soundcard-mach,bitclock-inversion<span class="p">;</span> */
+	soundcard-mach,slot-num		<span class="o">=</span> &lt;<span class="m">4</span>&gt;<span class="p">;</span>
+	soundcard-mach,slot-width	<span class="o">=</span> &lt;<span class="m">16</span>&gt;<span class="p">;</span>
+	soundcard-mach,jack-support	<span class="o">=</span> &lt;<span class="m">4</span>&gt;<span class="p">;</span>
+	soundcard-mach,pin-switches	<span class="o">=</span> <span class="s2">&quot;MIC1&quot;</span>, <span class="s2">&quot;MIC2&quot;</span>,
+					  <span class="s2">&quot;LINEINL&quot;</span>,<span class="s2">&quot;LINEINR&quot;</span>,
+					  <span class="s2">&quot;HPOUTL&quot;</span>,<span class="s2">&quot;HPOUTR&quot;</span>,
+					  <span class="s2">&quot;LINEOUTL&quot;</span>,<span class="s2">&quot;LINEOUTR&quot;</span>,
+					  <span class="s2">&quot;SPK&quot;</span><span class="p">;</span>
+	soundcard-mach,routing	<span class="o">=</span> <span class="s2">&quot;MIC1P_PIN&quot;</span>, <span class="s2">&quot;MIC1&quot;</span>,
+				  <span class="s2">&quot;MIC1N_PIN&quot;</span>, <span class="s2">&quot;MIC1&quot;</span>,
+				  <span class="s2">&quot;MIC2P_PIN&quot;</span>, <span class="s2">&quot;MIC2&quot;</span>,
+				  <span class="s2">&quot;MIC2N_PIN&quot;</span>, <span class="s2">&quot;MIC2&quot;</span>,
+				  <span class="s2">&quot;LINEINL_PIN&quot;</span>, <span class="s2">&quot;LINEINL&quot;</span>,
+				  <span class="s2">&quot;LINEINR_PIN&quot;</span>, <span class="s2">&quot;LINEINR&quot;</span>,
+				  <span class="s2">&quot;LINEOUTL&quot;</span>, <span class="s2">&quot;LINEOUTLP_PIN&quot;</span>,
+				  <span class="s2">&quot;LINEOUTL&quot;</span>, <span class="s2">&quot;LINEOUTLN_PIN&quot;</span>,
+				  <span class="s2">&quot;LINEOUTR&quot;</span>, <span class="s2">&quot;LINEOUTRP_PIN&quot;</span>,
+				  <span class="s2">&quot;LINEOUTR&quot;</span>, <span class="s2">&quot;LINEOUTRN_PIN&quot;</span>,
+				  <span class="s2">&quot;SPK&quot;</span>, <span class="s2">&quot;LINEOUTLP_PIN&quot;</span>,
+				  <span class="s2">&quot;SPK&quot;</span>, <span class="s2">&quot;LINEOUTLN_PIN&quot;</span>,
+				  <span class="s2">&quot;SPK&quot;</span>, <span class="s2">&quot;LINEOUTRP_PIN&quot;</span>,
+				  <span class="s2">&quot;SPK&quot;</span>, <span class="s2">&quot;LINEOUTRN_PIN&quot;</span>,
+				  <span class="s2">&quot;HPOUTL&quot;</span>, <span class="s2">&quot;HPOUTL_PIN&quot;</span>,
+				  <span class="s2">&quot;HPOUTR&quot;</span>, <span class="s2">&quot;HPOUTR_PIN&quot;</span><span class="p">;</span>
+	<span class="nv">status</span>		<span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	i2s<span class="o">{</span>n<span class="o">}</span>_cpu: soundcard-mach,cpu <span class="o">{</span>
+		sound-dai <span class="o">=</span> &lt;<span class="p">&amp;</span>i2s<span class="o">{</span>n<span class="o">}</span>_plat&gt;<span class="p">;</span>
+		/* note: pll <span class="nv">freq</span> <span class="o">=</span> <span class="m">24</span>.576M or <span class="m">22</span>.5792M * pll-fs */
+		soundcard-mach,pll-fs	<span class="o">=</span> &lt;<span class="m">1</span>&gt;<span class="p">;</span>
+		soundcard-mach,mclk-fs	<span class="o">=</span> &lt;<span class="m">2</span>&gt;<span class="p">;</span>
+		soundcard-mach,mclk-fp	<span class="o">=</span> &lt;<span class="m">11289600</span> <span class="m">12288000</span>&gt;<span class="p">;</span>
+	<span class="o">}</span><span class="p">;</span>
+	i2s<span class="o">{</span>n<span class="o">}</span>_codec: soundcard-mach,codec <span class="o">{</span>
+		sound-dai               <span class="o">=</span> &lt;<span class="p">&amp;</span>ac101&gt;<span class="p">;</span>
+	<span class="o">}</span><span class="p">;</span>
+<span class="o">}</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
+<section id="id20">
+<span id="id21"></span><h4>配置项说明<a class="headerlink" href="#id20" title="此标题的永久链接"></a></h4>
+<p>Table: AC101 板级配置项-通用类</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>配置项名称</th>
+<th>配置值范围</th>
+<th>配置项说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#sound-dai-cells</td>
+<td>0</td>
+<td>machine层检测codec和platform节点的标志。</td>
+</tr>
+<tr>
+<td>reg</td>
+<td></td>
+<td>AC101的twi地址。</td>
+</tr>
+<tr>
+<td>pllclk-src</td>
+<td>"MCLK", "BCLK"</td>
+<td>AC101 PLL时钟的时钟源。</td>
+</tr>
+<tr>
+<td>sysclk-src</td>
+<td>"MCLK", "PLL"</td>
+<td>AC101 SYS时钟的时钟源。</td>
+</tr>
+<tr>
+<td>pcm-bit-first</td>
+<td>"MSB", "LSB"</td>
+<td>音频数据大小端模式。</td>
+</tr>
+<tr>
+<td>frame-sync-width</td>
+<td>u32</td>
+<td>LRCK信号的同步长度，即长短帧配置。</td>
+</tr>
+<tr>
+<td>rglt-max</td>
+<td>u32</td>
+<td>模块需要电源的总数。</td>
+</tr>
+<tr>
+<td>rglt(n)-mode</td>
+<td>"PMU", "AUDIO"</td>
+<td>模块所需第n路电的供电模式。</td>
+</tr>
+<tr>
+<td>rglt(n)-voltage</td>
+<td>1800000， 3300000</td>
+<td>模块所需第n路电的电压值，单位uV。</td>
+</tr>
+<tr>
+<td>rglt(n)-supply</td>
+<td>缺省， pmu节点</td>
+<td>模块所需第n路电的供电来源。</td>
+</tr>
+<tr>
+<td>pa-pin-max</td>
+<td>u32</td>
+<td>标定外部功放芯片使能引脚数量。</td>
+</tr>
+<tr>
+<td>pa-cfg-mode-(n)</td>
+<td>0~2,0xff</td>
+<td>指定第(n)个功放的控制方式。</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>0：电平控制。</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>1：脉冲控制。</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>2，0xff：用户自定义实现控制。</td>
+</tr>
+</tbody>
+</table>
+<p>Table: AC101 板级配置项 - 电平控制类功放</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>配置项名称</th>
+<th>配置值范围</th>
+<th>配置项说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pa-pin-max</td>
+<td>u32</td>
+<td>标定需使能外部功放芯片数量。</td>
+</tr>
+<tr>
+<td>pa-cfg-mode-{n}</td>
+<td>0</td>
+<td>指定第 n 个功放使用电平控制。</td>
+</tr>
+<tr>
+<td>pa-pin-{n}</td>
+<td>pio引脚</td>
+<td>指定第 n 个功放使能引脚。</td>
+</tr>
+<tr>
+<td>pa-pin-level-{n}</td>
+<td>0~1</td>
+<td>指定功放芯片使能电平。</td>
+</tr>
+<tr>
+<td>pa-pin-msleep-{n}</td>
+<td>u32</td>
+<td>设置功放芯片使能延迟时长，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>单位ms,正常小于200，常用于规避pop声。</td>
+</tr>
+<tr>
+<td>pa-pin-msleep1-{n}</td>
+<td>u32</td>
+<td>设置功放芯片关闭后, soc音频输出延迟时长，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>单位ms,正常小于200，常用于规避功放关闭时的pop声。</td>
+</tr>
+</tbody>
+</table>
+<p>Table: AC101 板级配置项 - 脉冲控制类功放</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>配置项名称</th>
+<th>配置值范围</th>
+<th>配置项说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pa-pin-max</td>
+<td>u32</td>
+<td>标定需使能外部功放芯片数量。</td>
+</tr>
+<tr>
+<td>pa-cfg-mode-{n}</td>
+<td>1</td>
+<td>指定第 n 个功放使用脉冲控制。</td>
+</tr>
+<tr>
+<td>pa-pin-{n}</td>
+<td>pio引脚</td>
+<td>指定第 n 个功放使能引脚。</td>
+</tr>
+<tr>
+<td>pa-pin-level-{n}</td>
+<td>0~1</td>
+<td>指定功放芯片使能电平。</td>
+</tr>
+<tr>
+<td>pa-pin-msleep-{n}</td>
+<td>u32</td>
+<td>设置功放芯片使能延迟时长，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>单位ms,正常小于200，常用于规避pop声。</td>
+</tr>
+<tr>
+<td>pa-pin-msleep1-{n}</td>
+<td>u32</td>
+<td>设置功放芯片关闭后, soc音频输出延迟时长，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>单位ms,正常小于200，常用于规避功放关闭时的pop声。</td>
+</tr>
+<tr>
+<td>pa-pin-duty-{n}</td>
+<td>u32</td>
+<td>脉冲的宽度, 单位us。</td>
+</tr>
+<tr>
+<td>pa-pin-period-{n}</td>
+<td>u32</td>
+<td>脉冲的周期，单位us。</td>
+</tr>
+<tr>
+<td>pa-pin-polarity-{n}</td>
+<td>1</td>
+<td>脉冲的极性。</td>
+</tr>
+<tr>
+<td>pa-pin-periodcnt-{n}</td>
+<td>u32</td>
+<td>脉冲的个数。</td>
+</tr>
+</tbody>
+</table>
+<p>Table: AC101 板级配置项 - 用户自定义实现控制功放</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>配置项名称</th>
+<th>配置值范围</th>
+<th>配置项说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pa-pin-max</td>
+<td>u32</td>
+<td>标定需使能外部功放芯片数量。</td>
+</tr>
+<tr>
+<td>pa-cfg-mode-{n}</td>
+<td>2，0xff</td>
+<td>指定第 n 个功放是用户自定义控制。</td>
+</tr>
+</tbody>
+</table>
+<p>Table: AC101 板级配置项 - typec耳机部分</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>配置项名称</th>
+<th>配置值范围</th>
+<th>配置项说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>irq-gpio</td>
+<td>pio引脚</td>
+<td>耳机按键gpio检测引脚。</td>
+</tr>
+<tr>
+<td>jack-det-threshold</td>
+<td>u32</td>
+<td>耳机插拔检测阈值，默认1。</td>
+</tr>
+<tr>
+<td>jack-key-det-threshold</td>
+<td>u32</td>
+<td>耳机按键检测阈值，默认10。</td>
+</tr>
+<tr>
+<td>jack-det-debouce-time</td>
+<td>u32</td>
+<td>耳机插拔检测防抖时间，默认值15。</td>
+</tr>
+<tr>
+<td>jack-key-det-debouce-time</td>
+<td>u32</td>
+<td>耳机按键检测防抖时间，默认值2。</td>
+</tr>
+<tr>
+<td>jack-key-det-voltage-hook</td>
+<td>u32</td>
+<td>耳机 hook 按键检测电流范围，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>默认值：mic: 23, max: 24。</td>
+</tr>
+<tr>
+<td>jack-key-det-voltage-up</td>
+<td>u32</td>
+<td>耳机 up 按键检测电流范围，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>默认值：mic: 21, max: 22。</td>
+</tr>
+<tr>
+<td>jack-key-det-voltage-down</td>
+<td>u32</td>
+<td>耳机 down 按键检测电流范围，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>默认值：mic: 18, max: 20。</td>
+</tr>
+<tr>
+<td>extcon</td>
+<td>事件链提供的节点</td>
+<td>通过耳机插拔事件链通知节点。</td>
+</tr>
+<tr>
+<td>jack-swpin-max</td>
+<td>u32</td>
+<td>标定type-c耳机检测输出引脚数量。</td>
+</tr>
+<tr>
+<td>jack-swpin-{n}</td>
+<td>pio引脚</td>
+<td>usb audio 转换控制使能引脚。</td>
+</tr>
+<tr>
+<td>jack-mode-off</td>
+<td>0,1,0xf</td>
+<td>usb audio 转换关闭真值。</td>
+</tr>
+<tr>
+<td>jack-mode-usb</td>
+<td>0,1,0xf</td>
+<td>usb 模式真值。</td>
+</tr>
+<tr>
+<td>jack-mode-hp</td>
+<td>0,1,0xf</td>
+<td>audio 模式真值。</td>
+</tr>
+<tr>
+<td>jack-mode-micn</td>
+<td>0,1,0xf</td>
+<td>正插模式真值。</td>
+</tr>
+<tr>
+<td>jack-mode-mici</td>
+<td>0,1,0xf</td>
+<td>反插模式真值。</td>
+</tr>
+</tbody>
+</table>
+<p>Table: AC101 板级配置项 - 3.5mm耳机部分</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>配置项名称</th>
+<th>配置值范围</th>
+<th>配置项说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>irq-gpio</td>
+<td>pio引脚</td>
+<td>耳机按键gpio检测引脚。</td>
+</tr>
+<tr>
+<td>jack-det-gpio</td>
+<td>pio引脚</td>
+<td>耳机插入gpio检测引脚。</td>
+</tr>
+<tr>
+<td>jack-det-threshold</td>
+<td>u32</td>
+<td>耳机插拔检测阈值，默认1。</td>
+</tr>
+<tr>
+<td>jack-key-det-threshold</td>
+<td>u32</td>
+<td>耳机按键检测阈值，默认10。</td>
+</tr>
+<tr>
+<td>jack-det-debouce-time</td>
+<td>u32</td>
+<td>耳机插拔检测防抖时间，默认值15。</td>
+</tr>
+<tr>
+<td>jack-key-det-debouce-time</td>
+<td>u32</td>
+<td>耳机按键检测防抖时间，默认值2。</td>
+</tr>
+<tr>
+<td>jack-key-det-voltage-hook</td>
+<td>u32</td>
+<td>耳机 hook 按键检测电流范围，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>默认值：mic: 23, max: 24。</td>
+</tr>
+<tr>
+<td>jack-key-det-voltage-up</td>
+<td>u32</td>
+<td>耳机 up 按键检测电流范围，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>默认值：mic: 21, max: 22。</td>
+</tr>
+<tr>
+<td>jack-key-det-voltage-down</td>
+<td>u32</td>
+<td>耳机 down 按键检测电流范围，</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>默认值：mic: 18, max: 20。</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<p>以上配置项并非必须包含项，以板型具体规格为准，进行裁剪。</p>
+</div>
+</section>
+</section>
+<section id="ac101-kernel-menuconfig">
+<span id="id22"></span><h3>AC101 kernel menuconfig 配置说明<a class="headerlink" href="#ac101-kernel-menuconfig" title="此标题的永久链接"></a></h3>
+<p>linux-5.10及其以上内核版本， menuconfig必选配置如下。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>Allwinner BSP  ---&gt;
+    Device Drivers  ---&gt;
+        SOUND Drivers  ---&gt;
+            CODEC drivers  ---&gt;
+                &lt;M&gt; Allwinner AC101 CODEC
+            Platform drivers  ---&gt;
+                &lt;M&gt; Allwinner I2S Support
+</pre></div>
+</div>
+<div class="note docutils">
+<p>AC101属于 I2S 外挂codec，使用时需打开I2S配置。</p>
+<p>选择需要的模块，可选择直接编译进内核（Y），也可编译成模块（M）。</p>
+</div>
+</section>
+<section id="ko">
+<span id="id23"></span><h3>加载与卸载方法（ko方式）<a class="headerlink" href="#ko" title="此标题的永久链接"></a></h3>
+<p>SUNXI平台音频驱动 ko 加载顺序遵循 <strong>“公共组件 -&gt; 特殊功能组件 -&gt; PCM 驱动 -&gt; ASoC platfrom 驱动 或 ASoC codec 驱动 -&gt; ASoC machine 驱动”</strong> 顺序，卸载顺序则相反。</p>
+<p>AudioCodec 声卡加载顺序如下。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>公共组件，提供公共接口<span class="o">)=</span>
+<span class="c1">## 公共组件，提供公共接口</span>
+insmod snd_soc_sunxi_common.ko
+
+
+<span class="o">(</span>特殊功能组件<span class="o">(</span>具体根据实际打开的component加载<span class="o">))=</span>
+<span class="c1">## 特殊功能组件(具体根据实际打开的component加载)</span>
+insmod snd_soc_sunxi_component_sfx.ko
+
+
+<span class="o">(</span>PCM 驱动<span class="o">)=</span>
+<span class="c1">## PCM 驱动</span>
+insmod snd_soc_sunxi_pcm.ko
+
+
+<span class="o">(</span>ASoC platfrom 驱动 和 ASoC codec 驱动<span class="o">)=</span>
+<span class="c1">## ASoC platfrom 驱动 和 ASoC codec 驱动</span>
+insmod snd_soc_sunxi_i2s.ko
+insmod snd_soc_ac101.ko.ko
+
+
+<span class="o">(</span>ASoC machine 驱动<span class="o">)=</span>
+<span class="c1">## ASoC machine 驱动</span>
+insmod snd_soc_sunxi_machine.ko
+</pre></div>
+</div>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>声卡控件介绍<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<p>AC101的声卡控件分为三类，分别是特殊功能类控件，音量调节类控件，通路开关类控件。</p>
+<p>Table: 特殊功能类控件说明</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>控件名称</th>
+<th>功能</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADCLAGC</td>
+<td>ADCL AGC 开关</td>
+<td>Off;On</td>
+</tr>
+<tr>
+<td>ADCLHPF</td>
+<td>ADCL HPF 开关</td>
+<td>Off;On</td>
+</tr>
+<tr>
+<td>ADCRAGC</td>
+<td>ADCR AGC 开关</td>
+<td>Off;On</td>
+</tr>
+<tr>
+<td>ADCRHPF</td>
+<td>ADCR HPF 开关</td>
+<td>Off;On</td>
+</tr>
+<tr>
+<td>DACDRC</td>
+<td>DAC DRC 开关</td>
+<td>Off;On</td>
+</tr>
+<tr>
+<td>DACLHPF</td>
+<td>DACL HPF 开关</td>
+<td>Off;On</td>
+</tr>
+<tr>
+<td>DACRHPF</td>
+<td>DACR HPF 开关</td>
+<td>Off;On</td>
+</tr>
+</tbody>
+</table>
+<p>Table: 音量调节类控件说明</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>控件名称</th>
+<th>功能</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADCL Volume</td>
+<td>adcl 数字音量调节</td>
+<td>160 (dsrange 0-&gt;255)</td>
+</tr>
+<tr>
+<td>ADCR Volume</td>
+<td>adcr 数字音量调节</td>
+<td>160 (dsrange 0-&gt;255)</td>
+</tr>
+<tr>
+<td>DACL Volume</td>
+<td>dacl 数字音量调节</td>
+<td>159 (dsrange 0-&gt;255)</td>
+</tr>
+<tr>
+<td>DACR Volume</td>
+<td>dacr 数字音量调节</td>
+<td>159 (dsrange 0-&gt;255)</td>
+</tr>
+<tr>
+<td>HPOUT Volume</td>
+<td>hpout 数字音量调节</td>
+<td>63 (dsrange 0-&gt;63)</td>
+</tr>
+<tr>
+<td>LINEOUT Volume</td>
+<td>lineout 数字音量调节</td>
+<td>22 (dsrange 0-&gt;31)</td>
+</tr>
+<tr>
+<td>ADCL Gain</td>
+<td>adcl 模拟增益调节</td>
+<td>7 (dsrange 0-&gt;7)</td>
+</tr>
+<tr>
+<td>ADCR Gain</td>
+<td>adcr 模拟增益调节</td>
+<td>7 (dsrange 0-&gt;7)</td>
+</tr>
+<tr>
+<td>MIC1 Gain</td>
+<td>mic1 模拟增益调节</td>
+<td>7 (dsrange 0-&gt;7)</td>
+</tr>
+<tr>
+<td>MIC2 Gain</td>
+<td>mic2 模拟增益调节</td>
+<td>7 (dsrange 0-&gt;7)</td>
+</tr>
+<tr>
+<td>LINEIN Gain</td>
+<td>linein 模拟增益调节</td>
+<td>4 (dsrange 0-&gt;7)</td>
+</tr>
+</tbody>
+</table>
+<p>Table: 通路开关类控件说明</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>控件名称</th>
+<th>功能</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIC1 Switch</td>
+<td>MIC1 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>MIC2 Switch</td>
+<td>MIC2 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>LINEINL Switch</td>
+<td>LINEINL 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>LINEINR Switch</td>
+<td>LINEINR 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>HPOUTL Switch</td>
+<td>HPOUTL 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>HPOUTR Switch</td>
+<td>HPOUTR 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>LINEOUTL Switch</td>
+<td>LINEOUTL 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>LINEOUTR Switch</td>
+<td>LINEOUTR 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>SPK Switch</td>
+<td>SPK 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputL Mixer MIC1 Switch</td>
+<td>MIC1-&gt;InputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputL Mixer MIC2 Switch</td>
+<td>MIC2-&gt;InputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputL Mixer LINEIN Switch</td>
+<td>LINEIN-&gt;InputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputL Mixer LINEINL Switch</td>
+<td>LINEINL-&gt;InputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputL Mixer OMIXL Switch</td>
+<td>OMIXL-&gt;InputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputL Mixer OMIXR Switch</td>
+<td>OMIXR-&gt;InputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputR Mixer MIC1 Switch</td>
+<td>MIC1-&gt;InputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputR Mixer MIC2 Switch</td>
+<td>MIC2-&gt;InputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputR Mixer LINEIN Switch</td>
+<td>LINEIN-&gt;InputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputR Mixer LINEINR Switch</td>
+<td>LINEINR-&gt;InputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputR Mixer OMIXR Switch</td>
+<td>OMIXR-&gt;InputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>InputR Mixer OMIXL Switch</td>
+<td>OMIXL-&gt;InputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputL Mixer MIC1 Switch</td>
+<td>MIC1-&gt;OutputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputL Mixer MIC2 Switch</td>
+<td>MIC2-&gt;OutputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputL Mixer LINEIN Switch</td>
+<td>LINEIN-&gt;OutputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputL Mixer LINEINL Switch</td>
+<td>LINEINL-&gt;OutputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputL Mixer DACL Switch</td>
+<td>DACL-&gt;OutputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputL Mixer DACR Switch</td>
+<td>DACR-&gt;OutputL Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputR Mixer MIC1 Switch</td>
+<td>MIC1-&gt;OutputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputR Mixer MIC2 Switch</td>
+<td>MIC2-&gt;OutputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputR Mixer LINEIN Switch</td>
+<td>LINEIN-&gt;OutputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputR Mixer LINEINR Switch</td>
+<td>LINEINR-&gt;OutputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputR Mixer DACR Switch</td>
+<td>DACR-&gt;OutputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>OutputR Mixer DACL Switch</td>
+<td>DACL-&gt;OutputR Mixer 通路开关</td>
+<td>Off; on</td>
+</tr>
+<tr>
+<td>HPOUTL Source Mux</td>
+<td>HPOUTL 输入源</td>
+<td>DACL; OMIXL</td>
+</tr>
+<tr>
+<td>HPOUTR Source Mux</td>
+<td>HPOUTR 输入源</td>
+<td>DACR; OMIXR</td>
+</tr>
+<tr>
+<td>LINEOUTL Source Mux</td>
+<td>LINEOUTL 输入源</td>
+<td>OMIXL; OMIX</td>
+</tr>
+<tr>
+<td>LINEOUTR Source Mux</td>
+<td>LINEOUTR 输入源</td>
+<td>OMIXR; OMIX</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id26">
+<span id="id27"></span><h3>常用使用方法<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h3>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>以 tinyalsa 工具举例说明，具体使用方法见 <a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#tinyalsa"><span class="std std-ref">tinyalsa工具</span></a> 章节。</p></li>
+<li><p>假设 AC101 对应的声卡序号为 0。</p></li>
+</ol>
+</div></blockquote>
+<p><strong>录音</strong></p>
+<p>MIC1 单通道录音</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>录音通路控件<span class="o">)=</span>
+<span class="c1">## 录音通路控件</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;MIC1 Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;InputL Mixer MIC1 Switch&quot;</span> <span class="m">1</span>
+tinycap mic.wav -D <span class="m">0</span> -c <span class="m">1</span> -T <span class="m">10</span>
+</pre></div>
+</div>
+<p>MIC1&amp;2 双通道输入</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>录音通路控件<span class="o">)=</span>
+<span class="c1">## 录音通路控件</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;MIC1 Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;MIC2 Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;InputL Mixer MIC1 Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;InputR Mixer MIC2 Switch&quot;</span> <span class="m">1</span>
+tinycap mic.wav -D <span class="m">0</span> -c <span class="m">2</span> -T <span class="m">10</span>
+</pre></div>
+</div>
+<p>LINEIN 单通道输入</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>录音通路控件<span class="o">)=</span>
+<span class="c1">## 录音通路控件</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;LINEINL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;LINEINR Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;InputL Mixer LINEIN Switch&quot;</span> <span class="m">1</span>
+tinycap linein.wav -D <span class="m">0</span> -c <span class="m">1</span> -T <span class="m">10</span>
+</pre></div>
+</div>
+<p><strong>播放</strong></p>
+<p>LINEOUT 单通道播放</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>播放通路控件<span class="o">)=</span>
+<span class="c1">## 播放通路控件</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;LINEOUTL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;OutputL Mixer DACL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;SPK Switch&quot;</span> <span class="m">1</span>
+tinyplay test_1ch.wav -D <span class="m">0</span>
+</pre></div>
+</div>
+<p>LINEOUT 双通道播放</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>播放通路控件<span class="o">)=</span>
+<span class="c1">## 播放通路控件</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;LINEOUTL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;LINEOUTR Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;OutputL Mixer DACL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;OutputR Mixer DACR Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;SPK Switch&quot;</span> <span class="m">1</span>
+tinyplay test_2ch.wav -D <span class="m">0</span>
+</pre></div>
+</div>
+<p>HPOUT 播放</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>播放通路控件<span class="o">)=</span>
+<span class="c1">## 播放通路控件</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;HPOUTL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;HPOUTR Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;OutputL Mixer DACL Switch&quot;</span> <span class="m">1</span>
+tinymix -D <span class="m">0</span> <span class="s2">&quot;OutputR Mixer DACR Switch&quot;</span> <span class="m">1</span>
+tinyplay test_2ch.wav -D <span class="m">0</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../index.html" class="btn btn-neutral float-left" title="Linux_Audio_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_Audio_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

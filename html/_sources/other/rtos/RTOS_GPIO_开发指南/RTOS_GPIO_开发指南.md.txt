@@ -1,0 +1,935 @@
+---
+title: RTOS GPIO
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.7.9
+  author: Allwinner
+  desc: |
+		初始版本
+
+- ver: 1.1
+  date: 2023.2.14
+  author: XAA0249
+  desc: |
+		修改格式
+
+- ver: 1.2
+  date: 2024.10.22
+  author: AWA1427
+  desc: |
+		基于新模板更新文档
+
+---
+
+# RTOS_GPIO_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档介绍AW平台RTOS中GPIO驱动的接口及使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+* RTOS GPIO 模块开发工程师
+
+* RTOS GPIO 模块使用工程师
+
+
+(适用范围)=
+### 适用范围
+
+
+Table:适用产品列表
+
+-------------------------------------------------------------------------------------
+**产品名称** **内核版本**            **驱动文件**
+------------ ----------------------- ------------------------------------------------
+V459         Melis                   hal_gpio.c    
+
+F133         Melis                   hal_gpio.c    
+
+R328         FreeRTOS                hal_gpio.c    
+
+R329-DSP     FreeRTOS                hal_gpio.c    
+
+R128         FreeRTOS                hal_gpio.c    
+
+XR875        FreeRTOS                hal_gpio.c    
+
+MR527        FreeRTOS                hal_gpio.c    
+
+V821         FreeRTOS                hal_gpio.c    
+-------------------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+MUX                     multiplexer，数据选择器
+-------------------------------------------------------------------------------------
+
+
+(软件术语)=
+#### 软件术语
+
+Table:软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**   
+----------------------- -------------------------------------------------------------
+GPIO                    General Purpose Input/Output，通用输入输出 
+
+HAL                     Hardware Abstraction Layer，硬件抽象层
+-------------------------------------------------------------------------------------
+
+##2. 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+![PORT控制器](figures/3_port_controller.jpg)
+
+整个GPIO控制器由数字部分（GPIO和外设接口）以及IO模拟部分（输出缓冲，双下拉，pad）组成。其中数字部分的输出可以通过MUX开关选择，模拟部分可以用来配置上下拉，驱动能力以及引脚输出电压等等。具体的规格如下：
+
+- 可以在软件上配置各个引脚的状态
+- 每个引脚都可以触发中断
+- 可以配置上拉/下拉/无上下拉三种状态
+- 每个引脚都可以配置4种驱动能力
+- 可以配置边缘中断触发
+- 中断数量跟随平台变化
+
+
+(模块配置)=
+### 模块配置
+
+
+(sys_config.fex 配置说明)=
+#### sys_config.fex 配置说明
+
+其它模块若需要使用GPIO，需要在sys_config中配置。
+
+在描述GPIO的形式如下：
+
+Port:端口+组内序号<功能分配><内部电阻状态><驱动能力><输出电平状态>
+
+示例如下
+```shell
+uart_tx    = port:PA8<5><1><default><default>
+```
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+```shell
+Drivers Options  --->
+    soc related device drivers  --->
+         [*] enable gpio driver    #使能GPIO驱动
+         [ ]   enable gpio hal APIs test command   #GPIO驱动测试代码
+         [ ] enable gpio chip aw9523    #支持GPIO拓展芯片
+         [ ] enable amp gpio irq   #适用多个核都跑RTOS的平台，如R128/XR875
+         [*] enable record gpio usage for debug #记录GPIO的使用情况，V821后才开始添加
+```
+
+:::note
+1. "enable amp gpio irq" 选项适用多个核都跑RTOS的平台（如R128/XR875），对应CONFIG_DRIVERS_GPIO_SHARE_IRQ配置，避免同一port的GPIO在多个核触发中断，。
+    GPIO 中断的分配需要在sys_config.fex的"gpio_irq_map"配置。
+
+2. Linux + RTOS的AMP平台是CONFIG_AMP_SHARE_IRQ配置，未在GPIO驱动中配置，并且中断分配情况需要在Linux端配置。
+:::
+
+
+(gpio_irq_map配置说明)=
+#### gpio_irq_map配置说明
+
+适用于R128/XR875平台等多个核都跑RTOS的平台。
+
+（1）sys_config.fex 文件中 gpio_irq_map 主键，用于表示各个核使用 gpio 中断的情况；
+
+（2）gpio_1_1、gpio_1_2 中每两个 bit 表示对应的pin的中断由哪个核负责处理。其中，0x0表示不使用，0x1 表示M33，0x2表示C906；
+
+（3）比如 gpio_1_1 为 0xAAAAAAA，则表示PA0~PA15 对应gpio中断由c906处理；
+
+配置示例：
+```shell
+将PA19配置给M33使用（以便M33能使能其中断）
+
+[gpio_irq_map]
+gpio_1_1 = 0xAAAAAAAA
+gpio_1_2 = 0xAAAAAA6A
+gpio_2_1 = 0xAAAAAAAA
+gpio_2_2 = 0xAAAAAAAA
+gpio_3_1 = 0xAAAAAAAA
+gpio_3_2 = 0xAAAAAAAA
+```
+
+
+(源码结构)=
+### 源码结构
+
+1. 驱动源码
+```shell
+hal/source/gpio/
+├── aw9523.c
+├── aw9523.h
+├── gpio.h
+├── hal_gpio.c
+├── Kconfig
+├── Makefile
+├── sun20iw2
+│   ├── gpio-sun20iw2.c
+│   ├── Makefile
+│   └── platform-gpio.h
+├── sun300iw1
+│   ├── gpio-sun300iw1.c
+│   ├── Makefile
+│   └── platform-gpio.h
+├── sun50iw11
+│   ├── gpio-sun50iw11.c
+│   ├── Makefile
+│   └── platform-gpio.h
+├── sun55iw3
+│   ├── gpio-sun55iw3.c
+│   ├── Makefile
+│   └── platform-gpio.h
+....
+....
+```
+
+2. 驱动APIs声明头文件
+```shell
+include/hal/
+└── hal_gpio.h
+```
+
+3. 驱动APIs测试代码
+```shell
+hal/test/gpio/
+├── Makefile
+├── test_conf.h
+└── test_gpio.c
+```
+
+
+(软件框架)=
+### 软件框架
+
+![RTOS GPIO驱动框架](figures/1_rtos-hal.jpg)
+
+
+(模块接口说明)=
+## 模块接口说明
+
+Table:模块接口列表
+
++------------------------------------+-----------------------------------------+
+| API                                |    解释说明                       |
++====================================+========================================+
+| hal_gpio_check_valid               | 判断GPIO的合法性               |
++------------------------------------+-----------------------------------------+
+| hal_gpio_get_data                  | 获取指定GPIO的电平状态    |
++------------------------------------+-----------------------------------------+
+| hal_gpio_set_data                  | 设置指定GPIO的电平状态              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_set_direction             | 设置指定GPIO的IO模式              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_get_direction             | 获取指定GPIO的IO模式              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_set_pull                  | 设置指定GPIO的上下拉状态     |
++------------------------------------+-----------------------------------------+
+| hal_gpio_get_pull                  | 获取指定GPIO的上下拉状态       |
++------------------------------------+-----------------------------------------+
+| hal_gpio_set_driving_level         | 设置指定GPIO的驱动能力          |
++------------------------------------+-----------------------------------------+
+| hal_gpio_get_driving_level         | 获取指定GPIO的驱动能力             |
++------------------------------------+-----------------------------------------+
+| hal_gpio_pinmux_set_function       | 设置指定GPIO的复用功能              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_pinmux_get_function       | 获取指定GPIO的复用功能              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_sel_vol_mode              | 设置指定GPIO组的电压模式              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_set_debounce              | 设置指定GPIO组的中断采样频率              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_to_irq                    | 获取指定GPIO的IRQ中断号              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_irq_request               | GPIO中断申请              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_irq_free                  | GPIO中断释放              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_irq_enable                | 使能GPIO中断              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_irq_disable               | 关闭GPIO中断              |
++------------------------------------+-----------------------------------------+
+| hal_gpio_init                      | GPIO驱动初始化              |
++------------------------------------+-----------------------------------------+
+
+
+(数据结构)=
+### 数据结构
+
+由于GPIO需要配置每个引脚的引脚复用功能，中断类型，驱动能力，上下拉，输出/输入数据，输入/输出方向等等，所以对GPIO的这些配置都封装在一个enum枚举结构里面，方便使用。下面是一些配置的定义，想要了解更多的数据结构可以到hal_gpio.h查看。
+
+
+(gpio_pin_t)=
+#### gpio_pin_t
+
+该枚举定义了可用的每个引脚定义，在配置引脚的时候将相关参数传入则可，具体定义如下：
+
+```c
+typedef enum
+{
+    GPIO_PC0 = GPIOC(0),
+    GPIO_PC1 = GPIOC(1),
+    GPIO_PC2 = GPIOC(2),
+    GPIO_PC3 = GPIOC(3),
+    ...
+    GPIO_PL0 = GPIOL(0),
+    GPIO_PL1 = GPIOL(1),
+    GPIO_PL2 = GPIOL(2),
+    GPIO_PL3 = GPIOL(3),
+    GPIO_PL4 = GPIOL(4),
+    GPIO_PL5 = GPIOL(5),
+} gpio_pin_t;
+```
+
+
+(gpio_driving_level_t)=
+#### gpio_driving_level_t
+
+该枚举定义了引脚的驱动能力的值，具体定义如下：
+
+```c
+typedef enum
+{
+    GPIO_DRIVING_LEVEL0    = 0,        /**< Defines GPIO driving current as level0.  */
+    GPIO_DRIVING_LEVEL1    = 1,        /**< Defines GPIO driving current as level1.  */
+    GPIO_DRIVING_LEVEL2    = 2,        /**< Defines GPIO driving current as level2. */
+    GPIO_DRIVING_LEVEL3    = 3         /**< Defines GPIO driving current as level3. */
+} gpio_driving_level_t;
+```
+
+
+(gpio_pull_status_t)=
+#### gpio_pull_status_t
+
+该枚举定义了引脚的上下拉的值，具体定义如下：
+
+```c
+typedef enum
+{
+    GPIO_PULL_DOWN_DISABLED    = 0,        /**< Defines GPIO pull up and pull down disable.  */
+    GPIO_PULL_UP               = 1,        /**< Defines GPIO is pull up state.  */
+    GPIO_PULL_DOWN             = 2,        /**< Defines GPIO is pull down state. */
+} gpio_pull_status_t;
+```
+
+
+(gpio_data_t)=
+#### gpio_data_t
+
+该枚举定义引脚的输入输出数据，具体定义如下：
+
+```c
+typedef enum
+{
+    GPIO_DATA_LOW  = 0,                     /**<  GPIO data low. */
+    GPIO_DATA_HIGH = 1                      /**<  GPIO data high. */
+} gpio_data_t;
+```
+
+
+(gpio_power_mode_t)=
+#### gpio_power_mode_t
+
+该枚举定义了引脚的电压模式，可以配置成1.8V和3.3V，具体定义如下
+
+```c
+typedef enum
+{
+    POWER_MODE_330 = 0,
+    POWER_MODE_180 = 1
+} gpio_power_mode_t;
+```
+
+
+(gpio_interrupt_mode_t)=
+#### gpio_interrupt_mode_t
+
+该枚举定义了引脚的中断模式，具体定义如下：
+
+```c
+typedef enum
+{
+    IRQ_TYPE_NONE       = 0x00000000,
+    IRQ_TYPE_EDGE_RISING    = 0x00000001,
+    IRQ_TYPE_EDGE_FALLING   = 0x00000002,
+    IRQ_TYPE_EDGE_BOTH  = (IRQ_TYPE_EDGE_FALLING | IRQ_TYPE_EDGE_RISING),
+    IRQ_TYPE_LEVEL_HIGH = 0x00000004,
+    IRQ_TYPE_LEVEL_LOW  = 0x00000008,
+} gpio_interrupt_mode_t;
+```
+
+
+(hal_gpio_check_valid)=
+### hal_gpio_check_valid
+* 作用：判断GPIO的合法性
+* 参数：
+	- pin：pin id
+* 返回：
+	- true:合法
+	- false:不合法
+
+
+(hal_gpio_get_data)=
+### hal_gpio_get_data
+* 作用：获取指定GPIO的电平状态
+* 参数：
+	- pin:pin id
+	- *data:存放电平的指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_set_data)=
+### hal_gpio_set_data
+* 作用：设置指定GPIO的电平状态
+* 参数：
+	- pin:pin id
+	- data:需设置的电平高低
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_set_direction)=
+### hal_gpio_set_direction
+* 作用：设置指定GPIO的IO
+* 参数：
+	- pin:pin id
+	- direction:需设置的IO模式
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_get_direction)=
+### hal_gpio_get_direction
+* 作用：获取指定GPIO的IO模式
+* 参数：
+	- pin:pin id
+	- *direction:存放IO模式的指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_set_pull)=
+### hal_gpio_set_pull
+* 作用：设置指定GPIO的上下拉状态
+* 参数：
+	- pin:pin id
+	- pull:需设置的上下拉状态
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_get_pull)=
+### hal_gpio_get_pull
+* 作用：获取指定GPIO的上下拉状态
+* 参数：
+	- pin:pin id
+	- *pull:存放上下拉状态的指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_set_driving_level)=
+### hal_gpio_set_driving_level
+* 作用：设置指定GPIO的驱动能力
+* 参数：
+	- pin:pin id
+	- level:需设置的驱动能力
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_get_driving_level)=
+### hal_gpio_get_driving_level
+* 作用：获取指定GPIO的驱动能力
+* 参数：
+	- pin:pin id
+	- *level:存放驱动能力的指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_pinmux_set_function)=
+### hal_gpio_pinmux_set_function
+* 作用：获取指定GPIO的复用功能
+* 参数：
+	- pin:pin id
+	- function_index:需设置的复用功能
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_pinmux_get_function)=
+### hal_gpio_pinmux_get_function
+
+* 作用：设置指定GPIO的复用功能
+* 参数：
+	- pin:pin id
+	- *function_index:存放复用功能的指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_sel_vol_mode)=
+### hal_gpio_sel_vol_mode
+* 作用：设置指定GPIO组的电压模式
+* 参数：
+	- pin:pin id
+	- pm_sel:需设置的电压模式
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_set_debounce)=
+### hal_gpio_set_debounce
+* 作用：设置指定GPIO组的中断采样频率
+* 参数：
+	- pin:pin id
+	- value:需设置的值（bit0-clock select; bit6:4-clock pre-scale）
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_to_irq)=
+### hal_gpio_to_irq
+* 作用：获取指定GPIO的IRQ中断号
+* 参数：
+	- pin:pin id
+	- *irq:存放中断号的指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_irq_request)=
+### hal_gpio_irq_request
+* 作用：GPIO中断申请
+* 参数：
+	- irq:中断号
+	- hdle:中断处理函数
+	- flags:中断触发模式
+	- *data:私有数据指针变量
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_irq_free)=
+### hal_gpio_irq_free
+* 作用：GPIO中断释放
+* 参数：
+	- 参数1:中断号
+* 返回：
+	- -1:失败
+	- irq:成功释放的irq号
+
+
+(hal_gpio_irq_enable)=
+### hal_gpio_irq_enable
+* 作用：使能GPIO中断
+* 参数：
+	- irq:中断号
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_irq_disable)=
+### hal_gpio_irq_disable
+* 作用：关闭GPIO中断
+* 参数：
+	- irq:中断号
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(hal_gpio_init)=
+### hal_gpio_init
+* 作用：GPIO驱动初始化
+* 参数：
+	- void
+* 返回：
+	- -1:失败
+	- 0:成功
+
+
+(功能开发)=
+## 功能开发
+
+
+(功能概述)=
+### 功能概述
+
+GPIO 驱动提供了以下核心功能：
+
+- 引脚配置：支持将 GPIO 引脚配置为输入、输出或特殊功能模式。
+- 读取引脚状态：读取 GPIO 引脚的当前状态（高电平或低电平）。
+- 设置引脚状态：设置 GPIO 引脚的状态（高电平或低电平）。
+- 多路复用：支持将 GPIO 引脚配置为多种功能，如 I2C、SPI、UART 等通信接口。
+- 中断配置：配置 GPIO 引脚为中断输入，并设置中断触发条件（上升沿、下降沿、双边沿）。
+
+
+(开发流程)=
+### 开发流程
+
+
+(配置GPIO为输入模式，并读取状态)=
+#### 配置GPIO为输入模式，并读取状态
+
+**步骤1**  调用hal_gpio_pinmux_set_function 设置GPIO_MUXSEL_IN。
+
+**步骤2**  调用hal_gpio_set_direction 设置GPIO_DIRECTION_INPUT。
+
+**步骤3**  调用hal_gpio_set_pull 设置内部上下拉。
+
+**步骤4**  调用hal_gpio_get_data 获取输入电平状态。
+
+:::note
+步骤 1~3 没有严格顺序要求
+:::
+
+
+(配置GPIO为输出模式，并设置输出电平)=
+#### 配置GPIO为输出模式，并设置输出电平
+
+**步骤1** 调用hal_gpio_pinmux_set_function 设置GPIO_MUXSEL_OUT。
+
+**步骤2** 调用hal_gpio_set_direction 设置GPIO_DIRECTION_OUTPUT。
+
+**步骤3** 调用hal_gpio_set_pull 设置内部上下拉。
+
+**步骤4** 调用hal_gpio_set_driving_level 设置驱动能力。
+
+**步骤5** 调用hal_gpio_set_data 设置GPIO_DATA_LOW 或 GPIO_DATA_HIGH。
+
+:::note
+步骤 1~4 没有严格顺序要求
+:::
+
+
+(配置GPIO为其它模块功能PIN)=
+#### 配置GPIO为其它模块功能PIN
+
+**步骤1** 调用hal_gpio_pinmux_set_function 设置具体的GPIO_MUXSEL_FUNCTIONX。
+
+**步骤2** 调用hal_gpio_set_pull 设置内部上下拉。
+
+**步骤3** 调用hal_gpio_set_driving_level 设置驱动能力。
+
+:::note
+步骤 1~3 没有严格顺序要求
+:::
+
+
+(配置中断模式)=
+#### 配置中断模式
+
+**步骤1** 调用hal_gpio_pinmux_set_function 设置为中断功能。
+
+**步骤2** 调用hal_gpio_set_direction 设置GPIO_DIRECTION_INPUT。
+
+**步骤3** 调用hal_gpio_to_irq 获取相应GPIO的IRQ中断号。
+
+**步骤4** 调用hal_gpio_irq_request 申请中断和注册中断处理函数。
+
+**步骤5** 调用hal_gpio_irq_enable 使能GPIO中断。
+
+:::note
+步骤 1~3 没有严格顺序要求
+:::
+
+
+(编程示例)=
+### 编程示例
+
+1. 测试demo路径
+
+lichee/rtos-hal/hal/test/gpio/test_gpio.c
+
+2. 驱动调用示例
+
+GPIO一般在sys_config中配置，因此驱动需要先从sysconfig 中获取GPIO信息。
+
+如UART驱动所示：
+```c
+static void uart_pinctrl_init(uart_port_t uart_port)
+{
+##ifdef CONFIG_DRIVER_SYSCONFIG
+	user_gpio_set_t gpio_cfg[4];
+	int count, i;
+	char uart_name[16];
+	gpio_pin_t uart_pin[4];
+	gpio_muxsel_t uart_muxsel[4];
+
+	memset(gpio_cfg, 0, sizeof(gpio_cfg));
+	sprintf(uart_name, "uart%d", uart_port);
+	count = hal_cfg_get_gpiosec_keycount(uart_name);
+	if (!count)
+	{
+		UART_ERR("[uart%d] not support in sys_config\n", uart_port);
+		return ;
+	}
+	hal_cfg_get_gpiosec_data(uart_name, gpio_cfg, count);
+
+	for (i = 0; i < count; i++)
+	{
+		uart_pin[i] = (gpio_cfg[i].port - 1) * 32 + gpio_cfg[i].port_num;
+		uart_muxsel[i] = gpio_cfg[i].mul_sel;
+
+		hal_gpio_pinmux_set_function(uart_pin[i], uart_muxsel[i]);
+		hal_gpio_set_pull(uart_pin[i], GPIO_PULL_UP);
+	}
+##endif
+}
+```
+
+1. hal_cfg_get_gpiosec_keycount 获取uartx 节点GPIO配置数目。
+
+2. hal_cfg_get_gpiosec_data 获取所有GPIO配置信息保存到gpio_cfg数组。
+
+3. 遍历gpio_cfg数组保存的配置并逐一调用GPIO驱动接口设置。
+
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试信息)=
+### 调试信息
+
+GPIO 驱动默认不输出DEBUG信息，若需要确认API调用情况，需要配置CONFIG_DRIVERS_GPIO_DEBUG。
+
+路径：lichee/rtos-hal/include/hal/hal_gpio.h
+```c
+##define CONFIG_DRIVERS_GPIO_DEBUG
+##ifdef  CONFIG_DRIVERS_GPIO_DEBUG
+##define GPIO_INFO(fmt, arg...) hal_log_info(fmt, ##arg)
+##else
+##define GPIO_INFO(fmt, arg...) do {}while(0)
+##endif
+```
+
+(调试工具)=
+### 调试工具
+
+- 配置CONFIG_HAL_TEST_GPIO后，可以使用hal_gpio/hal_gpio_output/hal_gpio_input/hal_gpio_irq等命令。
+
+- 配置ONFIG_DRIVERS_GPIO_RECORD_USAGE后，可以使用hal_gpio_info 命令。
+
+
+(hal_gpio)=
+#### hal_gpio
+
+- 使用方法：hal_gpio
+
+- 用途：基础API测试Demo
+
+使用示例：
+```shell
+cpu0>hal_gpio
+Original: pin: 1 pull state: 0, dir: 15, data: 0x0, function_index: 15
+Setting: pin: 1 pull state: 1, dir: 1, data: 0x1, function_index: 1
+Results: pin: 1 pull state: 1, dir: 1, data: 0x1, function_index: 1
+Test hal_gpio_set_pull API success!
+Test hal_gpio_set_direction API success!
+Test hal_gpio_set_data API success!
+Test hal_gpio_pinmux_set_function API success!
+Test hal_gpio_get_pull API success!
+Test hal_gpio_get_direction API success!
+Test hal_gpio_get_data API success!
+Test hal_gpio_pinmux_get_function API success!
+Test hal_gpio_to_irq API success!
+Test hal_gpio_irq_request API success!
+Test hal_gpio_irq_enable API success!
+Test hal_gpio_irq_disable API success!
+Test hal_gpio_irq_free API success!
+Test gpio hal APIs success!
+```
+
+
+(hal_gpio_output)=
+#### hal_gpio_output
+
+- 使用方法：hal_gpio_output PXX value
+
+- 用途：GPIO 输出控制测试
+
+
+
+(hal_gpio_input)=
+#### hal_gpio_input
+
+- 使用方法：hal_gpio_input PXX
+
+- 用途：GPIO 输入状态读取测试
+
+使用示例：
+```shell
+uart>hal_gpio_intput PA3
+Will read PA3 status for 10 seconds
+Read gpio data test, [PA3]: 1
+Read gpio data test, [PA3]: 1
+Read gpio data test, [PA3]: 1
+```
+
+
+(hal_gpio_irq)=
+#### hal_gpio_irq
+
+- 使用方法：hal_gpio_irq enable PXX
+
+- 用途：GPIO中断测试
+
+使用示例：
+```shell
+uart>hal_gpio_irq enable PA03
+pin: 3
+gpio 3 to irq 203 succeed!
+Test hal_gpio_to_irq API success!
+[hal_gpio_irq_request]gpio_desc address is 0x42000000.
+request irq 203 succeed!
+Test hal_gpio_irq_request API success!
+[hal_gpio_irq_enable]gpio_desc address is 0x42000000.
+Test hal_gpio_irq_enable API success!
+```
+
+
+(hal_gpio_info)=
+#### hal_gpio_info
+
+- 使用方法：hal_gpio_info
+
+- 用途：GPIO中断测试
+
+使用示例：查看当前GPIO注册使用情况
+
+```shell
+uart>hal_gpio_info
+====== GPIO information in use ======
+[PC04]: mul_sel:4, pull:1, drv:0, irq:0
+[PC05]: mul_sel:4, pull:1, drv:0, irq:0
+uart>
+```
+:::note
+在V821 平台上才开始添加，旧平台上不一定支持
+:::
+
+
+(FAQ)=
+## FAQ
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+暂无
+

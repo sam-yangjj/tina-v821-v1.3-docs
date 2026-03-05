@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_U-Boot_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_Decoder_开发指南" href="../Linux_VE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Decoder_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_MIPI_CSI_开发指南" href="../Linux_MIPI_CSI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MIPI_CSI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">board</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_SDK_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_SDK_使用指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/V821_Tina_Linux_%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_快速入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ/V821_Tina_Linux_%E6%96%B9%E6%A1%88FAQ.html">V821_Tina_Linux_方案FAQ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../WiFi_BT/index.html">WiFi_BT</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_G2D_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_G2D_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MIPI_CSI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MIPI_CSI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MIPI_CSI_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_U-Boot_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">相关术语介绍</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lichee">LICHEE类宏关键字解释</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id12">编译方法介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id14">准备编译工具链</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#boot0u-boot">快速编译boot0及U-Boot</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#u-boot">编译U-Boot</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#boot0-fes-sboot">编译boot0/fes/sboot</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id19">U-Boot功能及其配置方法/文件介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id21">U-Boot功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">U-Boot功能配置方法介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#defconfig">通过defconfig方式配置（不推荐）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">通过menuconfig方式配置（推荐）</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id27">U-Boot配置参数文件介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#u-boot-dts">U-Boot-dts路径</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#u-boot-dtsdefconfig">U-Boot-dts相关defconfig配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id31">U-Boot-dts注意事项</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id33">编译注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id35">语法注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id37">运行时注意事项</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id39">U-Boot常用命令介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#env">env命令说明</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#sunxi-flash-read">sunxi_flash read命令说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id43">使用方法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id45">使用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#fastboot">fastboot命令说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id48">使用前提</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id50">使用步骤</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id52">fastboot基本命令使用示例</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#fat">fat命令说明</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#md">md命令说明</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#fdt">FDT命令说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id57">查询配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id59">修改配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id61">修改整数配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id63">修改字符串配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#gpiopin">GPIO或者PIN配置特殊说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#pin">Pin配置说明</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id67">查看PIN配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id69">修改PIN配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#gpio">GPIO配置说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#boot-reset-efex">其他命令说明（boot， reset， efex）</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id73">基本调试方法介绍</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id75">烧录方法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id77">常用接口函数</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id79">fdt相关接口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id81">env相关接口函数</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id83">调用U-Boot命令行</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#flash">Flash的读写</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id86">获取分区信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id88">GPIO相关操作</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id90">常用资源的初始化阶段</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#erase-flag">Erase flag注意事项</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id94">具体表现</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id96">erase flag对量产工具的影响</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#sunxi-ubootuboot-board-dts">sunxi uboot平台在uboot-board.dts增加一个节点报错</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id99">问题背景</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id101">问题描述</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id103">问题分析</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id105">根本原因</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id107">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#key">如何关闭检测烧写key提高启动时间</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id110">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id112">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id114">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id116">缺失私有分区导致的烧key失败</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id118">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id120">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id122">问题分析</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id124">根本原因</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id126">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#logemmc">如何通过启动log判断卡启动和emmc启动</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id129">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id131">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#emmc-uboot">emmc方案 如何将uboot的备份分区作为第一个引导分区</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id134">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id136">问题分析</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id138">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id140">无法烧录安全固件</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id142">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id144">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id146">根本原因</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id148">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id150">插上电源是否开机配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id152">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id154">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id156">问题分析</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id158">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#spladc">spl读取adc的值</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id161">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id163">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id165">解决办法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#logo">替换开机logo</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id168">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id170">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id172">问题分析</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id174">解决方法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#udisk">UDISK分区如何重命名</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id177">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id179">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id181">问题分析</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id183">解决方法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#optee">OPTEE是否是必须的？</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id186">问题背景</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id188">问题描述</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id190">问题解答</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_VE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Decoder_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Decoder_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_VE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Encoder_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Encoder_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%BF%AB%E5%90%AFBoot0_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%BF%AB%E5%90%AFBoot0_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_快启Boot0_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../isp/index.html">isp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mpp/index.html">mpp</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../other/index.html">other</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">board</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_U-Boot_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-u-boot">
+<h1>Linux_U-Boot_开发指南<a class="headerlink" href="#linux-u-boot" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍U-Boot的编译打包、基本配置、常用命令的使用、基本调试方法等，为U-BOOT的移植及应用开发提供了基础。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>本文档适用于brandy-2.0，即U-Boot-2018平台。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>U-Boot开发/维护人员，内核开发人员。</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<p>Table:术语介绍</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>术语</th>
+<th>解释说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunxi</td>
+<td>指Allwinner的一系列SOC硬件平台</td>
+</tr>
+<tr>
+<td>U-Boot</td>
+<td>Universal Boot Loader</td>
+</tr>
+<tr>
+<td>FDT</td>
+<td>flatted device tree，扁平设备树</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lichee">
+<span id="id11"></span><h2>LICHEE类宏关键字解释<a class="headerlink" href="#lichee" title="此标题的永久链接"></a></h2>
+<p>longan目录下的.buildconfig文件里定义了LICHEE类宏，LICHEE类宏具体的解释如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>LICHEE_IC		——&gt;	IC名
+LICHEE_CHIP		——&gt;	平台名
+LICHEE_BOARD		——&gt;	板级名
+LICHEE_ARCH		——&gt;	所属架构
+LICHEE_BOARD_CONFIG_DIR	——&gt;	板级目录
+LICHEE_BRANDY_OUT_DIR	——&gt;	bin文件所在目录
+LICHEE_PLAT_OUT		——&gt;	平台临时bin所在目录
+LICHEE_CHIP_CONFIG_DIR	——&gt;	IC目录
+</pre></div>
+</div>
+</section>
+<section id="id12">
+<span id="id13"></span><h2>编译方法介绍<a class="headerlink" href="#id12" title="此标题的永久链接"></a></h2>
+<section id="id14">
+<span id="id15"></span><h3>准备编译工具链<a class="headerlink" href="#id14" title="此标题的永久链接"></a></h3>
+<p>准备编译工具链接执行步骤如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>      1）cd longan/brandy/brandy-2.0/
+      2）./build.sh -t
+</pre></div>
+</div>
+<p>若有以下警告打印，则说明当前编译版本不支持通过命令解压工具链，会在编译前自动解压工具链。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">This</span> <span class="n">command</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">supported</span><span class="p">,</span> <span class="n">the</span> <span class="n">toolchain</span> <span class="n">will</span> <span class="n">be</span> <span class="n">unpacked</span> <span class="n">during</span> <span class="n">building</span>
+</pre></div>
+</div>
+</section>
+<section id="boot0u-boot">
+<span id="id16"></span><h3>快速编译boot0及U-Boot<a class="headerlink" href="#boot0u-boot" title="此标题的永久链接"></a></h3>
+<p>在longan/brandy/brandy-2.0/目录下，执行 ./build.sh -p 平台名称，可以快速完成整个boot编译动作。这个平台名称是指，LICHEE_CHIP。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	<span class="o">./</span><span class="n">build</span><span class="o">.</span><span class="n">sh</span> <span class="o">-</span><span class="n">p</span> <span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span>		<span class="o">//</span><span class="n">快速编译spl</span><span class="o">/</span><span class="n">U</span><span class="o">-</span><span class="n">Boot</span>
+	<span class="o">./</span><span class="n">build</span><span class="o">.</span><span class="n">sh</span> <span class="o">-</span><span class="n">o</span> <span class="n">spl</span><span class="o">-</span><span class="n">pub</span> <span class="o">-</span><span class="n">p</span> <span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span>	<span class="o">//</span><span class="n">快速编译spl</span><span class="o">-</span><span class="n">pub</span>
+	<span class="o">./</span><span class="n">build</span><span class="o">.</span><span class="n">sh</span> <span class="o">-</span><span class="n">o</span> <span class="n">uboot</span> <span class="o">-</span><span class="n">p</span> <span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span>	<span class="o">//</span><span class="n">快速编译U</span><span class="o">-</span><span class="n">Boot</span>
+</pre></div>
+</div>
+</section>
+<section id="u-boot">
+<span id="id17"></span><h3>编译U-Boot<a class="headerlink" href="#u-boot" title="此标题的永久链接"></a></h3>
+<p>cd longan/brandy/brandy-2.0/u-boot-2018/进入u-boot-2018目录。以{LICHEE_CHIP}为例，依次执行如下操作即可。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>      1）make {LICHEE_CHIP}_defconfig
+      2）make -j
+</pre></div>
+</div>
+</section>
+<section id="boot0-fes-sboot">
+<span id="id18"></span><h3>编译boot0/fes/sboot<a class="headerlink" href="#boot0-fes-sboot" title="此标题的永久链接"></a></h3>
+<p>cd longan/brandy/brandy-2.0/spl-pub进入spl-pub目录，需设置平台和要编译的模块参数。
+以{LICHEE_CHIP}为例，编译nand/emmc的方法如下：</p>
+<ol class="arabic simple">
+<li><p>编译<strong>boot0</strong></p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>      <span class="n">make</span> <span class="n">distclean</span>
+      <span class="n">make</span> <span class="n">p</span><span class="o">=</span><span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span> <span class="n">m</span><span class="o">=</span><span class="n">nand</span>
+      <span class="n">make</span> <span class="n">boot0</span>
+
+      <span class="n">make</span> <span class="n">distclean</span>
+      <span class="n">make</span> <span class="n">p</span><span class="o">=</span><span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span> <span class="n">m</span><span class="o">=</span><span class="n">emmc</span>
+      <span class="n">make</span> <span class="n">boot0</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>编译<strong>fes</strong></p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>      <span class="n">make</span> <span class="n">distclean</span>
+      <span class="n">make</span> <span class="n">p</span><span class="o">=</span><span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span> <span class="n">m</span><span class="o">=</span><span class="n">fes</span>
+      <span class="n">make</span> <span class="n">fes</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>编译<strong>sboot</strong></p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>      <span class="n">make</span> <span class="n">distclean</span>
+      <span class="n">make</span> <span class="n">p</span><span class="o">=</span><span class="p">{</span><span class="n">LICHEE_CHIP</span><span class="p">}</span> <span class="n">m</span><span class="o">=</span><span class="n">sboot</span>
+      <span class="n">make</span> <span class="n">sboot</span>
+</pre></div>
+</div>
+<p>注：目前我司部分平台已不提供spl-pub，而是直接提供镜像，此章节仅做参考。</p>
+</section>
+</section>
+<section id="id19">
+<span id="id20"></span><h2>U-Boot功能及其配置方法/文件介绍<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h2>
+<section id="id21">
+<span id="id22"></span><h3>U-Boot功能介绍<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>在嵌入式操作系统中，BootLoader/U-Boot是在操作系统内核运行之前运行。可以初始化硬件设备、建立内存空间映射图，从而将系统的软硬件环境带到一个合适状态，以便为最终调用操作系统内核准备好正确的环境。在sunxi 平台中，除了必须的引导系统启动功能外，BOOT系统还提供烧写、升级等其它功能。</p>
+<p>U-Boot主要功能可以分为以下几类</p>
+<ol class="arabic simple">
+<li><p>引导内核<br />
+能从存储介质（nand/mmc/spinor）上加载内核镜像到DRAM指定位置并运行\</p></li>
+<li><p>量产&amp;升级<br />
+包括卡量产，USB量产，私有数据烧录，固件升级\</p></li>
+<li><p>开机提示信息<br />
+开机能显示启动logo图片（BMP格式)\</p></li>
+<li><p>Fastboot功能<br />
+实现fastboot的标准命令，能使用fastboot刷机\</p></li>
+</ol>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>U-Boot功能配置方法介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>U-Boot中的各项功能可以通过defconfig或配置菜单menuconfig进行开启或关闭，具体配置方法如下:</p>
+<section id="defconfig">
+<span id="id25"></span><h4>通过defconfig方式配置（不推荐）<a class="headerlink" href="#defconfig" title="此标题的永久链接"></a></h4>
+<ol class="arabic">
+<li><p>defconfig文件所在目录为/longan/brandy/brandy-2.0/u-boot-2018/configs/，默认的defconfig文件为{LICHEE_CHIP}_defconfig。</p></li>
+<li><p>具体使用的defconfig文件可以通过longan目录下的.buildconfig目录下查看获得，LICHEE_BRANDY_DEFCONF参数描述具体使用了哪一个defconfig文件。</p>
+<p><img alt="uboot阶段deconfig文件获取图" src="../../../_images/ubootjieduandefconfigwenjianhuoqu.png" /></p>
+</li>
+<li><p>打开xxx_defconfig文件（指正在使用的defconfig文件），在相应的宏定义前去掉或添加”#”即可将相应功能开启或关闭。如下图，只要将CONFIG_SUNXI_NAND前的#去掉即可支持NAND相关功能，其他宏定义的开启关闭也类似。修改后需要运行make xxx_defconfig使修改后的配置生效。</p></li>
+</ol>
+<p><img alt="defconfig配置图" src="../../../_images/defconfig.png" /></p>
+</section>
+<section id="menuconfig">
+<span id="id26"></span><h4>通过menuconfig方式配置（推荐）<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<p>通过menuconfig方式配置的方法步骤如下：</p>
+<ol class="arabic simple">
+<li><p>cd brandy/brandy-2.0/u-boot-2018/</p></li>
+<li><p>执行make menuconfig命令，会弹出menuconfig配置菜单窗口，如下图所示。此时即可对各模块功能进行配置，配置方法menuconfig配置菜单窗口中有说明。</p></li>
+<li><p>修改后配置已经生效，直接make即可生成对应bin。如果重新运行make xxx_defconfig，通过menuconfig方式修改的配置会在运行make xxx_defconfig后被xxx_defconfig中的配置覆盖。</p></li>
+</ol>
+<p><img alt="menuconfig" src="../../../_images/menuconfig1.png" /></p>
+</section>
+</section>
+<section id="id27">
+<span id="id28"></span><h3>U-Boot配置参数文件介绍<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h3>
+<p>U-Boot自linux-5.4以后不再使用sysconfig和内核dts作为配置文件，而是使用U-Boot自带的dts来配置参数。kernel-dts与U-Boot-dts完全独立。</p>
+<section id="u-boot-dts">
+<span id="id29"></span><h4>U-Boot-dts路径<a class="headerlink" href="#u-boot-dts" title="此标题的永久链接"></a></h4>
+<p>U-Boot-dts路径为：longan/brandy/brandy-2.0/u-boot-2018/arch/arm/dts</p>
+</section>
+<section id="u-boot-dtsdefconfig">
+<span id="id30"></span><h4>U-Boot-dts相关defconfig配置<a class="headerlink" href="#u-boot-dtsdefconfig" title="此标题的永久链接"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>配置项</p></th>
+<th class="head"><p>配置项含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CONFIG_OF_SEPARATE</p></td>
+<td><p>构建U-Boot设备树成为U-Boot的一部分</p></td>
+</tr>
+<tr class="row-odd"><td><p>CONFIG_OF_BOARD</p></td>
+<td><p>关闭使用外部dts</p></td>
+</tr>
+<tr class="row-even"><td><p>CONFIG_DEFAULT_DEVICE_TREE</p></td>
+<td><p>选择构建的dts文件文件名</p></td>
+</tr>
+<tr class="row-odd"><td><p>CONFIG_SUNXI_NECESSARY_REPLACE_FDT</p></td>
+<td><p>开启选项，实现内部dts换成外部dts</p></td>
+</tr>
+</tbody>
+</table>
+<p>+————————————————+———————————–+
+| 配置项                                         | 选项                              |
++================================================+===================================+
+| CONFIG_OF_SEPARATE                             | y                                 |
++————————————————+———————————–+
+| CONFIG_OF_BOARD                                | n                                 |
++————————————————+———————————–+
+| CONFIG_DEFAULT_DEVICE_TREE                     | “{LICHEE_CHIP}-soc-system”        |
++————————————————+———————————–+
+| CONFIG_SUNXI_NECESSARY_REPLACE_FDT             | y                                 |
++————————————————+———————————–+</p>
+</section>
+<section id="id31">
+<span id="id32"></span><h4>U-Boot-dts注意事项<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h4>
+<section id="id33">
+<span id="id34"></span><h5>编译注意事项<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h5>
+<p>1.dts分为板级dts，和系统dts
+  系统dts由CONFIG_DEFAULT_DEVICE_TREE决定，可以在$(CONFIG_SYS_CONFIG_NAME)_defconfig找到该宏的定义。
+  系统dts最终会include板级dts，文件路径{LICHEE_BOARD_CONFIG_DIR}，文件名:uboot-board.dts。</p>
+<p>2.我们可以通过编译时的打印判断启动的dts</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>  OBJCOPY examples/standalone/hello_world.srec
+  OBJCOPY examples/standalone/hello_world.bin
+  LD      u-boot
+  OBJCOPY u-boot.srec
+  OBJCOPY u-boot-nodtb.bin
+‘{LICHEE_BOARD_CONFIG_DIR}/uboot-board.dts’ -&gt; ‘~/longan/brandy/brandy-2.0/u-boot-2018/arch/{LICHEE_ARCH}/dts/.board-uboot.dts’
+  DTC     arch/{LICHEE_ARCH}/dts/{LICHEE_CHIP}-soc-system.dtb
+  SYM     u-boot.sym
+  SHIPPED dts/dt.dtb
+  FDTGREP dts/dt-spl.dtb
+  COPY    u-boot.dtb
+  CAT     u-boot-dtb.bin
+  COPY    u-boot.bin
+‘u-boot.bin’ -&gt; ‘{LICHEE_CHIP}.bin’
+‘u-boot-g{LICHEE_CHIP}.bin’ -&gt; ‘{LICHEE_BRANDY_OUT_DIR}/bin/u-boot-g{LICHEE_CHIP}.bin’
+‘u-boot-g{LICHEE_CHIP}.bin’ -&gt; ‘{LICHEE_PLAT_OUT}/u-boot-g{LICHEE_CHIP}.bin’
+  CFGCHK  u-boot.cfg
+</pre></div>
+</div>
+</section>
+<section id="id35">
+<span id="id36"></span><h5>语法注意事项<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h5>
+<p>当系统dts与板级dts存在同路径下同名节点时，板级dts将会覆盖系统dts。</p>
+</section>
+<section id="id37">
+<span id="id38"></span><h5>运行时注意事项<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h5>
+<ol class="arabic simple">
+<li><p>为了在启动内核前更新参数到内核dts和可以在U-Boot控制台查看修改dts。按阶段划分可以分为使用内部dts阶段和使用内核dts阶段，如下图所示。</p></li>
+</ol>
+<p><img alt="dts变化图" src="../../../_images/dts.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>可以通过命令set_working_fdt来切换当前生效的fdt。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mf">04.562</span><span class="p">]</span><span class="n">update</span> <span class="n">bootcmd</span>
+<span class="p">[</span><span class="mf">04.576</span><span class="p">]</span><span class="n">change</span> <span class="n">working_fdt</span> <span class="mh">0x7bebee58</span> <span class="n">to</span> <span class="mh">0x7be8ee58</span>
+<span class="p">[</span><span class="mf">04.587</span><span class="p">]</span><span class="n">update</span> <span class="n">dts</span>
+<span class="n">Hit</span> <span class="nb">any</span> <span class="n">key</span> <span class="n">to</span> <span class="n">stop</span> <span class="n">autoboot</span><span class="p">:</span>  <span class="mi">0</span>
+<span class="o">=&gt;</span> <span class="nb">set</span>
+  <span class="n">set_working_fdt</span> <span class="n">setenv</span> <span class="n">setexpr</span>
+<span class="o">=&gt;</span> <span class="n">set_working_fdt</span> <span class="mh">0x7bebee58</span>
+<span class="n">change</span> <span class="n">working_fdt</span> <span class="mh">0x7be8ee58</span> <span class="n">to</span> <span class="mh">0x7bebee58</span>
+<span class="o">=&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h2>U-Boot常用命令介绍<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h2>
+<section id="env">
+<span id="id41"></span><h3>env命令说明<a class="headerlink" href="#env" title="此标题的永久链接"></a></h3>
+<p>通过env命令可以对{LICHEE_CHIP_CONFIG_DIR}/configs/default/env.cfg中的环境变量进行查看及更改。在小机启动过程中按任意键进入U-Boot shell命令状态，输入命令”env”即可查看命令帮助信息。具体示例如下：</p>
+<ol class="arabic simple">
+<li><p>输入命令”env print”，可查看当前所有的环境变量信息，如下：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>=&gt; pri
+ab_partition_list=bootloader,env,boot,vendor_boot,dtbo,vbmeta,vbmeta_system,vbmeta_vendor
+android_trust_chain=true
+boot_fastboot=fastboot
+boot_normal=sunxi_flash read 45000000 boot;bootm 45000000
+boot_recovery=sunxi_flash read 45000000 recovery;bootm 45000000
+bootcmd=run setargs_mmc boot_normal
+bootdelay=0
+bootreason=charger
+bt_mac=20:A1:11:12:13:44
+cma=8M
+console=ttyAS0,115200
+earlyprintk=sunxi-uart,0x05000000
+fdtcontroladdr=7bed0e60
+fileaddr=40000000
+filesize=15cf6
+force_normal_boot=1
+init=/init
+initcall_debug=0
+keybox_list=widevine,ec_key,ec_cert1,ec_cert2,ec_cert3,rsa_key,rsa_cert1,rsa_cert2,rsa_cert3
+loglevel=8
+mac=10:14:15:15:9A:CA
+mmc_root=/dev/mmcblk0p4
+nand_root=/dev/nand0p4
+partitions=bootloader_a@mmcblk0p1:bootloader_b@mmcblk0p2:env_a@mmcblk0p3:env_b@mmcblk0p4:boot_a@mmcblk0p5:boot_b@mmcblk0p6:vendor_boot_a@mmcblk0p7:vendor_boot_b@mmcblk0p8:super@mmcblk0p9:misc@mmcblk0p10:vbmeta_a@mmcblk0p11:vbmeta_b@mmcblk0p12:vbmeta_system_a@mmcblk0p13:vbmeta_system_b@mmcblk0p14:vbmeta_vendor_a@mmcblk0p15:vbmeta_vendor_b@mmcblk0p16:frp@mmcblk0p17:empty@mmcblk0p18:metadata@mmcblk0p19:private@mmcblk0p20:dtbo_a@mmcblk0p21:dtbo_b@mmcblk0p22:media_data@mmcblk0p23:UDISK@mmcblk0p24
+rotpk_status=0
+setargs_mmc=setenv  bootargs earlyprintk=${earlyprintk} clk_ignore_unused initcall_debug=${initcall_debug} console=${console} loglevel=${loglevel} root=${mmc_root}  init=${init} cma=${cma} snum=${snum} mac_addr=${mac} wifi_mac=${wifi_mac} bt_mac=${bt_mac} specialstr=${specialstr} gpt=1 androidboot.force_normal_boot=${force_normal_boot} androidboot.slot_suffix=${slot_suffix}
+setargs_nand=setenv bootargs earlyprintk=${earlyprintk} clk_ignore_unused initcall_debug=${initcall_debug} console=${console} loglevel=${loglevel} root=${nand_root} init=${init} cma=${cma} snum=${snum} mac_addr=${mac} wifi_mac=${wifi_mac} bt_mac=${bt_mac} specialstr=${specialstr} gpt=1 androidboot.force_normal_boot=${force_normal_boot} androidboot.slot_suffix=${slot_suffix}
+slot_suffix=_a
+snum=A100B3N041
+wifi_mac=10:A1:11:12:13:44
+
+Environment size: 2078/131068 bytes
+=&gt;
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>输入命令”env set bootdelay 3”，可更改环境变量bootdelay（即boot启动时log中的倒计时延迟时间）值的大小。</p></li>
+<li><p>输入命令”env save”，即可将上述更改进行保存，保存后重新上电，或输入命令”reset”，即可看到上述更改bootdelay的延时时间被更改生效。</p></li>
+<li><p>其他env命令请查看env帮助信息。</p></li>
+</ol>
+</section>
+<section id="sunxi-flash-read">
+<span id="id42"></span><h3>sunxi_flash read命令说明<a class="headerlink" href="#sunxi-flash-read" title="此标题的永久链接"></a></h3>
+<section id="id43">
+<span id="id44"></span><h4>使用方法<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h4>
+<p>用以下命令将flash指定地址中数据读到DRAM的指定地址处：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi_flash</span> <span class="n">read</span> <span class="n">dram_addr</span> <span class="n">flash_addr</span>
+</pre></div>
+</div>
+</section>
+<section id="id45">
+<span id="id46"></span><h4>使用示例<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sunxi_flash read 0x45000000 env—将env分区数据读到DRAM的0x45000000地址处
+sunxi_flash read 45000000 boot;bootm 45000000—将flash中boot分区数据读到DRAM的0x45000000地址，并从0x45000000处启动。
+</pre></div>
+</div>
+</section>
+</section>
+<section id="fastboot">
+<span id="id47"></span><h3>fastboot命令说明<a class="headerlink" href="#fastboot" title="此标题的永久链接"></a></h3>
+<p>fastboot是Android平台上一个通用的刷机工具，也是一个很好的开发调试工具，以下介绍fastboot的基本使用方法。</p>
+<section id="id48">
+<span id="id49"></span><h4>使用前提<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h4>
+<p>fastboot PC端工具可以从Google Android SDK(<code class="docutils literal notranslate"><span class="pre">Android-sdk-windows/tools</span></code>)中获得，也可以在Android源代码编译过后的生成文件获得(<code class="docutils literal notranslate"><span class="pre">out/host/linux-x86/bin</span></code>)。</p>
+<p>在Linux系统中，使用fastboot不需要安装驱动。但在Windows系统中，使用fastboot前需安装fastboot相关驱动。adb的驱动在fastboot模式下也可以安装成功，但是无法使用，请使用我们提供的驱动，并手动安装。</p>
+</section>
+<section id="id50">
+<span id="id51"></span><h4>使用步骤<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>小机上电启动，按任意键进入U-Boot命令状态；</p></li>
+<li><p>串口端输入**”fastboot”**命令；</p></li>
+<li><p>打开PC端fastboot工具，并输入**”fastboot devices”**命令，看是否有fastboot设备显示；</p></li>
+<li><p>在正确获取fastboot设备的前提下，输入命令**”fastboot flash env /path/to/env.fex”<strong>，将</strong>env.fex<strong>写到</strong>env<strong>分区（</strong>/path/to/<strong>目录下的</strong>env.fex<strong>中</strong>”bootdelay”<strong>值应该与flash中原有</strong>env<strong>中</strong>”bootdelay”<strong>值不同，这样可根据</strong>”bootdelay”<strong>值不同来确定fastboot烧写是否成功），同下载</strong>env.fex**分区一样， 输入命令””fastboot flash boot /path/to/boot.img”**将内核下载到内存中；</p></li>
+<li><p>输入**”fastboot reboot”<strong>命令重启，查看启动倒计时即</strong>bootdelay**的值是否改变；</p></li>
+</ol>
+</section>
+<section id="id52">
+<span id="id53"></span><h4>fastboot基本命令使用示例<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>fastboot几个基本命令示例如下:
+<strong>fastboot devices</strong> ：显示fastboot的设备。
+<strong>fastboot erase</strong> ：擦除分区，例如<strong>fastboot erase boot</strong>，擦除boot分区。
+<strong>fastboot flash</strong>： 旧分区（待写分区），例如<strong>fastboot flash boot/path/to/boot.img</strong>，将boot.img写到boot分区。</p></li>
+<li><p>注意事项: <br />
+  fastboot中使用的分区和sys_partition.fex中分区一致，具体的分区信息可以从小机上电启动进入U-Boot shell 命令状态，输入命令**”part list sunxi_flash 0”**中获取，分区信息如下：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">=&gt;</span> <span class="n">part</span> <span class="nb">list</span> <span class="n">sunxi_flash</span> <span class="mi">0</span>
+
+<span class="n">Partition</span> <span class="n">Map</span> <span class="k">for</span> <span class="n">UNKNOWN</span> <span class="n">device</span> <span class="mi">0</span>  <span class="o">--</span>   <span class="n">Partition</span> <span class="n">Type</span><span class="p">:</span> <span class="n">EFI</span>
+
+<span class="n">Part</span>    <span class="n">Start</span> <span class="n">LBA</span>       <span class="n">End</span> <span class="n">LBA</span>         <span class="n">Name</span>
+        <span class="n">Attributes</span>
+        <span class="n">Type</span> <span class="n">GUID</span>
+        <span class="n">Partition</span> <span class="n">GUID</span>
+  <span class="mi">1</span>     <span class="mh">0x00008000</span>      <span class="mh">0x00017fff</span>      <span class="s2">&quot;bootloader&quot;</span>
+        <span class="n">attrs</span><span class="p">:</span>  <span class="mh">0x8000000000000000</span>
+        <span class="nb">type</span><span class="p">:</span>   <span class="n">ebd0a0a2</span><span class="o">-</span><span class="n">b9e5</span><span class="o">-</span><span class="mi">4433</span><span class="o">-</span><span class="mi">87</span><span class="n">c0</span><span class="o">-</span><span class="mi">68</span><span class="n">b6b72699c7</span>
+        <span class="n">guid</span><span class="p">:</span>   <span class="n">a0085546</span><span class="o">-</span><span class="mi">4166</span><span class="o">-</span><span class="mi">744</span><span class="n">a</span><span class="o">-</span><span class="n">a353</span><span class="o">-</span><span class="n">fca9272b8e45</span>
+  <span class="mi">2</span>     <span class="mh">0x00018000</span>      <span class="mh">0x0001ffff</span>      <span class="s2">&quot;env&quot;</span>
+        <span class="n">attrs</span><span class="p">:</span>  <span class="mh">0x8000000000000000</span>
+        <span class="nb">type</span><span class="p">:</span>   <span class="n">ebd0a0a2</span><span class="o">-</span><span class="n">b9e5</span><span class="o">-</span><span class="mi">4433</span><span class="o">-</span><span class="mi">87</span><span class="n">c0</span><span class="o">-</span><span class="mi">68</span><span class="n">b6b72699c7</span>
+        <span class="n">guid</span><span class="p">:</span>   <span class="n">a0085546</span><span class="o">-</span><span class="mi">4166</span><span class="o">-</span><span class="mi">744</span><span class="n">a</span><span class="o">-</span><span class="n">a353</span><span class="o">-</span><span class="n">fca9272b8e46</span>
+  <span class="mi">3</span>     <span class="mh">0x00020000</span>      <span class="mh">0x0002ffff</span>      <span class="s2">&quot;boot&quot;</span>
+        <span class="n">attrs</span><span class="p">:</span>  <span class="mh">0x8000000000000000</span>
+        <span class="nb">type</span><span class="p">:</span>   <span class="n">ebd0a0a2</span><span class="o">-</span><span class="n">b9e5</span><span class="o">-</span><span class="mi">4433</span><span class="o">-</span><span class="mi">87</span><span class="n">c0</span><span class="o">-</span><span class="mi">68</span><span class="n">b6b72699c7</span>
+        <span class="n">guid</span><span class="p">:</span>   <span class="n">a0085546</span><span class="o">-</span><span class="mi">4166</span><span class="o">-</span><span class="mi">744</span><span class="n">a</span><span class="o">-</span><span class="n">a353</span><span class="o">-</span><span class="n">fca9272b8e47</span>
+  <span class="mi">4</span>     <span class="mh">0x00030000</span>      <span class="mh">0x0032ffff</span>      <span class="s2">&quot;super&quot;</span>
+        <span class="n">attrs</span><span class="p">:</span>  <span class="mh">0x8000000000000000</span>
+        <span class="nb">type</span><span class="p">:</span>   <span class="n">ebd0a0a2</span><span class="o">-</span><span class="n">b9e5</span><span class="o">-</span><span class="mi">4433</span><span class="o">-</span><span class="mi">87</span><span class="n">c0</span><span class="o">-</span><span class="mi">68</span><span class="n">b6b72699c7</span>
+        <span class="n">guid</span><span class="p">:</span>   <span class="n">a0085546</span><span class="o">-</span><span class="mi">4166</span><span class="o">-</span><span class="mi">744</span><span class="n">a</span><span class="o">-</span><span class="n">a353</span><span class="o">-</span><span class="n">fca9272b8e48</span>
+  <span class="mi">5</span>     <span class="mh">0x00330000</span>      <span class="mh">0x00337fff</span>      <span class="s2">&quot;misc&quot;</span>
+        <span class="n">attrs</span><span class="p">:</span>  <span class="mh">0x8000000000000000</span>
+        <span class="nb">type</span><span class="p">:</span>   <span class="n">ebd0a0a2</span><span class="o">-</span><span class="n">b9e5</span><span class="o">-</span><span class="mi">4433</span><span class="o">-</span><span class="mi">87</span><span class="n">c0</span><span class="o">-</span><span class="mi">68</span><span class="n">b6b72699c7</span>
+        <span class="n">guid</span><span class="p">:</span>   <span class="n">a0085546</span><span class="o">-</span><span class="mi">4166</span><span class="o">-</span><span class="mi">744</span><span class="n">a</span><span class="o">-</span><span class="n">a353</span><span class="o">-</span><span class="n">fca9272b8e49</span>
+  <span class="mi">6</span>     <span class="mh">0x00338000</span>      <span class="mh">0x00347fff</span>      <span class="s2">&quot;recovery&quot;</span>
+        <span class="n">attrs</span><span class="p">:</span>  <span class="mh">0x8000000000000000</span>
+        <span class="nb">type</span><span class="p">:</span>   <span class="n">ebd0a0a2</span><span class="o">-</span><span class="n">b9e5</span><span class="o">-</span><span class="mi">4433</span><span class="o">-</span><span class="mi">87</span><span class="n">c0</span><span class="o">-</span><span class="mi">68</span><span class="n">b6b72699c7</span>
+        <span class="n">guid</span><span class="p">:</span>   <span class="n">a0085546</span><span class="o">-</span><span class="mi">4166</span><span class="o">-</span><span class="mi">744</span><span class="n">a</span><span class="o">-</span><span class="n">a353</span><span class="o">-</span><span class="n">fca9272b8e4a</span>
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="fat">
+<span id="id54"></span><h3>fat命令说明<a class="headerlink" href="#fat" title="此标题的永久链接"></a></h3>
+<p><strong>fat</strong>命令可以对FAT文件系统的相关存储设备进行查询及文件读写操作， 在打包固件的时候，我们会制作启动资源分区镜像， 把指定的目录下的文件按照文件系统的格式排布，文件中包括了原来目录中的所有文件，并完全按照目录结构排列。当把这个镜像文件烧写到存储设备上的某一个分区的时候，可以看到这个分区和原有目录的内容一样。使用<code class="docutils literal notranslate"><span class="pre">fat</span></code>可以方便地以文件和目录的方式对小机flash进行数据访问，如显示logo。这些指令基本上要和U盘或者SD卡同时使用，主要用于读取这些移动存储器上的FAT分区。其相关操作命令如下：</p>
+<ol class="arabic simple">
+<li><p><strong>fatls</strong> : 列出相应设备目录上的所有文件，示例如下图：</p></li>
+</ol>
+<p><img alt="fatls命令执行示例图" src="../../../_images/fatls.png" /></p>
+<div class="note docutils">
+<p>补充说明，<strong>fatls mmc 2:2</strong> 中的第一个2表示的是emmc设备，2表示其分区号，其说明如下图：</p>
+</div>
+<p><img alt="fatls命令参数说明图" src="../../../_images/fatls_para_descrip.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p><strong>fatinfo</strong>: 打印出相应设备目录的文件系统信息，示例如下图：</p></li>
+</ol>
+<p><img alt="fatinfo命令执行示例图" src="../../../_images/fatinfo.png" /></p>
+<ol class="arabic simple" start="3">
+<li><p><strong>fatload</strong>: 从FAT文件系统中读取二进制文件到RAM存储中，示例如下：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#usb start</span>
+<span class="p">(</span><span class="n">Re</span><span class="p">)</span><span class="n">start</span> <span class="n">USB</span><span class="o">...</span>
+<span class="n">USB0</span><span class="p">:</span> <span class="n">start</span> <span class="n">sunxi</span> <span class="n">ehci1</span><span class="o">...</span>
+<span class="n">config</span> <span class="n">usb</span> <span class="n">pin</span> <span class="n">success</span>
+<span class="n">config</span> <span class="n">usb</span> <span class="n">clk</span> <span class="n">ok</span>
+<span class="n">sunxi</span> <span class="n">ehci1</span> <span class="n">init</span> <span class="n">ok</span><span class="o">...</span>
+<span class="n">USB</span> <span class="n">EHCI</span> <span class="mf">1.00</span>
+<span class="n">scanning</span> <span class="n">bus</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">devices</span><span class="o">...</span> <span class="mi">3</span> <span class="n">USB</span> <span class="n">Device</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="n">found</span>
+<span class="n">scanning</span> <span class="n">usb</span> <span class="k">for</span> <span class="n">storage</span> <span class="n">devices</span><span class="o">...</span> <span class="mi">1</span> <span class="n">Storage</span> <span class="n">Device</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="n">found</span>
+<span class="n">sunxi</span><span class="c1">#fatls usb 0:1 /</span>
+<span class="mi">16024600</span> <span class="n">sandisksecureaccessv3_win</span><span class="o">.</span><span class="n">exe</span>
+<span class="n">sandisk</span> <span class="n">secureaccess</span><span class="o">/</span>
+<span class="n">lost</span><span class="o">.</span><span class="n">dir</span><span class="o">/</span>
+<span class="n">Android</span><span class="o">/</span>
+<span class="n">test</span><span class="o">/</span>
+<span class="n">video</span> <span class="n">test</span><span class="o">/</span>
+<span class="n">amapauto</span><span class="o">/</span>
+<span class="mi">0</span> <span class="n">vid_20161017_160818</span><span class="o">.</span><span class="n">ts</span>
+<span class="n">phoenixsuit</span><span class="o">/</span>
+<span class="n">system</span> <span class="n">volume</span> <span class="n">information</span><span class="o">/</span>
+<span class="mi">0</span> <span class="n">vid_20161017_160919</span><span class="o">.</span><span class="n">ts</span>
+<span class="n">video</span><span class="o">/</span>
+<span class="mi">156672</span> <span class="n">wifi</span> <span class="n">pro_com</span> <span class="n">su</span><span class="o">.</span><span class="n">exe</span>
+<span class="mi">495</span> <span class="n">sys</span><span class="o">.</span><span class="n">ini</span>
+<span class="mi">1035</span> <span class="n">pr_80211g_all</span><span class="o">.</span><span class="n">ini</span>
+<span class="n">config</span><span class="o">/</span>
+<span class="mi">158208</span> <span class="n">wifi</span> <span class="n">pro_new</span><span class="o">.</span><span class="n">exe</span>
+<span class="mi">158208</span> <span class="n">wifi</span> <span class="n">pro</span><span class="o">.</span><span class="n">exe</span>
+<span class="mi">0</span> <span class="n">vid_20161017_164822</span><span class="o">.</span><span class="n">ts</span>
+<span class="mi">0</span> <span class="n">vid_20161017_164906</span><span class="o">.</span><span class="n">ts</span>
+<span class="n">sunxi</span><span class="o">-</span><span class="n">tvd</span><span class="o">/</span>
+<span class="mi">71149</span> <span class="n">sys_config</span><span class="o">.</span><span class="n">fex</span>
+<span class="n">vga</span><span class="o">/</span>
+<span class="mi">397836884</span> <span class="n">system</span><span class="o">.</span><span class="n">img</span>
+<span class="mi">14180352</span> <span class="n">boot</span><span class="o">.</span><span class="n">img</span>
+<span class="mi">13</span> <span class="n">file</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="mi">13</span> <span class="nb">dir</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="n">sunxi</span><span class="c1">#fatload usb 0:1 0x42000000 boot.img</span>
+<span class="n">reading</span> <span class="n">boot</span><span class="o">.</span><span class="n">img</span>
+<span class="mi">14180352</span> <span class="nb">bytes</span> <span class="n">read</span> <span class="ow">in</span> <span class="mi">1149</span> <span class="n">ms</span> <span class="p">(</span><span class="mf">11.8</span> <span class="n">MiB</span><span class="o">/</span><span class="n">s</span><span class="p">)</span>
+<span class="n">sunxi</span><span class="c1">#mmc dev 2</span>
+<span class="n">mmc2</span><span class="p">(</span><span class="n">part</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">is</span> <span class="n">current</span> <span class="n">device</span>
+<span class="n">sunxi</span><span class="c1">#mmc write 0x42000000 0x15000 5000</span>
+<span class="n">MMC</span> <span class="n">write</span><span class="p">:</span> <span class="n">dev</span> <span class="c1"># 2, block # 86016, count 20480 ... 20480 blocks written: OK</span>
+</pre></div>
+</div>
+<p>说明：以上操作即将U盘的boot.img写到对应的mmc分区地址处。</p>
+<ol class="arabic simple" start="4">
+<li><p><strong>fatwrite</strong>: 从内存中将对应的文件写到设备文件系统中。</p></li>
+</ol>
+</section>
+<section id="md">
+<span id="id55"></span><h3>md命令说明<a class="headerlink" href="#md" title="此标题的永久链接"></a></h3>
+<p><strong>md</strong>命令可以对指定内存的数据进行查看，方便了解内存的数据情况及调试工作。其使用方法如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>md 0xF0000000： 即用md命令查看内存DRAM 0xF0000000处内容。
+</pre></div>
+</div>
+</section>
+<section id="fdt">
+<span id="id56"></span><h3>FDT命令说明<a class="headerlink" href="#fdt" title="此标题的永久链接"></a></h3>
+<p>FDT：flattened device tree的缩写
+在U-Boot控制台停下后，输入<strong>fdt</strong>，可以查看<strong>fdt</strong>命令帮助。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sunxi#fdt
+fdt - flattened device tree utility commands
+Usage:
+fdt addr [-c]  &lt;addr&gt; [&lt;length&gt;]   - Set the [control] fdt location to &lt;addr&gt;
+fdt move   &lt;fdt&gt; &lt;newaddr&gt; &lt;length&gt; - Copy the fdt to &lt;addr&gt; and make it active
+fdt resize                          - Resize fdt to size + padding to 4k addr
+fdt print  &lt;path&gt; [&lt;prop&gt;]          - Recursive print starting at &lt;path&gt;
+fdt list   &lt;path&gt; [&lt;prop&gt;]          - Print one level starting at &lt;path&gt;
+fdt get value &lt;var&gt; &lt;path&gt; &lt;prop&gt;   - Get &lt;property&gt; and store in &lt;var&gt;
+fdt get name &lt;var&gt; &lt;path&gt; &lt;index&gt;   - Get name of node &lt;index&gt; and store in &lt;var&gt;
+fdt get addr &lt;var&gt; &lt;path&gt; &lt;prop&gt;    - Get start address of &lt;property&gt; and store in &lt;var&gt;
+fdt get size &lt;var&gt; &lt;path&gt; [&lt;prop&gt;]  - Get size of [&lt;property&gt;] or num nodes and store in &lt;var&gt;
+fdt set    &lt;path&gt; &lt;prop&gt; [&lt;val&gt;]    - Set &lt;property&gt; [to &lt;val&gt;]
+fdt mknode &lt;path&gt; &lt;node&gt;            - Create a new node after &lt;path&gt;
+fdt rm     &lt;path&gt; [&lt;prop&gt;]          - Delete the node or &lt;property&gt;
+fdt header                          - Display header info
+fdt bootcpu &lt;id&gt;                    - Set boot cpuid
+fdt memory &lt;addr&gt; &lt;size&gt;            - Add/Update memory node
+fdt rsvmem print                    - Show current mem reserves
+fdt rsvmem add &lt;addr&gt; &lt;size&gt;        - Add a mem reserve
+fdt rsvmem delete &lt;index&gt;           - Delete a mem reserves
+fdt chosen [&lt;start&gt; &lt;end&gt;]          - Add/update the /chosen branch in the tree
+                                        &lt;start&gt;/&lt;end&gt; - initrd start/end addr
+NOTE: Dereference aliases by omiting the leading &#39;/&#39;, e.g. fdt print ethernet0。
+sunxi#
+</pre></div>
+</div>
+<div class="note docutils">
+<p>其中常用的命令就是<strong>fdt list</strong> 和 <strong>fdt set</strong>， <strong>fdt list</strong> 用来查询节点配置， <strong>fdt set</strong> 用来修改节点配置。</p>
+</div>
+<section id="id57">
+<span id="id58"></span><h4>查询配置<a class="headerlink" href="#id57" title="此标题的永久链接"></a></h4>
+<p>首先确定要查询的字段在device tree的路径，如果不知道路径，则需要用<strong>fdt</strong>命令按以下步骤进行查询。</p>
+<ol class="arabic simple">
+<li><p>在根目录下查找。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list</span>
+<span class="o">/</span> <span class="p">{</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">{LICHEE_CHIP}</span><span class="s2">&quot;</span><span class="p">;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;arm,</span><span class="si">{LICHEE_CHIP}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;arm,</span><span class="si">{LICHEE_CHIP}</span><span class="s2">&quot;</span><span class="p">;</span>
+        <span class="n">interrupt</span><span class="o">-</span><span class="n">parent</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="c1">#address-cells = &lt;0x00000002&gt;;</span>
+        <span class="c1">#size-cells = &lt;0x00000002&gt;;</span>
+        <span class="o">......................</span>
+        <span class="n">cpuscfg</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">ion</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">dram</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">memory</span><span class="o">@</span><span class="mi">40000000</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">interrupt</span><span class="o">-</span><span class="n">controller</span><span class="o">@</span><span class="mi">1</span><span class="n">c81000</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">sunxi</span><span class="o">-</span><span class="n">chipid</span><span class="o">@</span><span class="mi">1</span><span class="n">c14200</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">timer</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">pmu</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">dvfs_table</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">dramfreq</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">gpu</span><span class="o">@</span><span class="mh">0x01c40000</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">wlan</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">bt</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">btlpm</span> <span class="p">{</span>
+        <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>如果找到需要的配置，比如wlan的配置，运行如下命令即可。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /wlan                //注意路径中的 /</span>
+<span class="n">wlan</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-wlan&quot;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000096</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wlan_power</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi&quot;</span><span class="p">;</span>
+        <span class="n">wlan_io_regulator</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi-io&quot;</span><span class="p">;</span>
+        <span class="n">wlan_busnum</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;wlan&quot;</span><span class="p">;</span>
+        <span class="n">wlan_regon</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000077</span> <span class="mh">0x0000000b</span> <span class="mh">0x00000002</span> <span class="mh">0x00000001</span> <span class="mh">0xffffffff</span> <span class="mh">0xffffffff</span> <span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wlan_hostwake</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000077</span> <span class="mh">0x0000000b</span> <span class="mh">0x00000003</span> <span class="mh">0x00000006</span> <span class="mh">0xffffffff</span> <span class="mh">0xffffffff</span> <span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>在 soc目录下找。如果在第一步中没有发现要找的配置，比如nand0的配置，则该配置可能在soc目录下。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /soc</span>
+<span class="n">soc</span><span class="o">@</span><span class="mi">01</span><span class="n">c00000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;simple-bus&quot;</span><span class="p">;</span>
+        <span class="c1">#address-cells = &lt;0x00000002&gt;;</span>
+        <span class="c1">#size-cells = &lt;0x00000002&gt;;</span>
+        <span class="n">ranges</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;soc&quot;</span><span class="p">;</span>
+       <span class="o">......................</span>
+        <span class="n">hdmi</span><span class="o">@</span><span class="mi">01</span><span class="n">ee0000</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">tr</span><span class="o">@</span><span class="mi">01000000</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">pwm</span><span class="o">@</span><span class="mi">01</span><span class="n">c21400</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">nand0</span><span class="o">@</span><span class="mi">01</span><span class="n">c03000</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">thermal_sensor</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="n">cpu_budget_cool</span> <span class="p">{</span>
+        <span class="p">};</span>
+        <span class="o">.......................</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>然后用如下命令显示即可:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /soc/nand0</span>
+<span class="n">nand0</span><span class="o">@</span><span class="mi">01</span><span class="n">c03000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun50i-nand&quot;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;nand0&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span> <span class="mh">0x01c03000</span> <span class="mh">0x00000000</span> <span class="mh">0x00001000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">interrupts</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span> <span class="mh">0x00000046</span> <span class="mh">0x00000004</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000004</span> <span class="mh">0x0000007e</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000081</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_regulator1</span> <span class="o">=</span> <span class="s2">&quot;vcc-nand&quot;</span><span class="p">;</span>
+        <span class="n">nand0_regulator2</span> <span class="o">=</span> <span class="s2">&quot;none&quot;</span><span class="p">;</span>
+        <span class="n">nand0_cache_level</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_flush_cache_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_capacity_level</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_id_number_ctl</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_print_level</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_p0</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_p1</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_p2</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">nand0_p3</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x55aaaa55</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+        <span class="n">nand0_support_2ch</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000a9</span> <span class="mh">0x000000aa</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>使用路径别名查找。别名是device tree中完整路径的一个简写，有一个专门的节点( <code class="docutils literal notranslate"><span class="pre">/aliases</span></code> )来表示别名的相关信息，用如下命令可以查看系统中别名的配置情况：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /aliases</span>
+<span class="n">aliases</span> <span class="p">{</span>
+        <span class="n">serial0</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/uart@01c28000&quot;</span><span class="p">;</span>
+       <span class="o">..............</span>
+        <span class="n">mmc0</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/sdmmc@01c0f000&quot;</span><span class="p">;</span>
+        <span class="n">mmc2</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/sdmmc@01C11000&quot;</span><span class="p">;</span>
+        <span class="n">nand0</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/nand0@01c03000&quot;</span><span class="p">;</span>
+        <span class="n">disp</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/disp@01000000&quot;</span><span class="p">;</span>
+        <span class="n">lcd0</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/lcd0@01c0c000&quot;</span><span class="p">;</span>
+        <span class="n">hdmi</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/hdmi@01ee0000&quot;</span><span class="p">;</span>
+        <span class="n">pwm</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/pwm@01c21400&quot;</span><span class="p">;</span>
+        <span class="n">boot_disp</span> <span class="o">=</span> <span class="s2">&quot;/soc@01c00000/boot_disp&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#</span>
+</pre></div>
+</div>
+<p>由于配置了nand0节点的路径别名，因此可以用如下命令来显示nand0的配置信息。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list nand0</span>
+<span class="n">nand0</span><span class="o">@</span><span class="mi">01</span><span class="n">c03000</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun50i-nand&quot;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;nand0&quot;</span><span class="p">;</span>
+        <span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span> <span class="mh">0x01c03000</span> <span class="mh">0x00000000</span> <span class="mh">0x00001000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="o">..................</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+        <span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000081</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>注：在fdt的所有命令中，alias可以用作path参数。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">fdt</span> <span class="nb">list</span>   <span class="o">&lt;</span><span class="n">path</span><span class="o">&gt;</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">prop</span><span class="o">&gt;</span><span class="p">]</span>          <span class="o">-</span> <span class="n">Print</span> <span class="n">one</span> <span class="n">level</span> <span class="n">starting</span> <span class="n">at</span> <span class="o">&lt;</span><span class="n">path</span><span class="o">&gt;</span>
+<span class="n">fdt</span> <span class="nb">set</span>   <span class="o">&lt;</span><span class="n">path</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">prop</span><span class="o">&gt;</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">val</span><span class="o">&gt;</span><span class="p">]</span>    <span class="o">-</span> <span class="n">Set</span> <span class="o">&lt;</span><span class="nb">property</span><span class="o">&gt;</span> <span class="p">[</span><span class="n">to</span> <span class="o">&lt;</span><span class="n">val</span><span class="o">&gt;</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="id59">
+<span id="id60"></span><h4>修改配置<a class="headerlink" href="#id59" title="此标题的永久链接"></a></h4>
+<section id="id61">
+<span id="id62"></span><h5>修改整数配置<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h5>
+<p>命令格式：<code class="docutils literal notranslate"><span class="pre">fdt</span>&#160; <span class="pre">set</span>&#160; <span class="pre">path</span>&#160; <span class="pre">prop</span>&#160; <span class="pre">&lt;xxx&gt;</span></code>
+示例：    <code class="docutils literal notranslate"><span class="pre">fdt</span>&#160; <span class="pre">set</span>&#160; <span class="pre">/wlan</span>&#160; <span class="pre">wlan_busnum</span>&#160; <span class="pre">&lt;0x2&gt;</span></code></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /wlan</span>
+<span class="n">wlan</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-wlan&quot;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000096</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wlan_power</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi&quot;</span><span class="p">;</span>
+        <span class="n">wlan_io_regulator</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi-io&quot;</span><span class="p">;</span>
+        <span class="n">wlan_busnum</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disable&quot;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;wlan&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#fdt set /wlan wlan_busnum &lt;0x2&gt;</span>
+<span class="n">sunxi</span><span class="c1">#fdt list /wlan</span>
+<span class="n">wlan</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-wlan&quot;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000096</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wlan_power</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi&quot;</span><span class="p">;</span>
+        <span class="n">wlan_io_regulator</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi-io&quot;</span><span class="p">;</span>
+        <span class="n">wlan_busnum</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000002</span><span class="o">&gt;</span><span class="p">;</span>    <span class="o">//</span><span class="n">修改后</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disable&quot;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;wlan&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>注：修改整数时，根据需要也可配置为数组形式，需要用空格来分隔。
+命令格式：<strong>”fdt  set  path  prop  &lt;0x1 0x2 0x3&gt;”</strong></p>
+</section>
+<section id="id63">
+<span id="id64"></span><h5>修改字符串配置<a class="headerlink" href="#id63" title="此标题的永久链接"></a></h5>
+<p>命令格式：<strong>”fdt  set  path   prop   “xxxxx””</strong>
+示例：    <strong>“fdt  set  /wlan  status  “disable””</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /wlan</span>
+<span class="n">wlan</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-wlan&quot;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000096</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wlan_power</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi&quot;</span><span class="p">;</span>
+        <span class="n">wlan_io_regulator</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi-io&quot;</span><span class="p">;</span>
+        <span class="n">wlan_busnum</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;wlan&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#fdt set /wlan status &quot;disable&quot;</span>
+<span class="n">sunxi</span><span class="c1">#fdt list /wlan</span>
+<span class="n">wlan</span> <span class="p">{</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-wlan&quot;</span><span class="p">;</span>
+        <span class="n">clocks</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000096</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">wlan_power</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi&quot;</span><span class="p">;</span>
+        <span class="n">wlan_io_regulator</span> <span class="o">=</span> <span class="s2">&quot;vcc-wifi-io&quot;</span><span class="p">;</span>
+        <span class="n">wlan_busnum</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disable&quot;</span><span class="p">;</span>              <span class="o">//</span><span class="n">修改后</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;wlan&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#</span>
+</pre></div>
+</div>
+<p>注：修改字符串时，根据需要也可配置为数组形式，需要用空格来分隔。
+命令格式：<strong>”fdt set path prop “string1” “string2””</strong></p>
+</section>
+</section>
+<section id="gpiopin">
+<span id="id65"></span><h4>GPIO或者PIN配置特殊说明<a class="headerlink" href="#gpiopin" title="此标题的永久链接"></a></h4>
+<p>接口对应的数字编号说明如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##define  PA  0</span>
+<span class="c1">##define  PB  1</span>
+<span class="c1">##define  PC  2</span>
+<span class="c1">##define  PD  3</span>
+<span class="c1">##define  PE  4</span>
+<span class="c1">##define  PF  5</span>
+<span class="c1">##define  PG  6</span>
+<span class="c1">##define  PH  7</span>
+<span class="c1">##define  PI  8</span>
+<span class="c1">##define  PJ  9</span>
+<span class="c1">##define  PK  10</span>
+<span class="c1">##define  PL  11</span>
+<span class="c1">##define  PM  12</span>
+<span class="c1">##define  PN  13</span>
+<span class="c1">##define  PO  14</span>
+<span class="c1">##define  PP  15</span>
+<span class="c1">##define  default 0xffffffff</span>
+</pre></div>
+</div>
+<p>Sysconfig中描述gpio的形式如下：
+Port:端口+组内序号&lt;功能分配&gt;&lt;内部电阻状态&gt;&lt;驱动能力&gt;&lt;输出电平状态&gt;</p>
+<section id="pin">
+<span id="id66"></span><h5>Pin配置说明<a class="headerlink" href="#pin" title="此标题的永久链接"></a></h5>
+<p>Pinctrl节点分为cpux和cpus，对应的节点路径如下：
+Cpux :   “/soc/pinctrl&#64;01c20800”
+Cpus:    “/soc/pinctrl&#64;01f02c00”</p>
+</section>
+<section id="id67">
+<span id="id68"></span><h5>查看PIN配置<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h5>
+<p>PIN配置属性字段说明:</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>属性字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>allwinner,function</td>
+<td>对应于sysconfig中的主键名</td>
+</tr>
+<tr>
+<td>allwinner,pins</td>
+<td>对应于sysconfig中每个gpio配置中的端口名</td>
+</tr>
+<tr>
+<td>allwinner,pname</td>
+<td>对应于sysconfig中主键下面子键名字</td>
+</tr>
+<tr>
+<td>allwinner,muxsel</td>
+<td>功能分配</td>
+</tr>
+<tr>
+<td>allwinner,pull</td>
+<td>内部电阻状态</td>
+</tr>
+<tr>
+<td>allwinner,drive</td>
+<td>驱动能力</td>
+</tr>
+<tr>
+<td>allwinner,data</td>
+<td>输出电平状态</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<p>其中<strong>0xffffffff</strong>表示使用默认值。</p>
+</div>
+<p>按以下方法查看cpux的PIN配置。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /soc/pinctrl@01c20800/lcd0</span>
+<span class="n">lcd0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">linux</span><span class="p">,</span><span class="n">phandle</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000ab</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">phandle</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000ab</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD12&quot;</span><span class="p">,</span> <span class="s2">&quot;PD13&quot;</span><span class="p">,</span> <span class="s2">&quot;PD14&quot;</span><span class="p">,</span> <span class="s2">&quot;PD15&quot;</span><span class="p">,</span> <span class="s2">&quot;PD16&quot;</span><span class="p">,</span> <span class="s2">&quot;PD17&quot;</span><span class="p">,</span> <span class="s2">&quot;PD18&quot;</span><span class="p">,</span> <span class="s2">&quot;PD19&quot;</span><span class="p">,</span> <span class="s2">&quot;PD20&quot;</span><span class="p">,</span> <span class="s2">&quot;PD21&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;lcd0&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pname</span> <span class="o">=</span> <span class="s2">&quot;lcdd0&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd1&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd2&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd3&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd4&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd5&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd6&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd7&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd8&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd9&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000003</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#</span>
+</pre></div>
+</div>
+<p>按以下方法查看cpus的PIN配置。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /soc/pinctrl@01f02c00/s_uart0</span>
+<span class="n">s_uart0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">linux</span><span class="p">,</span><span class="n">phandle</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000b4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">phandle</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000b4</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PL2&quot;</span><span class="p">,</span> <span class="s2">&quot;PL3&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;s_uart0&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pname</span> <span class="o">=</span> <span class="s2">&quot;s_uart0_tx&quot;</span><span class="p">,</span> <span class="s2">&quot;s_uart0_rx&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000002</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#</span>
+</pre></div>
+</div>
+</section>
+<section id="id69">
+<span id="id70"></span><h5>修改PIN配置<a class="headerlink" href="#id69" title="此标题的永久链接"></a></h5>
+<p>使用<strong>fdt set</strong>命令可以修改PIN中相关属性字段</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt set /soc/pinctrl@01c20800/lcd0 allwinner,drive &lt;0x1&gt;</span>
+<span class="n">sunxi</span><span class="c1">#fdt list /soc/pinctrl@01c20800/lcd0</span>
+<span class="n">lcd0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">linux</span><span class="p">,</span><span class="n">phandle</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000ab</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">phandle</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x000000ab</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PD12&quot;</span><span class="p">,</span> <span class="s2">&quot;PD13&quot;</span><span class="p">,</span> <span class="s2">&quot;PD14&quot;</span><span class="p">,</span> <span class="s2">&quot;PD15&quot;</span><span class="p">,</span> <span class="s2">&quot;PD16&quot;</span><span class="p">,</span> <span class="s2">&quot;PD17&quot;</span><span class="p">,</span> <span class="s2">&quot;PD18&quot;</span><span class="p">,</span> <span class="s2">&quot;PD19&quot;</span><span class="p">,</span> <span class="s2">&quot;PD20&quot;</span><span class="p">,</span> <span class="s2">&quot;PD21&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;lcd0&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pname</span> <span class="o">=</span> <span class="s2">&quot;lcdd0&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd1&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd2&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd3&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd4&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd5&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd6&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd7&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd8&quot;</span><span class="p">,</span> <span class="s2">&quot;lcdd9&quot;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">muxsel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000003</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">pull</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">drive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">allwinner</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>示例中该处修改会影响**”allwinner,pins”<strong>表示的所有端口的驱动能力配置，修改</strong>”allwinner,muxsel”**,  <strong>“allwinner,pull”</strong>, **”allwinner,data”**的值也会产生类似效果。</p>
+</div>
+</section>
+<section id="gpio">
+<span id="id71"></span><h5>GPIO配置说明<a class="headerlink" href="#gpio" title="此标题的永久链接"></a></h5>
+<p>Device tree中GPIO对应关系，以usb中usb_id_gpio为例</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt list /soc/usbc0</span>
+<span class="n">usbc0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">test</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000002</span> <span class="mh">0x00000003</span> <span class="mh">0x12345678</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;usbc0&quot;</span><span class="p">;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun50i-otg-manager&quot;</span><span class="p">;</span>
+        <span class="o">........</span>
+        <span class="n">usb_serial_unique</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">usb_serial_number</span> <span class="o">=</span> <span class="s2">&quot;20080411&quot;</span><span class="p">;</span>
+        <span class="n">rndis_wceis</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+        <span class="n">usb_id_gpio</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000030</span> <span class="mh">0x00000007</span> <span class="mh">0x00000009</span> <span class="mh">0x00000000</span> <span class="mh">0x00000001</span> <span class="mh">0xffffffff</span> <span class="mh">0xffffffff</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>对应于device tree中
+<strong>“usb_id_gpio = &lt;0x00000030 0x00000007 0x00000009 0x00000000 0x00000001 0xffffffff 0xffffffff&gt;”</strong>，解释如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>属性数值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x00000030</td>
+<td>device tree 内部一个节点相关信息，这里可以略过</td>
+</tr>
+<tr>
+<td>0x00000007</td>
+<td>端口PH， 即#define PH 7</td>
+</tr>
+<tr>
+<td>0x00000009</td>
+<td>组内序号，即PH09</td>
+</tr>
+<tr>
+<td>0x00000000</td>
+<td>功能分配，即将PH09 配为输入</td>
+</tr>
+<tr>
+<td>0x00000001</td>
+<td>内部电阻状态， 即配为上拉</td>
+</tr>
+<tr>
+<td>0xffffffff</td>
+<td>驱动能力，默认值</td>
+</tr>
+<tr>
+<td>0xffffffff</td>
+<td>输出电平，默认值</td>
+</tr>
+</tbody>
+</table>
+<p>如果需要修改 usb_id_gpio的配置，可按如下方式（示例修改了驱动能力，输出电平两项）：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sunxi</span><span class="c1">#fdt set /soc/usbc0 usb_id_gpio &lt;0x00000030 0x00000007 0x00000009 0x00000000 0x00000001 0x2 0x1&gt;</span>
+<span class="n">sunxi</span><span class="c1">#fdt list</span>
+<span class="n">usbc0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+        <span class="n">test</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000002</span> <span class="mh">0x00000003</span> <span class="mh">0x12345678</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;usbc0&quot;</span><span class="p">;</span>
+        <span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sun50i-otg-manager&quot;</span><span class="p">;</span>
+         <span class="o">........</span>
+        <span class="n">usb_serial_unique</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000000</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">usb_serial_number</span> <span class="o">=</span> <span class="s2">&quot;20080411&quot;</span><span class="p">;</span>
+        <span class="n">rndis_wceis</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+        <span class="n">usb_id_gpio</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x00000030</span> <span class="mh">0x00000007</span> <span class="mh">0x00000009</span> <span class="mh">0x00000000</span> <span class="mh">0x00000001</span> <span class="mh">0x00000002</span> <span class="mh">0x00000001</span><span class="o">&gt;</span><span class="p">;</span>   <span class="o">//</span><span class="n">修改ok</span>
+<span class="p">};</span>
+<span class="n">sunxi</span><span class="c1">#</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="boot-reset-efex">
+<span id="id72"></span><h3>其他命令说明（boot， reset， efex）<a class="headerlink" href="#boot-reset-efex" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>boot : 启动内核</p></li>
+<li><p>reset: 复位重启系统</p></li>
+<li><p>efex: 进入烧录状态</p></li>
+</ol>
+<div class="note docutils">
+<p>注：其他更多U-Boot命令介绍，请进入U-Boot shell命令状态后输入**”help”**进行了解。</p>
+</div>
+</section>
+</section>
+<section id="id73">
+<span id="id74"></span><h2>基本调试方法介绍<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h2>
+<p>debug调试信息介绍如下：</p>
+<ol class="arabic">
+<li><p>debug_mode</p>
+<p>debug_mode可以控制Boot0的打印等级，打开文件
+{LICHEE_BOARD_CONFIG_DIR}/sys_config.fex，在主键[platform]下添加子键**”debug_mode = 8”即表示开启所有打印，debug_mode=0表示关闭启动时Boot0的打印log，未显式配置debug_mode时，按debug_mode=8处理。目前常用的打印等级有0（关闭所有打印）、1（只显示关键节点打印）、4（打印错误信息）、8（打印所有log信息）。</p>
+<p>debug_mode可以控制U-Boot的打印等级，打开文件
+{LICHEE_BOARD_CONFIG_DIR}/b3/uboot-board.dts，在platform节点下添加子键**”debug_mode = 8”**即表示开启所有打印，debug_mode=0表示关闭启动时U-Boot的打印log，未显式配置debug_mode时，按debug_mode=8处理。目前常用的打印等级有0（关闭所有打印）、1（只显示关键节点打印）、4（打印错误信息）、8（打印所有log信息）。</p>
+</li>
+<li><p>usb_debug
+在烧录或启动过程中，若遇到烧录失败或启动失败大致挂死在usb相关模块，但又不确定具体位置，这时可以打开usb_debug进行调试，开启usb_debug后有关usb相关的运行信息会被较详细打印出来。打开usb_debug的方式：打开usb_base.h文件，将其中的#defineSUNXI_USB_DEBUG宏定义打开，打开后重新编译U-Boot并打包烧录即可。</p></li>
+</ol>
+</section>
+<section id="id75">
+<span id="id76"></span><h2>烧录方法<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h2>
+<p>目前提供以下几种烧录方法，请按照情况选择：</p>
+<ol class="arabic">
+<li><p>开机时按住fel 键。</p></li>
+<li><p>开机时打开串口按住键盘数字”2”。</p></li>
+<li><p>进入U-Boot控制台输入”efex”。</p></li>
+<li><p>进入Android 控制台输入 :”reboot efex”。</p></li>
+<li><p>长按phy key键，当出现volume key pressed打印后，在3秒内按3次电源键</p>
+<p>第五种烧写方法需确定板子使用的是何种硬件phy key，不同phy key，在设备树下的修改不同，具体如下：</p>
+</li>
+</ol>
+<p>​       gpio key</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>uboot-board.dts:
+&amp;soc {
+	key_detect_en: key_detect_en {
+		key_type = &quot;gpiokey&quot;; /* 填写phy key类型 */
+		/* 需指明两个音亮键的gpio */
+		volume-down-gpios = &lt;&amp;pio 0x1 0x0 0xe 0xffffffff 0xffffffff 0x1&gt;;/* 注，仅需关注前3个参数 ：&amp;pio 代表pio节点，0x1 代表 PB, 0x0 代表 PB 中的port 0。其余参数是为了补齐格式，按当前设置即可 */
+		volume-up-gpios = &lt;&amp;pio 0x1 0x1 0xe 0xffffffff 0xffffffff 0x1&gt;;/* 注，仅需关注前3个参数 ：&amp;pio 代表pio节点，0x1 代表 PB, 0x1 代表 PB 中的port 0。其余参数是为了补齐格式，按当前设置即可 */
+		active-level = &lt;0&gt;; /* 写0无需修改 */
+	};
+};
+</pre></div>
+</div>
+<p>​       lradc key</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uboot</span><span class="o">-</span><span class="n">board</span><span class="o">.</span><span class="n">dts</span><span class="p">:</span>
+<span class="o">&amp;</span><span class="n">soc</span> <span class="p">{</span>
+	<span class="n">key_detect_en</span><span class="p">:</span> <span class="n">key_detect_en</span> <span class="p">{</span>
+		<span class="n">key_type</span> <span class="o">=</span> <span class="s2">&quot;lrkey&quot;</span><span class="p">;</span>  <span class="o">/*</span> <span class="n">填写phy</span> <span class="n">key类型</span> <span class="o">*/</span>
+		<span class="n">adc_channel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>   <span class="o">/*</span> <span class="n">根据实际情况配置adc通道</span> <span class="o">*/</span>
+		<span class="n">keyen_flag</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>    <span class="o">/*</span> <span class="n">写1无需修改</span> <span class="o">*/</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>​        gpadc key</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uboot</span><span class="o">-</span><span class="n">board</span><span class="o">.</span><span class="n">dts</span><span class="p">:</span>
+<span class="o">&amp;</span><span class="n">soc</span> <span class="p">{</span>
+	<span class="n">key_detect_en</span><span class="p">:</span> <span class="n">key_detect_en</span> <span class="p">{</span>
+		<span class="n">key_type</span> <span class="o">=</span> <span class="s2">&quot;gpkey&quot;</span><span class="p">;</span>  <span class="o">/*</span> <span class="n">填写phy</span> <span class="n">key类型</span> <span class="o">*/</span>
+		<span class="n">adc_channel</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>   <span class="o">/*</span> <span class="n">根据实际情况配置adc通道</span> <span class="o">*/</span>
+		<span class="n">keyen_flag</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>    <span class="o">/*</span> <span class="n">写1无需修改</span> <span class="o">*/</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id77">
+<span id="id78"></span><h2>常用接口函数<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h2>
+<section id="id79">
+<span id="id80"></span><h3>fdt相关接口<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">void</span> <span class="pre">*fdt_getprop(const</span> <span class="pre">void</span> <span class="pre">*fdt,</span> <span class="pre">int</span> <span class="pre">nodeoffset,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*name,</span> <span class="pre">int</span> <span class="pre">*lenp)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：检索指定属性的值</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt:工作flattened device tree</p></li>
+<li><p>nodeoffset:待修改节点的偏移</p></li>
+<li><p>name:待检索的属性名</p></li>
+<li><p>lenp:检索属性值的长度（会被覆盖）或者为NULL</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非空（属性值的指针）：成功</p></li>
+<li><p>NULL（lenp为空）：失败</p></li>
+<li><p>失败代码（lenp非空）：失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">fdt_set_node_status(void</span> <span class="pre">*fdt,</span> <span class="pre">int</span> <span class="pre">nodeoffset,</span> <span class="pre">enum</span> <span class="pre">fdt_status</span> <span class="pre">status,</span> <span class="pre">unsigned</span> <span class="pre">int</span> <span class="pre">error_code)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：设置节点状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt: 工作flattened device tree</p></li>
+<li><p>nodeoffset:待修改节点的偏移</p></li>
+<li><p>status:<code class="docutils literal notranslate"><span class="pre">FDT_STATUS_OKAY</span></code>,  <code class="docutils literal notranslate"><span class="pre">FDT_STATUS_DISABLED</span></code>, <code class="docutils literal notranslate"><span class="pre">FDT_STATUS_FAIL</span></code>, <code class="docutils literal notranslate"><span class="pre">FDT_STATUS_FAIL_ERROR_CODE</span></code></p></li>
+<li><p>error_code:optional, only used if status is <code class="docutils literal notranslate"><span class="pre">FDT_STATUS_FAIL_ERROR_CODE</span></code></p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">fdt_path_offset(const</span> <span class="pre">void</span> <span class="pre">*fdt,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*path)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：通过全路径查找节点的偏移量</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt:工作fdt</p></li>
+<li><p>path:全路径名称</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>&gt;=0(节点的偏移量):成功</p></li>
+<li><p>&lt;0:失败代码</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="4">
+<li><p><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">inline</span> <span class="pre">int</span> <span class="pre">fdt_setprop_u32(void</span> <span class="pre">*fdt,</span> <span class="pre">int</span> <span class="pre">nodeoffset,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*name,</span> <span class="pre">uint32_t</span> <span class="pre">val)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：将属性值设置为一个32位整型数值，如果属性值不存在，则新建该属性</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt:工作flattened device tree</p></li>
+<li><p>nodeoffset:待修改节点的偏移</p></li>
+<li><p>name:待修改的属性名</p></li>
+<li><p>val:32位目标值</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>&lt;0:失败代码</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="5">
+<li><p><code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">inline</span> <span class="pre">int</span> <span class="pre">fdt_setprop_u64(void</span> <span class="pre">*fdt,</span> <span class="pre">int</span> <span class="pre">nodeoffset,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*name,</span> <span class="pre">uint64_t</span> <span class="pre">val)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：与<code class="docutils literal notranslate"><span class="pre">fdt_setprop_u32</span></code>类似，将属性值设置为一个64位整型数值，如果属性值不存在，则新建该属性</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt:工作flattened device tree</p></li>
+<li><p>nodeoffset:待修改节点的偏移</p></li>
+<li><p>name:待修改的属性名</p></li>
+<li><p>val:64位目标值</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>&lt;0:失败代码</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="6">
+<li><p><code class="docutils literal notranslate"><span class="pre">#define</span> <span class="pre">fdt_setprop_string(fdt,</span> <span class="pre">nodeoffset,</span> <span class="pre">name,</span> <span class="pre">str)</span>&#160; <span class="pre">fdt_setprop((fdt),</span> <span class="pre">(nodeoffset),</span> <span class="pre">(name),</span> <span class="pre">(str),</span> <span class="pre">strlen(str)+1)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：将属性值设置为一个字符串，如果属性值不存在，则新建该属性</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt:工作flattened device tree</p></li>
+<li><p>nodeoffset:待修改节点的偏移</p></li>
+<li><p>name:待修改的属性名</p></li>
+<li><p>str:目标值</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>&lt;0:失败代码</p></li>
+</ul>
+</li>
+</ul>
+<p>注意：在<code class="docutils literal notranslate"><span class="pre">sys_config.fex</span></code>的配置中，节点的启用状态为0或1。转换到fdt中对应的status属性为<code class="docutils literal notranslate"><span class="pre">disable</span></code>或<code class="docutils literal notranslate"><span class="pre">okay</span></code>。</p>
+<ol class="arabic simple" start="7">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">save_fdt_to_flash(void</span> <span class="pre">*fdt_buf,</span> <span class="pre">size_t</span> <span class="pre">fdt_size)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：保存修改到flash</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt_buf:当前工作flattened device tree</p></li>
+<li><p>fdt_size:当前工作flattened device tree的大小，可以通过<code class="docutils literal notranslate"><span class="pre">fdt_totalsize(fdt_buf</span> <span class="pre">)</span></code>获取</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>&lt;0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="8">
+<li><p>应用参考</p></li>
+</ol>
+<p>U-Boot中fdt命令行的实现：<code class="docutils literal notranslate"><span class="pre">cmd/fdt.c</span></code></p>
+<!-- -->
+</section>
+<section id="id81">
+<span id="id82"></span><h3>env相关接口函数<a class="headerlink" href="#id81" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">env_set(const</span> <span class="pre">char</span> <span class="pre">*varname,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*varvalue)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：将环境变量varname的值设置为varvalue，重启失效</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>varname:待设置环境变量的名称</p></li>
+<li><p>varvalue:将指定的环境变量修改为该值</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">char</span> <span class="pre">*env_get(const</span> <span class="pre">char</span> <span class="pre">*name)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：获取指定环境变量的值</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>name:变量名称</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>NULL:失败</p></li>
+<li><p>非空（环境变量的值）：成功</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">env_save(void)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：保存环境变量，重启仍保存</p></li>
+<li><p>参数: 无</p></li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="4">
+<li><p>应用参考</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">board/sunxi/sunxi_bootargs.c</span>&#160; <span class="pre">update_bootargs</span></code>通过cmdline向kernel提供信息，主要是通过更新<code class="docutils literal notranslate"><span class="pre">bootargs</span></code>变量实现<code class="docutils literal notranslate"><span class="pre">env_set(&quot;bootargs&quot;,</span> <span class="pre">cmdline)</span></code>。</p>
+</section>
+<section id="id83">
+<span id="id84"></span><h3>调用U-Boot命令行<a class="headerlink" href="#id83" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">run_command_list(const</span> <span class="pre">char</span> <span class="pre">*cmd,</span> <span class="pre">int</span> <span class="pre">len,</span> <span class="pre">int</span> <span class="pre">flag)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：执行U-Boot命令行</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>cmd:命令字符指针</p></li>
+<li><p>len:命令行长度，设置为-1则自动获取</p></li>
+<li><p>flag:任意，因为sunxi中没有用到</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p>应用参考：</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">common/autoboot.c</span>&#160; <span class="pre">autoboot_command</span></code>实现了U-Boot的自动启动命令</p>
+<p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">env_get(&quot;bootcmd&quot;)</span></code>;</p>
+<p><code class="docutils literal notranslate"><span class="pre">run_command_list(s,</span> <span class="pre">-1,</span> <span class="pre">0)</span></code>。</p>
+</section>
+<section id="flash">
+<span id="id85"></span><h3>Flash的读写<a class="headerlink" href="#flash" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_flash_read(uint</span> <span class="pre">start_block,</span> <span class="pre">uint</span> <span class="pre">nblock,</span> <span class="pre">void</span> <span class="pre">*buffer)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：将指定起始位置<code class="docutils literal notranslate"><span class="pre">start_block</span></code>的<code class="docutils literal notranslate"><span class="pre">nblock</span></code>读取到<code class="docutils literal notranslate"><span class="pre">buffer</span></code></p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>start_block:起始地址</p></li>
+<li><p>nblock:block个数</p></li>
+<li><p>buffer:内存地址</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_flash_write(uint</span> <span class="pre">start_block,</span> <span class="pre">uint</span> <span class="pre">nblock,</span> <span class="pre">void</span> <span class="pre">*buffer)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：将<code class="docutils literal notranslate"><span class="pre">buffer</span></code>写入指定起始位置<code class="docutils literal notranslate"><span class="pre">start_block</span></code>的<code class="docutils literal notranslate"><span class="pre">nblock</span></code>中</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>start_block:起始地址</p></li>
+<li><p>nblock:block个数</p></li>
+<li><p>buffer:内存地址</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>非0:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_sprite_read(uint</span> <span class="pre">start_block,</span> <span class="pre">uint</span> <span class="pre">nblock,</span> <span class="pre">void</span> <span class="pre">*buffer)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用与<code class="docutils literal notranslate"><span class="pre">sunxi_flash_read</span></code>相似</p></li>
+</ul>
+<ol class="arabic simple" start="4">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_sprite_write(uint</span> <span class="pre">start_block,</span> <span class="pre">uint</span> <span class="pre">nblock,</span> <span class="pre">void</span> <span class="pre">*buffer)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用与<code class="docutils literal notranslate"><span class="pre">sunxi_flash_write</span></code>相似</p></li>
+</ul>
+<ol class="arabic simple" start="5">
+<li><p>应用参考</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">common/sunxi/board_helper.c</span> <span class="pre">sunxi_set_bootcmd_from_mis</span></code>实现了对misc分区的读写操作</p>
+</section>
+<section id="id86">
+<span id="id87"></span><h3>获取分区信息<a class="headerlink" href="#id86" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_partition_get_partno_byname(const</span> <span class="pre">char</span> <span class="pre">*part_name)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据分区名称获取分区号</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>part_name:分区名称</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>&lt;0: 失败</p></li>
+<li><p>&gt;0（分区号）：成功</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_partition_get_info_byname(const</span> <span class="pre">char</span> <span class="pre">*part_name,</span> <span class="pre">uint</span> <span class="pre">*part_offset,</span> <span class="pre">uint</span> <span class="pre">*part_size)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据分区名称获取分区的偏移量和大小</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>part_name:分区名称</p></li>
+<li><p>part_offset:分区的偏移量</p></li>
+<li><p>part_size:分区的大小</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>-1:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">uint</span> <span class="pre">sunxi_partition_get_offset_byname(const</span> <span class="pre">char</span> <span class="pre">*part_name)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据分区名称获取偏移量</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>part_name:分区名称</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>&lt;=0 :失败</p></li>
+<li><p>&gt;0 :成功</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="4">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">sunxi_partition_get_info(const</span> <span class="pre">char</span> <span class="pre">*part_name,</span> <span class="pre">disk_partition_t</span> <span class="pre">*info)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据<code class="docutils literal notranslate"><span class="pre">part_name</span></code>获取分区信息</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>part_name:分区名称</p></li>
+<li><p>info:分区信息</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>非0:失败</p></li>
+<li><p>0: 成功</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="5">
+<li><p><code class="docutils literal notranslate"><span class="pre">lbaint_t</span> <span class="pre">sunxi_partition_get_offset(int</span> <span class="pre">part_index)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：card sprite模式下获取分区的偏移量</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>part_index:分区号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>&gt;=0（偏移量）：成功</p></li>
+<li><p>-1:失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="6">
+<li><p>应用参考</p></li>
+</ol>
+<p>启动时加载图片：<code class="docutils literal notranslate"><span class="pre">drivers/video/sunxi/logo_display/sunxi_load_bmp.c</span></code></p>
+</section>
+<section id="id88">
+<span id="id89"></span><h3>GPIO相关操作<a class="headerlink" href="#id88" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">fdt_get_one_gpio(const</span> <span class="pre">char*</span> <span class="pre">node_path,</span> <span class="pre">const</span> <span class="pre">char*</span> <span class="pre">prop_name,user_gpio_set_t*</span> <span class="pre">gpio_list)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据路径<code class="docutils literal notranslate"><span class="pre">node_path</span></code>和gpio名称<code class="docutils literal notranslate"><span class="pre">prop_name</span></code>获取gpio配置</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>node_path：fdt路径</p></li>
+<li><p>prop_name：gpio名称</p></li>
+<li><p>gpio_list：待获取的gpio信息</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0：成功</p></li>
+<li><p>-1：失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">ulong</span> <span class="pre">sunxi_gpio_request(user_gpio_set_t</span> <span class="pre">*gpio_list,</span> <span class="pre">__u32</span> <span class="pre">group_count_max)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据gpio配置获取gpio操作句柄</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>gpio_list：gpio配置列表，可以由<code class="docutils literal notranslate"><span class="pre">fdt_get_one_gpio</span></code>获得</p></li>
+<li><p>group_count_max: <code class="docutils literal notranslate"><span class="pre">gpio_list</span></code>中最大的gpio配置个数</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0：失败</p></li>
+<li><p>&gt;0（gpio操作句柄）：成功</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">__s32</span>&#160; <span class="pre">gpio_write_one_pin_value(ulong</span> <span class="pre">p_handler,</span> <span class="pre">__u32</span> <span class="pre">value_to_gpio,</span> <span class="pre">const</span> <span class="pre">char</span> <span class="pre">*gpio_name)</span></code></p></li>
+</ol>
+<ul class="simple">
+<li><p>作用：根据gpio操作句柄写数据</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>p_handler：gpio操作句柄，可由<code class="docutils literal notranslate"><span class="pre">sunxi_gpio_request</span></code>获取</p></li>
+<li><p>value_to_gpio：待写入数据，0或1</p></li>
+<li><p>gpio_name：gpio名称</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>EGPIO_SUCCESS：成功</p></li>
+<li><p>EGPIO_FAIL：失败</p></li>
+</ul>
+</li>
+</ul>
+<ol class="arabic simple" start="4">
+<li><p>应用参考</p></li>
+</ol>
+<p>操作led状态：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ssprite</span><span class="o">/</span><span class="n">sprite_led</span><span class="o">.</span><span class="n">c</span>
+
+<span class="n">user_gpio_set_t</span> <span class="n">gpio_init</span><span class="p">;</span>
+
+<span class="n">fdt_get_one_gpio</span><span class="p">(</span><span class="s2">&quot;/soc/card_boot&quot;</span><span class="p">,</span> <span class="s2">&quot;sprite_gpio0&quot;</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">gpio_init</span><span class="p">);</span>  <span class="o">//</span><span class="n">获取</span><span class="o">/</span><span class="n">soc</span><span class="o">/</span><span class="n">card_boot中sprite_gpio0的gpio配置</span>
+
+<span class="n">sprite_led_hd</span> <span class="o">=</span> <span class="n">sunxi_gpio_request</span><span class="p">(</span><span class="o">&amp;</span><span class="n">gpio_init</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>  <span class="o">//</span><span class="n">获取gpio操作句柄</span>
+
+<span class="n">gpio_write_one_pin_value</span><span class="p">(</span><span class="n">sprite_led_hd</span><span class="p">,</span> <span class="n">sprite_led_status</span><span class="p">,</span> <span class="s2">&quot;sprite_gpio0&quot;</span><span class="p">);</span>  <span class="o">//</span><span class="n">操作led状态</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id90">
+<span id="id91"></span><h2>常用资源的初始化阶段<a class="headerlink" href="#id90" title="此标题的永久链接"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">env</span></code> ： 环境变量初始化后可以访问</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fdt</span></code> ： 在U-Boot运行开始即可访问</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">malloc</span></code> ： 在重定位后才能访问</p></li>
+</ul>
+</section>
+<section id="faq">
+<span id="id92"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="erase-flag">
+<span id="id93"></span><h3>Erase flag注意事项<a class="headerlink" href="#erase-flag" title="此标题的永久链接"></a></h3>
+<section id="id94">
+<span id="id95"></span><h4>具体表现<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h4>
+<p>在uboot_board.dts中的platform下，有一个eraseflag字段。</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="na">platform</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">eraseflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">debug_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>该字段会决定是否执行烧写是是否执行擦除操作。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>0x0：不进行擦除。
+0x01：进行擦除，private，secure storage、user data、mbr分区保留，其他擦除。
+0x11：进行擦除，private，secure storage分区保留，其他擦除。
+0x12：强制擦除(整个flash)。
+</pre></div>
+</div>
+</section>
+<section id="id96">
+<span id="id97"></span><h4>erase flag对量产工具的影响<a class="headerlink" href="#id96" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>PhoenixSuit工具。</p></li>
+</ol>
+<blockquote>
+<div><ul class="simple">
+<li><p>单或多分区下载（只下载所选分区）：该按钮一旦勾选，并在下拉菜单中选择对应分区，烧录操作只会覆盖对应分区，不会影响其他分区。
+此时erase flag = 0，不进行擦除操作。</p></li>
+<li><p>保留数据升级：勾选该按钮，则升级前不进行格式化.
+此时erase flag = 0x1,private，secure storage、user data、mbr分区保留，其他擦除。</p></li>
+<li><p>分区擦除升级：勾选该按钮，则升级前只格式化普通分区。
+此时erase flag = 0x11,private，secure storage分区保留，其他擦除。</p></li>
+<li><p>全盘擦除升级：勾选该按钮，则升级前格式化全盘，包括 SN等数据。
+此时erase flag = 0x12，整块flash全部擦除。</p></li>
+</ul>
+</div></blockquote>
+<ol class="arabic simple" start="2">
+<li><p>PhoenixCard工具。
+erase flag的值取决于sysconfig.fex得erase flag字段。</p></li>
+<li><p>PhoenixUsbPro工具。
+存在两中情况:</p></li>
+</ol>
+<blockquote>
+<div><ul class="simple">
+<li><p>不勾选工具得全盘擦除。
+erase flag的值取决于sysconfig.fex的erase flag字段。</p></li>
+<li><p>勾选工具得全盘擦除。
+此时erase flag = 0x12，整块flash全部擦除。</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+<section id="sunxi-ubootuboot-board-dts">
+<span id="id98"></span><h3>sunxi uboot平台在uboot-board.dts增加一个节点报错<a class="headerlink" href="#sunxi-ubootuboot-board-dts" title="此标题的永久链接"></a></h3>
+<section id="id99">
+<span id="id100"></span><h4>问题背景<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h4>
+<p>产品：</p>
+<p>硬件：v853 + perf1 （型号）</p>
+<p>软件：uboot</p>
+<p>其他：用户需要在uboot-board.dts上增加一个节点，增加后编译报错</p>
+<section id="id101">
+<span id="id102"></span><h5>问题描述<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h5>
+<ol class="arabic simple">
+<li><p>复现步骤
+在板级目录下的uboot增加boot_init_gpio节点。</p></li>
+</ol>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gh">diff --git a/configs/perf1/uboot-board.dts b/configs/perf1/uboot-board.dts</span><span class="w"></span>
+<span class="gh">index f954a99..2a94a32 100755</span><span class="w"></span>
+<span class="gd">--- a/configs/perf1/uboot-board.dts</span><span class="w"></span>
+<span class="gi">+++ b/configs/perf1/uboot-board.dts</span><span class="w"></span>
+<span class="gu">@@ -56,6 +56,13 @@</span><span class="w"></span>
+<span class="w"> </span>       };<span class="w"></span>
+<span class="w"> </span>};<span class="w"></span>
+<span class="gi">+&amp;boot_init_gpio {</span><span class="w"></span>
+<span class="gi">+               device_type = &quot;boot_init_gpio&quot;;</span><span class="w"></span>
+<span class="gi">+               logical_start = &lt;40960&gt;;</span><span class="w"></span>
+<span class="gi">+               /* sprite_gpio0 = &lt;&amp;pio PH 6 1 0xffffffff 0xffffffff 1&gt;; */</span><span class="w"></span>
+<span class="gi">+               gpio0 = &lt;&amp;pio 0xb 0x1 0x1 0x1 0x0 0x1&gt;;</span><span class="w"></span>
+<span class="gi">+};</span><span class="w"></span>
+<span class="gi">+</span><span class="w"></span>
+<span class="w"> </span>&amp;power_sply {<span class="w"></span>
+<span class="w"> </span>       dcdc1_vol = &lt;1003300&gt;;<span class="w"></span>
+<span class="w"> </span>       dcdc2_vol = &lt;1000900&gt;;<span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>具体表现
+重新编译uboot后报如下错误。</p></li>
+</ol>
+<div class="highlight-make notranslate"><div class="highlight"><pre><span></span> DTC     arch/arm/dts/sun8iw21p1-soc-system.dtb
+  SYM     u-boot.sym
+<span class="nf">Error</span><span class="o">:</span> <span class="n">arch</span>/<span class="n">arm</span>/<span class="n">dts</span>/.<span class="n">board</span>-<span class="n">uboot</span>.<span class="n">dts</span>:59.1-16 <span class="n">Label</span> <span class="n">or</span> <span class="n">path</span> <span class="n">boot_init_gpio</span> <span class="n">not</span> <span class="n">found</span>
+<span class="nf">FATAL ERROR</span><span class="o">:</span> <span class="n">Syntax</span> <span class="n">error</span> <span class="n">parsing</span> <span class="n">input</span> <span class="n">tree</span>
+<span class="nf">make[2]</span><span class="o">:</span> *** [<span class="n">arch</span>/<span class="n">arm</span>/<span class="n">dts</span>/<span class="n">sun</span>8<span class="n">iw</span>21<span class="n">p</span>1-<span class="n">soc</span>-<span class="n">system</span>.<span class="n">dtb</span>] <span class="n">Error</span> 1
+<span class="nf">make[1]</span><span class="o">:</span> *** [<span class="n">arch</span>/<span class="n">arm</span>/<span class="n">dts</span>/<span class="n">sun</span>8<span class="n">iw</span>21<span class="n">p</span>1-<span class="n">soc</span>-<span class="n">system</span>.<span class="n">dtb</span>] <span class="n">Error</span> 2
+<span class="nf">make</span><span class="o">:</span> *** [<span class="n">dts</span>/<span class="n">dt</span>.<span class="n">dtb</span>] <span class="n">Error</span> 2
+<span class="nf">make</span><span class="o">:</span> *** <span class="n">Waiting</span> <span class="n">for</span> <span class="n">unfinished</span> <span class="n">jobs</span>....
+<span class="nf">make</span><span class="o">:</span> *** <span class="n">wait</span>: <span class="n">No</span> <span class="n">child</span> <span class="n">processes</span>.  <span class="n">Stop</span>.
+<span class="nf">ERROR</span><span class="o">:</span> <span class="n">build</span> <span class="n">brandy</span> <span class="n">Failed</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id103">
+<span id="id104"></span><h4>问题分析<a class="headerlink" href="#id103" title="此标题的永久链接"></a></h4>
+<p>根据打印可以看出为设备树找不到boot_init_gpio 节点。</p>
+</section>
+<section id="id105">
+<span id="id106"></span><h4>根本原因<a class="headerlink" href="#id105" title="此标题的永久链接"></a></h4>
+<p>uboot的dts是通过源码中芯片的soc-system.dts和device仓库中的uboot-board.dts两个文件组成，如果需要增加一个不存在的节点，首先要在uboot源码中soc-system.dts文件里面添加。</p>
+</section>
+<section id="id107">
+<span id="id108"></span><h4>解决办法<a class="headerlink" href="#id107" title="此标题的永久链接"></a></h4>
+<p>根据打印可以找到uboot源码中的dts是arch/arm/dts/sun8iw21p1-soc-system.dts，在此文件添加boot_init_gpio 即可通过编译。</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gh">diff --git a/arch/arm/dts/sun8iw21p1-soc-system.dts b/arch/arm/dts/sun8iw21p1-soc-system.dts</span><span class="w"></span>
+<span class="gh">index 195c6fc7ef..1ce7f93fa6 100644</span><span class="w"></span>
+<span class="gd">--- a/arch/arm/dts/sun8iw21p1-soc-system.dts</span><span class="w"></span>
+<span class="gi">+++ b/arch/arm/dts/sun8iw21p1-soc-system.dts</span><span class="w"></span>
+<span class="gu">@@ -31,6 +31,8 @@</span><span class="w"></span>
+<span class="w"> </span>                       device_type = &quot;platform&quot;;<span class="w"></span>
+<span class="w"> </span>               };<span class="w"></span>
+<span class="gi">+               boot_init_gpio:boot_init_gpio@4 {</span><span class="w"></span>
+<span class="gi">+               };</span><span class="w"></span>
+
+<span class="w"> </span>               target:target@45000008 {<span class="w"></span>
+<span class="w"> </span>                       device_type = &quot;target&quot;;<span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="key">
+<span id="id109"></span><h3>如何关闭检测烧写key提高启动时间<a class="headerlink" href="#key" title="此标题的永久链接"></a></h3>
+<section id="id110">
+<span id="id111"></span><h4>问题背景<a class="headerlink" href="#id110" title="此标题的永久链接"></a></h4>
+<p>产品：
+硬件：H618 + P1
+软件：uboot2018
+其他：如何关闭uboot中的烧key流程，从而提高启动时间</p>
+<p>key用于保存设备硬件相关的信息，在量产是不会被擦除根据，根据存储位置的不同，主要有以下几种：</p>
+<ul class="simple">
+<li><p>安全key(secure storage)：</p></li>
+</ul>
+<blockquote>
+<div><p>保存在flash上，使用的扇区未映射到逻辑扇区。通常的flash操作无法访问。正常量产不会被擦除。</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>私有key</p></li>
+</ul>
+<blockquote>
+<div><p>保存在private分区。量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容保留的目的。
+key保存到文件名为key名称的文件中，可以通过文件系统访问到key的内容。</p>
+</div></blockquote>
+</section>
+<section id="id112">
+<span id="id113"></span><h4>问题描述<a class="headerlink" href="#id112" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>打开和关闭检测usb key时间对比</p></li>
+</ol>
+<p>打开方式</p>
+<p><img alt="打开方式启动时间" src="../../../_images/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-open.png" /></p>
+<p>关闭方式</p>
+<p><img alt="关闭方式启动时间" src="../../../_images/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-close.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>具体表现</p></li>
+</ol>
+<p>以上可以看出当打开始启动时间为4.337秒，打开时log有打印do_burn_from_boot usb字段，关闭方式的启动时间为1.090秒。</p>
+</section>
+<section id="id114">
+<span id="id115"></span><h4>解决办法<a class="headerlink" href="#id114" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>方式一：打开dragonSN工具，点击配置key，在跳出来的界面当中点击全局配置，在跳出来的界面当中设置烧写位为1，点击确定。</p></li>
+</ol>
+<p>根据需要写添加一些key。</p>
+<p><img alt="添加key界面" src="../../../_images/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-tianjiakey.png" /></p>
+<p>在界面中写一些key的值，点击烧写key，烧写成功后便生效了。</p>
+<p><img alt="烧写成功界面" src="../../../_images/guanyuguanbijianceshaoxiekeytigaoqidongshijianzhuyishixiang-shaoxiekey.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>方式二：在uboot shell 擦除key_burned_flagl关闭烧key流程。
+进入uboot shell，在命令行界面输入：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">=&gt;</span> <span class="n">pst</span> <span class="n">erase</span> <span class="n">key_burned_flag</span>
+</pre></div>
+</div>
+<p>此方式是将secure storage中的key_burned_flag擦除避免下次还进烧key流程。
+3. 方式三：使用环境变量关闭烧key流程。</p>
+<p>进入uboot shell，在命令行界面输入：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">=&gt;</span> <span class="n">setenv</span> <span class="n">burn_key</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="4">
+<li><p>方式四：更改uboot dts关闭烧key流程。</p></li>
+</ol>
+<p>打开SDK，找到在device目录下找到芯片对应的板级目录。
+将target节点下的burn_key的属性改成0即可。</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="na">target</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">advert_enable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">burn_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">auto_fel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="5">
+<li><p>总结</p></li>
+</ol>
+<p>sunxi平台的启动流程中有一个烧key流程，此过程占其启动时间1-3秒，关闭方式有四种，其中第一种和第二种针对安全key方案，第三种和第四种无论安全key方案还是私有key方案都支持。</p>
+</section>
+</section>
+<section id="id116">
+<span id="id117"></span><h3>缺失私有分区导致的烧key失败<a class="headerlink" href="#id116" title="此标题的永久链接"></a></h3>
+<section id="id118">
+<span id="id119"></span><h4>问题背景<a class="headerlink" href="#id118" title="此标题的永久链接"></a></h4>
+<p>产品：</p>
+<p>硬件：v853 + perf1 （型号）</p>
+<p>软件：uboot2018</p>
+<p>其他：烧写私有key失败</p>
+<p>key用于保存设备硬件相关的信息，在量产是不会被擦除根据，根据存储位置的不同，主要有以下几种：</p>
+<p>安全key(secure storage)</p>
+<p>保存在flash上，使用的扇区未映射到逻辑扇区。通常的flash操作无法访问。正常量产不会被擦除。
+私有key</p>
+<p>保存在private分区。量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容保留的目的。
+key保存到文件名为key名称的文件中，可以通过文件系统访问到key的内容。</p>
+<p>背景：</p>
+<p>在当前nor方案上默认不支持secure storage分区，即不支持安全key，用户如果需要key功能，可以使用私有key，一般非安卓方案是没有私有分区的，容易引发错误。</p>
+</section>
+<section id="id120">
+<span id="id121"></span><h4>问题描述<a class="headerlink" href="#id120" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>复现步骤。</p></li>
+</ol>
+<blockquote>
+<div><ul class="simple">
+<li><p>样机烧录正确的固件。</p></li>
+<li><p>打开dragonSN，全局配置中选择私有key，添加snum和mac的key，key type为flash。</p></li>
+<li><p>usb连接PC上电，识别到样机后烧写。</p></li>
+</ul>
+</div></blockquote>
+<ol class="arabic simple" start="2">
+<li><p>具体表现。
+烧写失败，样机端出现报错log private partition is not exist。</p></li>
+</ol>
+</section>
+<section id="id122">
+<span id="id123"></span><h4>问题分析<a class="headerlink" href="#id122" title="此标题的永久链接"></a></h4>
+<p>私有key保存在private分区中，量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容仍存在的目的。</p>
+</section>
+<section id="id124">
+<span id="id125"></span><h4>根本原因<a class="headerlink" href="#id124" title="此标题的永久链接"></a></h4>
+<p>没有建立私有分区</p>
+</section>
+<section id="id126">
+<span id="id127"></span><h4>解决办法<a class="headerlink" href="#id126" title="此标题的永久链接"></a></h4>
+<p>建立私有分区，找到此芯片对应的device仓库中的sys_partition.fex文件，添加如下内容即可。</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gh">diff --git a/configs/default/sys_partition.fex b/configs/default/sys_partition.fex</span><span class="w"></span>
+<span class="gh">index 50e11c7..e0bc8ae 100644</span><span class="w"></span>
+<span class="gd">--- a/configs/default/sys_partition.fex</span><span class="w"></span>
+<span class="gi">+++ b/configs/default/sys_partition.fex</span><span class="w"></span>
+<span class="gu">@@ -52,6 +52,12 @@ size = 16384</span><span class="w"></span>
+<span class="w"> </span>    downloadfile = &quot;boot.fex&quot;<span class="w"></span>
+<span class="w"> </span>    user_type    = 0x8000<span class="w"></span>
+
+<span class="gi">+[partition]</span><span class="w"></span>
+<span class="gi">+    name         = private</span><span class="w"></span>
+<span class="gi">+    size         = 32768</span><span class="w"></span>
+<span class="gi">+    ro           = 0</span><span class="w"></span>
+<span class="gi">+    user_type    = 0x8000</span><span class="w"></span>
+<span class="gi">+</span><span class="w"></span>
+<span class="w"> </span>[partition]<span class="w"></span>
+<span class="w"> </span>    name         = rootfs<span class="w"></span>
+<span class="w"> </span>    size         = 40320<span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="logemmc">
+<span id="id128"></span><h3>如何通过启动log判断卡启动和emmc启动<a class="headerlink" href="#logemmc" title="此标题的永久链接"></a></h3>
+<section id="id129">
+<span id="id130"></span><h4>问题描述<a class="headerlink" href="#id129" title="此标题的永久链接"></a></h4>
+<p>当前有一台emmc介质的样机和SD卡，在测试卡启动时分辨系统是不是真的从SD卡引导系统。</p>
+</section>
+<section id="id131">
+<span id="id132"></span><h4>解决办法<a class="headerlink" href="#id131" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>将固件直接烧录样机后观察boot0打印，出现card no is 2。</p></li>
+<li><p>制作启动卡，插入卡槽，观察boot0打印，出现card no is 0。</p></li>
+</ul>
+</section>
+</section>
+<section id="emmc-uboot">
+<span id="id133"></span><h3>emmc方案 如何将uboot的备份分区作为第一个引导分区<a class="headerlink" href="#emmc-uboot" title="此标题的永久链接"></a></h3>
+<section id="id134">
+<span id="id135"></span><h4>问题背景<a class="headerlink" href="#id134" title="此标题的永久链接"></a></h4>
+<p>产品：</p>
+<p>硬件：T507 + deme2.0（型号）。</p>
+<p>软件：uboot 2018（版本)。</p>
+<p>其他：特有版本信息添加自由描述 （如固件版本，复现概率，特定环境）。</p>
+</section>
+<section id="id136">
+<span id="id137"></span><h4>问题分析<a class="headerlink" href="#id136" title="此标题的永久链接"></a></h4>
+<p>uboot emmc方案默认存在两份uboot，默认使用物理32800扇区开始的uboot，如何更改使用顺序。</p>
+</section>
+<section id="id138">
+<span id="id139"></span><h4>解决办法<a class="headerlink" href="#id138" title="此标题的永久链接"></a></h4>
+<p>uboot是由boot0引导的，在boot0的代码打下如下补丁即可改变引导顺序。</p>
+<ul class="simple">
+<li><p>sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC)是获取uboot分区的起始物理扇区。</p></li>
+<li><p>sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC)是获取uboot_b分区的起始物理扇区。</p></li>
+</ul>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gh">diff --git a/nboot/load_image_mmc/load_image_sdmmc.c b/nboot/load_image_mmc/load_image_sdmmc.c</span><span class="w"></span>
+<span class="gh">index 966b2356..f1ac6cea 100644</span><span class="w"></span>
+<span class="gd">--- a/nboot/load_image_mmc/load_image_sdmmc.c</span><span class="w"></span>
+<span class="gi">+++ b/nboot/load_image_mmc/load_image_sdmmc.c</span><span class="w"></span>
+<span class="gu">@@ -101,8 +101,8 @@ int load_toc1_from_sdmmc(char *buf)</span><span class="w"></span>
+<span class="w"> </span>               goto __ERROR_EXIT;;<span class="w"></span>
+<span class="w"> </span>       }<span class="w"></span>
+
+<span class="gd">-       start_sectors[0] = sunxi_flashmap_toc1_start(FLASHMAP_SDMMC);</span><span class="w"></span>
+<span class="gd">-       start_sectors[1] = sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC);</span><span class="w"></span>
+<span class="gi">+       start_sectors[0] = sunxi_flashmap_toc1_bak_start(FLASHMAP_SDMMC);</span><span class="w"></span>
+<span class="gi">+       start_sectors[1] = sunxi_flashmap_toc1_start(FLASHMAP_SDMMC);</span><span class="w"></span>
+
+<span class="w"> </span>       for(i=0; i &lt; 4; i++)<span class="w"></span>
+<span class="w"> </span>       {<span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id140">
+<span id="id141"></span><h3>无法烧录安全固件<a class="headerlink" href="#id140" title="此标题的永久链接"></a></h3>
+<section id="id142">
+<span id="id143"></span><h4>问题背景<a class="headerlink" href="#id142" title="此标题的永久链接"></a></h4>
+<p>产品：扫地机</p>
+<p>硬件：MR122</p>
+<p>软件：tina3.5.1</p>
+</section>
+<section id="id144">
+<span id="id145"></span><h4>问题描述<a class="headerlink" href="#id144" title="此标题的永久链接"></a></h4>
+<p>MR112 无法烧录安全固件</p>
+</section>
+<section id="id146">
+<span id="id147"></span><h4>根本原因<a class="headerlink" href="#id146" title="此标题的永久链接"></a></h4>
+<p>出现空板MR112无法烧录安全固件问题，是因为sys_config.fex中没有配置 burn_secure_mode=1 和 secure_without_OS=0这两个配置，从而导致空板无法烧录安全固件，这两配置就是使能非安全空间烧录安全固件。</p>
+</section>
+<section id="id148">
+<span id="id149"></span><h4>解决办法<a class="headerlink" href="#id148" title="此标题的永久链接"></a></h4>
+<p>配置 burn_secure_mode=1 和 secure_without_OS=0，通过 “pack -s”命令将会往 sys_config.fex增加该配置。可以在当前出现问题的环境进行确认，为什么打包脚本没有设置生效。
+确认打包脚本中有以下配置的内容：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>\```
+if [ &quot;x${PACK_SECURE}&quot; = &quot;xsecure&quot; -o &quot;x${PACK_SIG}&quot; = &quot;xsecure&quot; ] ; then
+printf &quot;add burn_secure_mode in target in sys config\n&quot;
+sed -i -e &#39;/^\[target\]/a\burn_secure_mode=1&#39; ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+sed -i -e &#39;/^\[platform\]/a\secure_without_OS=0&#39; ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+elif [ &quot;x${PACK_SIG}&quot; = &quot;xprev_refurbish&quot; ] ; then
+printf &quot;add burn_secure_mode in target in sys config\n&quot;
+sed -i -e &#39;/^\[target\]/a\burn_secure_mode=1&#39; ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+sed -i -e &#39;/^\[platform\]/a\secure_without_OS=1&#39; ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+else
+sed -i &#39;/^burn_secure_mod/d&#39; ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+sed -i &#39;/^secure_without_OS/d&#39; ${ROOT_DIR}/image/sys_config${SUFFIX}.fex
+fi
+\```
+</pre></div>
+</div>
+<p>这个确认后续的sys_config.fex有这两配置生效即可。</p>
+</section>
+</section>
+<section id="id150">
+<span id="id151"></span><h3>插上电源是否开机配置<a class="headerlink" href="#id150" title="此标题的永久链接"></a></h3>
+<section id="id152">
+<span id="id153"></span><h4>问题背景<a class="headerlink" href="#id152" title="此标题的永久链接"></a></h4>
+<p>产品：H700投影</p>
+<p>硬件:H616</p>
+<p>软件系统：H616 AndroidQ</p>
+</section>
+<section id="id154">
+<span id="id155"></span><h4>问题描述<a class="headerlink" href="#id154" title="此标题的永久链接"></a></h4>
+<p>插入电源，板子立即开机，需要不会立即开机，需要按电源键（也包括遥控器的power键）之后才开机</p>
+</section>
+<section id="id156">
+<span id="id157"></span><h4>问题分析<a class="headerlink" href="#id156" title="此标题的永久链接"></a></h4>
+<p>需要PMU重新烧码</p>
+</section>
+<section id="id158">
+<span id="id159"></span><h4>解决办法<a class="headerlink" href="#id158" title="此标题的永久链接"></a></h4>
+<p>如图所示，需要配置对应的参数start_type和pmukey_uesd</p>
+<p><img alt="开机电源配置项介绍" src="../../../_images/peizhi.jpg" /></p>
+<p>修改start_type 配置成0，pmukey_uesd配置成1</p>
+<p>start_type的修改位置如下</p>
+<p><img alt="start_type修改示意图" src="../../../_images/start_type.png" /></p>
+</section>
+</section>
+<section id="spladc">
+<span id="id160"></span><h3>spl读取adc的值<a class="headerlink" href="#spladc" title="此标题的永久链接"></a></h3>
+<section id="id161">
+<span id="id162"></span><h4>问题背景<a class="headerlink" href="#id161" title="此标题的永久链接"></a></h4>
+<p>软件：V85X_ARTMOS</p>
+<p>硬件：V85X</p>
+</section>
+<section id="id163">
+<span id="id164"></span><h4>问题描述<a class="headerlink" href="#id163" title="此标题的永久链接"></a></h4>
+<p>spl阶段获取adc的值</p>
+</section>
+<section id="id165">
+<span id="id166"></span><h4>解决办法<a class="headerlink" href="#id165" title="此标题的永久链接"></a></h4>
+<p>在相应的配置宏文件的地方添加</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">+</span><span class="n">CFG_SUNXI_PHY_KEY</span><span class="o">=</span><span class="n">y</span>
+<span class="o">+</span><span class="n">CFG_GPADC_KEY</span><span class="o">=</span><span class="n">y</span>
+</pre></div>
+</div>
+<p>在需要spl相应的代码添加sunxi_read_gpadc_vol函数获取adc的值。</p>
+<p>参考如下</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>diff --git a/board/sun8iw21p1/commonfastboot.mk b/board/sun8iw21p1/commonfastboot.mk
+index 6e5d1e2c..ab955f6c 100644
+--- a/board/sun8iw21p1/commonfastboot.mk
++++ b/board/sun8iw21p1/commonfastboot.mk
+@@ -13,6 +13,10 @@ CFG_SBOOT_RUN_ADDR=0x20480
+ CFG_SUNXI_GPIO_V2=y
+ CFG_SUNXI_FDT=y
+
++CFG_SUNXI_PHY_KEY=y
++CFG_GPADC_KEY=y
++
++
+ #LOGO
+ CFG_BOOT0_LOGO_TO_KERNEL=y
+
+diff --git a/board/sun8iw21p1/board.c b/board/sun8iw21p1/board.c
+index b252a7bd..59edc09e 100644
+--- a/board/sun8iw21p1/board.c
++++ b/board/sun8iw21p1/board.c
+@@ -146,6 +146,12 @@ uint8_t audioldo_check(void)
+ uint8_t sunxi_board_late_init(void)
+ {
+        audioldo_check();
++#ifdef CFG_SUNXI_PHY_KEY
++#ifdef CFG_GPADC_KEY
++       int sunxi_read_gpadc_vol(int channel);
++       printf(&quot;gpadc val:0x%x\n&quot;, sunxi_read_gpadc_vol(0));
++#endif
++#endif
+        return 0;
+ }
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="logo">
+<span id="id167"></span><h3>替换开机logo<a class="headerlink" href="#logo" title="此标题的永久链接"></a></h3>
+<section id="id168">
+<span id="id169"></span><h4>问题背景<a class="headerlink" href="#id168" title="此标题的永久链接"></a></h4>
+<p>产品：扫描笔</p>
+<p>硬件：R818</p>
+<p>软件： R818 Tina</p>
+</section>
+<section id="id170">
+<span id="id171"></span><h4>问题描述<a class="headerlink" href="#id170" title="此标题的永久链接"></a></h4>
+<p>替换开机logo</p>
+</section>
+<section id="id172">
+<span id="id173"></span><h4>问题分析<a class="headerlink" href="#id172" title="此标题的永久链接"></a></h4>
+<p>替换开机logo的方法，并且可以通过OTA对已售机器进行升级</p>
+</section>
+<section id="id174">
+<span id="id175"></span><h4>解决方法<a class="headerlink" href="#id174" title="此标题的永久链接"></a></h4>
+<p>1.把新的logo放到target/allwinner/generic/boot-resource/boot-resource目录，并重命名为bootlogo.bmp。注意图片格式要bmp的</p>
+<p>2.在target/allwinner/generic/swupdate打上补丁0001-OTA-support-upgrade-logo.patch</p>
+<p>补丁的内容如下</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>new file mode 100644
+index 00000000..4481bfa2
+--- /dev/null
++++ b/allwinner/generic/swupdate/sw-description-logo
+@@ -0,0 +1,61 @@
++software =
++{
++    version = &quot;0.1.0&quot;;
++    description = &quot;Firmware update for Tina Project&quot;;
++
++    stable = {
++
++        /* upgrade boot-resource for new logo ==&gt; reboot */
++        upgrade_logo = {
++            /* upgrade boot-resource */
++            images: (
++                {
++                    filename = &quot;new_logo&quot;;
++                    device = &quot;/dev/by-name/boot-resource&quot;;
++                    installed-directly = true;
++                }
++            );
++            /* clean &amp; reboot*/
++            bootenv: (
++                {
++                    name = &quot;swu_param&quot;;
++                    value = &quot;&quot;;
++                },
++                {
++                    name = &quot;swu_software&quot;;
++                    value = &quot;&quot;;
++                },
++                {
++                    name = &quot;swu_mode&quot;;
++                    value = &quot;&quot;;
++                },
++                {
++                    name = &quot;swu_next&quot;;
++                    value = &quot;reboot&quot;;
++                }
++            );
++        };
++
++    };
++
++    /* when not call with -e xxx,xxx    just clean */
++    bootenv: (
++        {
++            name = &quot;swu_param&quot;;
++            value = &quot;&quot;;
++        },
++        {
++            name = &quot;swu_software&quot;;
++            value = &quot;&quot;;
++        },
++        {
++            name = &quot;swu_mode&quot;;
++            value = &quot;&quot;;
++        },
++        {
++            name = &quot;swu_version&quot;;
++            value = &quot;&quot;;
++        }
++    );
++
++}
+diff --git a/allwinner/generic/swupdate/sw-subimgs-logo.cfg b/allwinner/generic/swupdate/sw-subimgs-logo.cfg
+new file mode 100644
+index 00000000..90c2db63
+--- /dev/null
++++ b/allwinner/generic/swupdate/sw-subimgs-logo.cfg
+@@ -0,0 +1,10 @@
++swota_file_list=(
++target/allwinner/generic/swupdate/sw-description-logo:sw-description
++out/${TARGET_BOARD}/image/boot-resource.fex:new_logo
++#out/${TARGET_BOARD}/boot_initramfs_recovery.img:recovery
++#out/${TARGET_BOARD}/uboot.img:uboot
++#out/${TARGET_BOARD}/boot0.img:boot0
++#out/${TARGET_BOARD}/boot.img:kernel
++#out/${TARGET_BOARD}/rootfs.img:rootfs
++#out/${TARGET_BOARD}/usr.img:usr
++)
+--
+2.29.0
+
+</pre></div>
+</div>
+<p>3.重新编译打包</p>
+<p>4.打包OTA包：swupdate_pack_swu -logo</p>
+<p>5.小机端升级命令：swupdate_cmd.sh -i /mnt/UDISK/tina-r818-evb1-logo.swu -e stable,upgrade_logo</p>
+</section>
+</section>
+<section id="udisk">
+<span id="id176"></span><h3>UDISK分区如何重命名<a class="headerlink" href="#udisk" title="此标题的永久链接"></a></h3>
+<section id="id177">
+<span id="id178"></span><h4>问题背景<a class="headerlink" href="#id177" title="此标题的永久链接"></a></h4>
+<p>硬件：t113</p>
+<p>软件：u-boot-2018</p>
+</section>
+<section id="id179">
+<span id="id180"></span><h4>问题描述<a class="headerlink" href="#id179" title="此标题的永久链接"></a></h4>
+<p>UDISK分区如何重命名</p>
+</section>
+<section id="id181">
+<span id="id182"></span><h4>问题分析<a class="headerlink" href="#id181" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>UDISK分区是SUNXI平台的最后一个分区，当FLASH充足，给所用分区都分配好了大小，剩余的FLASH空间默认分配给UDISK分区。</p></li>
+<li><p>满足烧录器烧录，卡烧录和USB烧录的要求</p></li>
+</ul>
+</section>
+<section id="id183">
+<span id="id184"></span><h4>解决方法<a class="headerlink" href="#id183" title="此标题的永久链接"></a></h4>
+<p>USB烧录和卡烧录方案：</p>
+<p>在SDK的/brandy/brandy-2.0/u-boot-2018/configs/xxxx_defconfig中新增CONFIG_LAST_PARTITION_NAME=”last_partition_name”配置项进行命名，last_partition_name为最后一个分区的分区名，参考补丁如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">diff</span> <span class="o">--</span><span class="n">git</span> <span class="n">a</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="n">sun8iw20p1_auto_nand_defconfig</span> <span class="n">b</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="n">sun8iw20p1_auto_nand_defconfig</span>
+<span class="n">index</span> <span class="mi">35</span><span class="n">c57f0</span><span class="o">.</span><span class="mf">.9</span><span class="n">ffd3f7</span> <span class="mi">100644</span>
+<span class="o">---</span> <span class="n">a</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="n">sun8iw20p1_auto_nand_defconfig</span>
+<span class="o">+++</span> <span class="n">b</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="n">sun8iw20p1_auto_nand_defconfig</span>
+<span class="o">@@</span> <span class="o">-</span><span class="mi">209</span><span class="p">,</span><span class="mi">3</span> <span class="o">+</span><span class="mi">209</span><span class="p">,</span><span class="mi">5</span> <span class="o">@@</span>
+ <span class="c1"># CONFIG_CONFIG_LCD_CHECK_SKIP_OPEN is not set</span>
+ <span class="c1"># CONFIG_BOOT_GUI_DOUBLE_BUF is not set</span>
+ <span class="c1"># CONFIG_BOOT_GUI_TEST is not set</span>
+<span class="o">+</span>
+<span class="o">+</span><span class="n">CONFIG_LAST_PARTITION_NAME</span><span class="o">=</span><span class="s2">&quot;last_partition_name&quot;</span>
+</pre></div>
+</div>
+<p>烧录器方案：</p>
+<ol class="arabic simple">
+<li><p>修改update_mbr的工具，源码需通过FAE提供</p></li>
+<li><p>修改#define  LAST_PARTITION  “aw_last_partition”</p></li>
+<li><p>重新编译生成update_mbr</p></li>
+<li><p>重新打包后生成的GPT分区表和MBR分区表的最后一个表项即为aw_last_partition</p></li>
+</ol>
+<p>参考补丁如下</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">---</span><span class="w"></span>
+<span class="w"> </span>pack_tools/create_mbr/update_mbr.c | 5 +++--<span class="w"></span>
+<span class="w"> </span>1 file changed, 3 insertions(+), 2 deletions(-)<span class="w"></span>
+
+<span class="gh">diff --git a/pack_tools/create_mbr/update_mbr.c b/pack_tools/create_mbr/update_mbr.c</span><span class="w"></span>
+<span class="gh">index 5e58774..2851805 100644</span><span class="w"></span>
+<span class="gd">--- a/pack_tools/create_mbr/update_mbr.c</span><span class="w"></span>
+<span class="gi">+++ b/pack_tools/create_mbr/update_mbr.c</span><span class="w"></span>
+<span class="gu">@@ -21,6 +21,7 @@</span><span class="w"></span>
+<span class="w"> </span>#define ERR(fmt, arg...) printf(&quot;ERROR: &quot;fmt, ##arg)<span class="w"></span>
+<span class="w"> </span>
+<span class="w"> </span>#define  MAX_PATH  260<span class="w"></span>
+<span class="gi">+#define  LAST_PARTITION  &quot;aw_last_partition&quot;</span><span class="w"></span>
+<span class="w"> </span>
+<span class="w"> </span>int IsFullName(const char *FilePath);<span class="w"></span>
+<span class="w"> </span>__s32  update_mbr_crc(sunxi_mbr_t *mbr_info, __s32 mbr_count, FILE *mbr_file);<span class="w"></span>
+<span class="gu">@@ -416,7 +417,7 @@ __s32 update_for_part_info(sunxi_mbr_t *mbr_info, sunxi_download_info *dl_map, _</span><span class="w"></span>
+<span class="w"> </span>		if(!script_parser_fetch_mainkey_sub(&quot;name&quot;, part_handle, value))<span class="w"></span>
+<span class="w"> </span>		{<span class="w"></span>
+<span class="w"> </span>			DBG(&quot;disk name=%s\n&quot;, (char *)value);<span class="w"></span>
+<span class="gd">-			if(!strcmp((char *)value, &quot;UDISK&quot;))</span><span class="w"></span>
+<span class="gi">+			if(!strcmp((char *)value, LAST_PARTITION))</span><span class="w"></span>
+<span class="w"> </span>			{<span class="w"></span>
+<span class="w"> </span>				udisk_exist = 1;<span class="w"></span>
+<span class="w"> </span>				is_udisk    = 1;<span class="w"></span>
+<span class="gu">@@ -605,7 +606,7 @@ __s32 update_for_part_info(sunxi_mbr_t *mbr_info, sunxi_download_info *dl_map, _</span><span class="w"></span>
+<span class="w"> </span>		mbr_info-&gt;array[part_index].addrhi = (__u32)((start_sector &gt;&gt;32) &amp; 0xffffffff);<span class="w"></span>
+<span class="w"> </span>
+<span class="w"> </span>		strcpy((char *)mbr_info-&gt;array[part_index].classname, &quot;DISK&quot;);<span class="w"></span>
+<span class="gd">-		strcpy((char *)mbr_info-&gt;array[part_index].name, &quot;UDISK&quot;);</span><span class="w"></span>
+<span class="gi">+		strcpy((char *)mbr_info-&gt;array[part_index].name, LAST_PARTITION);</span><span class="w"></span>
+<span class="w"> </span>
+<span class="w"> </span>		mbr_info-&gt;array[part_index].sig_erase = 0x8000;<span class="w"></span>
+<span class="w"> </span>
+<span class="gd">-- </span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="optee">
+<span id="id185"></span><h3>OPTEE是否是必须的？<a class="headerlink" href="#optee" title="此标题的永久链接"></a></h3>
+<section id="id186">
+<span id="id187"></span><h4>问题背景<a class="headerlink" href="#id186" title="此标题的永久链接"></a></h4>
+<p>硬件：t113</p>
+<p>软件：u-boot-2018</p>
+</section>
+<section id="id188">
+<span id="id189"></span><h4>问题描述<a class="headerlink" href="#id188" title="此标题的永久链接"></a></h4>
+<p>分析optee系统模块是否有保留的必要性？</p>
+</section>
+<section id="id190">
+<span id="id191"></span><h4>问题解答<a class="headerlink" href="#id190" title="此标题的永久链接"></a></h4>
+<p>optee是必须的，原因如下：</p>
+<ul class="simple">
+<li><p>安全系统的初始化和安全密钥的烧写</p></li>
+<li><p>实现ARM标准的PSCI接口，例如CPU on/off，suspend/resume</p></li>
+</ul>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_MIPI_CSI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MIPI_CSI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_MIPI_CSI_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_VE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Decoder_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_Decoder_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

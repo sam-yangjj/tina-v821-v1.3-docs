@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_存储_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_存储性能_参考指南" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_图形系统_开发指南" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_存储_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">相关术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id11">分区管理</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id13">分区配置文件</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">分区配置格式</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">常见分区及其用途</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">分区大小与对齐</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id21">分区与文件系统</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">分区资源镜像文件</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#squashfs">创建squashfs镜像</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#vfat">创建vfat镜像</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ext4">创建ext4镜像</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id28">稀疏ext4镜像</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#resize">动态resize</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#ubifs">创建ubifs镜像</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#jffs2">创建jffs2镜像</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">新镜像的挂载使用</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#openwrt">openwrt自动挂载</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id36">总容量说明</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id38">特殊隐藏空间</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id40">openwrt文件系统使用</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id42">根文件系统改用ubifs(忽略，不支持)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id44">系统挂载</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id46">块设备节点</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id48">挂载点</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id50">默认挂载设备目录</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id52">新建挂载点</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#procd">procd启动下的挂载</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#fstab">fstab编写格式</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#globalconfig">global类型config</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#mountconfig">mount类型config</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#busybox">busybox启动下的挂载</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id59">挂载文件系统</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id61">注意事项</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#rootfs-dataudisk">rootfs_data及UDISK</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#overlayfs">overlayfs简介</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#rootfs-dataoverlayfs">使用rootfs_data作为overlayfs</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#udiskoverlayfs">使用UDISK作为overlayfs</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id67">如何清空rootfs_data和UDISK</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id69">文件系统支持情况</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id71">ext4与日志</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id73">ext4的日志</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id75">分区大小与日志</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id77">修复ext4</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#fat">修复fat</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#ubi-vs-nftl">UBI VS. NFTL</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#nftl-nand">NFTL Nand</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#ubi-spi-nand">UBI (spi) Nand</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#ubi">ubi相关工具</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#ubinfo">ubinfo</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ubiupdatevol">ubiupdatevol</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ubiblock">ubiblock</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id87">其他</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id89">关键数据保护</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id91">逻辑分区保护方案</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id93">分区设置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id95">实现原理</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id97">常见用法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id99">ubi方案特殊说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id101">模拟块设备</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id103">在设备端制作vfat镜像</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id105">可能造成数据丢失的情况</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id107">物理区域保护方案</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#nand-nftl">nand nftl方案实现</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#nand-ubi">nand ubi方案实现</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#emmc">emmc方案实现</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#nor">nor方案实现</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id113">常见用法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#secure-storage">secure storage格式</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#uboot">在uboot中读写</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id117">在用户空间读写</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#secure-storageprivate">secure storage区域与private分区比较</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_存储_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux">
+<h1>Tina_Linux_存储_开发指南<a class="headerlink" href="#tina-linux" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍TinaLinux Flash，分区，文件系统等存储相关信息，指导方案的开发定制。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Tina V3.0 及其后续版本。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>适用于TinaLinux平台的客户及相关技术人员。</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>相关术语<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<p>由于SDK版本差异和构建方式差异，存储功能在使用上也会有些差异，需要大家能分清几种情况。</p>
+<p>1、Tina4.0：SDK有build/version.mk文件。</p>
+<p>2、Tina5.0：SDK没有build/version.mk文件。</p>
+<p>3、Tina5.0 openwrt构建系统：执行./build.sh config或者source, lunch之后，根目录的.buildconfig文件内容含有LICHEE_LINUX_DEV=openwrt。</p>
+<p>4、Tina5.0 buildroot构建系统：执行./build.sh config或者source, lunch之后，根目录的.buildconfig文件内容含有LICHEE_LINUX_DEV=buildroot。</p>
+<div class="note docutils">
+<p>下文出现openwrt的情况说明，是指内容适用于Tina4.0和Tina5.0 openwrt构建系统。</p>
+<p>下文出现buildroot的情况说明，是指内容适用于Tina5.0 buildroot构建系统。</p>
+</div>
+</section>
+</section>
+<section id="id11">
+<span id="id12"></span><h2>分区管理<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h2>
+<section id="id13">
+<span id="id14"></span><h3>分区配置文件<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>在全志平台中，通过 <code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code> 文件配置分区。
+通常情况下，其路径如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">linux</span><span class="o">/</span><span class="n">sys_partition</span><span class="o">.</span><span class="n">fex</span>
+<span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">linux</span><span class="o">/</span><span class="n">sys_partition_nor</span><span class="o">.</span><span class="n">fex</span>
+<span class="c1">##以上路径不存在，则使用</span>
+<span class="n">tina</span><span class="o">/</span><span class="n">device</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">chips</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="n">configs</span><span class="o">/</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">sys_partition</span><span class="o">.</span><span class="n">fex</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>sys_partition_nor.fex 适用于 nor。</p>
+<p>sys_partition.fex 适用于 rawnand/spinand/mmc。</p>
+</div>
+<div class="tip docutils">
+<p>在 Tina 中，可以在 <strong>source</strong>, <strong>lunch</strong> 选择方案后，通过命令 <strong>cconfigs</strong> 快速跳转到分区配置目录。</p>
+</div>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>分区配置格式<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<p>以rootfs分区为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">partition</span><span class="p">]</span>
+    <span class="n">name</span>		<span class="o">=</span> <span class="n">rootfs</span>
+    <span class="n">size</span>		<span class="o">=</span> <span class="mi">20480</span>
+    <span class="n">downloadfile</span>	<span class="o">=</span> <span class="s2">&quot;rootfs.fex&quot;</span>
+    <span class="n">user_type</span>		<span class="o">=</span> <span class="mh">0x8000</span>
+</pre></div>
+</div>
+<p>每个分区以 <strong>[partition]</strong> 标识，分区属性及其意义如下表。</p>
+<p>Table: 分区属性</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">属性</th>
+<th style="text-align: left;">含义</th>
+<th style="text-align: center;">必选</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">name</td>
+<td style="text-align: left;">分区名</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">size</td>
+<td style="text-align: left;">分区大小</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: left;">单位:扇区(512B), 注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">downloadfile</td>
+<td style="text-align: left;">分区烧入的镜像文件</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: left;">注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">verify</td>
+<td style="text-align: left;">量产后校验标识</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: left;">(默认)1:使能; 0:禁用，注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">user_type</td>
+<td style="text-align: left;">分区属性</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: left;">注4</td>
+</tr>
+<tr>
+<td style="text-align: left;">keydata</td>
+<td style="text-align: left;">量产时是否擦除本分区</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: left;">0x8000：使能; 其他无效</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>最后一个分区(UDISK)，不设置 size，表示分配所有剩余空间。</p></li>
+<li><p>downloadfile 支持绝对路径和相对路径，相对于<code class="docutils literal notranslate"><span class="pre">tina/out/&lt;方案名&gt;/image</span></code>。</p></li>
+<li><p>verify决定是否校验 downloadfile 中指定的镜像，若为ext4稀疏镜像，务必禁用。</p></li>
+<li><p>历史遗留，目前只对UBI方案有效。<code class="docutils literal notranslate"><span class="pre">bit0</span></code>为1时，表示创建<strong>静态卷</strong>，反之为<strong>动态卷</strong>。</p></li>
+</ol>
+</div>
+<p>创建 downloadfile 的资源镜像包看章节<a class="reference internal" href="#id23">分区资源镜像文件</a>。</p>
+<p><strong>[partition]<strong>标识用户空间的逻辑分区，在 UBI 方案中，表现为 UBI卷。此外，
+在<code class="docutils literal notranslate"><span class="pre">sys_partiton.fex</span></code>中存在特殊的配置</strong>MBR</strong>，用于配置MBR空间大小，
+此配置在UBI方案中无效。例如：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">mbr</span><span class="p">]</span>
+<span class="n">size</span> <span class="o">=</span> <span class="mi">2048</span>
+</pre></div>
+</div>
+<p>MBR 分区以 <strong>Kbyte</strong> 为单位，对用户不可见，属于<a class="reference internal" href="#id38">隐藏空间</a>，
+其大小也必须满足<a class="reference internal" href="#%E5%88%86%E5%8C%BA%E5%A4%A7%E5%B0%8F%E5%AF%B9%E9%BD%90"><span class="xref myst">对齐原则</span></a>。</p>
+<div class="warning docutils">
+<p>一般情况下，不建议用户修改mbr分区的大小。</p>
+</div>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>常见分区及其用途<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<p>Table: 常见分区和用途</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">分区名</th>
+<th style="text-align: left;">用途</th>
+<th style="text-align: left;">大小</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">boot</td>
+<td style="text-align: left;">内核镜像分区</td>
+<td style="text-align: left;">比实际镜像等大或稍大即可</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">rootfs</td>
+<td style="text-align: left;">根文件系统镜像</td>
+<td style="text-align: left;">比实际镜像等大或稍大即可</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">extend</td>
+<td style="text-align: left;">扩展系统镜像</td>
+<td style="text-align: left;">参考OTA文档</td>
+<td style="text-align: left;">仅小容量OTA方案使用</td>
+</tr>
+<tr>
+<td style="text-align: left;">recovery</td>
+<td style="text-align: left;">恢复系统镜像</td>
+<td style="text-align: left;">参考OTA文档</td>
+<td style="text-align: left;">仅限大容量OTA方案使用</td>
+</tr>
+<tr>
+<td style="text-align: left;">private</td>
+<td style="text-align: left;">存储SN、MAC等数据</td>
+<td style="text-align: left;">使用默认大小即可</td>
+<td style="text-align: left;">量产时默认不丢失</td>
+</tr>
+<tr>
+<td style="text-align: left;">misc</td>
+<td style="text-align: left;">存储系统状态、刷机状态</td>
+<td style="text-align: left;">使用默认大小即可</td>
+<td style="text-align: left;">历史遗留，不推荐使用</td>
+</tr>
+<tr>
+<td style="text-align: left;">env</td>
+<td style="text-align: left;">存放Uboot使用的数据</td>
+<td style="text-align: left;">使用默认大小即可</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">pstore</td>
+<td style="text-align: left;">内核崩溃日志转存分区</td>
+<td style="text-align: left;">使用默认大小即可</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">rootfs_data</td>
+<td style="text-align: left;">根目录覆盖分区</td>
+<td style="text-align: left;">根据需求配置</td>
+<td style="text-align: left;">注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">UDISK</td>
+<td style="text-align: left;">用户数据分区</td>
+<td style="text-align: left;">不需要配置大小</td>
+<td style="text-align: left;">注2</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>rootfs_data 分区通过 overlayfs 覆盖根文件系统，以支持squashfs根文件系统的可写，
+此时对根文件系统写入的数据实际是保存到 rootfs_data 分区，因此 rootfs_data 分区
+的容量标识着根文件系统最大可写数据量。</p></li>
+<li><p>UDISK作为最后一个分区，不需要设置size，表示分配剩余所有空间给UDISK。</p></li>
+</ol>
+</div>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>分区大小与对齐<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<p>分区大小的对齐要求与不同介质(nor/nand/mmc)、不同存储方案相关。不按对齐要求配置，可能出现
+文件系统异常，分区边界数据丢失等现象。对齐规则如下表。</p>
+<p>Table: 对齐规则</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">介质</th>
+<th style="text-align: left;">对齐大小</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">nor</td>
+<td style="text-align: left;">64K</td>
+<td style="text-align: left;">对齐物理擦除块大小，注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">(nftl) spinand</td>
+<td style="text-align: left;">驱动超级块大小</td>
+<td style="text-align: left;">注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">(ubi) spinand</td>
+<td style="text-align: left;">2 × 物理块 - 2 × 页</td>
+<td style="text-align: left;">注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">rawnand</td>
+<td style="text-align: left;">驱动超级块大小</td>
+<td style="text-align: left;">与物料相关，16M对齐可基本兼容</td>
+</tr>
+<tr>
+<td style="text-align: left;">emmc</td>
+<td style="text-align: left;">16M</td>
+<td style="text-align: left;">与物料相关，16M对齐可基本兼容</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>nor 的擦除块常见为64K，即在sys_partition_nor.fex中分区size进行128对齐。在id表配置为4K擦除且使能内核CONFIG_MTD_SPI_NOR_USE_4K_SECTORS时，也可使用4K对齐。推荐使用默认64K对齐。</p></li>
+<li><p>在常见的128M Spi Nand中，为 <strong>256K</strong> 对齐，即在sys_partition.fex中分区size进行512对齐。</p></li>
+<li><p>在常见的128M Spi Nand中，需要和逻辑擦除块（super block）对齐，1个super block包含两个物理擦除块，常见的物理擦除块128K，1个逻辑的超级块为256K，但是需要使用每个物理块的第一个page（2K）来作为ubi所需的信息头部，所以实际的为（256k-2*2k），为 <strong>252K</strong> 对齐，即在sys_partition.fex中分区size进行504对齐。</p></li>
+</ol>
+</div>
+<div class="warning docutils">
+<p>如果分区不对齐，可能会出现以下情况。</p>
+<ul class="simple">
+<li><p>nor/rawnand/spinand 可能会导致数据丢失。</p></li>
+<li><p>mmc 不会造成数据丢失，但可能导致性能损失。</p></li>
+</ul>
+</div>
+<p>如果分区使用 ubifs 文件系统，分区最小为 5M ，否则大概率提示空间不够。</p>
+<p>如果分区使用 ext4 文件系统，分区最小为 3M ，否则无法形成日志，会有掉电变砖风险。</p>
+<div class="tip docutils">
+<ol class="arabic simple">
+<li><p>在 <a class="reference internal" href="#id71">ext4与日志</a> 章节有描述判断创建的ext4文件系统是否支持日志的方法。</p></li>
+<li><p>在 <a class="reference internal" href="#id23">分区资源镜像文件</a> 章节指导如何创建带文件系统的资源镜像。</p></li>
+</ol>
+</div>
+<p>分区大小、文件系统大小、文件大小更多内容，请参考<a class="reference internal" href="#id36">总容量说明</a>。</p>
+</section>
+<section id="id21">
+<span id="id22"></span><h3>分区与文件系统<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>常见的分区与文件系统对应关系如下表。</p>
+<p>Table: 常见分区的文件系统</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">分区名</th>
+<th style="text-align: left;">默认文件系统</th>
+<th style="text-align: left;">文件系统特性</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">rootfs</td>
+<td style="text-align: left;">squashfs</td>
+<td style="text-align: left;">压缩、只读</td>
+<td style="text-align: left;">为了安全，根文件系统建议只读。注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">rootfs_data</td>
+<td style="text-align: left;">jffs2/ext4/ubifs</td>
+<td style="text-align: left;">可写</td>
+<td style="text-align: left;">注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">UIDSK</td>
+<td style="text-align: left;">jffs2/ext4/ubifs</td>
+<td style="text-align: left;">可写</td>
+<td style="text-align: left;">注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">boot</td>
+<td style="text-align: left;">vfat</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">裸数据分区，部分方案为vfat</td>
+</tr>
+<tr>
+<td style="text-align: left;">private</td>
+<td style="text-align: left;">vfat</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">misc</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">裸数据分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">env</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">裸数据分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">pstore</td>
+<td style="text-align: left;">pstore</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">转存崩溃日志</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>可写的分区，nor为jffs2；UBI方案为ubifs；其他为ext4。</p></li>
+<li><p>private 默认为裸数据，使用 dragonSN 工具烧录后会成为 vfat 文件系统。</p></li>
+<li><p>在Tina5.0 buildroot构建系统，rootfs是可读写的，文件系统可能是ubifs,ext4,jffs2。</p></li>
+</ol>
+</div>
+<p><em>只读文件系统推荐使用squashfs</em>。</p>
+<p><em>可写文件系统，nor推荐jffs2，UBI方案推荐ubifs，其他推荐ext4</em>。</p>
+<p>更多文件系统信息，请参考 <a class="reference internal" href="#id69">文件系统支持情况</a>。</p>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>分区资源镜像文件<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>在<code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code>中通过 downloadfile 指定需要烧录到分区的资源镜像文件。</p>
+<p>大多数情况下，资源镜像文件都构建在文件系统上，通过某些命令实现把系统需要的文件，
+例如音频文件、 视频文件等资源，打包成一个带文件系统的镜像包，并在烧录时把镜像包
+烧写入存储介质。</p>
+<p>创建不同文件系统镜像的命令不一样，常见有以下几种：</p>
+<p>Table:创建系统镜像命令</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: center;">文件系统</th>
+<th style="text-align: center;">创建镜像命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">vfat</td>
+<td style="text-align: center;">mkfs.vfat</td>
+</tr>
+<tr>
+<td style="text-align: center;">ext4</td>
+<td style="text-align: center;">make_ext4fs</td>
+</tr>
+<tr>
+<td style="text-align: center;">ubifs</td>
+<td style="text-align: center;">mkfs.ubifs</td>
+</tr>
+<tr>
+<td style="text-align: center;">jffs2</td>
+<td style="text-align: center;">mkfs.jffs2</td>
+</tr>
+<tr>
+<td style="text-align: center;">squashfs</td>
+<td style="text-align: center;">mksquashfs</td>
+</tr>
+</tbody>
+</table>
+<p>为了最大程度利用空间，一般会使文件系统等于物理分区大小，即创建文件系统时使用分区表划定的分区大小来创建。</p>
+<p>如果不希望硬编码大小，则可在打包时从分区表获得大小，再传给文件系统创建工具，
+具体的实现可以参考打包脚本中的 <code class="docutils literal notranslate"><span class="pre">make_data_res()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">make_user_res()</span></code> 等函数。</p>
+<div class="note docutils">
+<p>Tina4.0及之前版本打包脚本为tina/scripts/pack_img.sh。</p>
+<p>Tina5.0中打包脚本为build/pack。</p>
+<p>后文主要用tina/scripts/pack_img.sh打包脚本来进行说明。</p>
+</div>
+<section id="squashfs">
+<span id="id25"></span><h4>创建squashfs镜像<a class="headerlink" href="#squashfs" title="此标题的永久链接"></a></h4>
+<p>生成squashfs的命令，可参考编译过程的log得到，或者在网上搜索squashfs生成方式。</p>
+<p>例如在打包脚本中定义一个函数</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>function make_user_squash()
+{
+    local SOURCE_DATE_EPOCH=$(${PACK_TOPDIR}/scripts/get_source_date_epoch.sh)
+    # 这一行指定要打包到文件系统的数据
+    local USER_PART_FILE_PATH=${PACK_TOPDIR}/target/allwinner/方案名字/user_sq
+    local USER_PART_SQUASHFS=${PACK_TOPDIR}/out/${PACK_BOARD}/image/user_sq.squashfs
+    local USER_PART_DOWNLOAD_FILE=${PACK_TOPDIR}/out/${PACK_BOARD}/image/user_sq.fex
+
+    cd ${ROOT_DIR}/image
+
+    [ -e $USER_PART_FILE_PATH ] &amp;&amp; {
+        #这里用了gzip，需要更高压缩率可改成xz
+        ${PACK_TOPDIR}/out/host/bin/mksquashfs4 $USER_PART_FILE_PATH  $USER_PART_SQUASHFS \
+                    -noappend -root-owned -comp gzip -b 256k \
+                    -processors 1 -fixed-time $SOURCE_DATE_EPOCH
+
+        dd if=${USER_PART_SQUASHFS} of=${USER_PART_DOWNLOAD_FILE} bs=128k conv=sync
+    }
+    cd -
+}
+</pre></div>
+</div>
+<p>找个地方调用下即可。</p>
+<p>这里不用传入分区表的原因是，制作squashfs不需要指定文件系统大小，只读的文件系统大小完全取决于文件内容。</p>
+</section>
+<section id="vfat">
+<span id="id26"></span><h4>创建vfat镜像<a class="headerlink" href="#vfat" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mkfs</span><span class="o">.</span><span class="n">vfat</span> <span class="o">&lt;</span><span class="n">输出镜像</span><span class="o">&gt;</span> <span class="o">-</span><span class="n">C</span> <span class="o">&lt;</span><span class="n">文件系统大小</span><span class="o">&gt;</span>
+<span class="n">mcopy</span> <span class="o">-</span><span class="n">s</span> <span class="o">-</span><span class="n">v</span> <span class="o">-</span><span class="n">i</span> <span class="o">&lt;</span><span class="n">输出镜像</span><span class="o">&gt;</span>  <span class="o">&lt;</span><span class="n">资源文件所在文件夹</span><span class="o">&gt;/*</span> <span class="p">::</span>
+
+</pre></div>
+</div>
+<p>可参考打包脚本（在其中搜索mkfs.vfat找到相关代码）。</p>
+</section>
+<section id="ext4">
+<span id="id27"></span><h4>创建ext4镜像<a class="headerlink" href="#ext4" title="此标题的永久链接"></a></h4>
+<p>make_ext4fs工具路径位于：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：tina/out/host/bin/
+Tina5.0 openwrt：tina/out/{IC}/{BOARD}/openwrt/staging_dir/host/bin/
+Tina5.0 buildroot：tina/build/bin/
+</pre></div>
+</div>
+<p>使用 make_ext4fs 创建ext4镜像，推荐的使用方法如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make_ext4fs</span> <span class="o">-</span><span class="n">l</span> <span class="o">&lt;</span><span class="n">文件系统大小</span><span class="o">&gt;</span> <span class="o">-</span><span class="n">b</span> <span class="o">&lt;</span><span class="n">块大小</span><span class="o">&gt;</span> <span class="o">-</span><span class="n">m</span> <span class="mi">0</span> <span class="o">-</span><span class="n">j</span> <span class="o">&lt;</span><span class="n">日志块个数</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">输出的镜像保存路径</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">资源文件所在文件夹</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>其中，</p>
+<ul class="simple">
+<li><p><strong>-m 0</strong>: 表示不需要要为root保留空间。</p></li>
+<li><p>-j &lt;日志块个数&gt;: 日志总大小为 <strong>块大小 * 日志块个数</strong>。</p></li>
+</ul>
+<p>例如：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>make_ext4fs -l 20m -b 1024 -m 0 -j 1024 ${ROOT_DIR}/img/data.fex ${FILE_PATH}
+</pre></div>
+</div>
+<p>如果空间不够大，会显示类似如下的错误日志：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ ./bin/make_ext4fs -l 10m -b 1024 -m 0 -j 1024 data.fex ./bin
+Creating filesystem with parameters:
+    Size: 10485760
+    Block size: 1024
+    Blocks per group: 8192
+    Inodes per group: 1280
+    Inode size: 256
+    Journal blocks: 1024
+    Label:
+    Blocks: 10240
+    Block groups: 2
+    Reserved blocks: 0
+    Reserved block group size: 63
+error: ext4_allocate_best_fit_partial: failed to allocate 7483 blocks, out of space?
+</pre></div>
+</div>
+<p>上述错误中，资源文件达到 100+M，但是创建的镜像 <strong>-l</strong> 指定的大小只有10M，导致空间不够而报错。
+只需要扩大镜像大小即可。</p>
+<p>如需使用分区大小作为文件系统大小，可参考 pack_img.sh（在其中搜索make_ext4fs找到相关代码）。</p>
+<div class="tip docutils">
+<p>镜像大小可以根据分区大小设置，也可以根据资源大小设置，后通过稀疏和resize处理，
+即可保证最短烧录时间和动态匹配分区大小。
+见<a class="reference internal" href="#id28">稀疏ext4镜像</a> 和 <a class="reference internal" href="#resize">动态resize</a> 章节。</p>
+</div>
+<section id="id28">
+<span id="id29"></span><h5>稀疏ext4镜像<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h5>
+<p>如果资源文件只有10M，但创建了100M的镜像文件，导致烧录100M的文件拖慢了烧录速度。此时可以采用
+稀疏ext4镜像。</p>
+<p>img2simg工具路径位于：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：tina/out/host/bin/
+Tina5.0：tina/prebuilt/hostbuilt/linux-x86/bin/img2simg
+</pre></div>
+</div>
+<p>使用以下命令即可生成稀疏ext4镜像：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">out</span><span class="o">/</span><span class="n">host</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">img2simg</span> <span class="o">&lt;</span><span class="n">原镜像</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">输出镜像</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>稀疏镜像的原理，类似与把文件系统没用到的无效数据全删掉，把文件系统压缩。可参考打包脚本
+中的函数 <code class="docutils literal notranslate"><span class="pre">sparse_ext4()</span></code> 的实现与运用。</p>
+</section>
+<section id="resize">
+<span id="id30"></span><h5>动态resize<a class="headerlink" href="#resize" title="此标题的永久链接"></a></h5>
+<p>如果担心创建镜像时指定的大小与实际的分区大小不匹配，可以在设备启动后执行 <em>resize2fs</em>
+动态调整文件系统的大小。</p>
+<p>例如:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">resize2fs</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">UDISK</span>
+</pre></div>
+</div>
+<p>命令后不指定大小，则默认为分区大小。通过这方法可以让打包镜像创建的文件系统大小匹配分区大小。</p>
+<p>此命令可直接写入启动脚本，在挂载前执行。每次启动都执行一遍不会有不良影响。</p>
+</section>
+</section>
+<section id="ubifs">
+<span id="id31"></span><h4>创建ubifs镜像<a class="headerlink" href="#ubifs" title="此标题的永久链接"></a></h4>
+<p>mkfs.ubifs工具路径位于：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：tina/out/host/bin/
+Tina5.0 openwrt：tina/out/{IC}/{BOARD}/openwrt/staging_dir/host/bin/
+Tina5.0 buildroot：tina/build/bin/
+</pre></div>
+</div>
+<p>使用 mkfs.ubifs 创建ubifs镜像，推荐的使用方法如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>mkfs.ubifs -x &lt;压缩方式&gt; -b &lt;超级页大小&gt; -e &lt;逻辑擦除块大小&gt; -c &lt;最大逻辑擦除块个数&gt; -r &lt;资源文件所在文件夹&gt; -o &lt;输出的镜像保存路径&gt;
+
+压缩方式可选 none lzo zlib, 压缩率zlib &gt; lzo &gt; none
+
+对常见的 128MB spinand，1 page = 2048 bytes, 1 block = 64 page, 则
+超级页大小为 2048 * 2 = 4096
+逻辑擦除块大小为 2048 * 2 * 64 = 262144
+
+最大逻辑擦除块个数，可简单设置为一个较大的值，例如 128MB / ( 2048 bytes * 2 * 64) = 512
+
+则最终的命令为:
+
+mkfs.ubifs -x  zlib -b 4096 -e 262144 -c 512 -r ${FILE_PATH} -o ${ROOT_DIR}/img/data_ubifs.fex
+</pre></div>
+</div>
+</section>
+<section id="jffs2">
+<span id="id32"></span><h4>创建jffs2镜像<a class="headerlink" href="#jffs2" title="此标题的永久链接"></a></h4>
+<p>mkfs.jffs2工具路径位于：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：tina/out/host/bin/
+Tina5.0 openwrt：tina/out/{IC}/{BOARD}/openwrt/staging_dir/host/bin/
+</pre></div>
+</div>
+<p>使用 mkfs.jffs2 创建jffs2镜像，推荐的使用方法如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>mkfs.jffs2 -p 文件系统大小字节 -e 擦除块大小 -X rtime -x zlib -x lzma -d &lt;资源文件所在文件夹&gt; -o &lt;输出的镜像保存路径&gt;
+
+	-p：分区size * 512；如：10240 * 512 = 0x500000字节
+	-e：默认使用64KB擦除，即0x10000
+	-x, --disable-compressor=COMPRESSOR_NAME
+						Disable a compressor
+	-X, --enable-compressor=COMPRESSOR_NAME
+						Enable a compressor
+
+则最终的命令为：
+
+mkfs.jffs2 -p 0x500000 -e 0x10000  -X rtime -x zlib -x lzma -d ${FILE_PATH} -o ${ROOT_DIR}/image/data.fex
+</pre></div>
+</div>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>新镜像的挂载使用<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<p>上述 <strong>创建squashfs镜像、创建vfat镜像、创建ext4镜像、创建ubifs镜像</strong> 章节讲述了如何创建新的镜像。</p>
+<p>方便客户不经过Makefile就可以集成自己的资源文件，生成一个设备端可用的镜像。</p>
+<p>挂载使用新镜像需执行以下操作：</p>
+<p>1.将新镜像重命名为以.fex结尾的文件，然后复制到device/config/chips/{IC}/configs/{BOARD}/目录（快捷命令cconfigs可进行跳转）。</p>
+<p>2.进入device/config/chips/{IC}/configs/{BOARD}/目录（快捷命令cconfigs可进行跳转），修改分区表新增一个分区。
+非nor方案修改sys_partition.fex，nor方案修改sys_partition_nor.fex。新增的分区size应遵循对齐原则，downloadfile为第1步重命名的文件。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">partition</span><span class="p">]</span>
+    <span class="n">name</span>         <span class="o">=</span> <span class="n">test</span>
+    <span class="n">size</span>         <span class="o">=</span> <span class="mi">12600</span>
+    <span class="n">downloadfile</span> <span class="o">=</span> <span class="s2">&quot;xxx.fex&quot;</span>
+    <span class="n">user_type</span>    <span class="o">=</span> <span class="mh">0x8000</span>
+</pre></div>
+</div>
+<p>3.自动挂载</p>
+<section id="openwrt">
+<span id="id35"></span><h5>openwrt自动挂载<a class="headerlink" href="#openwrt" title="此标题的永久链接"></a></h5>
+<p>procd启动：修改fstab或者设备端/etc/init.d目录下自启动脚本对应的软件包。</p>
+<p>fstab文件位置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：target/allwinner/方案/base-files/etc
+Tina5.0：openwrt/target/{IC}/{IC}-{BOARD}/base-files/etc
+</pre></div>
+</div>
+<p>如果需要比较早挂载的，在80_mount_root脚本的do_mount_root函数添加挂载新分区功能。</p>
+<p>80_mount_root脚本位置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：package/base-files/files/lib/preinit/
+Tina5.0：openwrt/openwrt/package/base-files/files/lib/preinit/
+</pre></div>
+</div>
+<p>busybox启动：修改设备端/etc/init.d目录下自启动脚本对应的软件包。如果需要比较早挂载的，在更早的启动脚本
+最后几行添加挂载新分区功能。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：package/busybox-init-base-files/files/pseudo_init
+Tina5.0：openwrt/package/allwinner/system/busybox-init-base-files/files/init
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id36">
+<span id="id37"></span><h3>总容量说明<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h3>
+<p>在全志的驱动中，会预留一部分空间存储<a class="reference internal" href="#id38">特殊数据</a>，因此<strong>提供给
+用户分区空间不等于实际Flash总容量</strong>。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">分区表可用空间</span> <span class="o">=</span> <span class="n">flash总容量</span> <span class="o">-</span> <span class="n">保留空间</span>
+</pre></div>
+</div>
+<p>不同存储介质，其保留空间会有差异。</p>
+<p>Table: 不同介质保留空间</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">存储介质</th>
+<th style="text-align: left;">保留空间</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">nor</td>
+<td style="text-align: left;">512K</td>
+<td style="text-align: left;">对应bootloader分区，包含分区表，boot0，uboot</td>
+</tr>
+<tr>
+<td style="text-align: left;">(nftl) nand</td>
+<td style="text-align: left;">总容量的1/10~1/8</td>
+<td style="text-align: left;">注1，注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">(UBI) spinand</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: left;">20M</td>
+<td style="text-align: left;">包含boot0，uboot等</td>
+</tr>
+</tbody>
+</table>
+<p>各种介质boot0和uboot的存放位置简介</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>nand介质：
+  boot0有多份，存放在0~7的block。
+  uboot有多份，存放在8~40的block。
+  这里只描述一般128M spi-nand的位置。具体参考u-boot-2018目录的spinand_uboot_blknum函数。
+
+emmc介质：
+  boot0有2份，第一份在16扇区，第二份一般在256扇区。（在u-boot-2018搜索SUNXI_MMC_BOOT0_START_ADDRS和CONFIG_SUNXI_BOOT0_SDMMC_BACKUP_START_ADDR）。
+  uboot有2份，第一份在32800扇区，第二份一般在24576扇区。（在u-boot-2018搜索SUNXI_MMC_TOC_START_ADDRS和UBOOT_BACKUP_START_SECTOR_IN_SDMMC）。
+
+nor介质：
+  boot0只有一份，起始地址为0扇区。
+  uboot只有一份，起始地址一般为128扇区（在u-boot-2018搜索CONFIG_SPINOR_UBOOT_OFFSET）。
+
+</pre></div>
+</div>
+<p>最新spinor的存储分布,隐藏空间1MB，其中mbr占用16KB，mbr往前共占用1008KB，uboot往前共占用64KB，其中包括boot0和uboot中间4KB的预留区域，这段区域用于存放flash的spi采样点等信息。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">|</span><span class="n">boot0</span><span class="o">|</span><span class="mi">4</span><span class="n">kb</span><span class="o">|</span><span class="n">uboot</span><span class="o">|</span><span class="n">mbr</span> <span class="o">|</span><span class="n">分区表可见的用户分区</span><span class="o">|</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>(nftl) nand的隐藏空间对用户不可见，包含分区表<a class="reference internal" href="#id15">MBR分区</a>，boot0，uboot,
+磨损算法、坏块保留等。对128M的spinand来说，用户可用空间一般为108M。</p></li>
+<li><p>由于出厂坏块的存在，可能会导致每一颗Flash呈现的用户可用总容量不同，但全志
+(nftl) nand 保证总容量不会随着使用过程出现坏块而导致可用容量减少。</p></li>
+<li><p>UBI方案中，除了必要的mtd物理分区之外(boot0/uboot/pstore等)，其余空间划分到一个mtd物理分区。
+在此mtd物理分区中根据 <code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code> 的划分构建ubi卷。UBI的机制，每个块都需要
+预留1~2个页作为EC/VID头。因此可用容量会小于mtd物理分区容量。</p></li>
+</ol>
+</div>
+<p>对于非ubi方案，用户空间可通过下面的命令查看用户可用分区大小，大小单位为KB。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">cat</span> <span class="o">/</span><span class="n">proc</span><span class="o">/</span><span class="n">partitions</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## cat /proc/partitions</span>
+<span class="n">major</span> <span class="n">minor</span>  <span class="c1">#blocks  name</span>
+
+  <span class="mi">93</span>        <span class="mi">0</span>     <span class="mi">112384</span> <span class="n">nand0</span>
+  <span class="mi">93</span>        <span class="mi">1</span>        <span class="mi">256</span> <span class="n">nand0p1</span>
+  <span class="mi">93</span>        <span class="mi">2</span>       <span class="mi">5120</span> <span class="n">nand0p2</span>
+  <span class="mi">93</span>        <span class="mi">3</span>      <span class="mi">10240</span> <span class="n">nand0p3</span>
+  <span class="mi">93</span>        <span class="mi">4</span>      <span class="mi">10240</span> <span class="n">nand0p4</span>
+  <span class="mi">93</span>        <span class="mi">5</span>       <span class="mi">7168</span> <span class="n">nand0p5</span>
+  <span class="mi">93</span>        <span class="mi">6</span>         <span class="mi">64</span> <span class="n">nand0p6</span>
+  <span class="mi">93</span>        <span class="mi">7</span>        <span class="mi">512</span> <span class="n">nand0p7</span>
+  <span class="mi">93</span>        <span class="mi">8</span>        <span class="mi">256</span> <span class="n">nand0p8</span>
+  <span class="mi">93</span>        <span class="mi">9</span>      <span class="mi">76463</span> <span class="n">nand0p9</span>
+</pre></div>
+</div>
+<p>如例子中的结果，nand0分为多个分区，每个nand0px对应一个分区表中的分区。</p>
+<p>对于ubi方案，整个nand分为若干mtd。可使用以下命令查看</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">cat</span> <span class="o">/</span><span class="n">proc</span><span class="o">/</span><span class="n">mtd</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## cat /proc/mtd</span>
+<span class="n">dev</span><span class="p">:</span>    <span class="n">size</span>   <span class="n">erasesize</span>  <span class="n">name</span>
+<span class="n">mtd0</span><span class="p">:</span> <span class="mi">00100000</span> <span class="mi">00040000</span> <span class="s2">&quot;boot0&quot;</span>
+<span class="n">mtd1</span><span class="p">:</span> <span class="mi">00300000</span> <span class="mi">00040000</span> <span class="s2">&quot;uboot&quot;</span>
+<span class="n">mtd2</span><span class="p">:</span> <span class="mi">00100000</span> <span class="mi">00040000</span> <span class="s2">&quot;secure_storage&quot;</span>
+<span class="n">mtd3</span><span class="p">:</span> <span class="mi">00080000</span> <span class="mi">00040000</span> <span class="s2">&quot;pstore&quot;</span>
+<span class="n">mtd4</span><span class="p">:</span> <span class="mi">07</span><span class="n">a80000</span> <span class="mi">00040000</span> <span class="s2">&quot;sys&quot;</span>
+</pre></div>
+</div>
+<p>如例子中的结果，整个nand分为5个mtd。</p>
+<ul class="simple">
+<li><p>mtd0 存放 boot0, size 1 MB</p></li>
+<li><p>mtd1 存放 uboot, size 3 MB</p></li>
+<li><p>mtd2 存放 secure_storage, size 1 MB</p></li>
+<li><p>mtd3 存放 pstore, size 512 KB</p></li>
+<li><p>mtd4 则会进一步分为多个ubi卷，占用剩余所有空间</p></li>
+</ul>
+<p>以上所有mtd的size相加，应该恰好等于flash总size。</p>
+<p>分区表中定义的每个逻辑分区，会对应mtd sys上的ubi卷。可使用以下命令查看</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">ubinfo</span> <span class="o">-</span><span class="n">a</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## ubinfo -a</span>
+<span class="n">UBI</span> <span class="n">version</span><span class="p">:</span>                    <span class="mi">1</span>
+<span class="n">Count</span> <span class="n">of</span> <span class="n">UBI</span> <span class="n">devices</span><span class="p">:</span>           <span class="mi">1</span>
+<span class="n">UBI</span> <span class="n">control</span> <span class="n">device</span> <span class="n">major</span><span class="o">/</span><span class="n">minor</span><span class="p">:</span> <span class="mi">10</span><span class="p">:</span><span class="mi">51</span>
+<span class="n">Present</span> <span class="n">UBI</span> <span class="n">devices</span><span class="p">:</span>            <span class="n">ubi0</span>
+
+<span class="n">ubi0</span>
+<span class="n">Volumes</span> <span class="n">count</span><span class="p">:</span>                           <span class="mi">12</span>
+<span class="n">Logical</span> <span class="n">eraseblock</span> <span class="n">size</span><span class="p">:</span>                 <span class="mi">258048</span> <span class="nb">bytes</span><span class="p">,</span> <span class="mf">252.0</span> <span class="n">KiB</span>
+<span class="n">Total</span> <span class="n">amount</span> <span class="n">of</span> <span class="n">logical</span> <span class="n">eraseblocks</span><span class="p">:</span>     <span class="mi">489</span> <span class="p">(</span><span class="mi">126185472</span> <span class="nb">bytes</span><span class="p">,</span> <span class="mf">120.3</span> <span class="n">MiB</span><span class="p">)</span>
+<span class="n">Amount</span> <span class="n">of</span> <span class="n">available</span> <span class="n">logical</span> <span class="n">eraseblocks</span><span class="p">:</span> <span class="mi">0</span> <span class="p">(</span><span class="mi">0</span> <span class="nb">bytes</span><span class="p">)</span>
+<span class="n">Maximum</span> <span class="n">count</span> <span class="n">of</span> <span class="n">volumes</span>                 <span class="mi">128</span>
+<span class="n">Count</span> <span class="n">of</span> <span class="n">bad</span> <span class="n">physical</span> <span class="n">eraseblocks</span><span class="p">:</span>       <span class="mi">1</span>
+<span class="n">Count</span> <span class="n">of</span> <span class="n">reserved</span> <span class="n">physical</span> <span class="n">eraseblocks</span><span class="p">:</span>  <span class="mi">19</span>
+<span class="n">Current</span> <span class="n">maximum</span> <span class="n">erase</span> <span class="n">counter</span> <span class="n">value</span><span class="p">:</span>     <span class="mi">3</span>
+<span class="n">Minimum</span> <span class="nb">input</span><span class="o">/</span><span class="n">output</span> <span class="n">unit</span> <span class="n">size</span><span class="p">:</span>          <span class="mi">4096</span> <span class="nb">bytes</span>
+<span class="n">Character</span> <span class="n">device</span> <span class="n">major</span><span class="o">/</span><span class="n">minor</span><span class="p">:</span>            <span class="mi">247</span><span class="p">:</span><span class="mi">0</span>
+<span class="n">Present</span> <span class="n">volumes</span><span class="p">:</span>                         <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">11</span>
+
+<span class="n">Volume</span> <span class="n">ID</span><span class="p">:</span>   <span class="mi">0</span> <span class="p">(</span><span class="n">on</span> <span class="n">ubi0</span><span class="p">)</span>
+<span class="n">Type</span><span class="p">:</span>        <span class="n">static</span>
+<span class="n">Alignment</span><span class="p">:</span>   <span class="mi">1</span>
+<span class="n">Size</span><span class="p">:</span>        <span class="mi">1</span> <span class="n">LEBs</span> <span class="p">(</span><span class="mi">258048</span> <span class="nb">bytes</span><span class="p">,</span> <span class="mf">252.0</span> <span class="n">KiB</span><span class="p">)</span>
+<span class="n">Data</span> <span class="nb">bytes</span><span class="p">:</span>  <span class="mi">258048</span> <span class="nb">bytes</span> <span class="p">(</span><span class="mf">252.0</span> <span class="n">KiB</span><span class="p">)</span>
+<span class="n">State</span><span class="p">:</span>       <span class="n">OK</span>
+<span class="n">Name</span><span class="p">:</span>        <span class="n">mbr</span>
+<span class="n">Character</span> <span class="n">device</span> <span class="n">major</span><span class="o">/</span><span class="n">minor</span><span class="p">:</span> <span class="mi">247</span><span class="p">:</span><span class="mi">1</span>
+<span class="o">-----------------------------------</span>
+<span class="n">Volume</span> <span class="n">ID</span><span class="p">:</span>   <span class="mi">1</span> <span class="p">(</span><span class="n">on</span> <span class="n">ubi0</span><span class="p">)</span>
+<span class="n">Type</span><span class="p">:</span>        <span class="n">dynamic</span>
+<span class="n">Alignment</span><span class="p">:</span>   <span class="mi">1</span>
+<span class="n">Size</span><span class="p">:</span>        <span class="mi">2</span> <span class="n">LEBs</span> <span class="p">(</span><span class="mi">516096</span> <span class="nb">bytes</span><span class="p">,</span> <span class="mf">504.0</span> <span class="n">KiB</span><span class="p">)</span>
+<span class="n">State</span><span class="p">:</span>       <span class="n">OK</span>
+<span class="n">Name</span><span class="p">:</span>        <span class="n">boot</span><span class="o">-</span><span class="n">resource</span>
+<span class="n">Character</span> <span class="n">device</span> <span class="n">major</span><span class="o">/</span><span class="n">minor</span><span class="p">:</span> <span class="mi">247</span><span class="p">:</span><span class="mi">2</span>
+<span class="o">-----------------------------------</span>
+<span class="o">...</span> <span class="c1">#此处省略若干卷</span>
+<span class="o">-----------------------------------</span>
+<span class="n">Volume</span> <span class="n">ID</span><span class="p">:</span>   <span class="mi">11</span> <span class="p">(</span><span class="n">on</span> <span class="n">ubi0</span><span class="p">)</span>
+<span class="n">Type</span><span class="p">:</span>        <span class="n">dynamic</span>
+<span class="n">Alignment</span><span class="p">:</span>   <span class="mi">1</span>
+<span class="n">Size</span><span class="p">:</span>        <span class="mi">242</span> <span class="n">LEBs</span> <span class="p">(</span><span class="mi">62447616</span> <span class="nb">bytes</span><span class="p">,</span> <span class="mf">59.6</span> <span class="n">MiB</span><span class="p">)</span>
+<span class="n">State</span><span class="p">:</span>       <span class="n">OK</span>
+<span class="n">Name</span><span class="p">:</span>        <span class="n">UDISK</span>
+<span class="n">Character</span> <span class="n">device</span> <span class="n">major</span><span class="o">/</span><span class="n">minor</span><span class="p">:</span> <span class="mi">247</span><span class="p">:</span><span class="mi">12</span>
+</pre></div>
+</div>
+<p>如例子中的结果</p>
+<ul class="simple">
+<li><p>volume 0 为mbr, 占1 LEBs(252 KB)，对应分区表本身</p></li>
+<li><p>volume 1 为boot-resource, 占2 LEBs(504 KB)，对应分区表中第一个分区</p></li>
+<li><p>…</p></li>
+<li><p>volume 11 为UDISK, 占242 LEBs(59.8 MB)，对应分区表中最后一个分区</p></li>
+</ul>
+<p>常见的关于容量的疑惑与解答。</p>
+<ol class="arabic">
+<li><p>问：df查看UDISK分区大小，明明分区有50M，怎么显示总大小只有40+M？</p>
+<p>答：df显示的是文件系统的大小，文件系统本身需要额外的空间存储元数据，
+导致实际可用空间会比分区大小略少。</p>
+</li>
+<li><p>问：df查看boot分区大小，为什么显示的大小比实际分区大？</p>
+<p>答：boot分区是通过镜像烧写的形式格式化的fs，创建镜像时设置的文件系统的大小并不等于分区实际
+大小，导致此时文件系统大小并不能体现实际分区大小。</p>
+</li>
+<li><p>问：df查看squashfs使用率总是100%？</p>
+<p>答：squashfs是只读压缩文件系统，文件系统大小取决于总文件大小，使用率总是100%，跟分区大小无关。</p>
+</li>
+</ol>
+<div class="note docutils">
+<ol class="arabic">
+<li><p>文件大小</p>
+<p>我们常说的文件大小，指的是文件内容有多少字节。但在一个文件系统中，空间分配以块为单位，
+必然会造成内部碎片。假设块为4K，如果文件大小为1K，文件系统依然为其分配4K的块，就会造成
+3K的空间浪费。</p>
+</li>
+<li><p>文件系统大小</p>
+<p>文件系统大小，指的是文件系统元数据中标识的可用大小。形象来说，是df命令或者statfs()函数反馈
+的大小。<em>文件系统大小不一定等于分区大小</em>，既可大于分区大小，也可小于分区大小。</p>
+</li>
+<li><p>分区大小</p>
+<p>在划分分区时规定的大小，往往是 <code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code> 中指定的大小。</p>
+</li>
+</ol>
+</div>
+</section>
+<section id="id38">
+<span id="id39"></span><h3>特殊隐藏空间<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h3>
+<p>不管是 nor，nand 还是 mmc，都需要一些隐藏空间存储特殊数据，
+例如 <code class="docutils literal notranslate"><span class="pre">boot0/uboot/dtb/sys_config</span></code>。用户无法使用这些隐藏空间。</p>
+<p>此外，nand驱动还需要额外的空间以实现磨损平衡、坏块管理算法，因此nand的隐藏空间更大。</p>
+<p>隐藏空间大小见<a class="reference internal" href="#id36">总容量说明</a>。</p>
+</section>
+</section>
+<section id="id40">
+<span id="id41"></span><h2>openwrt文件系统使用<a class="headerlink" href="#id40" title="此标题的永久链接"></a></h2>
+<section id="id42">
+<span id="id43"></span><h3>根文件系统改用ubifs(忽略，不支持)<a class="headerlink" href="#id42" title="此标题的永久链接"></a></h3>
+<p>\textcolor{red}{\textbf{不支持修改根文件系统为ubifs，此小节忽略}}</p>
+<p>使用 suqashfs + overlayfs(ubifs) 方案实现根目录可写，但是 ubifs 会占用大量的空间存放元数据，
+造成空间浪费。</p>
+<p>理论上，UBIFS可直接作为根文件系统，其稳定性和可压缩性足够保证安全和提高空间利用率。</p>
+<div class="warning docutils">
+<p>请谨慎使用，UBIFS作为根文件系统只是理论安全，全志暂无量产方案佐证。</p>
+</div>
+<p>修改步骤如下：</p>
+<ol class="arabic simple">
+<li><p>执行 <strong>cdevice</strong> ，修改跳转目录下的 Makefile
+在 <strong>FEATURES</strong> 变量中添加 <strong>ubifs</strong> 和 <strong>nand</strong></p></li>
+<li><p>执行 <strong>make menuconfig</strong> 使能
+在 Target Image 页面下使能 <strong>ubifs</strong>
+在 Utilities-&gt;mtd-utils 页面中使能 <strong>mtd-utils-mkfs.ubifs</strong></p></li>
+<li><p>执行 <strong>cconfigs</strong> ，修改跳转目录下的 env-XXX.cfg
+把 <strong>rootfstype</strong> 值改为 <strong>ubifs</strong>
+在对应存储介质的 <code class="docutils literal notranslate"><span class="pre">setargs_XXX</span></code> 的 <strong>root</strong> 值改为 <code class="docutils literal notranslate"><span class="pre">root=ubi0_X</span></code> ，
+其中X表示对应的第几个分区； 删除 <strong>ubi.block</strong> 项。</p></li>
+<li><p>执行 make kernel_menuconfig，取消使能 overlayfs</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code> 中删除 <code class="docutils literal notranslate"><span class="pre">rootfs_data</span></code> 分区</p></li>
+</ol>
+</section>
+<section id="id44">
+<span id="id45"></span><h3>系统挂载<a class="headerlink" href="#id44" title="此标题的永久链接"></a></h3>
+<p>Tina目前支持两种启动方式，分别是<strong>busybox</strong>和<strong>procd</strong>，不同启动方式，
+其自动挂载的配置不同。</p>
+<p>此处的自动挂载指<strong>开机冷挂载</strong>以及<strong>热插拔挂载</strong>，其中<strong>冷挂载</strong>指启动时挂载，
+<strong>热挂载</strong>指TF/U盘等插拔设备时的挂载。</p>
+<section id="id46">
+<span id="id47"></span><h4>块设备节点<a class="headerlink" href="#id46" title="此标题的永久链接"></a></h4>
+<p>Tina中设备节点都在 <strong>/dev</strong> 目录下，对于不同存储介质，生成的设备节点会不一样。</p>
+<p>Table: 不同介质对应的节点</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: center;">存储介质</th>
+<th style="text-align: left;">设备节点</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">nand</td>
+<td style="text-align: left;">/dev/nand{a,b,c...}</td>
+<td style="text-align: left;">MBR分区表</td>
+</tr>
+<tr>
+<td style="text-align: center;">nand</td>
+<td style="text-align: left;">/dev/nand0p{1,2,3...}</td>
+<td style="text-align: left;">GPT分区表</td>
+</tr>
+<tr>
+<td style="text-align: center;">mmc</td>
+<td style="text-align: left;">/dev/mmcblk0p{1,2,3...}</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">nor</td>
+<td style="text-align: left;">/dev/mtdblock{0,1,2...}</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">TF卡</td>
+<td style="text-align: left;">/dev/mmcblk{0,1}p{1,2...}</td>
+<td style="text-align: left;">注1</td>
+</tr>
+<tr>
+<td style="text-align: center;">U盘</td>
+<td style="text-align: left;">/dev/sda{1,2...}</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">SATA硬盘</td>
+<td style="text-align: left;">/dev/sda{1,2...}</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>若使用mmc做内部存储介质，由于mmc占用了<code class="docutils literal notranslate"><span class="pre">mmcblk0</span></code>的设备名，
+此时TF卡的设备名序号递增为<code class="docutils literal notranslate"><span class="pre">mmcblk1</span></code>，否则生成<code class="docutils literal notranslate"><span class="pre">mmcblk0</span></code>的设备名。
+因此配置fstab时尤其注意TF设备名是否正确。</p></li>
+</ol>
+</div>
+<p>对 <code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code> 中设置的内部存储介质的设备节点，会自动动态
+在 <code class="docutils literal notranslate"><span class="pre">/dev/by-name</span></code> 中创建软链接。例如：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># ll /dev/by-name/</span>
+<span class="n">drwxr</span><span class="o">-</span><span class="n">xr</span><span class="o">-</span><span class="n">x</span>    <span class="mi">2</span> <span class="n">root</span>     <span class="n">root</span>           <span class="mi">220</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="o">.</span>
+<span class="n">drwxr</span><span class="o">-</span><span class="n">xr</span><span class="o">-</span><span class="n">x</span>    <span class="mi">7</span> <span class="n">root</span>     <span class="n">root</span>          <span class="mi">3060</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="o">..</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">UDISK</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p9</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">boot</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p2</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">env</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p1</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">misc</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p6</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">private</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p8</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">pstore</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p7</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">recovery</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p5</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">rootfs</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p3</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">12</span> <span class="n">Mar</span>  <span class="mi">1</span> <span class="mi">15</span><span class="p">:</span><span class="mi">05</span> <span class="n">rootfs_data</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">nand0p4</span>
+</pre></div>
+</div>
+<p>因此，在fstab也可以使用<code class="docutils literal notranslate"><span class="pre">/dev/by-name/XXXX</span></code>的形式匹配设备。</p>
+<p>块设备如果有分区，会形成分区设备节点，以mmc、U盘为例介绍设备节点名与分区的关系：</p>
+<p>Table: 设备名与分区关系</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">设备节点名</th>
+<th style="text-align: left;">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">/dev/mmcblk0</td>
+<td style="text-align: left;">表示整个mmc空间，包含所有分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/mmcblk0p1</td>
+<td style="text-align: left;">表示mmc中的第1个分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/mmcblk0p2</td>
+<td style="text-align: left;">表示mmc中的第2个分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/sda</td>
+<td style="text-align: left;">表示整个U盘，包含所有分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/sda1</td>
+<td style="text-align: left;">表示U盘内的第1个分区</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/sda2</td>
+<td style="text-align: left;">表示U盘内的第2个分区</td>
+</tr>
+</tbody>
+</table>
+<p>热插拔块设备分区有以下特殊情况。</p>
+<ol class="arabic">
+<li><p>块设备没有分区</p>
+<p>有一些特殊的TF卡/U盘没有分区，而是<em>直接使用整个存储</em>，表现为
+只有 /dev/mmcblk1 和 /dev/sda ，而没有分区节点 /dev/mmcblk1p1 和 /dev/sda1 。
+此时需要直接挂载整个存储设备，Tina大部分方案都支持这种特殊情况。</p>
+</li>
+<li><p>块设备有多个分区</p>
+<p>有一些特殊的TF卡/U盘被分为多个分区，表现为存在多个 /dev/mmcblk1p{1,2…} 和
+/dev/sda{1,2…}。默认情况下，Tina的fstab配置为只支持挂载热插拔存储设备的
+第一个分区到 /mnt/SDCARD 或者 /mnt/exUDISK。</p>
+</li>
+</ol>
+</section>
+<section id="id48">
+<span id="id49"></span><h4>挂载点<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h4>
+<section id="id50">
+<span id="id51"></span><h5>默认挂载设备目录<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h5>
+<p>Tina中对常见的分区和热插拔块设备，有默认的挂载点。</p>
+<p>Table: 默认挂载点</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">存储介质</th>
+<th style="text-align: left;">挂载节点</th>
+<th style="text-align: left;">设备节点</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">nor/nand/mmc</td>
+<td style="text-align: left;">/mnt/UDISK</td>
+<td style="text-align: left;">/dev/by-name/UDISK</td>
+<td style="text-align: left;">注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">TF卡</td>
+<td style="text-align: left;">/mnt/SDCARD 或 /mnt/extsd</td>
+<td style="text-align: left;">/dev/mmcblk{0,1}p1</td>
+<td style="text-align: left;">注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">U盘</td>
+<td style="text-align: left;">/mnt/exUDISK</td>
+<td style="text-align: left;">/dev/sda1</td>
+<td style="text-align: left;">注3</td>
+</tr>
+<tr>
+<td style="text-align: left;">SATA磁盘</td>
+<td style="text-align: left;">/mnt/exUDISK</td>
+<td style="text-align: left;">/dev/sda1</td>
+<td style="text-align: left;">注3</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>/dev/by-name/UDISK 为 <code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code> 的 UDISK 分区的软连接。</p></li>
+<li><p>当无分区时，默认挂载整个TF卡; 当有1个或多个分区时，只挂载第一分区。</p></li>
+<li><p>当无分区时，默认挂载整个设备(/dev/sda)，当有1个或多个分区时，只挂载第一个分区。</p></li>
+</ol>
+</div>
+</section>
+<section id="id52">
+<span id="id53"></span><h5>新建挂载点<a class="headerlink" href="#id52" title="此标题的永久链接"></a></h5>
+<p>挂载文件系统需要有挂载点。</p>
+<p>如果挂载点所在目录可写，则在挂载之前先创建目录即可。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mkdir</span> <span class="o">-</span><span class="n">p</span> <span class="n">xxx</span>
+</pre></div>
+</div>
+<p>若挂载点所在目录为只读，则需要在制作文件系统时提前创建好。</p>
+<p>如创建非空目录，则在对应方案的base-files目录创建。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina4</span><span class="mf">.0</span><span class="n">及之前版本</span>
+<span class="n">procd</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">target</span><span class="o">/</span><span class="n">allwinner</span><span class="o">/</span><span class="n">方案</span><span class="o">/</span><span class="n">base</span><span class="o">-</span><span class="n">files</span>
+<span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">target</span><span class="o">/</span><span class="n">allwinner</span><span class="o">/</span><span class="n">方案</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span>
+
+<span class="n">Tina5</span><span class="mf">.0</span>
+<span class="n">procd</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">openwrt</span><span class="o">/</span><span class="n">target</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">-</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span>
+<span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">openwrt</span><span class="o">/</span><span class="n">target</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">/</span><span class="p">{</span><span class="n">IC</span><span class="p">}</span><span class="o">-</span><span class="p">{</span><span class="n">BOARD</span><span class="p">}</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span>
+</pre></div>
+</div>
+<p>如创建空目录，由于git不管理空目录，因此需在Makefile中动态创建，可仿照现有Makefile中创建UDISK目录的写法。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina4</span><span class="mf">.0</span><span class="n">及之前版本</span>
+<span class="n">procd</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">package</span><span class="o">/</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">Makefile</span>
+<span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">package</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">Makefile</span>
+
+<span class="n">Tina5</span><span class="mf">.0</span>
+<span class="n">procd</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">openwrt</span><span class="o">/</span><span class="n">openwrt</span><span class="o">/</span><span class="n">package</span><span class="o">/</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">Makefile</span>
+<span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">openwrt</span><span class="o">/</span><span class="n">package</span><span class="o">/</span><span class="n">allwinner</span><span class="o">/</span><span class="n">system</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">Makefile</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="procd">
+<span id="id54"></span><h4>procd启动下的挂载<a class="headerlink" href="#procd" title="此标题的永久链接"></a></h4>
+<p>procd启动时，自动挂载由 procd、fstools、fstab 配合完成。
+如果需要修改冷/热挂载规则，只需要修改fstab配置文件即可。</p>
+<p>SDK中，配置文件位于：</p>
+<p>fstab文件位置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：target/allwinner/方案/base-files/etc
+Tina5.0：openwrt/target/{IC}/{IC}-{BOARD}/base-files/etc
+</pre></div>
+</div>
+<p>若只是调试或临时修改挂载规则，只需要修改小机端的配置文件：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>	<span class="o">/</span><span class="n">etc</span><span class="o">/</span><span class="n">config</span><span class="o">/</span><span class="n">fstab</span>
+</pre></div>
+</div>
+<section id="fstab">
+<span id="id55"></span><h5>fstab编写格式<a class="headerlink" href="#fstab" title="此标题的永久链接"></a></h5>
+<p>fstab由多个config组成，每个config的基本格式示例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>config  ‘xxxx’
+	option  xxxx  ‘xx’
+	option  xxxx  ‘xx’
+	option  xxxx  ‘xx’
+</pre></div>
+</div>
+<p>config有3种类型，分别是 <strong>mount|global|swap</strong> 。
+Tina SDK中没使用swap，在本文中不做介绍。</p>
+</section>
+<section id="globalconfig">
+<span id="id56"></span><h5>global类型config<a class="headerlink" href="#globalconfig" title="此标题的永久链接"></a></h5>
+<p>global类型的config是全局配置，示例如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="s1">&#39;global&#39;</span>
+	<span class="n">option</span>  <span class="n">anon_swap</span>		<span class="s1">&#39;0&#39;</span>
+	<span class="n">option</span>  <span class="n">anon_mount</span>		<span class="s1">&#39;0&#39;</span>
+	<span class="n">option</span>  <span class="n">auto_swap</span>		<span class="s1">&#39;1&#39;</span>
+	<span class="n">option</span>  <span class="n">auto_mount</span>		<span class="s1">&#39;1&#39;</span>
+	<span class="n">option</span>  <span class="n">delay_root</span>		<span class="s1">&#39;5&#39;</span>
+	<span class="n">option</span>  <span class="n">check_fs</span>		<span class="s1">&#39;1&#39;</span>
+</pre></div>
+</div>
+<p>配置项的意义如下表：</p>
+<p>Table: global配置项</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">配置名称</th>
+<th style="text-align: center;">可选值</th>
+<th style="text-align: left;">意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">anon_mount</td>
+<td style="text-align: center;">0/1</td>
+<td style="text-align: left;">注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">anon_swap</td>
+<td style="text-align: center;">0/1</td>
+<td style="text-align: left;">swap使用，此处省略</td>
+</tr>
+<tr>
+<td style="text-align: left;">auto_mount</td>
+<td style="text-align: center;">0/1</td>
+<td style="text-align: left;">只适用于设置热插拔是否自动挂载块设备</td>
+</tr>
+<tr>
+<td style="text-align: left;">auto_swap</td>
+<td style="text-align: center;">0/1</td>
+<td style="text-align: left;">swap使用，此处忽略</td>
+</tr>
+<tr>
+<td style="text-align: left;">check_fs</td>
+<td style="text-align: center;">0/1</td>
+<td style="text-align: left;">建议配置为1，注2</td>
+</tr>
+<tr>
+<td style="text-align: left;">delay_root</td>
+<td style="text-align: center;">1,2,3...</td>
+<td style="text-align: left;">注3</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>anon_mount:当fstab中无匹配要挂载设备的uuid/label/device属性的配置节时,
+是否采用默认挂载为 /mnt/”$device-name”。</p></li>
+<li><p>check_fs:是否在挂载前用 /usr/sbin/e2fsck 检查文件系统一致性(只适用于ext系统)。</p></li>
+<li><p>delay_root:对应fstab中target为”/”或”/overlay”的设备节点不存在时，
+最长等待delay_root秒。</p></li>
+</ol>
+</div>
+</section>
+<section id="mountconfig">
+<span id="id57"></span><h5>mount类型config<a class="headerlink" href="#mountconfig" title="此标题的永久链接"></a></h5>
+<p>mount类型的config是具体的设备挂载配置，示例如下</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="s1">&#39;mount&#39;</span>
+    <span class="n">option</span>  <span class="n">target</span>      	<span class="s1">&#39;/mnt/UDISK&#39;</span>
+    <span class="n">option</span>  <span class="n">device</span>      	<span class="s1">&#39;/dev/by-name/UDISK&#39;</span>
+    <span class="n">option</span>  <span class="n">options</span>     	<span class="s1">&#39;rw,sync&#39;</span>
+    <span class="n">option</span>  <span class="n">enabled</span>     	<span class="s1">&#39;1&#39;</span>
+</pre></div>
+</div>
+<p>配置项的意义如下表：</p>
+<p>Table: config配置项</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">配置名称</th>
+<th style="text-align: left;">意义</th>
+<th style="text-align: left;">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">target</td>
+<td style="text-align: left;">挂载点</td>
+<td style="text-align: left;">必须是绝对路径，必须有效</td>
+</tr>
+<tr>
+<td style="text-align: left;">device</td>
+<td style="text-align: left;">设备名</td>
+<td style="text-align: left;">通过设备名指定待挂载的设备，注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">uuid</td>
+<td style="text-align: left;">设备UUID</td>
+<td style="text-align: left;">通过fs的UUID指定待挂载的设备，注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">label</td>
+<td style="text-align: left;">设备label</td>
+<td style="text-align: left;">通过fs的label指定待挂载的设备，注1</td>
+</tr>
+<tr>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">是否使能</td>
+<td style="text-align: left;">该节点是否有效(0/1)</td>
+</tr>
+<tr>
+<td style="text-align: left;">options</td>
+<td style="text-align: left;">挂载属性</td>
+<td style="text-align: left;">例如只读挂载等，注2</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>device/uuid/label 是匹配挂载的设备，三者中至少要有一个有效。</p></li>
+<li><p>默认挂载支持的属性如下表：</p></li>
+</ol>
+</div>
+<p>Table: 挂载属性</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">配置名称</th>
+<th style="text-align: left;">意义</th>
+<th style="text-align: left;">缺省值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ro / rw</td>
+<td style="text-align: left;">只读 / 可读写</td>
+<td style="text-align: left;">rw</td>
+</tr>
+<tr>
+<td style="text-align: left;">nosuid / suid</td>
+<td style="text-align: left;">忽略suid/sgid的文件属性</td>
+<td style="text-align: left;">suid</td>
+</tr>
+<tr>
+<td style="text-align: left;">nodev / dev</td>
+<td style="text-align: left;">不允许/允许 访问设备文件</td>
+<td style="text-align: left;">dev</td>
+</tr>
+<tr>
+<td style="text-align: left;">noexec / exec</td>
+<td style="text-align: left;">不允许/允许 执行程序</td>
+<td style="text-align: left;">exec</td>
+</tr>
+<tr>
+<td style="text-align: left;">sync / async</td>
+<td style="text-align: left;">同步/异步 写入</td>
+<td style="text-align: left;">async</td>
+</tr>
+<tr>
+<td style="text-align: left;">mand / nomand</td>
+<td style="text-align: left;">允许/不允许 强制锁</td>
+<td style="text-align: left;">nomand</td>
+</tr>
+<tr>
+<td style="text-align: left;">dirsync</td>
+<td style="text-align: left;">同步更新文件夹</td>
+<td style="text-align: left;">无效</td>
+</tr>
+<tr>
+<td style="text-align: left;">noatime / atime</td>
+<td style="text-align: left;">不更新/更新 访问时间(atime)</td>
+<td style="text-align: left;">atime</td>
+</tr>
+<tr>
+<td style="text-align: left;">nodiratime / diratime</td>
+<td style="text-align: left;">不更新/更新 目录访问时间(atime)</td>
+<td style="text-align: left;">diratime</td>
+</tr>
+<tr>
+<td style="text-align: left;">relatime / norelatime</td>
+<td style="text-align: left;">允许/不允许 根据ctime/mtime更新actime</td>
+<td style="text-align: left;">norelatime</td>
+</tr>
+<tr>
+<td style="text-align: left;">strictatime</td>
+<td style="text-align: left;">禁止根据内核行为来更新atime,但允许用户空间修改</td>
+<td style="text-align: left;">无效</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="busybox">
+<span id="id58"></span><h4>busybox启动下的挂载<a class="headerlink" href="#busybox" title="此标题的永久链接"></a></h4>
+<p>busybox启动时，通过pseudo_init和rcS完成大部分默认的挂载工作。</p>
+<p>Table: busybox启动下挂载情况</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">存储节点</th>
+<th style="text-align: left;">挂载路径</th>
+<th style="text-align: left;">用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">/dev/by-name/UDISK</td>
+<td style="text-align: left;">/mnt/UDISK</td>
+<td style="text-align: left;">用户数据</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/by-name/rootfs_data</td>
+<td style="text-align: left;">/overlay</td>
+<td style="text-align: left;">作为overlay使得rootfs可写</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/mmcblk{0,1}p1</td>
+<td style="text-align: left;">/mnt/SDCARD或/mnt/extsd</td>
+<td style="text-align: left;">TF卡</td>
+</tr>
+<tr>
+<td style="text-align: left;">/dev/sda1</td>
+<td style="text-align: left;">/mnt/exUDISK</td>
+<td style="text-align: left;">U盘</td>
+</tr>
+</tbody>
+</table>
+<p>busybox启动使用默认挂载配置即可，如果需要修改，需要自行修改脚本。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">package</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">usr</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">hotplug</span><span class="o">.</span><span class="n">sh</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>Tina5.0下，脚本在<code class="docutils literal notranslate"><span class="pre">tina/openwrt/package/allwinner/system/busybox-init-base-files/files/usr/bin/hotplug.sh</span></code></p>
+</div>
+</section>
+<section id="id59">
+<span id="id60"></span><h4>挂载文件系统<a class="headerlink" href="#id59" title="此标题的永久链接"></a></h4>
+<p>在分区表中增加的分区默认是空分区，如需挂载成文件系统使用，则首先需要在分区中写入一个文件系统。</p>
+<p>方式一，在PC端预先生成好一个文件系统，并在分区表中指定为download_file，则启动后可直接挂载。</p>
+<p>例如rootfs分区就是在PC端制作好文件系统，烧录时写入rootfs分区。</p>
+<p>方式二，在小机端进行格式化。</p>
+<p>例如UDISK分区就是在第一次启动时，由启动脚本进行格式化。</p>
+<p>客户可自行在某一启动脚本或应用中调用格式化工具（mkfs.xxx）进行格式化。如需参考，可仿照UDISK分区的格式化：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina4</span><span class="mf">.0</span><span class="n">及之前版本</span>
+<span class="n">procd</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">package</span><span class="o">/</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">files</span><span class="o">/</span><span class="n">lib</span><span class="o">/</span><span class="n">preinit</span><span class="o">/</span><span class="mi">79</span><span class="n">_format_partition</span>
+<span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">package</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">files</span><span class="o">/</span><span class="n">pseudo_init</span>
+
+<span class="n">Tina5</span><span class="mf">.0</span>
+<span class="n">procd</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">openwrt</span><span class="o">/</span><span class="n">openwrt</span><span class="o">/</span><span class="n">package</span><span class="o">/</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">files</span><span class="o">/</span><span class="n">lib</span><span class="o">/</span><span class="n">preinit</span><span class="o">/</span><span class="mi">79</span><span class="n">_format_partition</span>
+<span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="p">:</span> <span class="n">openwrt</span><span class="o">/</span><span class="n">package</span><span class="o">/</span><span class="n">allwinner</span><span class="o">/</span><span class="n">system</span><span class="o">/</span><span class="n">busybox</span><span class="o">-</span><span class="n">init</span><span class="o">-</span><span class="n">base</span><span class="o">-</span><span class="n">files</span><span class="o">/</span><span class="n">files</span><span class="o">/</span><span class="n">init</span>
+</pre></div>
+</div>
+<section id="id61">
+<span id="id62"></span><h5>注意事项<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h5>
+<p>一些格式化工具并未默认选中，需要时请自行在make menuconfig界面配置。</p>
+<p>部分文件系统对分区大小有最低要求，如ext4，ubifs，如果在小机端调用格式化分区时报错，可根据报错信息提示增大分区。</p>
+<p>对于private分区默认为空，使用DragonSN工具写号后，则为vfat格式的文件系统。</p>
+<p>对于ubi方案来说，如果需要使用基于块设备的文件系统，则需要在ubi之上模拟块设备。
+在用户空间可调用ubiblock工具完成，注意这样模拟出的块设备是只读的，如需可写建议直接使用ubifs。
+详见后文 <a class="reference internal" href="#id99">ubi方案特殊说明</a>。</p>
+</section>
+</section>
+</section>
+<section id="rootfs-dataudisk">
+<span id="id63"></span><h3>rootfs_data及UDISK<a class="headerlink" href="#rootfs-dataudisk" title="此标题的永久链接"></a></h3>
+<section id="overlayfs">
+<span id="id64"></span><h4>overlayfs简介<a class="headerlink" href="#overlayfs" title="此标题的永久链接"></a></h4>
+<p>Tina默认根文件系统格式使用squashfs格式，这是一种只读压缩的文件系统。
+很多应用则需要文件系统可写，特别是/etc等存放较多配置文件的目录，为了满足可写的需求，Tina默认使用overlayfs技术。
+overlayfs是一种堆叠文件系统，可以将底层文件系统和顶层文件系统的目录进行合并呈现。</p>
+<p>procd启动：基本都是由80_mount_root脚本的mount_root命令进行挂载overlayfs。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本
+80_mount_root脚本位置：package/base-files/files/lib/preinit/
+mount_root命令对应的软件包是package/system/fstools
+
+Tina5.0
+80_mount_root脚本位置：openwrt/openwrt/package/base-files/files/lib/preinit/
+mount_root命令对应的软件包是openwrt/openwrt/package/system/fstools
+</pre></div>
+</div>
+<p>busybox启动：都是由早期启动脚本的mount_overlay函数进行挂载。</p>
+<p>早期启动脚本位置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：package/busybox-init-base-files/files/pseudo_init
+Tina5.0：openwrt/package/allwinner/system/busybox-init-base-files/files/init
+</pre></div>
+</div>
+<p>具体挂载过程不再描述，需要的看一下代码。</p>
+</section>
+<section id="rootfs-dataoverlayfs">
+<span id="id65"></span><h4>使用rootfs_data作为overlayfs<a class="headerlink" href="#rootfs-dataoverlayfs" title="此标题的永久链接"></a></h4>
+<p>Tina常用的方式是专门划分一个rootfs_data分区，先格式化成可写的文件系统（如ext4/ubifs），再进一步挂载为overyfs，成为新的根，让上层应用认为rootfs是可写的。</p>
+<p>rootfs_data分区的大小就决定了应用能修改多少文件。具体原理和细节请参考网上公开资料，此处仅举简单例子辅助理解。</p>
+<ol class="arabic simple">
+<li><p>底层（即rootfs分区的文件系统）不存在文件A，应用创建A，则A只存在于上层（即rootfs_data分区）。</p></li>
+<li><p>底层存在文件B，应用删除B，则B仍然存在于底层，但上层会创建一个特殊文件屏蔽掉，导致对应用来说B就看不到了，起到删除的效果。</p></li>
+<li><p>底层存在文件C，上层修改C，则C会先被整个拷贝到上层，C本身多大就需占用多大的上层空间，在这个基础上应用对上层的C进行修改。</p></li>
+</ol>
+<p>基于以上理解，可按需配置rootfs_data的大小。一般开发期间会配置得较大，量产时可减小（考虑实际只会修改少量配置文件）甚至去除（需要确认所有应用均不依赖rootfs可写）。</p>
+</section>
+<section id="udiskoverlayfs">
+<span id="id66"></span><h4>使用UDISK作为overlayfs<a class="headerlink" href="#udiskoverlayfs" title="此标题的永久链接"></a></h4>
+<p>如果希望overlayfs的空间尽可能较大，也可考虑直接使用UDISK分区作为上层文件系统空间。</p>
+<p>可将 fstab 中的 rootfs_data分区及UDISK分区的挂载配置disable掉。</p>
+<p>fstab文件位置</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：target/allwinner/方案/base-files/etc
+
+Tina5.0：openwrt/target/{IC}/{IC}-{BOARD}/base-files/etc
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="s1">&#39;mount&#39;</span>
+	<span class="n">option</span>  <span class="n">target</span>		<span class="s1">&#39;/overlay&#39;</span>
+	<span class="n">option</span>	<span class="n">device</span>		<span class="s1">&#39;/dev/by-name/rootfs_data&#39;</span>
+	<span class="n">option</span>	<span class="n">options</span>		<span class="s1">&#39;rw,sync,noatime&#39;</span>
+	<span class="n">option</span>	<span class="n">enabled</span>		<span class="s1">&#39;0&#39;</span>   <span class="c1">#此行改成0</span>
+
+<span class="n">config</span> <span class="s1">&#39;mount&#39;</span>
+	<span class="n">option</span>  <span class="n">target</span>		<span class="s1">&#39;/mnt/UDISK&#39;</span>
+	<span class="n">option</span>	<span class="n">device</span>		<span class="s1">&#39;/dev/by-name/UDISK&#39;</span>
+	<span class="n">option</span>	<span class="n">options</span>		<span class="s1">&#39;rw,async,noatime&#39;</span>
+	<span class="n">option</span>	<span class="n">enabled</span>		<span class="s1">&#39;0&#39;</span>
+</pre></div>
+</div>
+<p>再新增一个配置，将UDISK直接挂载到/overlay目录。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="s1">&#39;mount&#39;</span>
+	<span class="n">option</span>  <span class="n">target</span>		<span class="s1">&#39;/overlay&#39;</span>
+	<span class="n">option</span>	<span class="n">device</span>		<span class="s1">&#39;/dev/by-name/UDISK&#39;</span>
+	<span class="n">option</span>	<span class="n">options</span>		<span class="s1">&#39;rw,sync,noatime&#39;</span>
+	<span class="n">option</span>	<span class="n">enabled</span>		<span class="s1">&#39;1&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="id67">
+<span id="id68"></span><h4>如何清空rootfs_data和UDISK<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h4>
+<p>出于恢复出厂设置或其他需要，有时需要清空rootfs_data和UDISK。</p>
+<p>一般不建议在文件系统仍处于挂载状态时直接操作对应的底层分区，
+因此建议需要清空时，不要直接操作对应块设备，而是先设置标志并重启，
+再在挂载对应分区前的启动脚本中检测到对应标志后，对分区进行重新格式化。</p>
+<p>当前79_format_partition中实现了一个clean_parts功能，
+会检测env分区中的parts_clean变量并清空对应分区的头部。
+清空后，rootfs_data和UDISK分区会自动重新触发格式化。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="c1"># to clean rootfs_data and UDISK, please run</span>
+ <span class="n">fw_setenv</span> <span class="n">parts_clean</span> <span class="n">rootfs_data</span><span class="p">:</span><span class="n">UDISK</span>
+ <span class="n">reboot</span>
+</pre></div>
+</div>
+<p>具体实现请查看</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Tina4.0及之前版本：package/base-files/files/lib/preinit/79_format_partition
+Tina5.0：openwrt/openwrt/package/base-files/lib/preinit/79_format_partition
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id69">
+<span id="id70"></span><h2>文件系统支持情况<a class="headerlink" href="#id69" title="此标题的永久链接"></a></h2>
+<p>Table: 文件系统支持情况</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">存储介质</th>
+<th style="text-align: center;">jffs2</th>
+<th style="text-align: center;">squashfs</th>
+<th style="text-align: center;">ext4</th>
+<th style="text-align: center;">vfat</th>
+<th style="text-align: center;">ntfs</th>
+<th style="text-align: center;">exfat</th>
+<th style="text-align: center;">ubifs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">(NFTL) nand</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">(UBI) spinand</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y(ro)</td>
+<td style="text-align: center;">Y(ro)</td>
+<td style="text-align: center;">Y(ro)</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+</tr>
+<tr>
+<td style="text-align: left;">mmc</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">nor</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">TF卡</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">U盘</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>(ro) 表示只能实现只读: ubi卷可通过模拟块设备，实现块文件系统的读，但不支持写。</p></li>
+<li><p>vfat（fat32）使用内核原生的支持，exfat需要在 Linux-5.7 后社区才正式支持，因此此处标注为不支持。</p></li>
+<li><p>ntfs 依赖于第三方工具 ntfs-3g。</p></li>
+<li><p>TF卡/U盘等，建议使用 vfat 实现 Window/Linux/MacOS 的最大兼容
+参考文章<a class="reference external" href="https://www.cnblogs.com/gmpy/p/13255644.html">《多平台大型文件系统比较》</a>。</p></li>
+<li><p>vfat/ntfs/exfat 等 Window 文件系统，<em>不建议</em> 用做嵌入式存储，除非您能保证其掉电安全
+和移植文件系统修复工具。</p></li>
+</ol>
+</div>
+<div class="warning docutils">
+<p>关于文件系统的选择，有以下几点需要注意：</p>
+<ol class="arabic simple">
+<li><p>全志 NFTL nand 可使用块文件系统(ext4)
+全志在驱动中实现磨损平衡和坏块管理，向上呈现为块设备。
+因此可支持ext4，不需要且不支持常见的flash文件系统(jffs2/yaffs/ubifs等)。</p></li>
+<li><p>为了保证掉电不变砖，根文件系统务必只读(squashfs)，或者 ext4 挂载为 ro 模式。</p></li>
+<li><p>ext4/ubifs等文件系统分区大小必须足够大，以确保能正确创建日志块，否则有掉电变砖风险
+分区大小请参考章节 <a class="reference internal" href="#id19">分区大小与对齐</a>。</p></li>
+</ol>
+</div>
+<section id="id71">
+<span id="id72"></span><h3>ext4与日志<a class="headerlink" href="#id71" title="此标题的永久链接"></a></h3>
+<section id="id73">
+<span id="id74"></span><h4>ext4的日志<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h4>
+<p>与服务器等长期稳定供电的情况不同，嵌入式设备随时有掉电的可能。不管在任意时间掉电，文件系统
+都需要保持一致性，换句话说，保证文件不会因为掉电丢失。</p>
+<p><strong>如果文件系统只读，则不需要日志</strong>。日志只是确保写的安全。</p>
+<div class="note docutils">
+<p>什么是文件系统的一致性？</p>
+<p>文件系统元数据块记录了有什么文件，数据块则保存了实际的文件内容。一致性则表示，元数据块记录了
+存在某个文件，必定存在对应的数据块，换句话说，就是保证元数据和数据的一致。</p>
+<p>如果出现，元数据记录文件A存在，但文件A的数据块是无效的，或者明明数据块是有效的，但元数据并没
+任何记录，导致系统并不知道文件存在，就出现了文件系统的不一致。</p>
+</div>
+<div class="warning docutils">
+<p>保证文件不丢失，只保证之前写入的文件数据正常，而非正在写，且因为掉电导致没写完整的文件。对大多数
+文件系统而言，更多时候会直接丢弃这没写完整的文件以保证一致性。</p>
+</div>
+<p>ext4 通过日志的形式保证文件系统一致性。其支持3种日志模式：</p>
+<p>Table: ext日志模式</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: center;">日志模式</th>
+<th style="text-align: left;">原理</th>
+<th style="text-align: left;">特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">journal</td>
+<td style="text-align: left;">元数据与数据都写入日志</td>
+<td style="text-align: left;">最安全，但性能最慢</td>
+</tr>
+<tr>
+<td style="text-align: center;">writeback</td>
+<td style="text-align: left;">只有元数据写入日志，但不保证数据先落盘</td>
+<td style="text-align: left;">性能最快，但最不安全</td>
+</tr>
+<tr>
+<td style="text-align: center;">ordered</td>
+<td style="text-align: left;">只有元数据写入日志，且保证数据先落盘，元数据后落盘</td>
+<td style="text-align: left;">折中，默认方案</td>
+</tr>
+</tbody>
+</table>
+<p>考虑安全和性能的折中，建议使用<em>ordered</em>的日志模式。系统默认使用的就是<em>ordered</em>模式。</p>
+<p>我们在 mount 命令中显示的挂载参数可显示使用的哪种日志。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$mount
+/dev/by-name/UDISK on /mnt/UDISK type ext4 (rw,....,data=ordered)
+</pre></div>
+</div>
+</section>
+<section id="id75">
+<span id="id76"></span><h4>分区大小与日志<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h4>
+<p>有时候分区太小，系统会默认把日志功能关闭。可以通过以下方法判断：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$dumpe2fs &lt;分区 or 镜像文件&gt;
+...
+Filesystem features:      has_journal ...
+...
+Journal backup:           inode blocks
+Journal features:         (none)
+日志大小:             1024k
+Journal length:           1024
+Journal sequence:         0x00000001
+Journal start:            0
+...
+</pre></div>
+</div>
+<p>在 <strong>Filesystem features</strong> 中有 <code class="docutils literal notranslate"><span class="pre">has_journal</span></code> 的标志表示支持日志。在 <strong>Jorunal</strong> 片段中也详细
+描述了日志块的大小等信息。</p>
+<p><strong>如果创建的文件系统没有日志，对大多数用户而言，扩大分区大小是最简单的做法</strong>。专业的做法可以
+通过缩小块大小，取消预留块等方式为日志腾挪出空间。</p>
+<p>按以往经验，对小容量(&lt;100M)的存储而言，在资源文件之外预留3-5M的空间用于文件系统的元数据即可。</p>
+</section>
+<section id="id77">
+<span id="id78"></span><h4>修复ext4<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h4>
+<p>ext4文件系统每次重启后，建议都进行一次修复，确保文件系统稳定。</p>
+<p>修复可以参考以下命令：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">e2fsck</span> <span class="o">-</span><span class="n">y</span> <span class="o">&lt;</span><span class="n">分区</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="fat">
+<span id="id79"></span><h4>修复fat<a class="headerlink" href="#fat" title="此标题的永久链接"></a></h4>
+<p>TF卡挂载fat文件系统，fat文件系统不是日志型文件系统，在掉电、带电插拔等场景下不能保证文件系统数据的安全，所以建议启动都进行一次修复。</p>
+<p>修复可以参考以下命令：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">fsck_msdos</span> <span class="o">-</span><span class="n">pfS</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">mmcblk0p1</span>
+</pre></div>
+</div>
+<p>如章节<a class="reference internal" href="#globalconfig">global类型config</a>中描述，如果使用procd引导启动，在fstab中使能<code class="docutils literal notranslate"><span class="pre">check_fs</span></code>，也可实现在挂载前自动修复。</p>
+</section>
+</section>
+</section>
+<section id="ubi-vs-nftl">
+<span id="id80"></span><h2>UBI VS. NFTL<a class="headerlink" href="#ubi-vs-nftl" title="此标题的永久链接"></a></h2>
+<p>对 nand 存储介质，全志有两套解决方案，分别是 <strong>NFTL spi/raw nand</strong> 和 <strong>UBI spi nand</strong>。</p>
+<p>UBI存储方案常用于小容量spinand，其实现原理跟NFTL存储方案完全不同。</p>
+<section id="nftl-nand">
+<span id="id81"></span><h3>NFTL Nand<a class="headerlink" href="#nftl-nand" title="此标题的永久链接"></a></h3>
+<p>这是全志实现的不开源的Nand驱动，NFTL全称为 <strong>NAND Flash Translation Layer</strong>，其可实现屏蔽Nand的特性，
+对上呈现为块设备。</p>
+<p>我们常见的mmc设备也是块设备，可以简单理解为，<strong>MMC = Nand Flash + 控制器 + NFTL</strong>。所以通过全志的
+NFTL nand驱动后，我们可以像mmc设备一样，以块设备操作Nand。</p>
+<p>例如，上层可以直接裸读写块设备，常见的ota更新也是基于这样的实现：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dd</span> <span class="k">if</span><span class="o">=</span><span class="n">boot</span><span class="o">.</span><span class="n">fex</span> <span class="n">of</span><span class="o">=/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">boot</span>
+</pre></div>
+</div>
+<div class="tip docutils">
+<p>详细的OTA方法，请参见OTA相关文档。</p>
+</div>
+<p>全志的 NFTL Nand 驱动中，预留一部分空间做算法和关键数据保存。
+预留空间大致为 <strong>1/10 ~ 1/8</strong> 的可用空间。这里的可用空间是指剔除出厂坏块之外的空间。
+由于每一颗Flash的出厂坏块数量不尽相同，因此最终呈现给用户的可用空间不尽相同。</p>
+<p>用户也不需要担心使用过程中出现的坏块导致用户可用空间变小，在算法实现中，
+使用坏块会体现在预留空间而不是用户空间。</p>
+<p>此外，Nand的磨损平衡、坏块管理等特性全由 NFTL 驱动实现。
+换句话说，驱动保证用户数据的稳定，用户可将其按块设备使用。</p>
+</section>
+<section id="ubi-spi-nand">
+<span id="id82"></span><h3>UBI (spi) Nand<a class="headerlink" href="#ubi-spi-nand" title="此标题的永久链接"></a></h3>
+<p>当前UBI方案仅适用于小容量spinand。</p>
+<p>UBI方案是社区普遍使用的Flash存储方案，其构建在mtd设备之上，
+由UBI子系统屏蔽Nand特性，对接UBIFS文件系统。其层次结构由上往下大致如下：</p>
+<p>Table:UBI子系统层次结构</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">层次</th>
+<th style="text-align: left;">层级</th>
+<th style="text-align: left;">功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0 (最上层)</td>
+<td style="text-align: left;">UBIFS</td>
+<td style="text-align: left;">ubifs文件系统</td>
+</tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">UBI子系统</td>
+<td style="text-align: left;">Nand特性管理</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">MTD子系统</td>
+<td style="text-align: left;">封装Flash，向上提供统一接口</td>
+</tr>
+<tr>
+<td style="text-align: left;">3 (最下层)</td>
+<td style="text-align: left;">Flash</td>
+<td style="text-align: left;">具体的Flash驱动</td>
+</tr>
+</tbody>
+</table>
+<p>我们 <strong>把MTD分区称为物理分区，把UBI卷(分区)成为逻辑分区</strong>，因为</p>
+<ul class="simple">
+<li><p>MTD分区是按Flash的物理地址区间划分分区</p></li>
+<li><p>UBI卷(分区)是动态映射的区间</p></li>
+</ul>
+<p>全志的UBI方案中，创建了这些MTD物理分区：</p>
+<p>Table:UBI方案物理分区</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">分区名</th>
+<th style="text-align: left;">大小</th>
+<th style="text-align: left;">作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">boot0</td>
+<td style="text-align: left;">4/8 个物理块</td>
+<td style="text-align: left;">存放boot0</td>
+</tr>
+<tr>
+<td style="text-align: left;">uboot</td>
+<td style="text-align: left;">4/20M</td>
+<td style="text-align: left;">存放uboot</td>
+</tr>
+<tr>
+<td style="text-align: left;">secure storage</td>
+<td style="text-align: left;">8 个物理块</td>
+<td style="text-align: left;">存放关键数据</td>
+</tr>
+<tr>
+<td style="text-align: left;">pstore</td>
+<td style="text-align: left;">512K</td>
+<td style="text-align: left;">崩溃日志转存</td>
+</tr>
+<tr>
+<td style="text-align: left;">sys</td>
+<td style="text-align: left;">剩余空间</td>
+<td style="text-align: left;">提供给ubi子系统划分逻辑分区</td>
+</tr>
+</tbody>
+</table>
+<p>驱动会在sys的MTD物理分区上根据<code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code>构建UBI逻辑分区(卷)。</p>
+<p>UBI设备向上呈现为字符设备，无法直接使用诸如 ext4 这样基于块设备的文件系统。但UBI子系统
+支持模拟只读的块设备，即把UBI逻辑卷模拟成只读的块设备。基于此，可以做到根文件系统依然使用
+squashfs这样的块文件系统。</p>
+<p>社区为UBI设备专门设计了ubifs文件系统。经过验证，其配合UBI子系统可保证数据掉电安全以及提供
+通用文件系统所有功能，甚至还提供文件系统压缩功能。</p>
+<p>除此之外，UBI设备更新（OTA更新）也不能直接裸写设备，需要通过<strong>ubiupdateval</strong>命令更新。</p>
+<div class="tip docutils">
+<p>详细的OTA方法，请参见OTA相关文档。</p>
+</div>
+</section>
+<section id="ubi">
+<span id="id83"></span><h3>ubi相关工具<a class="headerlink" href="#ubi" title="此标题的永久链接"></a></h3>
+<section id="ubinfo">
+<span id="id84"></span><h4>ubinfo<a class="headerlink" href="#ubinfo" title="此标题的永久链接"></a></h4>
+<p>输出指定ubi设备信息。</p>
+<p>例子:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ubinfo</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">rootfs</span> <span class="c1">#查看rootfs卷的信息</span>
+<span class="n">ubinfo</span> <span class="o">-</span><span class="n">a</span>                  <span class="c1">#查看所有卷的信息</span>
+</pre></div>
+</div>
+<p>可参考 <a class="reference internal" href="#id36">总容量说明</a></p>
+</section>
+<section id="ubiupdatevol">
+<span id="id85"></span><h4>ubiupdatevol<a class="headerlink" href="#ubiupdatevol" title="此标题的永久链接"></a></h4>
+<p>更新指定卷上的数据。</p>
+<p>例子:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ubiupdatevol</span> <span class="o">-</span><span class="n">t</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">boot</span>            <span class="c1">#清除boot卷的数据</span>
+<span class="n">ubiupdatevol</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">boot</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">boot</span><span class="o">.</span><span class="n">img</span> <span class="c1">#将/tmp/boot.img写到boot卷，卷上原有数据会完全丢失</span>
+</pre></div>
+</div>
+<p>可参考 <a class="reference internal" href="#id101">模拟块设备</a></p>
+</section>
+<section id="ubiblock">
+<span id="id86"></span><h4>ubiblock<a class="headerlink" href="#ubiblock" title="此标题的永久链接"></a></h4>
+<p>基于一个ubi卷，生成模拟的只读块设备</p>
+<p>例子:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ubiblock</span> <span class="o">-</span><span class="n">c</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">test</span> <span class="c1">#将test卷生成一个块设备节点</span>
+</pre></div>
+</div>
+<p>可参考 <a class="reference internal" href="#id101">模拟块设备</a></p>
+</section>
+<section id="id87">
+<span id="id88"></span><h4>其他<a class="headerlink" href="#id87" title="此标题的永久链接"></a></h4>
+<p>在tina方案上，烧录固件时已经完成mtd和ubi卷的创建，
+启动时自动attach并挂载对应的分区，无需再自行处理。
+因此以下命令一般不会用到。</p>
+<p>ubiformat: 将裸mtd格式化成ubi</p>
+<p>ubiattach: 将mtd关联到ubi</p>
+<p>ubidetach: 将ubi与mtd解除关联</p>
+<p>ubimkvol: 创建ubi卷</p>
+<p>ubirmvol: 移除ubi卷</p>
+</section>
+</section>
+</section>
+<section id="id89">
+<span id="id90"></span><h2>关键数据保护<a class="headerlink" href="#id89" title="此标题的永久链接"></a></h2>
+<p>设备上保存的一些关键的数据，例如mac，SN号等，一般要求在重新刷机时不丢失。以下介绍刷机数据不丢失的解决方案。</p>
+<section id="id91">
+<span id="id92"></span><h3>逻辑分区保护方案<a class="headerlink" href="#id91" title="此标题的永久链接"></a></h3>
+<section id="id93">
+<span id="id94"></span><h4>分区设置<a class="headerlink" href="#id93" title="此标题的永久链接"></a></h4>
+<p>此处的逻辑分区，是指在分区表(<code class="docutils literal notranslate"><span class="pre">sys_partition.fex</span></code>/<code class="docutils literal notranslate"><span class="pre">sys_partition_nor.fex</span></code>)中定义的分区。</p>
+<p>名字为<strong>private</strong>的分区会特殊处理，默认刷机数据不丢失。</p>
+<p>其他名字的分区，如果指定<strong>keydata=0x8000</strong>属性，则刷机数据不丢失。</p>
+<p>对于private分区或设置了<strong>keydata=0x8000</strong>属性的分区，请勿设置<strong>downloadfile</strong>。</p>
+</section>
+<section id="id95">
+<span id="id96"></span><h4>实现原理<a class="headerlink" href="#id95" title="此标题的永久链接"></a></h4>
+<p>对private分区(配置了keydata=0x8000属性同理)保护的方式是，擦除之前先申请一片内存，然后根据flash中的旧分区表，读出private分区内容。</p>
+<p>接着进行擦除，然后再按照新的分区表，将private分区内容写回flash上新分区所在位置。</p>
+</section>
+<section id="id97">
+<span id="id98"></span><h4>常见用法<a class="headerlink" href="#id97" title="此标题的永久链接"></a></h4>
+<p>1.使用全志的DragonSN工具，选择私有key模式，将key写入private分区。写入后private分区默认会是一个vfat文件系统，启动后挂载**/dev/by-name/private**，即可读出key。DragonSN的具体用法请参考工具自带文档。</p>
+<p>2.不使用DragonSN工具，由应用自行负责写入数据和读出数据，直接在用户空间操作**/dev/by-name/private**节点即可。量产时可自行开发PC端工具，通过adb命令来完成key的写入。</p>
+</section>
+<section id="id99">
+<span id="id100"></span><h4>ubi方案特殊说明<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h4>
+<section id="id101">
+<span id="id102"></span><h5>模拟块设备<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h5>
+<p>对于nand nftl方案，emmc方案，nor 方案，逻辑分区是对应到一个块设备，
+即对于private分区，可以直接读写/dev/by-name/private节点，
+也可以借助DragonSN工具制作成一个vfat文件系统，再挂载使用，挂载后文件系统是可读写的。</p>
+<p>但对于nand ubi方案，逻辑分区是对应到ubi卷，由于ubi的特性，无法再直接写数据到/dev/by-name/private节点，需要通过ubiupdatevol工具来更新卷，或者自行在应用中按照ubi卷更新步骤操作。</p>
+<p>当基于ubi卷构建vfat文件系统时，需要先基于ubi卷模拟块设备，且挂载上的vfat文件系统是只读的。操作示例如下。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##查看private分区对应的ubi节点</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># ll /dev/by-name/private</span>
+<span class="n">lrwxrwxrwx</span>    <span class="mi">1</span> <span class="n">root</span>     <span class="n">root</span>            <span class="mi">11</span> <span class="n">Jan</span>  <span class="mi">1</span> <span class="mi">00</span><span class="p">:</span><span class="mi">00</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">private</span> <span class="o">-&gt;</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">ubi0_4</span>
+
+<span class="c1">##创建模拟的块设备</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># ubiblock -c /dev/ubi0_4</span>
+<span class="n">block</span> <span class="n">ubiblock0_4</span><span class="p">:</span> <span class="n">created</span> <span class="kn">from</span> <span class="nn">ubi0</span><span class="p">:</span><span class="mi">4</span><span class="p">(</span><span class="n">private</span><span class="p">)</span>
+
+<span class="c1">##挂载</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># mkdir /tmp/private</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># mount -t vfat /dev/ubiblock0_4 /tmp/private/</span>
+
+<span class="c1">##可以读取内容</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># ls /tmp/private/</span>
+<span class="n">ULI</span>        <span class="n">magic</span><span class="o">.</span><span class="n">bin</span>
+
+<span class="c1">##查看挂载情况，为ro</span>
+<span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># mount | grep private</span>
+<span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">ubiblock0_4</span> <span class="n">on</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">private</span> <span class="nb">type</span> <span class="n">vfat</span> <span class="p">(</span><span class="n">ro</span><span class="p">,</span><span class="n">relatime</span><span class="p">,</span><span class="n">fmask</span><span class="o">=</span><span class="mi">0022</span><span class="p">,</span><span class="n">dmask</span><span class="o">=</span><span class="mi">0022</span><span class="p">,</span><span class="n">codepage</span><span class="o">=</span><span class="mi">437</span><span class="p">,</span><span class="n">iocharset</span><span class="o">=</span><span class="n">iso8859</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="n">shortname</span><span class="o">=</span><span class="n">mixed</span><span class="p">,</span><span class="n">errors</span><span class="o">=</span><span class="n">remount</span><span class="o">-</span><span class="n">ro</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id103">
+<span id="id104"></span><h5>在设备端制作vfat镜像<a class="headerlink" href="#id103" title="此标题的永久链接"></a></h5>
+<p>由于ubifs需占用17个LEB，比较占空间，对于只在工厂一次性写入信息，后续只读的场景，一种可考虑的方案是使用vfat文件系统。</p>
+<p>首先选上kernel的loopback支持：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">kernel_menuconfig</span>  <span class="n">选上</span> <span class="n">Device</span> <span class="n">Drivers</span> <span class="o">--&gt;</span>  <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Block</span> <span class="n">Devices</span> <span class="o">--&gt;</span>  <span class="o">&lt;*&gt;</span><span class="n">Loopback</span> <span class="n">device</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p>分区表中建立分区，假设为test分区</p>
+<p>随后可以在小机端准备一个vfat镜像：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dd</span> <span class="k">if</span><span class="o">=/</span><span class="n">dev</span><span class="o">/</span><span class="n">zero</span> <span class="n">of</span><span class="o">=/</span><span class="n">mnt</span><span class="o">/</span><span class="n">UDISK</span><span class="o">/</span><span class="n">test</span><span class="o">.</span><span class="n">img</span>  <span class="n">bs</span><span class="o">=</span><span class="mi">1</span><span class="n">M</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span>
+<span class="n">mkfs</span><span class="o">.</span><span class="n">vfat</span>  <span class="o">/</span><span class="n">mnt</span><span class="o">/</span><span class="n">UDISK</span><span class="o">/</span><span class="n">test</span><span class="o">.</span><span class="n">img</span>
+<span class="n">mkdir</span> <span class="o">-</span><span class="n">p</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">test</span>
+<span class="n">mount</span>  <span class="o">/</span><span class="n">mnt</span><span class="o">/</span><span class="n">UDISK</span><span class="o">/</span><span class="n">test</span><span class="o">.</span><span class="n">img</span>  <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">test</span>
+<span class="n">此时可向</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">test</span> <span class="n">写入文件</span>
+<span class="n">umount</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">test</span>
+</pre></div>
+</div>
+<p>将镜像写入卷中：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ubiupdatevol</span>  <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">by</span><span class="o">-</span><span class="n">name</span><span class="o">/</span><span class="n">test</span>  <span class="o">/</span><span class="n">mnt</span><span class="o">/</span><span class="n">UDISK</span><span class="o">/</span><span class="n">test</span>
+</pre></div>
+</div>
+<p>后续按上文介绍的方法，使用模拟块设备挂载，注意使用模拟块设备挂载后就是只读的了。</p>
+</section>
+</section>
+<section id="id105">
+<span id="id106"></span><h4>可能造成数据丢失的情况<a class="headerlink" href="#id105" title="此标题的永久链接"></a></h4>
+<p>出现以下情况，会导致private分区数据丢失。</p>
+<ol class="arabic simple">
+<li><p>配置了强制擦除，例如sys_config.fex中配置了 eraseflag = 0x11。</p></li>
+<li><p>无法读取flash上的分区表或private分区。 这个可能的原因包括flash上的数据被破坏了等。</p></li>
+<li><p>新的分区表不包含private分区。</p></li>
+<li><p>在烧录过程中掉电。如上所述，烧录时是读出-&gt;擦除-&gt;写回，在擦除之后，写回之前掉电，则数据丢失。</p></li>
+</ol>
+<p>检测到private分区，开始执行保护private分区的代码，但执行过程中出错，如malloc失败,
+private无法读取等，则会导致烧录失败。出现malloc失败问题一般是因为板子上烧录了Android固件。
+因为安卓的private分区比较大，而tina的uboot分配给malloc的空间比较小。这个时候，
+需要打包一份不保护private分区的tina固件先进行一次烧录，即可解决问题。
+具体的：将sys_config.fex的<strong>eraseflag改为0x11</strong>，强制擦除。或者临时移除sys_partition.fex
+中的private分区。</p>
+</section>
+</section>
+<section id="id107">
+<span id="id108"></span><h3>物理区域保护方案<a class="headerlink" href="#id107" title="此标题的永久链接"></a></h3>
+<p>另一种保护数据不丢失的思路是，在flash上划定一块物理区域，烧录时默认不擦除。</p>
+<p>在Tina上实现的secure storage区域即具有这种特性。secure storage区域用于保存key，可代替private分区，理论上更为安全（被烧录时误擦除和被别的应用误写的可能性较低）。</p>
+<section id="nand-nftl">
+<span id="id109"></span><h4>nand nftl方案实现<a class="headerlink" href="#nand-nftl" title="此标题的永久链接"></a></h4>
+<p>nand nftl方案中，预留了一块物理区域，用于secure storage。这块区域不是逻辑分区，用户空间不可见。
+烧录时不会擦除这块区域。在用户空间读写secure storage需要使用ioctl，由内核nand驱动来协助完成。</p>
+</section>
+<section id="nand-ubi">
+<span id="id110"></span><h4>nand ubi方案实现<a class="headerlink" href="#nand-ubi" title="此标题的永久链接"></a></h4>
+<p>nand ubi方案中，预留了一块物理区域，用于secure storage，对上表现为一个mtd分区。用户空间可见。
+烧录时不会擦除这块区域。在用户空间读写secure storage需要使用ioctl，由内核来协助完成。
+理论上也可以直接读写mtd设备节点，但不推荐，使用这种方式应用需要自行处理坏块等问题。</p>
+</section>
+<section id="emmc">
+<span id="id111"></span><h4>emmc方案实现<a class="headerlink" href="#emmc" title="此标题的永久链接"></a></h4>
+<p>预留了一块物理区域，默认是偏移 6M-6.25M的区域，作为 secure storage。
+在用户空间读写，可以直接通过 mmcblk0 节点读写指定偏移。</p>
+</section>
+<section id="nor">
+<span id="id112"></span><h4>nor方案实现<a class="headerlink" href="#nor" title="此标题的永久链接"></a></h4>
+<p>暂未实现。</p>
+</section>
+<section id="id113">
+<span id="id114"></span><h4>常见用法<a class="headerlink" href="#id113" title="此标题的永久链接"></a></h4>
+<p>1.使用全志的DragonSN工具，选择安全key模式，将key写入secure storage区域。启动后在用户空间调用库读出key。DragonSN的具体用法请参考工具自带文档。</p>
+<p>2.不使用DragonSN工具，由应用自行在用户空间调用库写入数据和读出数据。量产时可自行开发PC端工具，通过adb命令来完成key的写入。</p>
+</section>
+<section id="secure-storage">
+<span id="id115"></span><h4>secure storage格式<a class="headerlink" href="#secure-storage" title="此标题的永久链接"></a></h4>
+<p>secure storage有预设的格式，简单总结如下</p>
+<ul class="simple">
+<li><p>secure storage 总大小为 256KB，因为有备份，所以实际能用 128KB。</p></li>
+<li><p>128KB 分为 32 个item, 即每个 item 是 4KB。</p></li>
+<li><p>item0 用作 secure_sotrage_map，所以用户能用的实际为 31 个 item。</p></li>
+<li><p>每个 item 内部为键值对的格式，包含CRC校验，其中用户可存储的key长度最多为 3KB。</p></li>
+<li><p>secure_storage_map 中是以 “name:length” 的格式保存所有 item 的信息，所以所有 item 的 “name:length” 字符串长度总和不能超过 secure_storage_map 中 data 的长度。</p></li>
+</ul>
+<p>一般而言，31个3KB的key可以满足需求，如果无法满足，例如需要更多数量的key，
+则一种解决方式是上层应用自行将多个key拼接起来，只要总大小不超过3KB即可当成一个key写入secure storage。
+读出时应用自行反向解析出目标key即可。</p>
+</section>
+<section id="uboot">
+<span id="id116"></span><h4>在uboot中读写<a class="headerlink" href="#uboot" title="此标题的永久链接"></a></h4>
+<p>基于以上介绍的格式，uboot中封装了pst命令。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pst</span> <span class="o">-</span> <span class="n">read</span> <span class="n">data</span> <span class="kn">from</span> <span class="nn">secure</span> <span class="n">storageerase</span> <span class="n">flag</span> <span class="ow">in</span> <span class="n">secure</span> <span class="n">storage</span>
+
+<span class="n">Usage</span><span class="p">:</span>
+<span class="n">pst</span> <span class="n">pst</span> <span class="n">read</span><span class="o">|</span><span class="n">erase</span> <span class="p">[</span><span class="n">name</span><span class="p">]</span>
+<span class="n">pst</span> <span class="n">read</span><span class="p">,</span>  <span class="n">then</span> <span class="n">dump</span> <span class="nb">all</span> <span class="n">data</span>
+<span class="n">pst</span> <span class="n">read</span> <span class="n">name</span><span class="p">,</span>  <span class="n">then</span> <span class="n">dump</span> <span class="n">the</span> <span class="n">dedicate</span> <span class="n">data</span>
+<span class="n">pst</span> <span class="n">write</span> <span class="n">name</span><span class="p">,</span> <span class="n">string</span><span class="p">,</span> <span class="n">write</span> <span class="n">the</span> <span class="n">name</span> <span class="o">=</span> <span class="n">string</span>
+<span class="n">pst</span> <span class="n">erase</span><span class="p">,</span>  <span class="n">then</span> <span class="n">erase</span> <span class="nb">all</span> <span class="n">secure</span> <span class="n">storage</span> <span class="n">data</span>
+<span class="n">pst</span> <span class="n">erase</span> <span class="n">key_burned_flag</span><span class="p">,</span>  <span class="n">then</span> <span class="n">erase</span> <span class="n">the</span> <span class="n">dedicate</span> <span class="n">data</span>
+</pre></div>
+</div>
+</section>
+<section id="id117">
+<span id="id118"></span><h4>在用户空间读写<a class="headerlink" href="#id117" title="此标题的永久链接"></a></h4>
+<p>Tina4.0提供了读写库，Tina5.0暂未支持。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">menuconfig</span> <span class="n">选中</span>　<span class="n">Allwinner</span> <span class="o">--&gt;</span> <span class="o">&lt;*&gt;</span> <span class="n">libsec_key</span> <span class="o">--&gt;</span> <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Enable</span> <span class="n">secure</span> <span class="n">storage</span> <span class="n">key</span> <span class="n">support</span>
+</pre></div>
+</div>
+<p>如果选上demo，则会编译出demo程序 sec_key_test。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">root</span><span class="nd">@TinaLinux</span><span class="p">:</span><span class="o">/</span><span class="c1"># sec_key_test -h</span>
+<span class="o">-</span><span class="n">w</span> <span class="o">&lt;</span><span class="n">name</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">data</span><span class="o">&gt;</span><span class="p">:</span> <span class="n">write</span> <span class="n">key</span> <span class="n">to</span> <span class="n">sst</span> <span class="ow">and</span> <span class="n">private</span>
+<span class="o">-</span><span class="n">r</span> <span class="o">&lt;</span><span class="n">name</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">data</span><span class="o">&gt;</span><span class="p">:</span> <span class="n">read</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">sst</span> <span class="ow">or</span> <span class="n">private</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">0</span><span class="p">:</span> <span class="n">write</span> <span class="n">some</span> <span class="n">key</span> <span class="n">to</span> <span class="n">secure</span> <span class="n">storage</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">1</span><span class="p">:</span> <span class="n">repetitve</span> <span class="n">read</span> <span class="o">+</span> <span class="n">verify</span> <span class="n">some</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">secure</span> <span class="n">storage</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">2</span><span class="p">:</span> <span class="n">repetitve</span> <span class="n">write</span> <span class="o">+</span> <span class="n">verify</span> <span class="n">some</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">secure</span> <span class="n">storage</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">3</span><span class="p">:</span> <span class="n">verify</span> <span class="n">some</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">secure</span> <span class="n">storage</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">4</span><span class="p">:</span> <span class="n">write</span> <span class="n">some</span> <span class="n">key</span> <span class="n">to</span> <span class="n">private</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">5</span><span class="p">:</span> <span class="n">repetitve</span> <span class="n">read</span> <span class="o">+</span> <span class="n">verify</span> <span class="n">some</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">private</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">6</span><span class="p">:</span> <span class="n">repetitve</span> <span class="n">write</span> <span class="o">+</span> <span class="n">verify</span> <span class="n">some</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">private</span>
+<span class="o">-</span><span class="n">t</span> <span class="mi">7</span><span class="p">:</span> <span class="n">verify</span> <span class="n">some</span> <span class="n">key</span> <span class="kn">from</span> <span class="nn">private</span>
+<span class="o">-</span><span class="n">l</span>  <span class="p">:</span> <span class="nb">list</span>
+<span class="o">-</span><span class="n">d</span>  <span class="p">:</span> <span class="n">printf</span> <span class="nb">hex</span>
+<span class="o">-</span><span class="n">h</span>  <span class="p">:</span> <span class="n">help</span>
+
+</pre></div>
+</div>
+<p>更详细的使用方式请参考：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tina</span><span class="o">/</span><span class="n">package</span><span class="o">/</span><span class="n">allwinner</span><span class="o">/</span><span class="n">libkey</span><span class="o">/</span><span class="n">readme</span><span class="o">.</span><span class="n">txt</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="secure-storageprivate">
+<span id="id119"></span><h3>secure storage区域与private分区比较<a class="headerlink" href="#secure-storageprivate" title="此标题的永久链接"></a></h3>
+<p>刷机不丢失的特性：</p>
+<ul class="simple">
+<li><p>private分区每次刷机，是先读出到dram，擦除flash，再写入flash。刷机中途掉电可能丢失</p></li>
+<li><p>secure storage则是刷机过程完全不会擦除。理论上secure storage的数据更安全。</p></li>
+</ul>
+<p>用户空间误操作的可能：</p>
+<ul class="simple">
+<li><p>private分区可以用常规分区更新命令清除掉。</p></li>
+<li><p>secure storage需要通过ioctl专用接口访问。</p></li>
+</ul>
+<p>数据格式：</p>
+<ul class="simple">
+<li><p>private分区可以裸分区读写，也可以格式化成文件系统。</p></li>
+<li><p>secure storage已限制为键值对，key的长度也有限制。</p></li>
+</ul>
+<p>存放位置：</p>
+<ul class="simple">
+<li><p>private分区大小由分区表配置，是一个可见的普通分区。</p></li>
+<li><p>secure storage是flash上的保留区域，大小固定，分区表中不可见。</p></li>
+</ul>
+<p>备份：</p>
+<ul class="simple">
+<li><p>private分区没有备份，请避免写入时掉电。或者自行在private分区中构建备份。</p></li>
+<li><p>secure storage默认是双备份。</p></li>
+</ul>
+<p>在uboot访问：</p>
+<ul class="simple">
+<li><p>private分区，uboot通过通用的读写flash接口或文件系统接口访问，取决于数据格式。</p></li>
+<li><p>sectre storage区域，有固定格式，通过uboot提供的secure storage专用接口访问。</p></li>
+</ul>
+<p>校验：</p>
+<ul class="simple">
+<li><p>private分区如果是裸数据，是否校验由应用自行处理。如果是文件系统，则由文件系统特性决定。</p></li>
+<li><p>secure storage 格式中带了crc校验。</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_图形系统_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_存储性能_参考指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

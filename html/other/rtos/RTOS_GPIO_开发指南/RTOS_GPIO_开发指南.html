@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_GPIO_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="RTOS_HWSPINLOCK_开发指南" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="RTOS_DMAC_开发指南" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_DMAC_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_GPIO_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#v821-freertos-hal-gpio-c">V821         FreeRTOS                hal_gpio.c</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#mux-multiplexer">MUX                     multiplexer，数据选择器</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#hal-hardware-abstraction-layer">HAL                     Hardware Abstraction Layer，硬件抽象层</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id23">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sys-config-fex">sys_config.fex 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-irq-map">gpio_irq_map配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id32">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id34">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id36">数据结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-pin-t">gpio_pin_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-driving-level-t">gpio_driving_level_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-pull-status-t">gpio_pull_status_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-data-t">gpio_data_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-power-mode-t">gpio_power_mode_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio-interrupt-mode-t">gpio_interrupt_mode_t</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-check-valid">hal_gpio_check_valid</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-get-data">hal_gpio_get_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-set-data">hal_gpio_set_data</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-set-direction">hal_gpio_set_direction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-get-direction">hal_gpio_get_direction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-set-pull">hal_gpio_set_pull</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-get-pull">hal_gpio_get_pull</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-set-driving-level">hal_gpio_set_driving_level</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-get-driving-level">hal_gpio_get_driving_level</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-pinmux-set-function">hal_gpio_pinmux_set_function</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-pinmux-get-function">hal_gpio_pinmux_get_function</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-sel-vol-mode">hal_gpio_sel_vol_mode</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-set-debounce">hal_gpio_set_debounce</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-to-irq">hal_gpio_to_irq</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-irq-request">hal_gpio_irq_request</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-irq-free">hal_gpio_irq_free</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-irq-enable">hal_gpio_irq_enable</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-irq-disable">hal_gpio_irq_disable</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-gpio-init">hal_gpio_init</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id63">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id65">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id67">开发流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#gpio">配置GPIO为输入模式，并读取状态</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id70">配置GPIO为输出模式，并设置输出电平</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpiopin">配置GPIO为其它模块功能PIN</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id73">配置中断模式</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id75">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id77">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id79">调试信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id81">调试工具</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#hal-gpio">hal_gpio</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-gpio-output">hal_gpio_output</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-gpio-input">hal_gpio_input</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-gpio-irq">hal_gpio_irq</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-gpio-info">hal_gpio_info</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id89">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_UART_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_GPIO_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-gpio">
+<h1>RTOS_GPIO_开发指南<a class="headerlink" href="#rtos-gpio" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档介绍AW平台RTOS中GPIO驱动的接口及使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>RTOS GPIO 模块开发工程师</p></li>
+<li><p>RTOS GPIO 模块使用工程师</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<hr class="docutils" />
+<p><strong>产品名称</strong> <strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>V459         Melis                   hal_gpio.c</p>
+<p>F133         Melis                   hal_gpio.c</p>
+<p>R328         FreeRTOS                hal_gpio.c</p>
+<p>R329-DSP     FreeRTOS                hal_gpio.c</p>
+<p>R128         FreeRTOS                hal_gpio.c</p>
+<p>XR875        FreeRTOS                hal_gpio.c</p>
+<p>MR527        FreeRTOS                hal_gpio.c</p>
+</section>
+</section>
+<section id="v821-freertos-hal-gpio-c">
+<h2>V821         FreeRTOS                hal_gpio.c<a class="headerlink" href="#v821-freertos-hal-gpio-c" title="此标题的永久链接"></a></h2>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+</section>
+</section>
+</section>
+<hr class="docutils" />
+<section id="mux-multiplexer">
+<h2>MUX                     multiplexer，数据选择器<a class="headerlink" href="#mux-multiplexer" title="此标题的永久链接"></a></h2>
+<section id="id21">
+<span id="id22"></span><h3>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>GPIO                    General Purpose Input/Output，通用输入输出</p>
+</section>
+</section>
+<section id="hal-hardware-abstraction-layer">
+<h2>HAL                     Hardware Abstraction Layer，硬件抽象层<a class="headerlink" href="#hal-hardware-abstraction-layer" title="此标题的永久链接"></a></h2>
+<p>##2. 模块介绍</p>
+<section id="id23">
+<span id="id24"></span><h3>模块功能<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p><img alt="PORT控制器" src="../../../_images/3_port_controller.jpg" /></p>
+<p>整个GPIO控制器由数字部分（GPIO和外设接口）以及IO模拟部分（输出缓冲，双下拉，pad）组成。其中数字部分的输出可以通过MUX开关选择，模拟部分可以用来配置上下拉，驱动能力以及引脚输出电压等等。具体的规格如下：</p>
+<ul class="simple">
+<li><p>可以在软件上配置各个引脚的状态</p></li>
+<li><p>每个引脚都可以触发中断</p></li>
+<li><p>可以配置上拉/下拉/无上下拉三种状态</p></li>
+<li><p>每个引脚都可以配置4种驱动能力</p></li>
+<li><p>可以配置边缘中断触发</p></li>
+<li><p>中断数量跟随平台变化</p></li>
+</ul>
+</section>
+<section id="id25">
+<span id="id26"></span><h3>模块配置<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<section id="sys-config-fex">
+<span id="id27"></span><h4>sys_config.fex 配置说明<a class="headerlink" href="#sys-config-fex" title="此标题的永久链接"></a></h4>
+<p>其它模块若需要使用GPIO，需要在sys_config中配置。</p>
+<p>在描述GPIO的形式如下：</p>
+<p>Port:端口+组内序号&lt;功能分配&gt;&lt;内部电阻状态&gt;&lt;驱动能力&gt;&lt;输出电平状态&gt;</p>
+<p>示例如下</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">uart_tx</span>    <span class="o">=</span> port:PA8&lt;<span class="m">5</span>&gt;&lt;<span class="m">1</span>&gt;&lt;default&gt;&lt;default&gt;
+</pre></div>
+</div>
+</section>
+<section id="menuconfig">
+<span id="id28"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> gpio driver    <span class="c1">#使能GPIO驱动</span>
+         <span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> gpio hal APIs <span class="nb">test</span> <span class="nb">command</span>   <span class="c1">#GPIO驱动测试代码</span>
+         <span class="o">[</span> <span class="o">]</span> <span class="nb">enable</span> gpio chip aw9523    <span class="c1">#支持GPIO拓展芯片</span>
+         <span class="o">[</span> <span class="o">]</span> <span class="nb">enable</span> amp gpio irq   <span class="c1">#适用多个核都跑RTOS的平台，如R128/XR875</span>
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> record gpio usage <span class="k">for</span> debug <span class="c1">#记录GPIO的使用情况，V821后才开始添加</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<ol class="arabic simple">
+<li><p>“enable amp gpio irq” 选项适用多个核都跑RTOS的平台（如R128/XR875），对应CONFIG_DRIVERS_GPIO_SHARE_IRQ配置，避免同一port的GPIO在多个核触发中断，。
+GPIO 中断的分配需要在sys_config.fex的”gpio_irq_map”配置。</p></li>
+<li><p>Linux + RTOS的AMP平台是CONFIG_AMP_SHARE_IRQ配置，未在GPIO驱动中配置，并且中断分配情况需要在Linux端配置。</p></li>
+</ol>
+</div>
+</section>
+<section id="gpio-irq-map">
+<span id="id29"></span><h4>gpio_irq_map配置说明<a class="headerlink" href="#gpio-irq-map" title="此标题的永久链接"></a></h4>
+<p>适用于R128/XR875平台等多个核都跑RTOS的平台。</p>
+<p>（1）sys_config.fex 文件中 gpio_irq_map 主键，用于表示各个核使用 gpio 中断的情况；</p>
+<p>（2）gpio_1_1、gpio_1_2 中每两个 bit 表示对应的pin的中断由哪个核负责处理。其中，0x0表示不使用，0x1 表示M33，0x2表示C906；</p>
+<p>（3）比如 gpio_1_1 为 0xAAAAAAA，则表示PA0~PA15 对应gpio中断由c906处理；</p>
+<p>配置示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>将PA19配置给M33使用（以便M33能使能其中断）
+
+<span class="o">[</span>gpio_irq_map<span class="o">]</span>
+<span class="nv">gpio_1_1</span> <span class="o">=</span> 0xAAAAAAAA
+<span class="nv">gpio_1_2</span> <span class="o">=</span> 0xAAAAAA6A
+<span class="nv">gpio_2_1</span> <span class="o">=</span> 0xAAAAAAAA
+<span class="nv">gpio_2_2</span> <span class="o">=</span> 0xAAAAAAAA
+<span class="nv">gpio_3_1</span> <span class="o">=</span> 0xAAAAAAAA
+<span class="nv">gpio_3_2</span> <span class="o">=</span> 0xAAAAAAAA
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>源码结构<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>驱动源码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/source/gpio/
+├── aw9523.c
+├── aw9523.h
+├── gpio.h
+├── hal_gpio.c
+├── Kconfig
+├── Makefile
+├── sun20iw2
+│   ├── gpio-sun20iw2.c
+│   ├── Makefile
+│   └── platform-gpio.h
+├── sun300iw1
+│   ├── gpio-sun300iw1.c
+│   ├── Makefile
+│   └── platform-gpio.h
+├── sun50iw11
+│   ├── gpio-sun50iw11.c
+│   ├── Makefile
+│   └── platform-gpio.h
+├── sun55iw3
+│   ├── gpio-sun55iw3.c
+│   ├── Makefile
+│   └── platform-gpio.h
+....
+....
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>驱动APIs声明头文件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>include/hal/
+└── hal_gpio.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>驱动APIs测试代码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/test/gpio/
+├── Makefile
+├── test_conf.h
+└── test_gpio.c
+</pre></div>
+</div>
+</section>
+<section id="id32">
+<span id="id33"></span><h3>软件框架<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h3>
+<p><img alt="RTOS GPIO驱动框架" src="../../../_images/1_rtos-hal1.jpg" /></p>
+</section>
+</section>
+<section id="id34">
+<span id="id35"></span><h2>模块接口说明<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h2>
+<p>Table:模块接口列表</p>
+<p>+————————————+—————————————–+
+| API                                |    解释说明                       |
++====================================+========================================+
+| hal_gpio_check_valid               | 判断GPIO的合法性               |
++————————————+—————————————–+
+| hal_gpio_get_data                  | 获取指定GPIO的电平状态    |
++————————————+—————————————–+
+| hal_gpio_set_data                  | 设置指定GPIO的电平状态              |
++————————————+—————————————–+
+| hal_gpio_set_direction             | 设置指定GPIO的IO模式              |
++————————————+—————————————–+
+| hal_gpio_get_direction             | 获取指定GPIO的IO模式              |
++————————————+—————————————–+
+| hal_gpio_set_pull                  | 设置指定GPIO的上下拉状态     |
++————————————+—————————————–+
+| hal_gpio_get_pull                  | 获取指定GPIO的上下拉状态       |
++————————————+—————————————–+
+| hal_gpio_set_driving_level         | 设置指定GPIO的驱动能力          |
++————————————+—————————————–+
+| hal_gpio_get_driving_level         | 获取指定GPIO的驱动能力             |
++————————————+—————————————–+
+| hal_gpio_pinmux_set_function       | 设置指定GPIO的复用功能              |
++————————————+—————————————–+
+| hal_gpio_pinmux_get_function       | 获取指定GPIO的复用功能              |
++————————————+—————————————–+
+| hal_gpio_sel_vol_mode              | 设置指定GPIO组的电压模式              |
++————————————+—————————————–+
+| hal_gpio_set_debounce              | 设置指定GPIO组的中断采样频率              |
++————————————+—————————————–+
+| hal_gpio_to_irq                    | 获取指定GPIO的IRQ中断号              |
++————————————+—————————————–+
+| hal_gpio_irq_request               | GPIO中断申请              |
++————————————+—————————————–+
+| hal_gpio_irq_free                  | GPIO中断释放              |
++————————————+—————————————–+
+| hal_gpio_irq_enable                | 使能GPIO中断              |
++————————————+—————————————–+
+| hal_gpio_irq_disable               | 关闭GPIO中断              |
++————————————+—————————————–+
+| hal_gpio_init                      | GPIO驱动初始化              |
++————————————+—————————————–+</p>
+<section id="id36">
+<span id="id37"></span><h3>数据结构<a class="headerlink" href="#id36" title="此标题的永久链接"></a></h3>
+<p>由于GPIO需要配置每个引脚的引脚复用功能，中断类型，驱动能力，上下拉，输出/输入数据，输入/输出方向等等，所以对GPIO的这些配置都封装在一个enum枚举结构里面，方便使用。下面是一些配置的定义，想要了解更多的数据结构可以到hal_gpio.h查看。</p>
+<section id="gpio-pin-t">
+<span id="id38"></span><h4>gpio_pin_t<a class="headerlink" href="#gpio-pin-t" title="此标题的永久链接"></a></h4>
+<p>该枚举定义了可用的每个引脚定义，在配置引脚的时候将相关参数传入则可，具体定义如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PC0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOC</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PC1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOC</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PC2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOC</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PC3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOC</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="p">...</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PL0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOL</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PL1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOL</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PL2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOL</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PL3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOL</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PL4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOL</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PL5</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIOL</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">gpio_pin_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-driving-level-t">
+<span id="id39"></span><h4>gpio_driving_level_t<a class="headerlink" href="#gpio-driving-level-t" title="此标题的永久链接"></a></h4>
+<p>该枚举定义了引脚的驱动能力的值，具体定义如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_DRIVING_LEVEL0</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Defines GPIO driving current as level0.  */</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_DRIVING_LEVEL1</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Defines GPIO driving current as level1.  */</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_DRIVING_LEVEL2</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Defines GPIO driving current as level2. */</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_DRIVING_LEVEL3</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w">         </span><span class="cm">/**&lt; Defines GPIO driving current as level3. */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">gpio_driving_level_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-pull-status-t">
+<span id="id40"></span><h4>gpio_pull_status_t<a class="headerlink" href="#gpio-pull-status-t" title="此标题的永久链接"></a></h4>
+<p>该枚举定义了引脚的上下拉的值，具体定义如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PULL_DOWN_DISABLED</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Defines GPIO pull up and pull down disable.  */</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PULL_UP</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Defines GPIO is pull up state.  */</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_PULL_DOWN</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Defines GPIO is pull down state. */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">gpio_pull_status_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-data-t">
+<span id="id41"></span><h4>gpio_data_t<a class="headerlink" href="#gpio-data-t" title="此标题的永久链接"></a></h4>
+<p>该枚举定义引脚的输入输出数据，具体定义如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_DATA_LOW</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                     </span><span class="cm">/**&lt;  GPIO data low. */</span><span class="w"></span>
+<span class="w">    </span><span class="n">GPIO_DATA_HIGH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w">                      </span><span class="cm">/**&lt;  GPIO data high. */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">gpio_data_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-power-mode-t">
+<span id="id42"></span><h4>gpio_power_mode_t<a class="headerlink" href="#gpio-power-mode-t" title="此标题的永久链接"></a></h4>
+<p>该枚举定义了引脚的电压模式，可以配置成1.8V和3.3V，具体定义如下</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">POWER_MODE_330</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">POWER_MODE_180</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">gpio_power_mode_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-interrupt-mode-t">
+<span id="id43"></span><h4>gpio_interrupt_mode_t<a class="headerlink" href="#gpio-interrupt-mode-t" title="此标题的永久链接"></a></h4>
+<p>该枚举定义了引脚的中断模式，具体定义如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">IRQ_TYPE_NONE</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00000000</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">IRQ_TYPE_EDGE_RISING</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00000001</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">IRQ_TYPE_EDGE_FALLING</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00000002</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">IRQ_TYPE_EDGE_BOTH</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">IRQ_TYPE_EDGE_FALLING</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">IRQ_TYPE_EDGE_RISING</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">IRQ_TYPE_LEVEL_HIGH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00000004</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">IRQ_TYPE_LEVEL_LOW</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mh">0x00000008</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">gpio_interrupt_mode_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="hal-gpio-check-valid">
+<span id="id44"></span><h3>hal_gpio_check_valid<a class="headerlink" href="#hal-gpio-check-valid" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：判断GPIO的合法性</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin：pin id</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>true:合法</p></li>
+<li><p>false:不合法</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-get-data">
+<span id="id45"></span><h3>hal_gpio_get_data<a class="headerlink" href="#hal-gpio-get-data" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定GPIO的电平状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>*data:存放电平的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-set-data">
+<span id="id46"></span><h3>hal_gpio_set_data<a class="headerlink" href="#hal-gpio-set-data" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO的电平状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>data:需设置的电平高低</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-set-direction">
+<span id="id47"></span><h3>hal_gpio_set_direction<a class="headerlink" href="#hal-gpio-set-direction" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO的IO</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>direction:需设置的IO模式</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-get-direction">
+<span id="id48"></span><h3>hal_gpio_get_direction<a class="headerlink" href="#hal-gpio-get-direction" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定GPIO的IO模式</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>*direction:存放IO模式的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-set-pull">
+<span id="id49"></span><h3>hal_gpio_set_pull<a class="headerlink" href="#hal-gpio-set-pull" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO的上下拉状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>pull:需设置的上下拉状态</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-get-pull">
+<span id="id50"></span><h3>hal_gpio_get_pull<a class="headerlink" href="#hal-gpio-get-pull" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定GPIO的上下拉状态</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>*pull:存放上下拉状态的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-set-driving-level">
+<span id="id51"></span><h3>hal_gpio_set_driving_level<a class="headerlink" href="#hal-gpio-set-driving-level" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO的驱动能力</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>level:需设置的驱动能力</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-get-driving-level">
+<span id="id52"></span><h3>hal_gpio_get_driving_level<a class="headerlink" href="#hal-gpio-get-driving-level" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定GPIO的驱动能力</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>*level:存放驱动能力的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-pinmux-set-function">
+<span id="id53"></span><h3>hal_gpio_pinmux_set_function<a class="headerlink" href="#hal-gpio-pinmux-set-function" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定GPIO的复用功能</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>function_index:需设置的复用功能</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-pinmux-get-function">
+<span id="id54"></span><h3>hal_gpio_pinmux_get_function<a class="headerlink" href="#hal-gpio-pinmux-get-function" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO的复用功能</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>*function_index:存放复用功能的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-sel-vol-mode">
+<span id="id55"></span><h3>hal_gpio_sel_vol_mode<a class="headerlink" href="#hal-gpio-sel-vol-mode" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO组的电压模式</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>pm_sel:需设置的电压模式</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-set-debounce">
+<span id="id56"></span><h3>hal_gpio_set_debounce<a class="headerlink" href="#hal-gpio-set-debounce" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定GPIO组的中断采样频率</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>value:需设置的值（bit0-clock select; bit6:4-clock pre-scale）</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-to-irq">
+<span id="id57"></span><h3>hal_gpio_to_irq<a class="headerlink" href="#hal-gpio-to-irq" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定GPIO的IRQ中断号</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>pin:pin id</p></li>
+<li><p>*irq:存放中断号的指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-irq-request">
+<span id="id58"></span><h3>hal_gpio_irq_request<a class="headerlink" href="#hal-gpio-irq-request" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：GPIO中断申请</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>irq:中断号</p></li>
+<li><p>hdle:中断处理函数</p></li>
+<li><p>flags:中断触发模式</p></li>
+<li><p>*data:私有数据指针变量</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-irq-free">
+<span id="id59"></span><h3>hal_gpio_irq_free<a class="headerlink" href="#hal-gpio-irq-free" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：GPIO中断释放</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>参数1:中断号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>irq:成功释放的irq号</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-irq-enable">
+<span id="id60"></span><h3>hal_gpio_irq_enable<a class="headerlink" href="#hal-gpio-irq-enable" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：使能GPIO中断</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>irq:中断号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-irq-disable">
+<span id="id61"></span><h3>hal_gpio_irq_disable<a class="headerlink" href="#hal-gpio-irq-disable" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：关闭GPIO中断</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>irq:中断号</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-gpio-init">
+<span id="id62"></span><h3>hal_gpio_init<a class="headerlink" href="#hal-gpio-init" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：GPIO驱动初始化</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>-1:失败</p></li>
+<li><p>0:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id63">
+<span id="id64"></span><h2>功能开发<a class="headerlink" href="#id63" title="此标题的永久链接"></a></h2>
+<section id="id65">
+<span id="id66"></span><h3>功能概述<a class="headerlink" href="#id65" title="此标题的永久链接"></a></h3>
+<p>GPIO 驱动提供了以下核心功能：</p>
+<ul class="simple">
+<li><p>引脚配置：支持将 GPIO 引脚配置为输入、输出或特殊功能模式。</p></li>
+<li><p>读取引脚状态：读取 GPIO 引脚的当前状态（高电平或低电平）。</p></li>
+<li><p>设置引脚状态：设置 GPIO 引脚的状态（高电平或低电平）。</p></li>
+<li><p>多路复用：支持将 GPIO 引脚配置为多种功能，如 I2C、SPI、UART 等通信接口。</p></li>
+<li><p>中断配置：配置 GPIO 引脚为中断输入，并设置中断触发条件（上升沿、下降沿、双边沿）。</p></li>
+</ul>
+</section>
+<section id="id67">
+<span id="id68"></span><h3>开发流程<a class="headerlink" href="#id67" title="此标题的永久链接"></a></h3>
+<section id="gpio">
+<span id="id69"></span><h4>配置GPIO为输入模式，并读取状态<a class="headerlink" href="#gpio" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  调用hal_gpio_pinmux_set_function 设置GPIO_MUXSEL_IN。</p>
+<p><strong>步骤2</strong>  调用hal_gpio_set_direction 设置GPIO_DIRECTION_INPUT。</p>
+<p><strong>步骤3</strong>  调用hal_gpio_set_pull 设置内部上下拉。</p>
+<p><strong>步骤4</strong>  调用hal_gpio_get_data 获取输入电平状态。</p>
+<div class="note docutils">
+<p>步骤 1~3 没有严格顺序要求</p>
+</div>
+</section>
+<section id="id70">
+<span id="id71"></span><h4>配置GPIO为输出模式，并设置输出电平<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong> 调用hal_gpio_pinmux_set_function 设置GPIO_MUXSEL_OUT。</p>
+<p><strong>步骤2</strong> 调用hal_gpio_set_direction 设置GPIO_DIRECTION_OUTPUT。</p>
+<p><strong>步骤3</strong> 调用hal_gpio_set_pull 设置内部上下拉。</p>
+<p><strong>步骤4</strong> 调用hal_gpio_set_driving_level 设置驱动能力。</p>
+<p><strong>步骤5</strong> 调用hal_gpio_set_data 设置GPIO_DATA_LOW 或 GPIO_DATA_HIGH。</p>
+<div class="note docutils">
+<p>步骤 1~4 没有严格顺序要求</p>
+</div>
+</section>
+<section id="gpiopin">
+<span id="id72"></span><h4>配置GPIO为其它模块功能PIN<a class="headerlink" href="#gpiopin" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong> 调用hal_gpio_pinmux_set_function 设置具体的GPIO_MUXSEL_FUNCTIONX。</p>
+<p><strong>步骤2</strong> 调用hal_gpio_set_pull 设置内部上下拉。</p>
+<p><strong>步骤3</strong> 调用hal_gpio_set_driving_level 设置驱动能力。</p>
+<div class="note docutils">
+<p>步骤 1~3 没有严格顺序要求</p>
+</div>
+</section>
+<section id="id73">
+<span id="id74"></span><h4>配置中断模式<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong> 调用hal_gpio_pinmux_set_function 设置为中断功能。</p>
+<p><strong>步骤2</strong> 调用hal_gpio_set_direction 设置GPIO_DIRECTION_INPUT。</p>
+<p><strong>步骤3</strong> 调用hal_gpio_to_irq 获取相应GPIO的IRQ中断号。</p>
+<p><strong>步骤4</strong> 调用hal_gpio_irq_request 申请中断和注册中断处理函数。</p>
+<p><strong>步骤5</strong> 调用hal_gpio_irq_enable 使能GPIO中断。</p>
+<div class="note docutils">
+<p>步骤 1~3 没有严格顺序要求</p>
+</div>
+</section>
+</section>
+<section id="id75">
+<span id="id76"></span><h3>编程示例<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>测试demo路径</p></li>
+</ol>
+<p>lichee/rtos-hal/hal/test/gpio/test_gpio.c</p>
+<ol class="arabic simple" start="2">
+<li><p>驱动调用示例</p></li>
+</ol>
+<p>GPIO一般在sys_config中配置，因此驱动需要先从sysconfig 中获取GPIO信息。</p>
+<p>如UART驱动所示：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">uart_pinctrl_init</span><span class="p">(</span><span class="n">uart_port_t</span><span class="w"> </span><span class="n">uart_port</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="cp">##ifdef CONFIG_DRIVER_SYSCONFIG</span>
+<span class="w">	</span><span class="n">user_gpio_set_t</span><span class="w"> </span><span class="n">gpio_cfg</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="kt">char</span><span class="w"> </span><span class="n">uart_name</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span><span class="w"></span>
+<span class="w">	</span><span class="n">gpio_pin_t</span><span class="w"> </span><span class="n">uart_pin</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+<span class="w">	</span><span class="n">gpio_muxsel_t</span><span class="w"> </span><span class="n">uart_muxsel</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">	</span><span class="n">memset</span><span class="p">(</span><span class="n">gpio_cfg</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">gpio_cfg</span><span class="p">));</span><span class="w"></span>
+<span class="w">	</span><span class="n">sprintf</span><span class="p">(</span><span class="n">uart_name</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;uart%d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">uart_port</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_cfg_get_gpiosec_keycount</span><span class="p">(</span><span class="n">uart_name</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">count</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">UART_ERR</span><span class="p">(</span><span class="s">&quot;[uart%d] not support in sys_config</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">uart_port</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_cfg_get_gpiosec_data</span><span class="p">(</span><span class="n">uart_name</span><span class="p">,</span><span class="w"> </span><span class="n">gpio_cfg</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">uart_pin</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">gpio_cfg</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">port</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">32</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">gpio_cfg</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">port_num</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="n">uart_muxsel</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gpio_cfg</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">mul_sel</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">		</span><span class="n">hal_gpio_pinmux_set_function</span><span class="p">(</span><span class="n">uart_pin</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">uart_muxsel</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w"></span>
+<span class="w">		</span><span class="n">hal_gpio_set_pull</span><span class="p">(</span><span class="n">uart_pin</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">GPIO_PULL_UP</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="cp">##endif</span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>hal_cfg_get_gpiosec_keycount 获取uartx 节点GPIO配置数目。</p></li>
+<li><p>hal_cfg_get_gpiosec_data 获取所有GPIO配置信息保存到gpio_cfg数组。</p></li>
+<li><p>遍历gpio_cfg数组保存的配置并逐一调用GPIO驱动接口设置。</p></li>
+</ol>
+</section>
+</section>
+<section id="id77">
+<span id="id78"></span><h2>调试方法<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h2>
+<section id="id79">
+<span id="id80"></span><h3>调试信息<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h3>
+<p>GPIO 驱动默认不输出DEBUG信息，若需要确认API调用情况，需要配置CONFIG_DRIVERS_GPIO_DEBUG。</p>
+<p>路径：lichee/rtos-hal/include/hal/hal_gpio.h</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##define CONFIG_DRIVERS_GPIO_DEBUG</span>
+<span class="cp">##ifdef  CONFIG_DRIVERS_GPIO_DEBUG</span>
+<span class="cp">##define GPIO_INFO(fmt, arg...) hal_log_info(fmt, ##arg)</span>
+<span class="cp">##else</span>
+<span class="cp">##define GPIO_INFO(fmt, arg...) do {}while(0)</span>
+<span class="cp">##endif</span>
+</pre></div>
+</div>
+</section>
+<section id="id81">
+<span id="id82"></span><h3>调试工具<a class="headerlink" href="#id81" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>配置CONFIG_HAL_TEST_GPIO后，可以使用hal_gpio/hal_gpio_output/hal_gpio_input/hal_gpio_irq等命令。</p></li>
+<li><p>配置ONFIG_DRIVERS_GPIO_RECORD_USAGE后，可以使用hal_gpio_info 命令。</p></li>
+</ul>
+<section id="hal-gpio">
+<span id="id83"></span><h4>hal_gpio<a class="headerlink" href="#hal-gpio" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_gpio</p></li>
+<li><p>用途：基础API测试Demo</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>cpu0&gt;hal_gpio
+Original: pin: <span class="m">1</span> pull state: <span class="m">0</span>, dir: <span class="m">15</span>, data: 0x0, function_index: <span class="m">15</span>
+Setting: pin: <span class="m">1</span> pull state: <span class="m">1</span>, dir: <span class="m">1</span>, data: 0x1, function_index: <span class="m">1</span>
+Results: pin: <span class="m">1</span> pull state: <span class="m">1</span>, dir: <span class="m">1</span>, data: 0x1, function_index: <span class="m">1</span>
+Test hal_gpio_set_pull API success!
+Test hal_gpio_set_direction API success!
+Test hal_gpio_set_data API success!
+Test hal_gpio_pinmux_set_function API success!
+Test hal_gpio_get_pull API success!
+Test hal_gpio_get_direction API success!
+Test hal_gpio_get_data API success!
+Test hal_gpio_pinmux_get_function API success!
+Test hal_gpio_to_irq API success!
+Test hal_gpio_irq_request API success!
+Test hal_gpio_irq_enable API success!
+Test hal_gpio_irq_disable API success!
+Test hal_gpio_irq_free API success!
+Test gpio hal APIs success!
+</pre></div>
+</div>
+</section>
+<section id="hal-gpio-output">
+<span id="id84"></span><h4>hal_gpio_output<a class="headerlink" href="#hal-gpio-output" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_gpio_output PXX value</p></li>
+<li><p>用途：GPIO 输出控制测试</p></li>
+</ul>
+</section>
+<section id="hal-gpio-input">
+<span id="id85"></span><h4>hal_gpio_input<a class="headerlink" href="#hal-gpio-input" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_gpio_input PXX</p></li>
+<li><p>用途：GPIO 输入状态读取测试</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_gpio_intput PA3
+Will <span class="nb">read</span> PA3 status <span class="k">for</span> <span class="m">10</span> seconds
+Read gpio data test, <span class="o">[</span>PA3<span class="o">]</span>: <span class="m">1</span>
+Read gpio data test, <span class="o">[</span>PA3<span class="o">]</span>: <span class="m">1</span>
+Read gpio data test, <span class="o">[</span>PA3<span class="o">]</span>: <span class="m">1</span>
+</pre></div>
+</div>
+</section>
+<section id="hal-gpio-irq">
+<span id="id86"></span><h4>hal_gpio_irq<a class="headerlink" href="#hal-gpio-irq" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_gpio_irq enable PXX</p></li>
+<li><p>用途：GPIO中断测试</p></li>
+</ul>
+<p>使用示例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_gpio_irq <span class="nb">enable</span> PA03
+pin: <span class="m">3</span>
+gpio <span class="m">3</span> to irq <span class="m">203</span> succeed!
+Test hal_gpio_to_irq API success!
+<span class="o">[</span>hal_gpio_irq_request<span class="o">]</span>gpio_desc address is 0x42000000.
+request irq <span class="m">203</span> succeed!
+Test hal_gpio_irq_request API success!
+<span class="o">[</span>hal_gpio_irq_enable<span class="o">]</span>gpio_desc address is 0x42000000.
+Test hal_gpio_irq_enable API success!
+</pre></div>
+</div>
+</section>
+<section id="hal-gpio-info">
+<span id="id87"></span><h4>hal_gpio_info<a class="headerlink" href="#hal-gpio-info" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>使用方法：hal_gpio_info</p></li>
+<li><p>用途：GPIO中断测试</p></li>
+</ul>
+<p>使用示例：查看当前GPIO注册使用情况</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uart&gt;hal_gpio_info
+<span class="o">======</span> GPIO information <span class="k">in</span> <span class="nv">use</span> <span class="o">======</span>
+<span class="o">[</span>PC04<span class="o">]</span>: mul_sel:4, pull:1, drv:0, irq:0
+<span class="o">[</span>PC05<span class="o">]</span>: mul_sel:4, pull:1, drv:0, irq:0
+uart&gt;
+</pre></div>
+</div>
+<div class="note docutils">
+<p>在V821 平台上才开始添加，旧平台上不一定支持</p>
+</div>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id88"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id89">
+<span id="id90"></span><h3>一号通FAQ列表<a class="headerlink" href="#id89" title="此标题的永久链接"></a></h3>
+<p>暂无</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="RTOS_DMAC_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="RTOS_HWSPINLOCK_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

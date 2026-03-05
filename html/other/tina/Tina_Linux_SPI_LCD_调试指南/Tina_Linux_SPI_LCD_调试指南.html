@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_SPI_LCD_调试指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="&lt;no title&gt;" href="../Tina_Linux_Tinatest%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Tinatest%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_PWM_开发指南" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_SPI_LCD_调试指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">概述</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">编写目的</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">相关人员</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id10">配置案例解析</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#data-lane">典型2 data lane配置</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#spi">原SPI接口屏配置</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#te">带te脚的屏</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">横竖屏旋转</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">帧率控制</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id19">背光控制</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#logo">开机logo</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id22">像素格式相关</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id24">电源配置</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id26">多个显示</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id28">依赖驱动配置</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#lcd-fb0">lcd_fb0配置参数详解</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-driver-name">lcd_driver_name</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-model-name">lcd_model_name</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-if">lcd_if</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-dbi-if">lcd_dbi_if</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-dbi-fmt">lcd_dbi_fmt</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-dbi-te">lcd_dbi_te</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-dbi-clk-mode">lcd_dbi_clk_mode</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-rgb-order">lcd_rgb_order</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-x">lcd_x</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-y">lcd_y</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-data-speed">lcd_data_speed</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-fps">lcd_fps</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-pwm-used">lcd_pwm_used</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-pwm-ch">lcd_pwm_ch</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-pwm-freq">lcd_pwm_freq</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-pwm-pol">lcd_pwm_pol</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-pwm-max-limit">lcd_pwm_max_limit</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-backlight">lcd_backlight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-bl-en">lcd_bl_en</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-gpio-x">lcd_gpio_x</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-spi-dc-pin">lcd_spi_dc_pin</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-spi-bus-num">lcd_spi_bus_num</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#lcd-pixel-fmt">lcd_pixel_fmt</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#fb-buffer-num">fb_buffer_num</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id55">编写屏驱动</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id57">编写步骤</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id59">开关屏流程函数解析</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-open-flow">LCD_open_flow</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-close-flow">LCD_close_flow</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-open-func">LCD_OPEN_FUNC</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-power-on">LCD_power_on</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-panel-init">LCD_panel_init</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-fb-black-screen">lcd_fb_black_screen</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-bl-open">LCD_bl_open</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-bl-close">LCD_bl_close</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#lcd-power-off">LCD_power_off</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-delay-ms">sunxi_lcd_delay_ms</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-backlight-enable">sunxi_lcd_backlight_enable</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-pwm-enable">sunxi_lcd_pwm_enable</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-power-enable">sunxi_lcd_power_enable</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-cmd-write">sunxi_lcd_cmd_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-para-write">sunxi_lcd_para_write</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-gpio-set-value">sunxi_lcd_gpio_set_value</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-lcd-gpio-set-direction">sunxi_lcd_gpio_set_direction</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#linux-fbdev">linux fbdev编程注意事项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id79">一些有用调试手段</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#fb">确认fb节点是否存在</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id82">查看电源信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#pwm">查看pwm信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id85">查看管脚信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id87">查看时钟信息</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id90">怎么判断屏初始化成功</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id92">黑屏-无背光</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id94">黑屏-有背光</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id96">没有开机logo</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id98">闪屏</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id100">画面偏移</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id102">总结</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_SPI_LCD_调试指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <p>\lstset{language=c++,
+basicstyle=\ttfamily,
+keywordstyle=\color{blue}\ttfamily,
+stringstyle=\color{red}\ttfamily,
+commentstyle=\color{green}\ttfamily,
+}</p>
+<section id="tina-linux-spi-lcd">
+<h1>Tina_Linux_SPI_LCD_调试指南<a class="headerlink" href="#tina-linux-spi-lcd" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>编写目的<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍sunxi平台中SPI屏调试使用指南。</p>
+<ol class="arabic simple">
+<li><p>LCD调试方法，调试手段。</p></li>
+<li><p><a class="reference internal" href="#id55">LCD驱动编写</a>。</p></li>
+<li><p>lcd_fb0节点下各个属性的解释。</p></li>
+<li><p>典型LCD接口配置。</p></li>
+</ol>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>适用范围<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+—————-+————————+
+| 产品名称       | 内核版本                |
++================+========================+
+| R328           | Linux-4.9              |
++—————-+————————+
+| R329           | Linux-4.9              |
++—————-+————————+
+| R528           | Linux-5.4              |
++—————-+————————+
+| V851S3         | Linux-4.9/Linux-5.15   |
++—————-+————————+
+| V821           | Linux-5.4-ansc         |
++—————-+————————+</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>相关人员<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>系统整合人员，显示开发相关人员，客户。</p>
+</section>
+</section>
+<section id="menuconfig">
+<span id="id9"></span><h2>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h2>
+<ol class="arabic simple">
+<li><p>选择lcd_fb驱动：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Linux-4.9和Linux-5.4版本内核：
+Device Drivers --&gt; Graphics support --&gt; Frame buffer Devices --&gt; Video support for sunxi --&gt; Framebuffer implementation without display hardware of AW。
+
+Linux-5.4-ansc版本内核和Linux-5.10以上的内核版本（如Linux-5.15）：
+Allwinner BSP --&gt; Device Drivers --&gt; Video Drivers --&gt; Framebuffer implementation without display hardware of AW。
+</pre></div>
+</div>
+<p><img alt="内核配置" src="../../../_images/menuconfig7.png" /></p>
+<ol class="arabic simple" start="2">
+<li><p>选择屏驱动：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Linux-4.9和Linux-5.4版本内核：
+Device Drivers --&gt; Graphics support --&gt; Frame buffer Devices --&gt; Video support for sunxi --&gt; LCD fb panels select。
+
+Linux-5.4-ansc版本内核和Linux-5.10以上的内核版本（如Linux-5.15）：
+Allwinner BSP --&gt; Device Drivers --&gt; Video Drivers --&gt; LCD fb panels select。
+</pre></div>
+</div>
+<p><img alt="内核配置1" src="../../../_images/menuconfig13.png" /></p>
+</section>
+<section id="id10">
+<span id="id11"></span><h2>配置案例解析<a class="headerlink" href="#id10" title="此标题的永久链接"></a></h2>
+<section id="data-lane">
+<span id="id12"></span><h3>典型2 data lane配置<a class="headerlink" href="#data-lane" title="此标题的永久链接"></a></h3>
+<p>一些屏支持双数据线传输以加快数据传输速度，此时需要走DBI协议，典型配置如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lcd_fb0</span><span class="p">:</span> <span class="n">lcd_fb0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+    <span class="n">lcd_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_driver_name</span> <span class="o">=</span> <span class="s2">&quot;kld2844b&quot;</span><span class="p">;</span>
+    <span class="n">lcd_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_data_speed</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_spi_bus_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_x</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">320</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_y</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">240</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_ch</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_freq</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">5000</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_pol</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pixel_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_rgb_order</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">fb_buffer_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_backlight</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">200</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_fps</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_te</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_bl_en</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">2</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_gpio_0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>硬件连接上，第二根数据脚连接到原来1 data lane的DC脚，可以这样理解：2数据线在传输数据时就自带D/C(Data/Command)信息了，所以原来的DC脚就可以空出来作为第二根数据线了。</p></li>
+<li><p>屏驱动上，需要使能2 data lane模式，具体寄存器查看对应driverIC手册或者询问屏厂。</p></li>
+<li><p>这里的针对对2 data lane的关键参数是<a class="reference internal" href="#lcd-if">lcd_if</a>，<a class="reference internal" href="#lcd-dbi-if">lcd_dbi_if</a>，<a class="reference internal" href="#lcd-dbi-fmt">lcd_dbi_fmt</a>和<a class="reference internal" href="#lcd-spi-bus-num">lcd_spi_bus_num</a>。</p></li>
+<li><p><a class="reference internal" href="#lcd-x">lcd_x</a>和<a class="reference internal" href="#lcd-y">lcd_y</a>是屏分辨率。如果屏支持旋转（横竖旋转），这里也需要对调。</p></li>
+<li><p><a class="reference internal" href="#lcd-pwm-used">lcd_pwm</a>开头，<a class="reference internal" href="#lcd-backlight">lcd_backlight</a>和<a class="reference internal" href="#lcd-bl-en">lcd_bl_en</a>的是背光相关设置，如果有相关硬件连接的话。</p></li>
+<li><p><a class="reference internal" href="#lcd-pixel-fmt">lcd_pixel_fmt</a>和<a class="reference internal" href="#fb-buffer-num">fb_buffer_num</a>是linux fbdev的设置。</p></li>
+<li><p><a class="reference internal" href="#lcd-gpio-x">lcd_gpio_</a>开头的是自定义gpio的设置（比如复位脚）。</p></li>
+<li><p><a class="reference internal" href="#lcd-fps">lcd_fps</a>和<a class="reference internal" href="#lcd-dbi-te">lcd_dbi_te</a>是刷新方式相关的设置。</p></li>
+</ol>
+</section>
+<section id="spi">
+<span id="id13"></span><h3>原SPI接口屏配置<a class="headerlink" href="#spi" title="此标题的永久链接"></a></h3>
+<p>如果IC支持DBI接口，那么就没有必要用SPI接口，DBI接口其协议能覆盖所有情况。</p>
+<p>一些IC不支持DBI（如R328），那么只能用spi接口（通过设置<a class="reference internal" href="#lcd-if">lcd_if</a>），如果使用spi接口，它有一些限制。</p>
+<ol class="arabic simple">
+<li><p>不支持2 data lane。</p></li>
+<li><p>必须指定DC脚。这是由于spi协议不会自动控制DC脚来区分数据命令，通过设置<a class="reference internal" href="#lcd-spi-dc-pin">lcd_spi_dc_pin</a>可以完成这个目的，这跟管脚不必用spi里面的脚。</p></li>
+<li><p>只支持rgb565的像素格式。由于只有单data lane，速度过慢，rgb565以上格式都不现实。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lcd_fb0</span><span class="p">:</span> <span class="n">lcd_fb0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+    <span class="n">lcd_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_driver_name</span> <span class="o">=</span> <span class="s2">&quot;kld2844b&quot;</span><span class="p">;</span>
+    <span class="n">lcd_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_data_speed</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_spi_bus_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_x</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">320</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_y</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">240</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_ch</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_freq</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">5000</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_pol</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pixel_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_rgb_order</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">fb_buffer_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_backlight</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">200</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_fps</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_te</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_bl_en</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">2</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_gpio_0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_spi_dc_pin</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">3</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>另外需要更改spi的配置，查看<a class="reference internal" href="#id28">依赖驱动配置</a>，把spi_dbi_enable置0。</p>
+</section>
+<section id="te">
+<span id="id14"></span><h3>带te脚的屏<a class="headerlink" href="#te" title="此标题的永久链接"></a></h3>
+<p>te即（Tearing effect），也就是撕裂的意思，是由于读写不同步导致撕裂现象，te脚的功能就是用于同步读写，te脚的频率也就是屏的刷新率，所以te脚也可以看做vsync脚（垂直同步脚）。</p>
+<ol class="arabic simple">
+<li><p>硬件设计阶段，需要将屏的te脚连接到IC的DBI接口的te脚。</p></li>
+<li><p>配置上接口使用dbi接口。</p></li>
+<li><p>然后使能<a class="reference internal" href="#lcd-dbi-te">lcd_dbi_te</a>。</p></li>
+<li><p>屏驱动使能te功能，寄存器一般是35h，详情看屏对应的driver IC手册。</p></li>
+<li><p>屏驱动设置帧率，根据屏能接受的传输速度选择合理的帧率（比如ST7789H2里面是通过c6h来设置te频率）。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lcd_fb0</span><span class="p">:</span> <span class="n">lcd_fb0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+    <span class="n">lcd_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_driver_name</span> <span class="o">=</span> <span class="s2">&quot;kld2844b&quot;</span><span class="p">;</span>
+    <span class="n">lcd_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_data_speed</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_spi_bus_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_x</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">320</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_y</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">240</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_ch</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_freq</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">5000</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pwm_pol</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_pixel_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_rgb_order</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">fb_buffer_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_backlight</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">200</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_fps</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_dbi_te</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_bl_en</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">2</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+    <span class="n">lcd_gpio_0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PB</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>横竖屏旋转<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>有些芯片平台（如R328/R329）没有硬件旋转功能，软件旋转太慢而且耗费CPU。</p></li>
+<li><p>不少spi屏支持内部旋转，需要在屏驱动初始化的时候进行设置，一般是<strong>36h</strong>寄存器。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">//</span><span class="n">转成横屏</span>
+<span class="n">sunxi_lcd_cmd_write</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="mh">0x36</span><span class="p">);</span>
+<span class="n">sunxi_lcd_para_write</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="mh">0xa0</span><span class="p">);</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>lcd_fb0的配置中需要将<a class="reference internal" href="#lcd-x">lcd_x</a>和<a class="reference internal" href="#lcd-y">lcd_y</a>的值对调，此时软件将屏视为横屏。</p></li>
+<li><p>屏内部旋转出图效果可能会变差，建议选屏的时候直接选好方向。</p></li>
+</ol>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>帧率控制<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<p>屏的刷新率受限于多方面：</p>
+<ol class="arabic simple">
+<li><p>SPI/DBI硬件传输速度，也就是时钟脚的频率。设置<a class="reference internal" href="#lcd-data-speed">lcd_data_speed</a>可以设置硬件传输速度，最大不超过100MHz。如果屏能正常接收，这个值自然是越大越好。</p></li>
+<li><p>屏driver IC接收能力。Driver IC手册中会提到屏的能接受的最大sclk周期。</p></li>
+<li><p>使用2 data lane还是1 data lane，理论上2 data lane的速度会翻倍。见<a class="reference internal" href="#%E5%85%B8%E5%9E%8B2_data_lane%E9%85%8D%E7%BD%AE"><span class="xref myst">典型2 data lane配置</span></a>。</p></li>
+<li><p>像素格式。像素格式决定需要传输的数据量，颜色数量越小的像素格式，帧率越高，但是效果越差。</p></li>
+<li><p><a class="reference internal" href="#te">带te脚的屏</a>一节中我们知道，te相关设置直接影响到屏刷新率。</p></li>
+<li><p>如果不支持te，可以通过设置<a class="reference internal" href="#lcd-fps">lcd_fps</a>来控制帧率，你需要根据第一点和第二点选择一个合适的值。</p></li>
+</ol>
+</section>
+<section id="id19">
+<span id="id20"></span><h3>背光控制<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>硬件需要支持pwm背光电路。</p></li>
+<li><p>驱动支持pwm背光调节，只需要配置好<a class="reference internal" href="#lcd-pwm-used">lcd_pwm</a>开头，<a class="reference internal" href="#lcd-backlight">lcd_backlight</a>和<a class="reference internal" href="#lcd-bl-en">lcd_bl_en</a>等背光相关配置即可。</p></li>
+<li><p>应用层通过标准linux backlight接口进行背光控制，如下示例。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+(关背光)=
+## 关背光
+echo 4 &gt; /sys/class/backlight/lcd_fb0/bl_power
+
+(开背光)=
+## 开背光
+echo 0 &gt; /sys/class/backlight/lcd_fb0/bl_power
+
+(调整亮度。0到255，值越大越亮)=
+## 调整亮度。0到255，值越大越亮
+echo 100 &gt; /sys/class/backlight/lcd_fb0/brightness
+</pre></div>
+</div>
+</section>
+<section id="logo">
+<span id="id21"></span><h3>开机logo<a class="headerlink" href="#logo" title="此标题的永久链接"></a></h3>
+<p>必须满足以下条件:</p>
+<ol class="arabic simple">
+<li><p>bmp图片的位宽必须是24或者32。</p></li>
+<li><p>必须把bmp图片打包到boot-resource分区。</p></li>
+<li><p>bmp图片的宽高必须与lcd_fb0的lcd_x和lcd_y一样，不能大不能小。</p></li>
+<li><p>lcd_fb内核模块必须为built-in。</p></li>
+</ol>
+</section>
+<section id="id22">
+<span id="id23"></span><h3>像素格式相关<a class="headerlink" href="#id22" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p><a class="reference internal" href="#lcd-pixel-fmt">lcd_pixel_fmt</a>，这个设置项用于设置fbdev的像素格式。</p></li>
+<li><p><a class="reference internal" href="#lcd-dbi-fmt">lcd_dbi_fmt</a>，这个用于设置DBI接口发送的像素格式。</p></li>
+</ol>
+<p>SPI/DBI发送数据的时候没有必要发送alpha通道，但是应用层却有对应的alpha通道，比如ARGB8888格式。</p>
+<p>这个时候硬件会自动帮我们处理好alpha通道，所以lcd_pixel_fmt选择有alpha通道的格式时，lcd_dbi_fmt可以选rgb666或者rgb888，不用和它一样。</p>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>电源配置<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<p>如果使用了regulator的话，在board.dts中的soc下新增lcdfb节点：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>		<span class="n">lcdfb</span><span class="p">:</span> <span class="n">lcdfb</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+              <span class="o">/*</span> <span class="n">VCC</span><span class="o">-</span><span class="n">LCD</span> <span class="o">*/</span>
+             <span class="n">dc1sw</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_sw</span><span class="o">&gt;</span><span class="p">;</span>
+             <span class="o">/*</span> <span class="n">VCC</span><span class="o">-</span><span class="n">LVDS</span> <span class="ow">and</span> <span class="n">VCC</span><span class="o">-</span><span class="n">HDMI</span> <span class="o">*/</span>
+             <span class="n">bldo1</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_bldo1</span><span class="o">&gt;</span><span class="p">;</span>
+             <span class="o">/*</span> <span class="n">VCC</span><span class="o">-</span><span class="n">TV</span> <span class="o">*/</span>
+            <span class="n">cldo4</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_cldo4</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="p">};</span>
+</pre></div>
+</div>
+<p>其中<code class="docutils literal notranslate"><span class="pre">-supply</span></code>是固定的，它之前的字符串则是随意的，不过建议取有意义的名字。而后面的像&lt;&amp;reg_sw&gt;则必须在board.dtsi的regulator0节点中找到。</p>
+<p>然后修改lcd_fb0节点中，如果要使用reg_sw，则类似下面这样写就行，<code class="docutils literal notranslate"><span class="pre">dc1sw</span></code>对应<code class="docutils literal notranslate"><span class="pre">dc1sw-supply</span></code>。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>lcd_fb0: lcd_fb0@0 {
+    lcd_power=”dc1sw”
+}
+</pre></div>
+</div>
+<p>有多个电源的话，就用lcd_power1，lcd_power2……然后屏驱动里面调用<a class="reference internal" href="#sunxi-lcd-power-enable">sunxi_lcd_power_enable</a>接口即可。</p>
+</section>
+<section id="id26">
+<span id="id27"></span><h3>多个显示<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>确定硬件有没有多余的spi/dbi接口。例如，R329有一个spi0和一个dbi/spi1，前者用于spi-nand和spi-nor，后者只能二选一，所以R329不支持。</p></li>
+<li><p>需要在board.dts里面新增<code class="docutils literal notranslate"><span class="pre">lcd_fb1</span></code>，配置方式与lcd_fb0一样，其中<a class="reference internal" href="#lcd-spi-bus-num">lcd_spi_bus_num</a>不能一样。</p></li>
+</ol>
+</section>
+<section id="id28">
+<span id="id29"></span><h3>依赖驱动配置<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h3>
+<p>lcdfb模块依赖spi，pwm等驱动，请参考相关驱动使用文档。</p>
+<p>spi驱动配置在board.dts中一般像下面这样，其中<code class="docutils literal notranslate"><span class="pre">spi_dbi_enable</span></code>是是否使能dbi特性的关键。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">spi1</span><span class="p">:</span> <span class="n">spi</span><span class="o">@</span><span class="mi">04026000</span> <span class="p">{</span>
+<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi1_pins_a</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi1_pins_c</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">spi_slave_mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">spi_dbi_enable</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="n">spi_board1</span> <span class="p">{</span>
+<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;spi_board1&quot;</span><span class="p">;</span>
+<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;sunxi,spidbi&quot;</span><span class="p">;</span>
+<span class="n">spi</span><span class="o">-</span><span class="nb">max</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x5f5e100</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disable&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>pwm配置示例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pwm4</span><span class="p">:</span> <span class="n">pwm4</span><span class="o">@</span><span class="mi">02000</span><span class="n">c00</span> <span class="p">{</span>
+<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm4_pin_a</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pwm4_pin_b</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="lcd-fb0">
+<span id="id30"></span><h2>lcd_fb0配置参数详解<a class="headerlink" href="#lcd-fb0" title="此标题的永久链接"></a></h2>
+<section id="lcd-driver-name">
+<span id="id31"></span><h3>lcd_driver_name<a class="headerlink" href="#lcd-driver-name" title="此标题的永久链接"></a></h3>
+<p>Lcd屏驱动的名字（字符串），必须与屏驱动中<code class="docutils literal notranslate"><span class="pre">strcut</span> <span class="pre">__lcd_panel</span></code>变量的<code class="docutils literal notranslate"><span class="pre">name</span></code>成员一致。</p>
+</section>
+<section id="lcd-model-name">
+<span id="id32"></span><h3>lcd_model_name<a class="headerlink" href="#lcd-model-name" title="此标题的永久链接"></a></h3>
+<p>Lcd屏模型名字，非必须，可以用于同个屏驱动中进一步区分不同屏。</p>
+</section>
+<section id="lcd-if">
+<span id="id33"></span><h3>lcd_if<a class="headerlink" href="#lcd-if" title="此标题的永久链接"></a></h3>
+<p>Lcd Interface</p>
+<p>设置相应值的对应含义为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>0：spi接口
+1：dbi接口
+</pre></div>
+</div>
+<p>spi接口就是俗称的4线模式，这是因为发送数据时需要额外借助DC线来区分命令和数据，与sclk，cs和sda共四线。</p>
+<p><img alt="4-Line模式" src="../../../_images/spi.png" /></p>
+<p>如果设置了dbi接口，那么还需要进一步区分dbi接口，需要设置<a class="reference internal" href="#lcd-dbi-if">lcd_dbi_if</a>。</p>
+</section>
+<section id="lcd-dbi-if">
+<span id="id34"></span><h3>lcd_dbi_if<a class="headerlink" href="#lcd-dbi-if" title="此标题的永久链接"></a></h3>
+<p>Lcd dbi 接口设置。</p>
+<p>这个参数只有在lcd_if=1时才有效。</p>
+<p>设置相应值的对应含义为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>0：L3I1
+1：L3I2
+2：L4I1
+3：L4I2
+4：D2LI
+</pre></div>
+</div>
+<p>所有模式在发送数据时每个周期的比特数量根据不同像素格式不同而不同。</p>
+<p>L3I1和L3I2是三线模式（不需要DC脚），区别是读时序，也就是是否需要额外脚来读寄存器。读写时序图如下：</p>
+<p><img alt="3-Line写时序" src="../../../_images/L3I1.png" /></p>
+<p><img alt="3-Line读时序" src="../../../_images/L3I_RD.png" /></p>
+<p>L4I1和L4I2是四线模式，与spi接口协议一样，区别是DC脚的控制是否自动化控制，另外I2和I1的区别是读时序，也就是否需要额外脚来读取寄存器。</p>
+<p><img alt="4-Line写时序" src="../../../_images/spi.png" /></p>
+<p><img alt="4-Line读时序" src="../../../_images/spi_read.png" /></p>
+<p>D2LI是两data lane模式。发送命令部分时序与读时序与L3I1一致，下图是发送数据时的时序，不同像素格式时钟周期数量不一样。</p>
+<p><img alt="D2LI发送数据时序" src="../../../_images/D2LI.png" /></p>
+</section>
+<section id="lcd-dbi-fmt">
+<span id="id35"></span><h3>lcd_dbi_fmt<a class="headerlink" href="#lcd-dbi-fmt" title="此标题的永久链接"></a></h3>
+<p>DBI接口像素格式。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>0：RGB111
+1：RGB444
+2：RGB565
+3：RGB666
+4：RGB888
+</pre></div>
+</div>
+<p>选择的依据是接收端屏Driver IC的支持情况，请查看Driver IC手册或询问屏厂。</p>
+<p>然后必须配合<a class="reference internal" href="#lcd-pixel-fmt">lcd_pixel_fmt</a>的选择，比如说选RGB565时，lcd_pixel_fmt也要选565格式。</p>
+<p>至于有alpha通道的格式，可以看<a class="reference internal" href="#id22">像素格式相关</a>的说明。</p>
+</section>
+<section id="lcd-dbi-te">
+<span id="id36"></span><h3>lcd_dbi_te<a class="headerlink" href="#lcd-dbi-te" title="此标题的永久链接"></a></h3>
+<p>使能te触发。</p>
+<p>te即（Tearing effect），也就是撕裂的意思，由于读写不同导致撕裂现象，te脚的功能就是用于同步读写，te脚的频率也就是屏的刷新率，所以te脚也可以看做vsync脚（垂直同步脚）</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">0</span><span class="p">:</span> <span class="n">禁止te</span>
+<span class="mi">1</span><span class="p">:</span> <span class="n">下降沿触发</span>
+<span class="mi">2</span><span class="p">:</span> <span class="n">上升沿触发</span>
+</pre></div>
+</div>
+<p>查看<a class="reference internal" href="#te">带te脚的屏</a>进一步说明。</p>
+</section>
+<section id="lcd-dbi-clk-mode">
+<span id="id37"></span><h3>lcd_dbi_clk_mode<a class="headerlink" href="#lcd-dbi-clk-mode" title="此标题的永久链接"></a></h3>
+<p>选择dbi时钟的行为模式。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>0:自动停止。有数据就有时钟，没发数据就没有
+1:一直保持。无论发不发数据都有时钟
+</pre></div>
+</div>
+<p>注意上面的选项关系屏兼容性。</p>
+</section>
+<section id="lcd-rgb-order">
+<span id="id38"></span><h3>lcd_rgb_order<a class="headerlink" href="#lcd-rgb-order" title="此标题的永久链接"></a></h3>
+<p>输入图像数据rgb顺序识别设置，仅当lcd_if=1时有效。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">0</span><span class="p">:</span><span class="n">RGB</span>
+<span class="mi">1</span><span class="p">:</span><span class="n">RBG</span>
+<span class="mi">2</span><span class="p">:</span><span class="n">GRB</span>
+<span class="mi">3</span><span class="p">:</span><span class="n">GBR</span>
+<span class="mi">4</span><span class="p">:</span><span class="n">BRG</span>
+<span class="mi">5</span><span class="p">:</span><span class="n">BGR</span>
+<span class="mi">6</span><span class="p">:</span><span class="n">G_1RBG_0</span>
+<span class="mi">7</span><span class="p">:</span><span class="n">G_0RBG_1</span>
+<span class="mi">8</span><span class="p">:</span><span class="n">G_1BRG_0</span>
+<span class="mi">9</span><span class="p">:</span><span class="n">G_0BRG_1</span>
+</pre></div>
+</div>
+<p>非RGB565格式用0到5即可。</p>
+<p>针对rgb565格式说明如下：</p>
+<p>rgb565格式会遇到大小端问题，arm平台和PC平台存储都是小端(little endian，低字节放在低地址，高字节放在高地址），但是许多spi屏都是默认大端（Big Endian）。</p>
+<p>也就是存储的字节顺序和发送的字节顺序不对应。</p>
+<p>这个时候选择6以下，DBI接口就会自动将小端转成大端。</p>
+<p>如果遇到默认是小端的spi屏，则需要选择6以上，DBI接口会自动用回小端方式。</p>
+<p>6以上格式这样解释：</p>
+<p>R是5比特，G是6比特，B是5比特，再把G拆成高3位(G_1)和低3位(G_0)
+所以以下两种顺序：</p>
+<p><img alt="rgb565像素排列" src="../../../_images/rgb565.png" /></p>
+<ol class="arabic simple">
+<li><p>R-G_1-G_0-B，大端。</p></li>
+<li><p>G_0-B-R-G_1，对应上面的9，小端。</p></li>
+</ol>
+</section>
+<section id="lcd-x">
+<span id="id39"></span><h3>lcd_x<a class="headerlink" href="#lcd-x" title="此标题的永久链接"></a></h3>
+<p>显示屏的水平像素数量，注意如果屏支持横竖旋转，那么lcd_x和lcd_y也要对调。</p>
+</section>
+<section id="lcd-y">
+<span id="id40"></span><h3>lcd_y<a class="headerlink" href="#lcd-y" title="此标题的永久链接"></a></h3>
+<p>显示屏的行数，注意如果屏支持横竖旋转，那么lcd_x和lcd_y也要对调。</p>
+</section>
+<section id="lcd-data-speed">
+<span id="id41"></span><h3>lcd_data_speed<a class="headerlink" href="#lcd-data-speed" title="此标题的永久链接"></a></h3>
+<p>用于设置spi/dbi接口时钟的速率，单位MHz。</p>
+<ol class="arabic simple">
+<li><p>发送端（SOC)的最大限制是100MHz。</p></li>
+<li><p>接收端（屏Driver IC）的限制，请查看对应Driver IC手册或者询问屏厂支持。</p></li>
+<li><p>超出以上限制都有可能导致显示异常。</p></li>
+</ol>
+</section>
+<section id="lcd-fps">
+<span id="id42"></span><h3>lcd_fps<a class="headerlink" href="#lcd-fps" title="此标题的永久链接"></a></h3>
+<p>设置屏的刷新率，单位Hz。当<a class="reference internal" href="#lcd-dbi-te">lcd_dbi_te</a>使能时，这个值设置无效。</p>
+</section>
+<section id="lcd-pwm-used">
+<span id="id43"></span><h3>lcd_pwm_used<a class="headerlink" href="#lcd-pwm-used" title="此标题的永久链接"></a></h3>
+<p>是否使用pwm。</p>
+<p>此参数标识是否使用pwm用以背光亮度的控制。</p>
+</section>
+<section id="lcd-pwm-ch">
+<span id="id44"></span><h3>lcd_pwm_ch<a class="headerlink" href="#lcd-pwm-ch" title="此标题的永久链接"></a></h3>
+<p>Pwm channel used</p>
+<p>此参数标识使用的Pwm通道。</p>
+</section>
+<section id="lcd-pwm-freq">
+<span id="id45"></span><h3>lcd_pwm_freq<a class="headerlink" href="#lcd-pwm-freq" title="此标题的永久链接"></a></h3>
+<p>Lcd backlight PWM Frequency</p>
+<p>这个参数配置PWM信号的频率，单位为Hz。</p>
+</section>
+<section id="lcd-pwm-pol">
+<span id="id46"></span><h3>lcd_pwm_pol<a class="headerlink" href="#lcd-pwm-pol" title="此标题的永久链接"></a></h3>
+<p>Lcd backlight PWM Polarity</p>
+<p>这个参数配置PWM信号的占空比的极性。设置相应值对应含义为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>0：active high
+1：active low
+</pre></div>
+</div>
+</section>
+<section id="lcd-pwm-max-limit">
+<span id="id47"></span><h3>lcd_pwm_max_limit<a class="headerlink" href="#lcd-pwm-max-limit" title="此标题的永久链接"></a></h3>
+<p>Lcd backlight PWM</p>
+<p>最高限制，以亮度值表示。</p>
+<p>比如150，则表示背光最高只能调到150，0～255范围内的亮度值将会被线性映射到0～150范围内。用于控制最高背光亮度，节省功耗。</p>
+</section>
+<section id="lcd-backlight">
+<span id="id48"></span><h3>lcd_backlight<a class="headerlink" href="#lcd-backlight" title="此标题的永久链接"></a></h3>
+<p>默认背光值，取值范围0到255，值越大越亮。</p>
+</section>
+<section id="lcd-bl-en">
+<span id="id49"></span><h3>lcd_bl_en<a class="headerlink" href="#lcd-bl-en" title="此标题的永久链接"></a></h3>
+<p>背光使能脚定义。</p>
+<p>前提是硬件有做。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lcd_bl_en</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PD</span> <span class="mi">25</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>尖括号内部从左到右7个字段意思：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&amp;pio</span></code>这里是大CPU管脚，也可以是<code class="docutils literal notranslate"><span class="pre">&amp;r_pio</span></code>，对应小cpu管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PD</span></code>表示PD组管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">25</span></code>表示第25跟管脚，联合第2点，就是PD25管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code>表示将PD25选择为通用GPIO功能，0为输入，1为输出。</p></li>
+<li><p>内置电阻；使用0的话，标示内部电阻高阻态，如果是1则是内部电阻上拉，2就代表内部电阻下拉。使用default的话代表默认状态，即电阻上拉。其它数据无效。</p></li>
+<li><p>驱动能力；1是默认等级，数字越大驱动能力越强，最大是3。</p></li>
+<li><p>默认输出电平。0为低电平，1为高电平。这里要注意的是：这里要默认需要填写使能背光的电平。</p></li>
+</ol>
+</section>
+<section id="lcd-gpio-x">
+<span id="id50"></span><h3>lcd_gpio_x<a class="headerlink" href="#lcd-gpio-x" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lcd_gpio_0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PD</span> <span class="mi">25</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>尖括号内部从左到右7个字段意思：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&amp;pio</span></code>这里是大CPU管脚，也可以是<code class="docutils literal notranslate"><span class="pre">&amp;r_pio</span></code>，对应小cpu管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PD</span></code>表示PD组管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">25</span></code>表示第25跟管脚，联合第2点，就是PD25管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code>表示将PD25选择为通用GPIO功能，0为输入，1为输出。</p></li>
+<li><p>内置电阻；使用0的话，标示内部电阻高阻态，如果是1则是内部电阻上拉，2就代表内部电阻下拉。使用default的话代表默认状态，即电阻上拉。其它数据无效。</p></li>
+<li><p>驱动能力；1是默认等级，数字越大驱动能力越强，最大是3。</p></li>
+<li><p>默认输出电平。0为低电平，1为高电平。</p></li>
+</ol>
+<p>注意：如果有多个gpio脚需要控制，则定义lcd_gpio_0，lcd_gpio_1等。</p>
+</section>
+<section id="lcd-spi-dc-pin">
+<span id="id51"></span><h3>lcd_spi_dc_pin<a class="headerlink" href="#lcd-spi-dc-pin" title="此标题的永久链接"></a></h3>
+<p>指定作为DC的管脚，用于spi接口时。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lcd_spi_dc_pin</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PD</span> <span class="mi">25</span> <span class="mi">1</span> <span class="mi">1</span> <span class="mi">2</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>尖括号内部从左到右7个字段意思：</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&amp;pio</span></code>这里是大CPU管脚，也可以是<code class="docutils literal notranslate"><span class="pre">&amp;r_pio</span></code>，对应小cpu管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PD</span></code>表示PD组管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">25</span></code>表示第25跟管脚，联合第2点，就是PD25管脚。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code>表示将PD25选择为通用GPIO功能，0为输入，1为输出。</p></li>
+<li><p>内置电阻；使用0的话，标示内部电阻高阻态，如果是1则是内部电阻上拉，2就代表内部电阻下拉。使用default的话代表默认状态，即电阻上拉。其它数据无效。</p></li>
+<li><p>驱动能力；1是默认等级，数字越大驱动能力越强，最大是3。</p></li>
+<li><p>默认输出电平。0为低电平，1为高电平。</p></li>
+</ol>
+</section>
+<section id="lcd-spi-bus-num">
+<span id="id52"></span><h3>lcd_spi_bus_num<a class="headerlink" href="#lcd-spi-bus-num" title="此标题的永久链接"></a></h3>
+<p>选择spi总线id，只有spi1支持DBI协议，所以这里一般选择1。</p>
+<p>取值范围：0到1。</p>
+</section>
+<section id="lcd-pixel-fmt">
+<span id="id53"></span><h3>lcd_pixel_fmt<a class="headerlink" href="#lcd-pixel-fmt" title="此标题的永久链接"></a></h3>
+<p>选择linux fbdev的像素格式，这个格式的选择将直接影响fbdev中的var和fix info。</p>
+<p>可选值如下，当你更换RGB分量顺序的时候，也得相应修改<a class="reference internal" href="#lcd-rgb-order">lcd_rgb_order</a>，或者修改屏驱动的rgb分量顺序（一般是3Ah寄存器）。</p>
+<p>DBI接口只支持RGB32和RGB16的情况。</p>
+<p>SPI接口只支持RGB16的情况。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>		<span class="n">enum</span> <span class="n">lcdfb_pixel_format</span> <span class="p">{</span>
+			<span class="n">LCDFB_FORMAT_ARGB_8888</span> <span class="o">=</span> <span class="mh">0x00</span><span class="p">,</span>	<span class="o">//</span> <span class="n">MSB</span>  <span class="n">A</span><span class="o">-</span><span class="n">R</span><span class="o">-</span><span class="n">G</span><span class="o">-</span><span class="n">B</span>  <span class="n">LSB</span>
+			<span class="n">LCDFB_FORMAT_ABGR_8888</span> <span class="o">=</span> <span class="mh">0x01</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_RGBA_8888</span> <span class="o">=</span> <span class="mh">0x02</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_BGRA_8888</span> <span class="o">=</span> <span class="mh">0x03</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_XRGB_8888</span> <span class="o">=</span> <span class="mh">0x04</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_XBGR_8888</span> <span class="o">=</span> <span class="mh">0x05</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_RGBX_8888</span> <span class="o">=</span> <span class="mh">0x06</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_BGRX_8888</span> <span class="o">=</span> <span class="mh">0x07</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_RGB_888</span> <span class="o">=</span> <span class="mh">0x08</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_BGR_888</span> <span class="o">=</span> <span class="mh">0x09</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_RGB_565</span> <span class="o">=</span> <span class="mh">0x0a</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_BGR_565</span> <span class="o">=</span> <span class="mh">0x0b</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_ARGB_4444</span> <span class="o">=</span> <span class="mh">0x0c</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_ABGR_4444</span> <span class="o">=</span> <span class="mh">0x0d</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_RGBA_4444</span> <span class="o">=</span> <span class="mh">0x0e</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_BGRA_4444</span> <span class="o">=</span> <span class="mh">0x0f</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_ARGB_1555</span> <span class="o">=</span> <span class="mh">0x10</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_ABGR_1555</span> <span class="o">=</span> <span class="mh">0x11</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_RGBA_5551</span> <span class="o">=</span> <span class="mh">0x12</span><span class="p">,</span>
+			<span class="n">LCDFB_FORMAT_BGRA_5551</span> <span class="o">=</span> <span class="mh">0x13</span><span class="p">,</span>
+		<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="fb-buffer-num">
+<span id="id54"></span><h3>fb_buffer_num<a class="headerlink" href="#fb-buffer-num" title="此标题的永久链接"></a></h3>
+<p>linux fbdev的buffer数量，为了平滑显示，这里一般是2个，为了省内存也可以改成1。</p>
+</section>
+</section>
+<section id="id55">
+<span id="id56"></span><h2>编写屏驱动<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h2>
+<section id="id57">
+<span id="id58"></span><h3>编写步骤<a class="headerlink" href="#id57" title="此标题的永久链接"></a></h3>
+<p>屏驱动源码位置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Linux-5.10以下的内核版本（如Linux-4.9、Linux-5.4）：
+drivers/video/fbdev/sunxi/lcd_fb/panels
+
+Linux-5.10以上的内核版本（如Linux-5.15）：
+bsp/drivers/video/sunxi/lcd_fb/panels
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>在屏驱动源码位置下拷贝现有一个屏驱动，包括头文件和源文件，然后将文件名改成有意义的名字，比如屏型号。</p></li>
+<li><p>修改源文件中的<code class="docutils literal notranslate"><span class="pre">strcut</span> <span class="pre">__lcd_panel</span></code>变量的名字，以及这个变量成员<code class="docutils literal notranslate"><span class="pre">name</span></code>的名字，这个名字必须和<code class="docutils literal notranslate"><span class="pre">board.dts</span></code>中<code class="docutils literal notranslate"><span class="pre">[lcd_fb0]</span></code>的<code class="docutils literal notranslate"><span class="pre">lcd_driver_name</span></code>一致。</p></li>
+<li><p>在屏驱动目录下修改<code class="docutils literal notranslate"><span class="pre">panel.c</span></code>和<code class="docutils literal notranslate"><span class="pre">panel.h</span></code>。在全局结构体变量<code class="docutils literal notranslate"><span class="pre">panel_array</span></code>中新增刚才添加<code class="docutils literal notranslate"><span class="pre">strcut</span> <span class="pre">__lcd_panel</span></code>的变量指针。<code class="docutils literal notranslate"><span class="pre">panel.h</span></code>中新增<code class="docutils literal notranslate"><span class="pre">strcut</span> <span class="pre">__lcd_panel</span></code>的声明。并用宏括起来。</p></li>
+<li><p>修改<code class="docutils literal notranslate"><span class="pre">lcd_fb/panels/Kconfig</span></code>，新增一个config，与第三点提到的宏对应。</p></li>
+<li><p>修改<code class="docutils literal notranslate"><span class="pre">lcd_fb/Makefile</span></code>。给lcd_fb-obj变量新增刚才加入的源文件对应<code class="docutils literal notranslate"><span class="pre">.o</span></code>。</p></li>
+<li><p>根据本手册以及屏手册，Driver IC手册修改board.dts中的<code class="docutils literal notranslate"><span class="pre">[lcd_fb0]</span></code>节点下面的属性，各个属性的含义请看<a class="reference internal" href="#lcd-fb0">lcd_fb0配置参数详解</a>。</p></li>
+<li><p>实现屏源文件中的<code class="docutils literal notranslate"><span class="pre">LCD_open_flow</span></code>，<code class="docutils literal notranslate"><span class="pre">LCD_close_flow</span></code>，<code class="docutils literal notranslate"><span class="pre">LCD_panel_init</span></code>，<code class="docutils literal notranslate"><span class="pre">LCD_power_on</span></code>等函数，请看<a class="reference internal" href="#id59">开关屏流程函数解析</a>。</p></li>
+</ol>
+</section>
+<section id="id59">
+<span id="id60"></span><h3>开关屏流程函数解析<a class="headerlink" href="#id59" title="此标题的永久链接"></a></h3>
+<p>开关屏的操作流程如下图所示。</p>
+<p>其中，LCD_open_flow和LCD_close_flow称为开关屏流程函数，该函数利用LCD_OPEN_FUNC进行注册回调函数，先注册先执行，可以注册多个，不限制数量。</p>
+<p><img alt="开关屏函数流程" src="../../../_images/lcd_flow2.png" /></p>
+<section id="lcd-open-flow">
+<span id="id61"></span><h4>LCD_open_flow<a class="headerlink" href="#lcd-open-flow" title="此标题的永久链接"></a></h4>
+<p>功能：初始化开屏的步骤流程。</p>
+<p>原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="n">__s32</span> <span class="n">LCD_open_flow</span><span class="p">(</span><span class="n">__u32</span> <span class="n">sel</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>函数常用内容为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="n">__s32</span> <span class="n">LCD_open_flow</span><span class="p">(</span><span class="n">__u32</span> <span class="n">sel</span><span class="p">)</span>
+<span class="p">{</span>
+	<span class="n">LCD_OPEN_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">LCD_power_on</span><span class="p">,</span><span class="mi">10</span><span class="p">);</span>
+	<span class="n">LCD_OPEN_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">LCD_panel_init</span><span class="p">,</span> <span class="mi">50</span><span class="p">);</span>
+	<span class="n">LCD_OPEN_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">lcd_fb_black_screen</span><span class="p">,</span> <span class="mi">100</span><span class="p">);</span> 
+	<span class="n">LCD_OPEN_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">LCD_bl_open</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如上，初始化整个开屏的流程步骤为四个：</p>
+<ol class="arabic simple">
+<li><p>打开LCD电源，再延迟10ms。</p></li>
+<li><p>初始化屏，再延迟50ms；（不需要初始化的屏，可省掉此步骤）。</p></li>
+<li><p>向屏发送fbdev的数据。这一步骤是必须的，而且需要在开背光之前。</p></li>
+<li><p>打开背光，再延迟0ms。</p></li>
+</ol>
+<p>LCD_open_flow函数只会系统初始化的时候调用一次，执行每个LCD_OPEN_FUNC即是把对应的开屏步骤函数进行注册，<strong>并没有立即执行该开屏步骤函数</strong>。LCD_open_flow函数的内容必须统一用LCD_OPEN_FUNC(sel, function, delay_time)进行函数注册的形式，确保正常注册到开屏步骤中。</p>
+<p>LCD_OPEN_FUNC的第二个参数是前后两个步骤的延时长度，单位ms，注意这里的数值请按照屏手册规定去填，乱填可能导致屏初始化异常或者开关屏时间过长，影响用户体验。</p>
+</section>
+<section id="lcd-close-flow">
+<span id="id62"></span><h4>LCD_close_flow<a class="headerlink" href="#lcd-close-flow" title="此标题的永久链接"></a></h4>
+<p>功能：初始化关屏的步骤流程。</p>
+<p>原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="n">__s32</span> <span class="n">LCD_close_flow</span><span class="p">(</span><span class="n">__u32</span> <span class="n">sel</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>函数常用内容为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">static</span> <span class="n">__s32</span> <span class="n">LCD_close_flow</span><span class="p">(</span><span class="n">__u32</span> <span class="n">sel</span><span class="p">)</span>
+<span class="p">{</span>
+	<span class="n">LCD_CLOSE_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">LCD_bl_close</span><span class="p">,</span> <span class="mi">50</span><span class="p">);</span>
+	<span class="n">LCD_CLOSE_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">LCD_panel_exit</span><span class="p">,</span> <span class="mi">10</span><span class="p">);</span>
+	<span class="n">LCD_CLOSE_FUNC</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">LCD_power_off</span><span class="p">,</span> <span class="mi">10</span><span class="p">);</span>
+	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>LCD_bl_close，是关背光，关完背光在处理其它事情，不会影响用户视觉。</p></li>
+<li><p>LCD_panel_exit，发送命令让屏退出工作状态。</p></li>
+<li><p>关电复位，让屏彻底关闭。</p></li>
+</ol>
+</section>
+<section id="lcd-open-func">
+<span id="id63"></span><h4>LCD_OPEN_FUNC<a class="headerlink" href="#lcd-open-func" title="此标题的永久链接"></a></h4>
+<p>功能：注册开屏步骤函数到开屏流程中，记住这里是注册不是执行！</p>
+<p>原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">void</span> <span class="n">LCD_OPEN_FUNC</span><span class="p">(</span><span class="n">__u32</span> <span class="n">sel</span><span class="p">,</span> <span class="n">LCD_FUNC</span> <span class="n">func</span><span class="p">,</span> <span class="n">__u32</span> <span class="n">delay</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>参数说明：</p>
+<p>func是一个函数指针，其类型是：void (*LCD_FUNC) (__u32 sel)，用户自己定义的函数必须也要用统一的形式。比如：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">void</span> <span class="n">user_defined_func</span><span class="p">(</span><span class="n">__u32</span> <span class="n">sel</span><span class="p">)</span>
+<span class="p">{</span>
+	<span class="o">//</span><span class="n">do</span> <span class="n">something</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>delay是执行该步骤后，再延迟的时间，时间单位是毫秒。</p>
+</section>
+<section id="lcd-power-on">
+<span id="id64"></span><h4>LCD_power_on<a class="headerlink" href="#lcd-power-on" title="此标题的永久链接"></a></h4>
+<p>这是开屏流程中第一步，一般在这个函数使用<a class="reference internal" href="#sunxi-lcd-gpio-set-value">sunxi_lcd_gpio_set_value</a>进行GPIO控制，用<a class="reference internal" href="#sunxi-lcd-power-enable">sunxi_lcd_power_enable</a>函数进行电源开关。</p>
+<p>参考屏手册里面的上电时序（Power on sequence）。</p>
+</section>
+<section id="lcd-panel-init">
+<span id="id65"></span><h4>LCD_panel_init<a class="headerlink" href="#lcd-panel-init" title="此标题的永久链接"></a></h4>
+<p>这是开屏流程第二步，一般使用<a class="reference internal" href="#sunxi-lcd-cmd-write">sunxi_lcd_cmd_write</a>和sunxi_lcd_para_write对屏寄存器进行初始化。</p>
+<p>请向屏厂索要初始化寄存器代码或者自行研究屏Driver IC手册。</p>
+</section>
+<section id="lcd-fb-black-screen">
+<span id="id66"></span><h4>lcd_fb_black_screen<a class="headerlink" href="#lcd-fb-black-screen" title="此标题的永久链接"></a></h4>
+<p>这是更新linux fbdev内存的函数，是必须的，否则打开背光后，呈现给你将是花屏。</p>
+</section>
+<section id="lcd-bl-open">
+<span id="id67"></span><h4>LCD_bl_open<a class="headerlink" href="#lcd-bl-open" title="此标题的永久链接"></a></h4>
+<p>这是背光使能，固定调用。</p>
+<ol class="arabic simple">
+<li><p><a class="reference internal" href="#sunxi-lcd-backlight-enable">sunxi_lcd_backlight_enable</a>, 打开lcd_bl_en脚。</p></li>
+<li><p><a class="reference internal" href="#sunxi-lcd-pwm-enable">sunxi_lcd_pwm_enable</a>, 使能pwm。</p></li>
+</ol>
+</section>
+<section id="lcd-bl-close">
+<span id="id68"></span><h4>LCD_bl_close<a class="headerlink" href="#lcd-bl-close" title="此标题的永久链接"></a></h4>
+<p>这是关闭背光。固定调用下面两个函数，分别是：</p>
+<ol class="arabic simple">
+<li><p><a class="reference internal" href="#sunxi-lcd-backlight-enable">sunxi_lcd_backlight_disable</a>，lcd_bl_en关闭</p></li>
+<li><p><a class="reference internal" href="#sunxi-lcd-pwm-enable">sunxi_lcd_pwm_disable</a>, 关闭pwm。</p></li>
+</ol>
+</section>
+<section id="lcd-power-off">
+<span id="id69"></span><h4>LCD_power_off<a class="headerlink" href="#lcd-power-off" title="此标题的永久链接"></a></h4>
+<p>这是关屏流程中最后一步，一般在这个函数使用<a class="reference internal" href="#sunxi-lcd-gpio-set-value">sunxi_lcd_gpio_set_value</a>进行GPIO控制，用<a class="reference internal" href="#sunxi-lcd-power-enable">sunxi_lcd_power_enable</a>函数进行电源开关。</p>
+<p>参考屏手册里面的下电时序（Power off sequence）。</p>
+</section>
+<section id="sunxi-lcd-delay-ms">
+<span id="id70"></span><h4>sunxi_lcd_delay_ms<a class="headerlink" href="#sunxi-lcd-delay-ms" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_delay_ms/sunxi_lcd_delay_us</strong></p>
+<p>功能：延时函数，分别是毫秒级别/微秒级别的延时。</p>
+<p>原型：s32 sunxi_lcd_delay_ms(u32 ms); / s32 sunxi_lcd_delay_us(u32 us);</p>
+</section>
+<section id="sunxi-lcd-backlight-enable">
+<span id="id71"></span><h4>sunxi_lcd_backlight_enable<a class="headerlink" href="#sunxi-lcd-backlight-enable" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_backlight_enable/ sunxi_lcd_backlight_disable</strong></p>
+<p>功能：打开/关闭背光，操作的是<a class="reference internal" href="#lcd-bl-en">lcd_bl_en</a>。</p>
+<p>原型：void sunxi_lcd_backlight_enable(u32 screen_id);</p>
+<p>void sunxi_lcd_backlight_disable(u32 screen_id);</p>
+</section>
+<section id="sunxi-lcd-pwm-enable">
+<span id="id72"></span><h4>sunxi_lcd_pwm_enable<a class="headerlink" href="#sunxi-lcd-pwm-enable" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_pwm_enable / sunxi_lcd_pwm_disable</strong></p>
+<p>功能：打开/关闭pwm控制器，打开时pwm将往外输出pwm波形。对应的是lcd_pwm_ch所对应的那一路pwm。</p>
+<p>原型：s32 sunxi_lcd_pwm_enable(u32 screen_id);</p>
+<p>s32 sunxi_lcd_pwm_disable(u32 screen_id);</p>
+</section>
+<section id="sunxi-lcd-power-enable">
+<span id="id73"></span><h4>sunxi_lcd_power_enable<a class="headerlink" href="#sunxi-lcd-power-enable" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_power_enable / sunxi_lcd_power_disable</strong></p>
+<p>功能：打开/关闭Lcd电源，操作的是board.dts中的lcd_power/lcd_power1/lcd_power2。（pwr_id标识电源索引）。</p>
+<p>原型：void sunxi_lcd_power_enable(u32 screen_id, u32 pwr_id);</p>
+<p>void sunxi_lcd_power_disable(u32 screen_id, u32 pwr_id);</p>
+<ol class="arabic simple">
+<li><p>pwr_id = 0：对应于sys_config.fex中的lcd_power。</p></li>
+<li><p>pwr_id = 1：对应于sys_config.fex中的lcd_power1。</p></li>
+<li><p>pwr_id = 2：对应于sys_config.fex中的lcd_power2。</p></li>
+<li><p>pwr_id = 3：对应于sys_config.fex中的lcd_power3。</p></li>
+</ol>
+</section>
+<section id="sunxi-lcd-cmd-write">
+<span id="id74"></span><h4>sunxi_lcd_cmd_write<a class="headerlink" href="#sunxi-lcd-cmd-write" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_cmd_write</strong></p>
+<p>功能：使用spi/dbi发送命令。</p>
+<p>原型：s32 sunxi_lcd_cmd_write(u32 screen_id, u8 cmd);</p>
+</section>
+<section id="sunxi-lcd-para-write">
+<span id="id75"></span><h4>sunxi_lcd_para_write<a class="headerlink" href="#sunxi-lcd-para-write" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_para_write</strong></p>
+<p>功能：使用spi/dbi发送参数。</p>
+<p>原型：s32 sunxi_lcd_para_write(u32 screen_id, u8 para);</p>
+</section>
+<section id="sunxi-lcd-gpio-set-value">
+<span id="id76"></span><h4>sunxi_lcd_gpio_set_value<a class="headerlink" href="#sunxi-lcd-gpio-set-value" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_gpio_set_value</strong></p>
+<p>功能：LCD_GPIO PIN脚上输出高电平或低电平。</p>
+<p>原型：s32 sunxi_lcd_gpio_set_value(u32 screen_id, u32 io_index, u32 value);</p>
+<p>参数说明：</p>
+<ul class="simple">
+<li><p>io_index = 0：对应于sys_config.fex中的lcd_gpio_0。</p></li>
+<li><p>io_index = 1：对应于sys_config.fex中的lcd_gpio_1。</p></li>
+<li><p>io_index = 2：对应于sys_config.fex中的lcd_gpio_2。</p></li>
+<li><p>io_index = 3：对应于sys_config.fex中的lcd_gpio_3。</p></li>
+<li><p>value = 0：对应IO输出低电平。</p></li>
+<li><p>Value = 1：对应IO输出高电平。</p></li>
+</ul>
+<p>只用于该GPIO定义为输出的情形。</p>
+</section>
+<section id="sunxi-lcd-gpio-set-direction">
+<span id="id77"></span><h4>sunxi_lcd_gpio_set_direction<a class="headerlink" href="#sunxi-lcd-gpio-set-direction" title="此标题的永久链接"></a></h4>
+<p>函数：<strong>sunxi_lcd_gpio_set_direction</strong></p>
+<p>功能：设置LCD_GPIO PIN脚为输入或输出模式。</p>
+<p>原型：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">s32</span> <span class="n">sunxi_lcd_gpio_set_direction</span><span class="p">(</span><span class="n">u32</span> <span class="n">screen_id</span><span class="p">,</span> <span class="n">u32</span> <span class="n">io_index</span><span class="p">,</span> <span class="n">u32</span> <span class="n">direction</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>参数说明：</p>
+<ul class="simple">
+<li><p>io_index = 0：对应于sys_config.fex中的lcd_gpio_0。</p></li>
+<li><p>io_index = 1：对应于sys_config.fex中的lcd_gpio_1。</p></li>
+<li><p>io_index = 2：对应于sys_config.fex中的lcd_gpio_2。</p></li>
+<li><p>io_index = 3：对应于sys_config.fex中的lcd_gpio_3。</p></li>
+<li><p>direction = 0：对应IO设置为输入。</p></li>
+<li><p>direction = 1：对应IO设置为输出。</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="linux-fbdev">
+<span id="id78"></span><h2>linux fbdev编程注意事项<a class="headerlink" href="#linux-fbdev" title="此标题的永久链接"></a></h2>
+<p>与正常的fbdev操作不同的是，write fbdev内存不会立刻显示，需要调用FBIO_PAN_DISPLAY才会显示，即使你没有移动的需求（此时FBIO_PAN_DISPLAY的坐标是0即可）。</p>
+<p><img alt="fb使用流程" src="../../../_images/fbdev_flow.png" /></p>
+</section>
+<section id="id79">
+<span id="id80"></span><h2>一些有用调试手段<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h2>
+<section id="fb">
+<span id="id81"></span><h3>确认fb节点是否存在<a class="headerlink" href="#fb" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ls</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">fb0</span>
+</pre></div>
+</div>
+</section>
+<section id="id82">
+<span id="id83"></span><h3>查看电源信息<a class="headerlink" href="#id82" title="此标题的永久链接"></a></h3>
+<p>查看axp某一路电源是否有enable可以通过下面命令查看。当然这个只是软件的，实际还是用万用表量为准。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">class</span><span class="o">/</span><span class="n">regulator</span><span class="o">/</span><span class="n">dump</span> 
+
+
+<span class="n">pmu1736_ldoio2</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_ldoio1</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_dc1sw</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">1</span>  <span class="mi">3300000</span>    <span class="n">supply_name</span><span class="p">:</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">lcd</span>
+<span class="n">pmu1736_cpus</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">900000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_cldo4</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_cldo3</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_cldo2</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">1</span>  <span class="mi">3300000</span>    <span class="n">supply_name</span><span class="p">:</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">pf</span>
+<span class="n">pmu1736_cldo1</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_bldo5</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">2</span>  <span class="mi">1800000</span>    <span class="n">supply_name</span><span class="p">:</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">cpvin</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">pc</span>
+<span class="n">pmu1736_bldo4</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_bldo3</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_bldo2</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_bldo1</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_aldo5</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">2500000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_aldo4</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">3300000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_aldo3</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">1</span>  <span class="mi">1800000</span>    <span class="n">supply_name</span><span class="p">:</span>  <span class="n">avcc</span>
+<span class="n">pmu1736_aldo2</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">1800000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_aldo1</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">700000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_rtc</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">1800000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_dcdc6</span> <span class="p">:</span> <span class="n">disabled</span>  <span class="mi">0</span>  <span class="mi">500000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_dcdc5</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">1480000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_dcdc4</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">1</span>  <span class="mi">900000</span>    <span class="n">supply_name</span><span class="p">:</span>  <span class="n">vdd</span><span class="o">-</span><span class="n">sys</span>
+<span class="n">pmu1736_dcdc3</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">900000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_dcdc2</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">0</span>  <span class="mi">1160000</span>    <span class="n">supply_name</span><span class="p">:</span>
+<span class="n">pmu1736_dcdc1</span> <span class="p">:</span> <span class="n">enabled</span>  <span class="mi">4</span>  <span class="mi">3300000</span>    <span class="n">supply_name</span><span class="p">:</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">emmc</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">io</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">io</span>  <span class="n">vcc</span><span class="o">-</span><span class="n">io</span>
+</pre></div>
+</div>
+</section>
+<section id="pwm">
+<span id="id84"></span><h3>查看pwm信息<a class="headerlink" href="#pwm" title="此标题的永久链接"></a></h3>
+<p>Pwm的用处这里是提供背光电源。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">pwm</span>
+
+<span class="n">platform</span><span class="o">/</span><span class="mi">7020</span><span class="n">c00</span><span class="o">.</span><span class="n">s_pwm</span><span class="p">,</span> <span class="mi">1</span> <span class="n">PWM</span> <span class="n">device</span>
+<span class="n">pwm</span><span class="o">-</span><span class="mi">0</span>   <span class="p">((</span><span class="n">null</span><span class="p">)</span>              <span class="p">):</span> <span class="n">period</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">duty</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">polarity</span><span class="p">:</span> <span class="n">normal</span>
+
+<span class="n">platform</span><span class="o">/</span><span class="mi">300</span><span class="n">a000</span><span class="o">.</span><span class="n">pwm</span><span class="p">,</span> <span class="mi">2</span> <span class="n">PWM</span> <span class="n">devices</span>
+<span class="n">pwm</span><span class="o">-</span><span class="mi">0</span>   <span class="p">(</span><span class="n">lcd</span>                 <span class="p">):</span> <span class="n">requested</span> <span class="n">enabled</span> <span class="n">period</span><span class="p">:</span> <span class="mi">20000</span> <span class="n">ns</span> <span class="n">duty</span><span class="p">:</span> <span class="mi">3984</span> <span class="n">ns</span> <span class="n">polarity</span><span class="p">:</span> <span class="n">normal</span>
+<span class="n">pwm</span><span class="o">-</span><span class="mi">1</span>   <span class="p">((</span><span class="n">null</span><span class="p">)</span>              <span class="p">):</span> <span class="n">period</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">duty</span><span class="p">:</span> <span class="mi">0</span> <span class="n">ns</span> <span class="n">polarity</span><span class="p">:</span> <span class="n">normal</span>
+</pre></div>
+</div>
+<p>上面的“requested enabled”表示请求并且使能了，括号里面的lcd表示是由lcd申请的。</p>
+</section>
+<section id="id85">
+<span id="id86"></span><h3>查看管脚信息<a class="headerlink" href="#id85" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">pinctrl</span><span class="o">/</span><span class="n">pio</span><span class="o">/</span><span class="n">pinmux</span><span class="o">-</span><span class="n">pins</span>
+
+
+<span class="n">pin</span> <span class="mi">227</span> <span class="p">(</span><span class="n">PH3</span><span class="p">):</span> <span class="n">twi1</span> <span class="p">(</span><span class="n">GPIO</span> <span class="n">UNCLAIMED</span><span class="p">)</span> <span class="n">function</span> <span class="n">io_disabled</span> <span class="n">group</span> <span class="n">PH3</span>
+<span class="n">pin</span> <span class="mi">228</span> <span class="p">(</span><span class="n">PH4</span><span class="p">):</span> <span class="p">(</span><span class="n">MUX</span> <span class="n">UNCLAIMED</span><span class="p">)</span> <span class="p">(</span><span class="n">GPIO</span> <span class="n">UNCLAIMED</span><span class="p">)</span>
+<span class="n">pin</span> <span class="mi">229</span> <span class="p">(</span><span class="n">PH5</span><span class="p">):</span> <span class="p">(</span><span class="n">MUX</span> <span class="n">UNCLAIMED</span><span class="p">)</span> <span class="n">pio</span><span class="p">:</span><span class="mi">229</span>
+<span class="n">pin</span> <span class="mi">230</span> <span class="p">(</span><span class="n">PH6</span><span class="p">):</span> <span class="p">(</span><span class="n">MUX</span> <span class="n">UNCLAIMED</span><span class="p">)</span> <span class="n">pio</span><span class="p">:</span><span class="mi">230</span>
+<span class="n">pin</span> <span class="mi">231</span> <span class="p">(</span><span class="n">PH7</span><span class="p">):</span> <span class="p">(</span><span class="n">MUX</span> <span class="n">UNCLAIMED</span><span class="p">)</span> <span class="n">pio</span><span class="p">:</span><span class="mi">231</span>
+</pre></div>
+</div>
+<p>上面的信息我们知道PH5，PH6这些IO被申请为普通GPIO功能，而PH3被申请为twi1。</p>
+</section>
+<section id="id87">
+<span id="id88"></span><h3>查看时钟信息<a class="headerlink" href="#id87" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">clk</span><span class="o">/</span><span class="n">clk_summary</span>
+</pre></div>
+</div>
+<p>这个命令可以看哪个时钟是否使能，然后频率是多少。</p>
+<p>这里相关的就是spi：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">clk</span><span class="o">/</span><span class="n">clk_summary</span> <span class="o">|</span> <span class="n">grep</span> <span class="n">spi</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<span id="id89"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id90">
+<span id="id91"></span><h3>怎么判断屏初始化成功<a class="headerlink" href="#id90" title="此标题的永久链接"></a></h3>
+<p>屏初始化成功，一般呈现的现象是雪花屏。</p>
+</section>
+<section id="id92">
+<span id="id93"></span><h3>黑屏-无背光<a class="headerlink" href="#id92" title="此标题的永久链接"></a></h3>
+<p>一般是电源或者pwm相关配置没有配置好。参考<a class="reference internal" href="#lcd-pwm-used">lcd_pwm</a>开头的相关配置。</p>
+</section>
+<section id="id94">
+<span id="id95"></span><h3>黑屏-有背光<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h3>
+<p>排除步骤:</p>
+<ol class="arabic simple">
+<li><p>首先用linux fbdev接口画图，如果没显示，看第二步。</p></li>
+<li><p>屏驱动里面，在LCD_open_flow中删除lcd_fb_black_screen的注册，启动后，如果屏初始化成功应该是花屏状态(大部分屏如此)。</p></li>
+<li><p>如果屏没有初始化成功，请检查屏电源，复位脚状态。</p></li>
+<li><p>如果屏初始化成功，但是发数据时又没法显示，那么需要检查是不是帧率过快，查看<a class="reference internal" href="#id17">帧率控制</a>。</p></li>
+<li><p>如果电源复位脚正常，请检查配置，<a class="reference internal" href="#lcd-dbi-if">lcd_dbi_if</a>, <a class="reference internal" href="#lcd-dbi-fmt">lcd_dbi_fmt</a>是否正确，屏是否支持, 如果支持，在屏驱动里面是否有对应上。</p></li>
+<li><p>尝试修改<a class="reference internal" href="#lcd-dbi-clk-mode">lcd_dbi_clk_mode</a>。</p></li>
+</ol>
+</section>
+<section id="id96">
+<span id="id97"></span><h3>没有开机logo<a class="headerlink" href="#id96" title="此标题的永久链接"></a></h3>
+<p>查看<a class="reference internal" href="#logo">开机logo</a>小节，是否需要满足的条件。</p>
+<p>然后观察uboot和kernel的log打印。</p>
+<p>Uboot如果读到logo的打印如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mf">00.824</span><span class="p">]</span><span class="n">bmp_name</span><span class="o">=</span><span class="n">bootlogo</span><span class="o">.</span><span class="n">bmp</span>
+<span class="mi">307338</span> <span class="nb">bytes</span> <span class="n">read</span> <span class="ow">in</span> <span class="mi">17</span> <span class="n">ms</span> <span class="p">(</span><span class="mf">17.2</span> <span class="n">MiB</span><span class="o">/</span><span class="n">s</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>进入到内核后，可以cat以下节点确认uboot的logo是否读取成功，找到disp_reserve即成功。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cat</span> <span class="o">/</span><span class="n">proc</span><span class="o">/</span><span class="n">cmdline</span> <span class="o">|</span> <span class="n">grep</span> <span class="n">disp_reserve</span>
+<span class="n">disp_reserve</span><span class="o">=</span><span class="mi">307338</span><span class="p">,</span><span class="mh">0x46b5c900</span>
+</pre></div>
+</div>
+<p>内核打印中，查看<code class="docutils literal notranslate"><span class="pre">[LCD_FB]</span></code>开头的打印：</p>
+<p>下面的打印有两种可能：</p>
+<ol class="arabic simple">
+<li><p>lcd_fb非built-in。</p></li>
+<li><p>uboot读取logo失败。</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">LCD_FB</span><span class="p">]</span> <span class="n">Fb_map_kernel_logo</span><span class="p">,</span><span class="n">line</span><span class="p">:</span><span class="mi">201</span><span class="p">:</span>
+ <span class="n">Fb_map_kernel_logo</span> <span class="n">failed</span>
+</pre></div>
+</div>
+<p>下面打印由于logo大小不符合要求：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">LCD_FB</span><span class="p">]</span> <span class="n">Fb_map_kernel_logo</span><span class="p">,</span><span class="n">line</span><span class="p">:</span><span class="mi">241</span><span class="p">:</span>
+<span class="n">Bmp</span>  <span class="p">[</span><span class="mi">120</span> <span class="n">x</span> <span class="mi">24</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">equal</span> <span class="n">to</span> <span class="n">fb</span><span class="p">[</span><span class="mi">320</span> <span class="n">x</span> <span class="mi">240</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>下面打印logo不是bmp：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">LCD_FB</span><span class="p">]</span> <span class="n">Fb_map_kernel_logo</span><span class="p">,</span><span class="n">line</span><span class="p">:</span><span class="mi">223</span><span class="p">:</span>
+<span class="n">this</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">a</span> <span class="n">bmp</span> <span class="n">picture</span><span class="o">.</span>
+</pre></div>
+</div>
+<p>下面打印logo不是bmp24或者bmp32：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[LCD_FB] Fb_map_kernel_logo,line:232:
+Only bmp24 and bmp32 is supported!
+</pre></div>
+</div>
+</section>
+<section id="id98">
+<span id="id99"></span><h3>闪屏<a class="headerlink" href="#id98" title="此标题的永久链接"></a></h3>
+<p>非常有可能是速度跑太快，参考<a class="reference internal" href="#id17">帧率控制</a>一小节。</p>
+</section>
+<section id="id100">
+<span id="id101"></span><h3>画面偏移<a class="headerlink" href="#id100" title="此标题的永久链接"></a></h3>
+<p>画面随着数据的发送偏移越来越大。</p>
+<p>尝试修改<a class="reference internal" href="#lcd-dbi-clk-mode">lcd_dbi_clk_mode</a>。</p>
+</section>
+</section>
+<section id="id102">
+<span id="id103"></span><h2>总结<a class="headerlink" href="#id102" title="此标题的永久链接"></a></h2>
+<p>调试LCD显示屏实际上就是调试发送端芯片（全志SoC）和接收端芯片（LCD屏上的driver IC）的一个过程：</p>
+<ol class="arabic simple">
+<li><p>添加屏驱动请看<a class="reference internal" href="#id55">编写屏驱动</a>。</p></li>
+<li><p>仔细阅读屏手册以及driver IC手册（有的话）。</p></li>
+<li><p>仔细阅读<a class="reference internal" href="#lcd-fb0">lcd_fb0配置参数详解</a>。</p></li>
+<li><p>确保LCD所需要的各路电源管脚正常。</p></li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_PWM_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_Tinatest%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Tinatest%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="&lt;no title&gt;" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

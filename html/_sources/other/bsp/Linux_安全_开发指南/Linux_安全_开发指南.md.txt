@@ -1,0 +1,1665 @@
+---
+title: Linux 安全
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2020.11.10
+  author: AWA1551
+  desc: |
+        初始版本。
+- ver: 1.1
+  date: 2021.03.02
+  author: AWA1551
+  desc: |
+        兼容4.9版本kernel。
+
+- ver: 1.2
+  date: 2021.05.13
+  author: AWA1551
+  desc: |
+        修正适用范围描述。
+
+- ver: 1.3
+  date: 2022.03.03
+  author: AWA1832
+  desc: |
+      1.调整文档格式。
+      2.修正适用范围描述。
+
+- ver: 1.4
+  date: 2023.08.02
+  author: XAA0175
+  desc: |
+      1.补充部分细节。
+      2.修正格式问题。
+
+- ver: 1.5
+  date: 2023.08.28
+  author: XAA0175
+  desc: |
+      1.更新demo的打印信息
+      2.添加“安卓环境下CA编译”和“解密密钥源”章节
+      3.添加FAQ
+
+- ver: 1.6
+  date: 2023.11.22
+  author: XAA0175
+  desc: |
+      1.完善“TA/CA开发指引”
+      2.补充FAQ
+
+- ver: 1.7
+  date: 2023.11.25
+  author: XAA0248
+  desc: |
+      调整文档格式。
+
+- ver: 1.8
+  date: 2023.11.25
+  author: XAA0193
+  desc: |
+      1.调整文档中的语句，使其清晰、易懂、无歧义
+      2.修改文档的段落结构，使其清晰、易懂、无歧义
+      3.修改内核配置部分过时的介绍
+      4.修改部分小错误：文件地址不准确、笔误等
+      5.优化了TA加密、验签部分功能的使用介绍
+
+- ver: 1.9
+  date: 2024.09.05
+  author: AWA2275
+  desc: |
+      1.添加“安全固件配置”章节
+      2.修正部分描述
+---
+
+# Linux_安全_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文主要介绍了Allwinner安全方案的组成与功能。安全完整的方案基于normal方案扩展,覆盖硬件安全、安全启动（Secure Boot）、安全系统（Secure OS）、安全应用（Trusted apps）等方面。
+本文从硬件安全、安全启动（Secure Boot）、安全系统（Secure OS）、安全应用的开发（TA/CA开发指引）、固件密钥存储、安全系统在Flash上的加密保存几个方面进行介绍。
+
+
+(目标读者)=
+### 目标读者
+
+Allwinner软件平台的相关技术人员。
+
+
+(适用范围)=
+### 适用范围
+
+Allwinner软件平台。
+
+Allwinner 使用4.9或更高版本的kernel的硬件平台。
+
+
+(安全系统基础)=
+## 安全系统基础
+
+
+(安全系统介绍)=
+### 安全系统介绍
+
+安全系统是基于硬件配合软件的安全解决方案。其主要目的是保障系统资源的完整性、保密性、可用性,从而为系统提供一个可信的运行环境。
+
+
+(密码学基础介绍)=
+### 密码学基础介绍
+
+
+(数据加密模型)=
+#### 数据加密模型
+
+1. 明文P。准备加密的文本,称为明文。
+
+2. 密文Y。加密后的文本,称为密文。
+
+3. 加解密算法E(D)。用于实现从明文到密文或从密文到明文的一种转换关系。
+
+4. 密钥K。密钥是加密和解密算法中的关键参数。
+
+
+![加密交互过程](figures/security_E-D_module.png){width=12cm, height=5cm}
+
+
+(加密算法)=
+#### 加密算法
+
+1. 对称加密算法:加密、解密用的是同一个密钥。比如AES算法。
+
+2. 非对称加密算法:加密、解密用的是不同的密钥,一个密钥“公开”,即公钥,另一个密钥持有,即私钥。其中一把用于加密,另一把用于解密。比如RSA算法。
+
+3. 散列（hash）算法:一种摘要算法,把一笔任意长度的数据通过计算得到固定长度的输出,但不能通过这个输出得到原始计算的数据。
+
+
+![对称及非对称加密](figures/alg_sym_and_asym.png){width=6cm, height=6cm}
+
+![摘要计算](figures/alg_hash.png)
+
+
+(签名与证书)=
+#### 签名与证书
+
+数字签名:数字签名是非对称密钥加密技术与数字摘要技术的应用。数字签名保证信息是由签名者自己签名发送的,签名者不能否认或难以否认；可保证信息自签发后到收到为止未曾作过任何修改,签发的文件是真实文件。
+
+![数字签名](figures/alg_sign.png){width=6cm, height=7cm}
+
+![验证签名](figures/alg_verify.png){width=6cm, height=7cm}
+
+数字证书:是一个经证书授权中心数字签名的包含公开密钥拥有者信息以及公开密钥的文件,是一种权威性的电子文档。
+
+![证书结构](figures/alg_cert.png){width=6cm, height=7cm}
+
+
+(efuse)=
+#### efuse
+
+efuse:一次性可编程熔丝技术。有些SoC集成了一个efuse电编程熔丝作为OTP（One-Time Programmable,一次性可编程）存储器。efuse内部数据只能从0变成1,不能从1变成0,只能写入一次。
+
+
+(TrustZone)=
+### TrustZone
+
+TrustZone是ARM提出的安全解决方案,旨在提供独立的安全操作系统及硬件虚拟化技术,提供可信的执行环境（Trust Execution Environment）。TrustZone系统模型如下图所示。
+
+![TurstZone系统模型](figures/trust_zone_module.png){width=13cm, height=7cm}
+
+TrustZone技术将软硬件资源隔离成两个环境,分别为安全世界（Secure World）和非安全世界（Normal World）,所有需要保密的操作在安全世界执行,其余操作在非安全世界执行,安全世界与非安全世界通过monitor mode来进行切换。具体可参考《TrustZone security whitepaper.pdf》。
+
+
+(OPTEE)=
+#### OPTEE
+
+很多公司基于TrustZone推出了自己的安全操作系统,各自有各自的实现方式,但是基本都会遵循GP（GlobalPlatform）标准。GlobalPlatform是一个跨行业的国际标准组织,致力于开发、制定并发布安全芯片的技术标准,以促进多应用产业环境的管理及其安全、可互操作的业务部署。
+
+OPTEE是Linaro联合其他几个公司一起合作开发的基于ARM TrustZone技术实现的TEE方案,遵循GP标准。
+
+
+(相关术语)=
+### 相关术语
+
+- SMC：Secure Monitor Call,ARM给出的一条指令,可以让CPU从Linux（非安全）直接跳转到Monitor（安全）模式执行。
+
+- RPC：Remote Procedure Control Protocol。OPTEE中,用于操作Linux下资源的一种机制。比如,OPTEE中不能读写文件,就通过RPC调用Linux下的文件系统来完成。
+
+- REE：Rich Execution Environment。顾名思义,是资源丰富的执行环境,比如常见的Linux,Android系统等。
+
+- TEE：Trusted Execution Environment。可信执行环境,即安全执行环境,在这个区域内,所有的代码,资源都是用户可以信任的。
+
+- TA：Trusted Apps,在TEE下执行的应用程序,完成用户需要保护的任务,比如对密码的保护。
+
+- CA：Client Apps,在REE下执行的应用程序,完成普通的,不需要保护的任务,比如看普通视频。
+
+- UUID：Universally Unique Identifier,通用唯一识别码。由当前日期和时间,时钟序列,机器识别码（如MAC）组成。
+
+
+(硬件安全模块)=
+## 硬件安全模块
+
+TrustZone技术要求安全非安全使用独立的外设资源。allwinner平台上,安全非安全的资源的隔离通过指定的外设进行控制,具体有下面三个:
+
+- spc(Secure Peripherals Control)
+
+指定外设的安全属性,某外设被设定为安全后,该外设只有在安全世界才能正常访问,非安全世界写无效,读为0。
+
+- sid(Secure ID)
+
+控制efuse的访问。efuse的访问只能通过sid模块进行。sid本身非安全,安全非安全均可访问。但通过sid访问efuse时,安全的efuse只有安全世界才可以访问,非安全世界访问的范围结果固定为0。
+
+- smc(Secure Memory Control)
+
+控制内存地址空间的访问。某地址空间的内存被设定为安全后,该空间内的内存只有安全世界可访问,非安全世界写无效,读为0。
+
+
+(secure boot)=
+## secure boot
+
+
+(基本原理)=
+### 基本原理
+
+secure boot启动过程中，芯片在启动时会先对系统做安全性检验，检验通过后才引导系统。检查不通过则认为系统已经被修改，拒绝引导系统并进入烧录模式。
+
+安全性校验主要针对两个项目进行:
+
+
+(基于证书的哈希校验)=
+#### 基于证书的哈希校验
+
+固件中会包含证书，证书记录了固件的哈希值。芯片验证证书有效后，会使用证书记录的固件哈希值，和实际计算得到的固件哈希值对比，两者匹配则认为固件检验OK。固件由多个子固件组成，brom->sboot->atf(64位平台，32位平台则跳过)->OPTEE->uboot->boot.img的启动过程中，每个子固件都有对应的证书用于该子固件的哈希校验，确保整个方案的安全启动。
+
+固件中各子固件的具体验证流程如下:
+
+1. 使用efuse中的rotpk哈希验证证书记录的rotpk的有效性。
+2. 使用rotpk验证证书的有效性。
+3. 使用证书中记录的公钥验证子固件对应证书的有效性。
+4. 使用子固件对应证书记录的哈希值验证子固件的有效性。
+
+![固件验证过程](figures/boot_verify_flow.png)
+
+
+(防回滚版本号校验)=
+#### 防回滚版本号校验
+
+固件会含有一个用于防回滚检验的版本号，芯片会对比内部存储的版本号与固件的版本号。固件的版本号大于等于芯片记录的版本号时，认为固件的防回滚检验通过。
+
+芯片会按需更新内部存储的版本号，确保存储的版本号为所有运行过的安全固件中，版本号最大的值。
+
+下面介绍使用不同签名工具时如何配置两个检验项目并生成安全固件，使能secure boot功能。
+
+
+(安全固件配置)=
+### 安全固件配置
+
+
+(dragon_securetool签名工具)=
+#### dragon_securetool签名工具
+
+
+(签名密钥配置)=
+##### 签名密钥配置
+
+根据不同的平台，支持不同算法类型的签名密钥，可根据当前方案中`{SDK}/devices/configs/chips/\${chip}/configs/default/dragon_toc.cfg`配置文件确定具体支持何种签名算法。
+
+![dragon_securetool对应配置文件说明](figures/dragon_securetool_dragon_toc_cfg.png)
+
+若当前方案SDK中的```dragon_toc.cfg```配置文件与上图一致，则表示当前方案支持toc0和toc1采用不同算法签名。具体配置如上图所示。
+
+配置完`dragon_toc.cfg`文件，运行  `{SDK}/build/createkeys`工具，选择对应平台后，会自动生成一组用于签名的密钥，生成的密钥位于 `{SDK}/out/$(platform)/common/keys` 目录下。打包安全固件时，会使用这些密钥分别对相应的镜像进行签名并生成证书。
+
+:::note
+
+如果之前已经生成过密钥,将密钥文件放到`{SDK}/out/$(platform)/common/keys`目录下即可。
+
+:::
+
+其中：
+
+（1）rotpk.bin为烧录到芯片中用于验证根证书的公钥；
+
+（2）rotpk.bin需要在烧录了安全固件的设备上才能烧录到芯片中, 使用方法后述, 见rotpk烧写；
+
+（3）其他为打包固件时用于为固件包签名的私钥，一个固件由多个部分组成，每个部分使用单独的密钥对进行签名认证。
+
+:::warning
+
+1. 这些密钥都是相互关联的，必须配套使用。生成的密钥请成套妥善保存。
+
+2. 密钥的文件数量及名称都是根据平台固件打包的过程做过适配的。A平台生成的密钥不可用于B平台安全固件的打包，否则打包过程可能会因为找不到指定的密钥而失败。
+
+:::
+
+
+(防回滚版本号配置)=
+##### 防回滚版本号配置
+
+芯片在引导固件的时候,会对比固件的版本号与芯片内存保留的版本号。
+
+防回滚版本号在 `{SDK}/devices/configs/chips/\${chip}/configs/default/dragon_toc.cfg`中进行配置：
+
+```bash
+[rollback_ver]
+ver=1
+```
+
+- ver：表示固件的防回滚版本号，可用范围为0-31。
+
+
+(dragonsecboot签名工具)=
+#### dragonsecboot签名工具
+
+
+(签名密钥配置)=
+##### 签名密钥配置
+
+根据不同的平台，支持不同算法类型的签名密钥，可根据当前方案中`{SDK}/devices/configs/chips/\${chip}/configs/default/dragon_toc.cfg`配置文件确定具体支持何种签名算法。
+
+![dragonsecboot对应配置文件说明](figures/dragonsecboot_dragon_toc_cfg.png)
+
+若当前方案SDK中的```dragon_toc.cfg```配置文件与上图一致，则表示当前方案仅支持toc0和toc1采用RSA算法签名。具体配置如上图所示。
+
+配置完`dragon_toc.cfg`文件，运行  `{SDK}/build/createkeys`工具，选择对应平台后，会自动生成一组用于签名的密钥，生成的密钥位于 `{SDK}/out/$(platform)/common/keys` 目录下。打包安全固件时，会使用这些密钥分别对相应的镜像进行签名并生成证书。
+
+:::note
+
+如果之前已经生成过密钥,将密钥文件放到`{SDK}/out/$(platform)/common/keys`目录下即可。
+
+:::
+
+其中：
+
+（1）rotpk.bin为烧录到芯片中用于验证根证书的公钥；
+
+（2）rotpk.bin需要在烧录了安全固件的设备上才能烧录到芯片中, 使用方法后述, 见rotpk烧写；
+
+（3）其他为打包固件时用于为固件包签名的私钥，一个固件由多个部分组成，每个部分使用单独的密钥对进行签名认证。
+
+:::warning
+
+1. 这些密钥都是相互关联的，必须配套使用。生成的密钥请成套妥善保存。
+
+2. 密钥的文件数量及名称都是根据平台固件打包的过程做过适配的。A平台生成的密钥不可用于B平台安全固件的打包，否则打包过程可能会因为找不到指定的密钥而失败。
+
+:::
+
+
+(防回滚版本号配置)=
+##### 防回滚版本号配置
+
+芯片在引导固件的时候,会对比固件的版本号与芯片内存保留的版本号。
+
+防回滚版本号在 `{SDK}/devices/configs/chips/\${chip}/configs/default/version_base.mk`中进行配置：
+
+```bash
+
+(define the verions of the image)=
+## define the verions of the image
+
+(format: main)=
+## format: main
+
+(such as 1, 2)=
+## such as 1, 2
+
+(NOTICE: the range of main version is from 0 to 31,)=
+## NOTICE: the range of main version is from 0 to 31,
+
+(when you change the version, you must increase main version, and never reduce the versions.)=
+## when you change the version, you must increase main version, and never reduce the versions.
+
+(the default version is 0)=
+## the default version is 0
+
+MAIN_VERSION = 1
+```
+
+- MAIN_VERSION：表示固件的防回滚版本号，可用范围为0-31，配置其他值芯片会直接认为固件版本号检验失败。
+
+
+(安全固件生成)=
+### 安全固件生成
+
+在{SDK}目录下运行，即可打包安全固件：
+
+```shell
+{SDK}$ ./build.sh pack_secure
+```
+
+生成的固件在 `{SDK}/out/`目录下，然后使用phoneSuit工具进行烧录。
+
+
+(ROTPK烧写)=
+### ROTPK烧写
+
+Rotpk通过PC端工具DragonSN进行烧录。DragonSN工具通过usb与设备通信,控制设备烧录指定的rotpk信息，如果未显式配置，按burn_key=0处理。具体烧录步骤如下:
+
+1. 配置burn_key属性：设置burn_key属性值为1后，设备才会接收DragonSN通过usb传输的信息,进行相应的烧录工作。该属性有三种修改方式。
+
+> - 方式一：此方式用于uboot与内核共用设备树的情况，v853方案上不支持，在文件```devices/config/chips/${chips}/configs/${board}/sys_config.fex```中,[target]项,如下图。如果未显式配置,按burn_key=0处理。
+>
+> ![配置烧key属性方式一](figures/enable_burn_key-sysconfig.png){width=12cm, height=8cm}
+>
+> - 方式二：此方式用于uboot有独立设备树的情况，在文件```{SDK}/device/config/chips/v853/configs/perf1/uboot-board.dts```中的&target项,如下图。
+>
+> ![配置烧key属性方式二](figures/enable_burn_key-dts.png){width=12cm, height=8cm}
+>
+> - 方式三：此方式的优先级最高，在文件```{SDK}/device/config/chips/v853/configs/default/env.cfg```中的burn_key项,如下图。
+>
+> ![配置烧key属性方式三](figures/enable_burn_key-env.png){width=12cm, height=8cm}
+
+2. 打包安全固件并烧录，打包时使用的密钥必须与烧录的rotpk匹配,具体原因详见rotpk烧录时设备端的处理过程。
+3. 在PC端配置DragonSN工具后运行。
+4. 设备通过usb与pc连接后开机。
+5. DragonSN显示设备已连接后开始烧录（详见DragonSN工具的使用说明）。
+
+备注：rotpk烧录时设备端的处理过程中，为了保证不会误烧错误的rotpk，烧录时设备端会做额外的处理,具体流程如下：
+
+（1）pc工具下发的rotpk；
+
+（2）uboot会在确认与当前固件的rotpk匹配后才请求Monitor烧录该rotpk。（对于64为平台Monitor为ATF，对于32位平台，Monitor为OPTEE）
+
+![rotpk烧录时设备端处理](figures/rotpk_process.png)
+
+
+(注意事项)=
+### 注意事项
+
+1. rotpk只能烧录一次,烧录后不可再修改。请妥善保管《配置密钥-a.生成密钥》中生成的密钥文件。
+
+2. 烧录过安全固件后,芯片每次上电都会对固件进行安全性检查,这时候烧录普通固件,会因为无法通过检查而不能启动。故安全固件和普通固件不可混合使用。
+
+3. 芯片未烧录rotpk时,跳过根证书上公钥的验证,继续进行后续的验证流程。
+
+4. 芯片出厂时,芯片内记录的防回滚版本号为0。
+
+
+(secure os)=
+## secure os
+
+
+(OPTEE介绍)=
+### OPTEE介绍
+
+Allwinner软件平台采用OPTEE作为secure os的实现。OPTEE严格遵循ARM Trust-Zone和TEE/GP等产业标准。加入OPTEE 后，运行时系统的总体构成如下图所示。
+
+![OPTEE总体架构](figures/optee_design.png)
+
+目前optee os整体作为闭源代码，以镜像的方式提供给各位客户，命名方式为：`optee_xxx.bin`，存放的位置为：`${SDK}/device/config/chips/${chip}/bin/optee_xxx.bin`
+
+不同的芯片，使用的optee 版本略有差异，可以通过如下方式确认其版本：
+
+```shell
+${SDK}/device/config/chips/${chip}/bin$ strings -n3 optee_xxx.bin | head
+optee
+3.7      # 如果是3.7 则表示是opteee-os-3.7版本；反则如果是2.5则表示是opteee-os-2.5版本
+CHKv1.0
+AW_PUBK!|
+BootInfo
+ADs
+        '@
+        7@
+,0@
+p@-
+```
+
+下面介绍使用OPTEE OS后，系统中新增的关键构件。
+
+
+(OPTEE OS)=
+#### OPTEE OS
+
+运行在TEE环境的os。主要负责:
+
+1. TEE下的任务调度。
+2. TEE下的资源分配。
+3. 为TEE下的应用程序提供系统调用，这些系统调用包含GP规定的TEE internal API。
+
+
+(OPTEE linux driver)=
+#### OPTEE linux driver
+
+REE环境下的程序向TEE环境下的程序请求服务时，需要通过TrustZone指定的smc请求的形式进行。OPTEE linux driver封装了这些请求。REE对TEE环境的请求不直接操作硬件,通过对OPTEE linux driver的IO ctrl接口下发。
+
+
+(OPTEE client)=
+#### OPTEE client
+
+OPTEE client有两个用途:
+
+- 对于REE向TEE发起的请求，GP有规定标准接口，称为TEE client API。OPTEE client实现了这些接口。REE环境下的应用程序只需要针对TEE client API接口进行编程即可完成对TEE的请求。
+
+- OPTEE OS在运行时需要在请求REE环境协助进行文件操作。OPTEE client接收这些请求并进行处理。如TA（trusted apps，在TEE环境运行的应用程序）的加载。TA存储在REE环境的文件系统，需要运行某个TA时，OPTEE OS请求REE读取TA的数据后进行加载（已有针对REE下TA被窜改的预防措施）。
+
+
+(TA/CA)=
+#### TA/CA
+
+- TA: Trusted apps，运行在TEE环境的应用程序，敏感信息的直接处理在TA进行。
+
+- CA: Client apps，也称为NA（Normal apps）。在REE环境下运行的应用程序，即传统的应用程序。
+
+TrustZone技术的使用基本以此形式实现：REE下的应用程序请求TEE下的应用程序执行某些涉及敏感信息的操作。如验证用户密码时，REE提供用户输入的密码，TEE比对用户输入的密码与设置的密码是否一致。返回比对通过/不通过。这样就在REE完全不接触设置的密码的明文的情况下实现了对输入的密码的验证。保证了已保存密码的安全。
+
+这些功能都需要TA/CA配合实现，CA作为client发起请求，TA处理。
+
+
+(TEE运行环境配置)=
+### TEE运行环境配置
+
+为了TA/CA能够正常配合工作，需要妥当配置TEE运行环境，包括OPTEE OS、OPTEE linux driver、OPTEE client等。下面逐个说明配置方法。
+
+
+(OPTEE OS)=
+#### OPTEE OS
+
+安全固件在编译时已经包含OPTEE OS，在secure boot的过程中也会引导OPTEE OS。无需额外配置。
+
+
+(OPTEE linux driver)=
+#### OPTEE linux driver
+
+1. 在{SDK}目录下输入`./build.sh menuconfig`进入内核配置界面，
+2. 使能配置：`Device Drivers --> 选中Trusted Execution Environment support --> TEE drivers ---> 选中OP-TEE `。即打开如下2个基本配置，便可在内核编译时启用OPTEE linux driver：
+
+```c
+CONFIG_TEE
+CONFIG_OPTEE
+```
+
+3. 正确启用OPTEE linux driver后，在板子上可以看到对应的设备节点：
+
+```shell
+/ # ls /dev/tee*
+/dev/tee0      /dev/teepriv0
+```
+
+
+(OPTEE client)=
+#### OPTEE client
+
+- 集成tee-supplicant及libteec
+
+将下表中的文件拷贝到`{SDK}/out/{chip}/{board}/bsp/rootfs_def/` 文件路径下，或者直接使用 `adb push`命令将如下文件直接推送到小机端。
+
+（1）optee_os-3.7：
+
+| 文件名                                 | 拷贝到                       |
+| -------------------------------------- | ---------------------------- |
+| `tee-supplicant`                       | `/usr/sbin/`                 |
+| `libteec.so*`                          | `/usr/lib/` 或 `/usr/lib64/` |
+
+（2）optee_os-2.5：
+
+| 文件名           | 拷贝到  |
+| ---------------- | ------- |
+| `tee-supplicant` | `/bin/` |
+| `libteec.so*`    | `/lib/` |
+
+:::warning
+  拷贝到文件系统路径后，要在{SDK}目录下运行`./build.sh`才会将上述文件打包到镜像中，然后重新烧录启动即可。
+:::
+
+- 运行tee-supplicant
+
+（1）方法一：手动启动，在linux环境下执行：
+
+```
+tee-supplicant &
+```
+
+:::warning
+  `tee-supplicant`运行后会无限循环监听TEE的请求，不会返回。因此请不要漏掉 “`&`”。
+:::
+
+（2）方法二：自动启动：修改linux初始化流程，开机时自动启动，具体方式不在此展开。
+
+
+(TEE环境内存配置)=
+#### TEE环境内存配置
+
+
+(TEE环境的内存使用)=
+##### TEE环境的内存使用
+
+TEE环境使用的内存有3部分:
+
+- optee os内存（TEE_MEM）：optee_os专用的内存。optee_os加载到此处运行。
+- 共享内存（SHARED_MEM）：用于REE与TEE的数据交换。由于TrustZone技术中REE与TEE的交互是通过smc指令进行的，但smc只能通过寄存器交换有限的数据，因此需要使用共享内存实现更多的数据交换。
+- TA内存堆（TA_MEM）：用于放置TA程序以及TA的堆和栈的内存空间。由optee_os进行分配。分配给某一个TA的内存只能由TA或optee_os访问，其他TA无法访问。
+
+可通过如下3种方式，来指定上述内存段的地址与大小，**任选其一即可**。
+
+
+(方式1：optee os编译指定)=
+##### 方式1：optee os编译指定
+
+在编译optee os时指定**，通过optee os的`platform_config.h`里的宏：`TEE_SHMEM_START`，`TEE_SHMEM_SIZE`，`TA_RAM_START`和`TA_RAM_SIZE`来指定TEE使用的内存。
+
+```diff
+diff --git a/core/arch/arm/plat-sun50iw12p1/conf.mk b/core/arch/arm/plat-sun50iw12p1/conf.mk
+   index 2ea4602..46192f5 100644
+   --- a/core/arch/arm/plat-sun50iw12p1/conf.mk
+   +++ b/core/arch/arm/plat-sun50iw12p1/conf.mk
+   @@ -35,3 +35,5 @@
+   CFG_NUM_THREADS = 2
+   CFG_SUNXI_KL_SUPPORT = y
+   CFG_SUNXI_MIPS_SETUP = y
++   CFG_SUNXI_FDT = y
++   CFG_EXTERN_DEFINED_MM_LAYOUT = y
+diff --git a/core/arch/arm/plat-sun50iw12p1/main.c b/core/arch/arm/plat-sun50iw12p1/main.c
+   index c182a6b..1683318 100644
+   --- a/core/arch/arm/plat-sun50iw12p1/main.c
+   +++ b/core/arch/arm/plat-sun50iw12p1/main.c
+   @@ -83,7 +83,6 @@
+     sunxi_hash_install();
+     /*sboot did not use all sram, clean part of it should be enough*/
+     memset((void *)sunxi_sram_base, 0, SRAM_SIZE);
++    sunxi_smc_config(TA_RAM_START, TA_RAM_SIZE);
+  }
+
+  void console_init(void)
+diff --git a/core/arch/arm/plat-sun50iw12p1/platform_config.h b/core/arch/arm/plat-sun50iw12p1/platform_config.h
+  index c58e8b5..80e5358 100644
+  --- a/core/arch/arm/plat-sun50iw12p1/platform_config.h
+  +++ b/core/arch/arm/plat-sun50iw12p1/platform_config.h
+  @@ -71,9 +71,6 @@
+
+  #define CFG_TEE_CORE_NB_CORE    2
+
++/* Full GlobalPlatform test suite requires TEE_SHMEM_SIZE to be at least 2MB */
++#define TEE_SHMEM_SIZE        0x400000
++#define TEE_SHMEM_START       (TZDRAM_BASE - TEE_SHMEM_SIZE) /* 1M for ATF */
+
+ #define HEAP_SIZE        (128 * 1024)
+
+@@ -94,10 +91,6 @@
+ /* TA: 1M */
+ #define TEE_RAM_PH_SIZE    TEE_RAM_VA_SIZE
+ #define TEE_RAM_START    TZDRAM_BASE
++#define TA_RAM_START    ROUNDUP((TZDRAM_BASE + TEE_RAM_VA_SIZE), \
++                                CORE_MMU_PGDIR_SIZE)
+
++#define TA_RAM_SIZE     ROUNDDOWN((TZDRAM_SIZE - TEE_RAM_VA_SIZE), \
++                                  CORE_MMU_PGDIR_SIZE)
+
+  /*devices area:0x100 0000 ~ 0xA00 0000*/
+  #define DEVICE0_PA_BASE        0x02000000
+```
+
+
+(方式2：uboot dts 配置指定)=
+##### 方式2：uboot dts 配置指定
+
+**通过uboot的fdt指定**：optee_os-3.7支持通过uboot的fdt修改memory layout，从而指定**共享内存**和**TA内存堆**的大小。uboot在运行期间会将设备树里配置的内存信息传递给optee，并传递参数给内核，预留相关的内存。此功能默认关闭，需要uboot的支持方能启用。启用方法如下：
+
+1. 在UBOOT的defconfig里打开相应的宏：
+
+```c
+diff --git a/configs/sun50iw12p1_defconfig b/configs/sun50iw12p1_defconfig
+   index 670a2ef..d1d6fc4 100644
+   --- a/configs/sun50iw12p1_defconfig
+   +++ b/configs/sun50iw12p1_defconfig
+   @@ -96,5 +96,6 @@
+   CONFIG_SUNXI_IMAGE_VERIFIER=y
+   CONFIG_SUNXI_KEYBOX=y
+   CONFIG_SUNXI_DRM_SUPPORT=y
++  CONFIG_SUNXI_EXTERN_SECURE_MM_LAYOUT=y
+   CONFIG_SUNXI_MIPS=y
+```
+
+2. 在dts中添加相关属性：
+
+```c
+/* {SDK}/device/config/chips/{chip}/configs/{board}/uboot-board.dts */
+/{
+    firmware {
+        optee {
+            shm_base = <0x48400000>;	  /* 0x48000000: 表示预留地址的起始地址，需根据不同IC的实际情况而定制 */
+            shm_size = <0x00200000>;      /* 2MB，表示预留地址的大小，需根据不同IC的实际情况而定制 */
+            ta_ram_base = <0x48700000>;   /* 0x48700000: 表示预留地址的起始地址，需根据不同IC的实际情况而定制 */
+            ta_ram_size = <0x00500000>;   /* 5MB，表示预留地址的大小，需根据不同IC的实际情况而定制 */
+        };
+    };
+};
+```
+
+   :::note
+
+   1. 如果平台的u-boot和kernel使用不同的fdt，那么memory layout的配置需要在u-boot的fdt上进行配置。
+   2. 使用uboot的fdt指定内存时，无法指定optee os的位置及大小，此部分的内存在optee os编译时就确定了。
+      :::
+
+
+(方式3：在内核里为TEE预留内存)=
+##### 方式3：在内核里为TEE预留内存
+
+对于共享内存，REE和TEE都有访问权限，但其管理权是归属于TEE的。如果REE内核也调配此内存，会导致内存被误用，从而造成REE与TEE交互异常。而对于TEE管控的其他内存，REE是没有访问权限的，REE对那些内存的访问会始终读到0，从而导致运行异常。因此需要配置内核，让内核将TEE使用的那部分内存作为预留内存来对待，以避免内存访问的冲突，具体的做法是在Linux的dtsi里添加如下内容即可：
+
+- linux-5.4：
+
+```c
+// 0x48000000: 表示预留地址的起始地址，需根据不同IC的实际情况而定制
+// 0x01000000：表示预留地址的大小，需根据不同IC的实际情况而定制
+
+reserved-memory {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    ranges;
+
+    bl31 {  /* 新版本的内核里，此节点的名称变成了 optee_reserve */
+        reg = <0x0 0x48000000 0x0 0x01000000>;
+    };
+};
+```
+
+- 其他版本linux：
+
+```c
+// 0x48000000: 表示预留地址的起始地址，可根据不同IC的实际情况而定制
+// 0x01000000：表示预留地址的大小，可根据不同IC的实际情况而定制
+
+/memreserve/ 0x48000000 0x01000000;
+```
+
+:::note
+
+（1）SDK里已将上述内容配置就绪，无需再手动配置或修改。
+
+（2）预留内存的大小一般为 SHARED_MEM + TA_MEM + TEE_MEM 。
+
+（3）若uboot的设备树已经配置了`shm_*`和`ta_ram_*`属性，那么uboot在运行时会将SHARED_MEM + TA_MEM的预留信息传递给内核，因此内核dts里仅需预留TEE_MEM即可。
+
+部分linux-4.9平台（如v853）也使用与linux-5.4相同的方式。
+:::
+
+
+(TEE运行环境的使用)=
+### TEE运行环境的使用
+
+TEE运行环境配置完毕后，即可开发TA和CA，使用TrustZone所提供的强大功能了。
+
+
+(TA/CA开发指引)=
+## TA/CA开发指引
+
+
+(tee_kit开发环境介绍)=
+### tee_kit开发环境介绍
+
+开发环境位于`{SDK}/tee_kit/`，目录结构如下：
+
+| 文件（夹）         | 说明                 |
+| :----------------- | :------------------- |
+| build.sh           | 编译脚本             |
+| dev_kit/           | 编译依赖（平台相关） |
+| demo/              | 示例程序             |
+| platform_config.mk | 平台配置文件         |
+| tools/             | 编译工具链           |
+
+- `build.sh`使用说明：
+
+| 参数   | 功能                          |
+| ------ | ----------------------------- |
+| -h     | 显示帮助消息。                |
+| -t     | 解包tools目录中的编译工具链。 |
+| clean  | 清除所有demo编译输出。        |
+| config | 选择编译平台。                |
+
+
+(编译)=
+### 编译
+
+a. `cd {SDK}/tee_kit/`。
+
+b. 运行`./build.sh -t`，解压编译工具链。
+
+c. 运行`./build.sh`，编译所有DEMO。
+
+
+(拷贝)=
+### 拷贝
+
+CA/TA运行时依赖如下文件，请将其拷贝到设备端：
+
+- optee_os-3.7：
+
+| From（`{SDK}/tee_kit/`）                                     | 拷贝到（设备端的文件系统） |
+| ------------------------------------------------------------ | -------------------------- |
+| `dev_kit/arm-plat-${platform}/export-ca/bin/tee-supplicant`  | `/usr/sbin`                |
+| `dev_kit/arm-plat-${platform}/export-ca/exportlib/libteec.so*` | `/usr/lib` 或 `/usr/lib64` |
+
+- optee_os-2.5：
+
+| From（`{SDK}/tee_kit/`）                                     | 拷贝到（设备端的文件系统） |
+| ------------------------------------------------------------ | -------------------------- |
+| `dev_kit/arm-plat-${platform}/export-ca/bin/tee-supplicant`  | 任意位置，如`/usr/bin`     |
+| `dev_kit/arm-plat-${platform}/export-ca/exportlib/libteec.so*` | `/lib`                     |
+
+
+(运行)=
+### 运行
+
+在设备端执行如下操作：
+
+
+(运行tee-supplicant)=
+#### 运行tee-supplicant
+
+将tee-supplicant作为守护进程运行：
+
+1. 方式1： `tee-supplicant &`
+2. 方式2： `tee-supplicant -d`
+
+
+(运行DEMO)=
+#### 运行DEMO
+
+
+(DEMO1: hello_world)=
+##### DEMO1: hello_world
+
+本demo展示CA如何调用TA，以及CA如何通过共享内存向TA传输数据。
+
+1. 拷贝
+
+| From（`{SDK}/tee_kit/`）                                               | 拷贝到（设备端）       |
+| ---------------------------------------------------------------------- | ---------------------- |
+| `demo/optee_helloworld/out/ca/hello_world_ca`                          | 任意位置，如`/usr/bin` |
+| `demo/optee_helloworld/out/ta/12345678-4321-8765-9b74f3fc357c7c61.ta`  | `/lib/optee_armtz/`    |
+
+2. 运行
+
+- 不带参数运行：
+
+```shell
+/ # hello_world_ca
+CA: init context
+CA: open session
+TA: TA_CreateEntryPoint()
+TA: TA_OpenSessionEntryPoint()
+CA: allocate memory
+CA: invoke command with MSG = NULL
+TA: TA_InvokeCommandEntryPoint(): nCommandID = 0x210
+TA: TA_InvokeCommandEntryPoint(): Received MSG = NULL
+TA: TA_CloseSessionEntryPoint()
+TA: TA_DestroyEntryPoint()
+CA: finish with 0
+```
+
+- 带参数运行
+
+```shell
+/ # hello_world_ca 1234
+CA: init context
+CA: open session
+TA: TA_CreateEntryPoint()
+TA: TA_OpenSessionEntryPoint()
+CA: allocate memory
+CA: invoke command with MSG = '1234'
+TA: TA_InvokeCommandEntryPoint(): nCommandID = 0x210
+TA: TA_InvokeCommandEntryPoint(): Received MSG = '1234'
+TA: TA_CloseSessionEntryPoint()
+TA: TA_DestroyEntryPoint()
+CA: finish with 0
+```
+
+
+(DEMO2: encrypt_file_storage)=
+##### DEMO2: encrypt_file_storage
+
+本demo展示如何通过TA在REE的文件系统中创建、读、写和删除一个加密文件。
+
+1. 拷贝
+
+| From（`{SDK}/tee_kit/`）                                                   | 拷贝到（设备端）       |
+| -------------------------------------------------------------------------- | ---------------------- |
+| `demo/encrypt_file_storage/out/ca/ca_storage/ca_storage`                   | 任意位置，如`/usr/bin` |
+| `demo/encrypt_file_storage/out/ta/2977f028-30d8-478b-975c-beeb3c134c34.ta` | `/lib/optee_armtz`     |
+
+2. 运行
+
+
+- 创建文件
+
+```shell
+/ # ca_storage -c ./test
+E/CA:  main:93 ---- Create file './test' begin ----
+E/TA:  ta_storage_cmd_create:54 file_name = './test'
+E/CA:  main:99 ---- Create file './test' end ----
+```
+
+- 写文件（写的数据由demo随机生成）
+
+```shell
+/ # ca_storage -c ./test
+E/CA:  main:93 ---- Create file './test' begin ----
+E/TA:  ta_storage_cmd_create:54 file_name = './test'
+E/CA:  main:99 ---- Create file './test' end ----
+/ # ca_storage -w ./test
+E/CA:  main:103 ---- Open file './test' begin ----
+E/TA:  ta_storage_cmd_open:84 file_name = './test'
+E/CA:  main:109 ---- Open file './test' end ----
+E/CA:  main:125 ---- Write file './test' with 256 bytes of data ----
+d5 d2 06 65 98 a4 2b 1e 49 bb 48 8e 4d 9b c3 3e
+fb af 0c f3 6a db 91 2c 3c 05 4f 12 b7 6a e3 8e
+3e 6a 73 56 8e 9e f4 d7 d9 3d 66 a6 58 2b 65 d3
+5a f0 c8 c4 cc d9 70 09 5e bf 1b 17 2b 7f 25 e8
+69 98 be f7 b6 b3 cf 90 71 b5 b7 49 60 1d 1e ba
+0e 66 80 da bf 70 64 1e 31 fe 35 db 7e d9 44 e7
+f1 03 5f a8 37 2f b9 a8 e5 71 f1 c5 8e 8f 81 9c
+f5 81 f6 35 f1 5b 54 a2 5b 89 fd 59 e3 42 c1 d5
+c5 21 7f fc d0 b8 25 36 2a 96 fb b8 27 7d d4 9c
+7e 4b d2 71 a7 a6 93 03 30 92 db 93 54 9d 6a 1a
+3f 69 17 10 22 bb 46 4c 53 c1 84 f9 40 d8 16 3e
+24 68 2f cb 0f c3 4e bf d5 2b 53 2a 48 bd 45 87
+27 db 17 c8 98 dc 15 6b 9f 19 65 5f f1 7b 9d 17
+64 cd 62 73 11 31 33 e6 5c 87 11 24 c4 d5 2c 6c
+b2 43 35 ca 21 4b 36 c0 64 1b 9f d6 16 3d 6d 7a
+8a cf ee 9b 01 a1 82 dc 29 94 02 ee e9 ad 5b 9c
+
+E/TA:  ta_storage_cmd_write:122 Write file
+E/CA:  main:136 ---- Write file './test' end ----
+```
+
+- 读文件
+
+```shell
+/ # ca_storage -r ./test
+E/CA:  main:103 ---- Open file './test' begin ----
+E/TA:  ta_storage_cmd_open:84 file_name = './test'
+E/CA:  main:109 ---- Open file './test' end ----
+E/CA:  main:113 ---- Read file './test' with 256 bytes of data ----
+E/TA:  ta_storage_cmd_read:105 Read file
+E/CA:  main:120 Got 256 bytes:
+d5 d2 06 65 98 a4 2b 1e 49 bb 48 8e 4d 9b c3 3e
+fb af 0c f3 6a db 91 2c 3c 05 4f 12 b7 6a e3 8e
+3e 6a 73 56 8e 9e f4 d7 d9 3d 66 a6 58 2b 65 d3
+5a f0 c8 c4 cc d9 70 09 5e bf 1b 17 2b 7f 25 e8
+69 98 be f7 b6 b3 cf 90 71 b5 b7 49 60 1d 1e ba
+0e 66 80 da bf 70 64 1e 31 fe 35 db 7e d9 44 e7
+f1 03 5f a8 37 2f b9 a8 e5 71 f1 c5 8e 8f 81 9c
+f5 81 f6 35 f1 5b 54 a2 5b 89 fd 59 e3 42 c1 d5
+c5 21 7f fc d0 b8 25 36 2a 96 fb b8 27 7d d4 9c
+7e 4b d2 71 a7 a6 93 03 30 92 db 93 54 9d 6a 1a
+3f 69 17 10 22 bb 46 4c 53 c1 84 f9 40 d8 16 3e
+24 68 2f cb 0f c3 4e bf d5 2b 53 2a 48 bd 45 87
+27 db 17 c8 98 dc 15 6b 9f 19 65 5f f1 7b 9d 17
+64 cd 62 73 11 31 33 e6 5c 87 11 24 c4 d5 2c 6c
+b2 43 35 ca 21 4b 36 c0 64 1b 9f d6 16 3d 6d 7a
+8a cf ee 9b 01 a1 82 dc 29 94 02 ee e9 ad 5b 9c
+
+E/CA:  main:122 ---- Read file './test' end ----
+```
+
+- 删除文件
+
+```shell
+/ # ca_storage -d ./test
+E/CA:  main:103 ---- Open file './test' begin ----
+E/TA:  ta_storage_cmd_open:84 file_name = './test'
+E/CA:  main:109 ---- Open file './test' end ----
+E/CA:  main:139 ---- Delete file './test' begin ----
+E/TA:  ta_storage_cmd_unlink:138 Delete file
+E/CA:  main:145 ---- Delete file './test' end ----
+```
+
+- 查看帮助
+
+```shell
+/ # ca_storage -h
+Usage: ca_storage OPTION FILE_NAME
+ OPTION:
+        -c       create a file named FILE_NAME to secure storage
+        -r       read a file named FILE_NAME from secure storage
+        -w       write a file named FILE_NAME  to secure storage
+                 content is 256 bytes random number
+        -d       delete a file named FILE_NAME from secure storage
+
+ FILE_NAME: file name
+```
+
+(DEMO3: base64-usage)=
+##### DEMO3: base64-usage
+
+在本demo中，CA通过调用TA提供的base64功能，实现字符串的编码和解码。
+
+1. 拷贝
+
+| From（`{SDK}/tee_kit/`）                                          | 拷贝到（设备端）       |
+| ----------------------------------------------------------------- | ------------------     |
+| `demo/base64-usage/out/ca/base64_demo`                            | 任意位置，如`/usr/bin` |
+| `demo/base64-usage/out/ta/b0e8fef8-b857-4dd4-bfa6088373069255.ta` | `/lib/optee_armtz`     |
+
+2. 运行
+
+- 编码
+
+```shell
+/ # base64_demo -e 123456    # -e后跟需要编码的字节串，两个字符对应一个字节
+E/CA:  main:94 Input: 0x12 0x34 0x56
+E/CA:  main:115 Open session
+E/TA:  TA_CreateEntryPoint:14
+E/TA:  TA_OpenSessionEntryPoint:31
+E/CA:  main:121 Allocate input memory
+E/CA:  main:129 Allocate ouput memory
+E/TA:  TA_InvokeCommandEntryPoint:59 nCommandID = 0x221, input_size = 3
+E/CA:  main:156 Encode output: EjRW
+E/TA:  TA_CloseSessionEntryPoint:39
+E/TA:  TA_DestroyEntryPoint:21
+E/CA:  main:164 Finish with 0
+```
+
+- 解码
+
+```shell
+/ # base64_demo -d EjRW     # -d后跟需要解码的字符串
+E/CA:  main:115 Open session
+E/TA:  TA_CreateEntryPoint:14
+E/TA:  TA_OpenSessionEntryPoint:31
+E/CA:  main:121 Allocate input memory
+E/CA:  main:129 Allocate ouput memory
+E/TA:  TA_InvokeCommandEntryPoint:59 nCommandID = 0x222, input_size = 4
+E/CA:  main:153 Decode output: 0x12 0x34 0x56
+E/TA:  TA_CloseSessionEntryPoint:39
+E/TA:  TA_DestroyEntryPoint:21
+E/CA:  main:164 Finish with 0
+```
+
+
+(二次开发指引)=
+### 二次开发指引
+
+下面介绍开发新的TA和CA时如何配置依赖，由于篇幅有限，这里只介绍一些关键点，具体请参考demo的源码。
+
+
+(TA)=
+#### TA
+
+
+(目录结构)=
+##### 目录结构
+
+以`tee_kit/demo/optee_helloworld/ta`为例：
+
+```shell
+tina-5.0/tee_kit/demo/optee_helloworld/ta$ tree
+.
+├── include
+│   └── user_ta_header_defines.h
+├── Makefile
+├── optee_helloworld_ta.c
+└── sub.mk
+```
+
+
+(Makefile)=
+##### Makefile
+
+在目标TA源码根目录下创建`Makefile`文件，包含以下内容：
+
+| 内容                                         | 说明                                                         |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| `BINARY=$(UUID)`                             | $（UUID）表示最终生成的`.ta`文件的文件名，且`$(UUID)`必须与TA的UUID一致。 |
+| `include $(TA_DEV_KIT_DIR)/mk/ta_dev_kit.mk` | TA代码编译的二进制需特殊处理，因此使用`$(TA_DEV_KIT_DIR)/mk/ta_dev_kit.mk`进行编译。这里的`$(TA_DEV_KIT_DIR)`就是`{SDK}/tee_kit/dev_kit/arm-plat-{chip}/export-ta_arm32/`。 |
+
+例如：
+
+```Makefile
+
+(Makefile)=
+## Makefile
+BINARY = 12345678-4321-8765-9b74f3fc357c7c61
+include $(TA_DEV_KIT_DIR)/mk/ta_dev_kit.mk
+```
+
+
+(sub.mk)=
+##### sub.mk
+
+在TA源码根目录创建`sub.mk`，提供编译信息：
+
+| 命令                            | 作用                                                         |
+| ------------------------------- | ------------------------------------------------------------ |
+| `srcs-y += {c_filename}`        | 将C文件`c_filename`加入编译                                  |
+| `subdirs-y += {dirname}`        | 包含`{dirname}`下的`{sub.mk}`                                |
+| `global-incdirs-y += {dirname}` | 编译TA时的头文件搜索路径                                     |
+| `cflags-{filename}-y +=`        | c文件的编译flag。`{filename}`为生效的文件。若是`cflags-y`，则表示对所有c文件有效 |
+| `aflags-{filename}-y +=`        | s文件的编译flag                                              |
+| `cppflags-{filename}-y +=`      | c及s文件的编译flag                                           |
+| `TA_PRIVATE_FLAGS +=`           | 链接生成TA的elf时使用的flag                                  |
+
+例如：
+
+```makefile
+
+(sub.mk)=
+## sub.mk
+global-incdirs-y += include
+srcs-y += optee_helloworld_ta.c
+```
+
+
+(user_ta_header_defines.h)=
+##### user_ta_header_defines.h
+
+`tee_kit/demo/demo-xxx/ta/include/user_ta_header_defines.h`文件提供了TA的基本信息。OPTEE OS在加载TA时，会根据这些信息，为TA配置运行环境。
+
+比如，可以通过调整`TA_STACK_SIZE`、`TA_DATA_SIZE`的值，让OPTEE OS为TA分区更多堆栈空间。
+
+| 宏              | 作用                                                         |
+| --------------- | ------------------------------------------------------------ |
+| `TA_UUID`       | TA的UUID，与`$(BINARY)`一致                                  |
+| `TA_FLAGS`      | 运行配置。使用demo默认值即可，完整选项见`dev_kit/arm-plat-${chip}/export-ta_arm32/include/user_ta_header.h` |
+| `TA_STACK_SIZE` | 此TA使用的栈大小                                             |
+| `TA_DATA_SIZE`  | 此TA使用的堆大小                                             |
+
+例如：
+
+```c
+/* user_ta_header_defines.h */
+##ifndef USER_TA_HEADER_DEFINES_H
+##define USER_TA_HEADER_DEFINES_H
+
+##define TA_UUID { 0x12345678, 0x4321, 0x8765, \
+        {0x9b,0x74,0xf3,0xfc,0x35,0x7c,0x7c,0x61} }
+
+/*
+ * This is important to have TA_FLAG_SINGLE_INSTANCE && !TA_FLAG_MULTI_SESSION
+ * as it is used by the ytest
+ */
+##define TA_FLAGS                (TA_FLAG_USER_MODE | TA_FLAG_EXEC_DDR | \
+                                TA_FLAG_MULTI_SESSION)
+##define TA_STACK_SIZE           (2 * 1024)
+##define TA_DATA_SIZE            (32 * 1024)
+
+##endif
+```
+
+
+(optee_helloworld_ta.c)=
+##### optee_helloworld_ta.c
+
+1. 在ta所在的C代码里包含2个必须的头文件：
+
+```c
+##include <tee_ta_api.h>
+##include <stdio.h>
+```
+
+2. 根据具体的业务需求，填充对应的回调函数，实现此头文件里所要求的TEE TA API，已达到对应的差异化功能：
+
+| TEE TA API                                                                                                                      | 功能                    |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `TEE_Result TA_CreateEntryPoint(void)`                                                                                          | TA启动时的回调函数      |
+| `void TA_DestroyEntryPoint(void)`                                                                                               | TA退出时的回调函数      |
+| `TEE_Result TA_OpenSessionEntryPoint(uint32_t nParamTypes, TEE_Param pParams[4], void **ppSessionContext)`                      | 创建session时的回调函数 |
+| `void TA_CloseSessionEntryPoint(void *pSessionContext)`                                                                         | 关闭session时的回调函数 |
+| `TEE_Result TA_InvokeCommandEntryPoint(void *pSessionContext, uint32_t nCommandID, uint32_t nParamTypes, TEE_Param pParams[4])` | 执行命令的回调          |
+
+3. 示例如下：
+
+```c
+/* optee_helloworld_ta.c */
+##include <tee_ta_api.h>
+##include <stdio.h>
+
+/* Called each time a new instance is created */
+TEE_Result TA_CreateEntryPoint(void)
+{
+	...
+}
+
+/* Called each time an instance is destroyed */
+void TA_DestroyEntryPoint(void)
+{
+	...
+}
+
+/* Called each time a session is opened */
+TEE_Result TA_OpenSessionEntryPoint(uint32_t nParamTypes,
+		TEE_Param pParams[4],
+		void **ppSessionContext)
+{
+	...
+}
+
+/* Called each time a session is closed */
+void TA_CloseSessionEntryPoint(void *pSessionContext)
+{
+	...
+}
+
+/* Called when a command is invoked */
+TEE_Result TA_InvokeCommandEntryPoint(void *pSessionContext,
+				      uint32_t nCommandID, uint32_t nParamTypes,
+				      TEE_Param pParams[4])
+{
+	...
+}
+```
+
+
+(CA)=
+#### CA
+
+
+(目录结构)=
+##### 目录结构
+
+以`tee_kit/demo/optee_helloworld/ca`为例：
+
+```shell
+tina-5.0/tee_kit/demo/optee_helloworld/ca$ tree
+.
+├── Makefile
+└── optee_helloworld_ca.c
+```
+
+
+(Makefile)=
+##### Makefile
+
+- 将`optee_helloworld_ca.c`加入源文件列表
+
+- 将`dev_kit/arm-plat-${platform}/export-ca/include`加入头文件搜索路径
+
+- 将`dev_kit/arm-plat-${platform}/export-ca/exportlib`加入库文件搜索路径
+
+- 使用`-lteec`选项，链接动态库`libteec.so`
+
+```Makefile
+srcs +=	optee_helloworld_ca.c
+...
+CFLAGS += -I./
+CFLAGS += -I$(OPTEE_CLIENT_EXPORT)/include
+...
+LDFLAGS += -L$(OPTEE_CLIENT_EXPORT)/exportlib -lteec
+...
+```
+
+
+(optee_helloworld_ca.c)=
+##### optee_helloworld_ca.c
+
+1. 包含TEE client API标准头文件：`#include <tee_client_api.h>`
+2. 调用TEE client API与TA交互，详见demo。
+
+
+(安卓环境下CA编译)=
+##### 安卓环境下CA编译
+
+对于安卓固件，ca需要使用安卓的编译环境进行编译，具体操作方法如下：
+
+- 手动编译：（1）将`demo/`文件夹拷贝到安卓环境；（2）在安卓环境执行 `lunch`命令；（3）最后在`demo/*/ca`下执行`mm`命令
+
+- 统一编译：（1）将demo ca加入安卓产品mk的`PRODUCT_PACKAGES`，package名字见`demo/*/Android.bp`；（2）执行 `make ` 编译命令即可完成编译
+
+
+(TA加密功能)=
+#### TA加密功能
+
+**基本概念：**加密功能是为了保证**保密性（Confidentiality）**：加密功能通过对数据进行加密，确保只有授权的用户能够解密和阅读数据。即使数据被未经授权的人访问，也无法理解其内容。
+
+**使用步骤：**打开/关闭TA加密：对于支持TA加密的平台，在可以通过如下配置打开该功功能，在随后该ta被secure os加载时optee os会自动判断TA是否需要解密，进行相应的处理
+
+```shell
+${SDK}/tee_kit$ ./build.sh config
+encrypt TA (y/n): y
+
+
+(其中`y`、`n`代表是否对TA进行加密)=
+## 其中`y`、`n`代表是否对TA进行加密
+```
+
+**修改配置加密秘钥：**
+
+1. 配置加密密钥：TA加密使用通过aes进行，密钥长度为128bit（16字节），存放在`${SDK}/dev_kit/arm-plat-${platform}/export-ta_arm32/keys/ta_aes_key.bin`文件中。如果需要修改TA加密使用的密钥，请修改此bin文件。
+2. 解密密钥源：目前支持使用两种key解密TA，如下：
+
+> （1）ssk：对应`using derive key TA(y/n): n`，芯片使用efuse中的ssk key对TA进行解密。请确保`ta_aes_key.bin`的内容与芯片的efuse中的ssk key一致。
+>
+> （2）rotpk派生的密钥：对应`using derive key TA(y/n): y`芯片使用rotpk派生的key对TA进行解密。请使用以下命令生成aes key bin文件并覆盖`ta_aes_key.bin`： `${SDK}/tee_kit/dev_kit/${platform}/export-ta-arm32/scripts/generate_ta_key.py --rotpk longan/out/${product}/common/keys/rotpk.bin --out ${out_put_file}`
+>
+
+
+(TA签名-验签功能)=
+#### TA签名-验签功能
+
+**基本概念：**验签功能（Digital Signature）是为了保证**完整性（Integrity）和 认证性（Authentication）**：验签功能通过数字签名对数据进行签名，确保数据的完整性和真实性。接收方可以使用签名来验证数据的完整性，以及确认数据的发送方是合法和可信的。
+
+**使用步骤：**此功能是TA的基础功能，optee os强制打开，故无需额外配置
+
+**修改配置签名秘钥：**OPTEE在运行TA前会对TA进行验签，可以使用以下工具更新签名TA、验签TA使用的公钥私钥。
+
+1. 通过openssl或者其他方式生成RSA的密钥对：`openssl genrsa -out new_ta_priv_key.pem 2048`
+2. 生成自己的公钥：`openssl rsa -in new_ta_priv_key.pem -pubout -out new_ta_public_key.pem`
+3. 更新opteeos 固件中的公钥（用于ta加载时的验签）：
+
+```shell
+${SDK}$ ./tee_kit/dev_kit/arm-plat-${chip}/export-ta_arm32/scripts/update_optee_key ./device/config/chips/${chip}/bin/optee_xxx.bin new_ta_public_key.pem
+
+
+(./device/config/chips/${chip}/bin/optee_xxx.bin 表示SDK中欲重新签名的optee bin文件)=
+## ./device/config/chips/${chip}/bin/optee_xxx.bin 表示SDK中欲重新签名的optee bin文件
+
+(new_ta_public_key.pem 表示新的RSA公钥)=
+## new_ta_public_key.pem 表示新的RSA公钥
+```
+
+4. 替换tee_kit环境中TA的签名所使用的私钥`tee_kit/dev_kit/arm-plat-${chip}/export-ta_arm32/keys/default_ta.pem`为目标私钥`new_ta_priv_key.pem`，然后在tee_kit环境下重新编译TA CA，然后即可自动使用更换后的新私钥完成签名
+
+```shell
+
+(先清理，保证环境干净)=
+## 先清理，保证环境干净
+${SDK}/tee_kit$ ./build.sh clean 
+
+
+(再次重新编译所有TA CA 即可)=
+## 再次重新编译所有TA CA 即可
+${SDK}/tee_kit$./build.sh
+
+
+(备注：签名成功的标志打印如下：)=
+## 备注：签名成功的标志打印如下：
+SIGN AND AES ENCRYPT    ${SDK}/tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta
+```
+
+5. 同时我们还支持通过工具一键完成TA的重新签名，而无需再次完整编译TA CA，使用范例如下：
+
+```shell
+${SDK}/tee_kit$ ./dev_kit/arm-plat-${chip}/export-ta_arm32/scripts/resign.py --key new_ta_priv_key.pem --in demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta --out 17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta
+
+
+(new_ta_priv_key.pem 前文中提到的新的私钥)=
+## new_ta_priv_key.pem 前文中提到的新的私钥
+
+(demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示欲被重新签名的TA)=
+## demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示欲被重新签名的TA
+
+(17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示重新签名后的新TA)=
+## 17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示重新签名后的新TA
+```
+
+**现象说明：**
+
+1. 如果TA验签成功，则可以顺利执行TA中的安全操作逻辑，同时也可以通过下面的反例来反向证明验签成功；
+
+2. 如果签名验证的秘钥不一致，导致TA加载失败的标志性打印：
+
+```c
+CA: finish with ffff000f
+```
+
+**工具说明：**
+
+1. 工具1：更新optee os固件中公钥的工具
+
+```shell
+${SDK}/tee_kit/dev_kit/arm-plat-${chip}/export-ta_arm32/scripts/update_optee_key
+
+
+(使用办法：)=
+## 使用办法：
+${SDK}/tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts$ ./update_optee_key
+
+update optee key for TA verifing
+
+usage:
+    update_optee_key optee_bin new_key
+        optee_bin     optee bin that need update key
+        new_key new   key used to verify TA, pem format
+```
+
+2. 工具2：更新TA签名所使用私钥的工具
+
+```shell
+${SDK}/tee_kit/dev_kit/arm-plat-${chip}/export-ta_arm32/scripts/resign.py
+
+
+(使用办法：)=
+## 使用办法：
+${SDK}/t-coffer/optee_os/optee_os-3.7/scripts$ ./resign.py -h
+usage: resign.py [-h] --key KEY --in INF --out OUT [--old_aes_key AES_KEYF]
+                 [--new_aes_key AES_KEYF_NEW]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --key KEY             Name of key file
+  --in INF              Name of in file
+  --out OUT             Name of out file
+  --old_aes_key AES_KEYF
+                        Name of aes key file
+  --new_aes_key AES_KEYF_NEW
+                        Name of aes key file
+
+```
+
+注意，安卓固件本身已经含有预编译的TA，如果更新密钥，请同步更新安卓的TA，TA路径为：`android/device/softwinner/common/optee_ta/`
+
+
+(密钥存储)=
+## 密钥存储
+
+无论是使用密钥进行加密解密，还是使用哈希校验固件，都涉及到对密钥/哈希的保存。这些信息通过dragonSN工具完成烧录，并以key的形式烧录到设备中。
+
+key保存的方式有多种，每种方式的特性各不相同。下面按照key存储的分别介绍：
+
+
+(efuse存储)=
+### efuse存储
+
+保存在芯片内的efuse上，不可擦除。通过sid模块访问。efuse中的内容分成安全和非安全两部分。访问efuse的读取结果视芯片状态而定。具体如下:
+
+| 芯片状态 | 访问非安全efuse | 访问安全efuse |
+| -------- | --------------- | ------------- |
+| 安全     | 正常            | 正常          |
+| 非安全   | 正常            | 返回0         |
+
+* 烧录配置
+
+![DragonSN烧录安全efuse配置](figures/efuse_sn.JPG)
+
+* efuse map：efuse空间在芯片设计时划分，只能烧录特定名称的key。每个key在每个芯片efuse的存储位置请查阅芯片的efuse map。
+
+
+(flash存储)=
+### flash存储
+
+保存芯片外的flash上，根据保存的flash区域的访问方式，可分为安全key和私有key两种。
+
+
+(安全key（secure storage）)=
+#### 安全key（secure storage）
+
+保存在flash上，使用的扇区未映射到逻辑扇区。通常的flash操作无法访问，且正常量产不会被擦除。
+
+使用烧录工具烧录时，需要按照下图方式进行配置：
+
+![DragonSN烧录安全key配置](figures/secure_key_sn.JPG)
+
+
+(keybox)=
+##### keybox
+
+keybox位于secure storage中，用于保存特殊的安全key，且这里保存的key不会保存明文，而是保存由secure os加密过的密文。（请注意，OPTEE OS使用efuse中的SSK key来加密明文数据，为了保证数据安全，请在烧录SSK后进行keybox数据的烧录、使用。）
+
+dragonSN烧录工具只能指定key烧录到secure storage，而key是否烧录到keybox中，由uboot根据key的名称决定。具体的实现是通过keybox列表。
+
+- keybox列表：uboot通过环境变量`keybox_list`判断当前烧录的key是否为需要保存到keybox的key，若是则在烧录、加载时做相应的处理。`keybox_list`环境变量位于`devides/config/chips/${chip}/configs/default/env.cfg`中，使用逗号分各key。下面的例子中，烧录时名称为`rsa_key`或`ecc_key`或`testkey`的key会保存到keybox供secure os解密使用。
+
+```shell
+keybox_list=rsa_key, ecc_key, testkey
+```
+
+- 烧录：依旧通过dragonSN工具进行烧录，烧录原理如下所示：
+
+![key烧录到keybox的过程](figures/keybox_download.JPG)
+
+- 上电加载：uboot读取key后送到secure os，secure os解密后缓存，供TA通过接口访问。
+
+![key从keybox中加载的过程](figures/keybox_usage.JPG)
+
+
+(私有key(private storage))=
+#### 私有key(private storage)
+
+此部分key保存在private分区。量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容保留的目的。
+
+添加私有分区需要在sys_partition.fex里添加如下内容：
+
+```shell
+[partition]
+    name        = private
+    size        = 1024
+    user_type   = 0x8000
+```
+
+key保存到文件名为key名称的文件中，可以通过文件系统访问到key的内容。
+
+* 烧录配置：
+
+![DragonSn烧录私有key配置](figures/private_key.JPG)
+
+* 分区格式化：量产后private分区内容保持不变。故private分区无法通过量产进行格式化。对于未格式化的分区，烧key时需要进行分区格式化。
+
+![格式化私有分区](figures/private_format.JPG)
+
+* 文件路径：key保存到文件名为key名称的文件中，文件路径可以在烧录时配置。
+
+![私有key烧录路径](figures/private_path.JPG)
+
+:::warning
+  部分平台可能会读取特定私有key，读取时使用的路径为烧录私有key的默认路径。如果修改过key的烧录路径,请注意同步修改涉及到的配置项。
+:::
+
+在`sys_config.fex`中使用` $(keyname)_filename= "$(path_to_key_file)"` 的形式指定key的读取。
+
+
+(TEE环境中数据的掉电保存)=
+## TEE环境中数据的掉电保存
+
+TrustZone要求安全与非安全资源在硬件上进行隔离，其安全资源集成到芯片内以应对替换pcb上非芯片元件的攻击。
+
+但由于成本原因，大部分设备都没有集成到芯片内部的、大容量的掉电不丢失的、可擦写存储介质（如nand），因此TEE中需要掉电保存的数据都需要保存到芯片外的存储介质中。对此TrustZone技术规范也有相应的方案，TEE的中的数据需要保存到芯片外存储介质上时，需要满足指定要求。optee提供了满足该要求的实现，可以用于TEE环境中数据的掉电保存。
+
+
+(OPTEE Secure Storage功能框架)=
+### OPTEE Secure Storage功能框架
+
+OPTEE Secure Storage的软件架构如下:
+
+![OPTEE Secure Storage 软件架构](figures/optee_secure_storage.png)
+
+
+(文件操作流程)=
+### 文件操作流程
+
+TA调用GP Trusted Storage API提供的写接口，此接口会调用TEE Trusted Storage Service中的相关syscall，陷入到OPTEE的kernel space中，该syscall会调用一系列的TEE File Operation Interface接口来存储写入的数据。
+
+TEE文件系统会将写入的数据进行加密，然后通过一系列的RPC消息向TEE supplicant发送REE文件操作命令以及已加密的数据。
+
+TEE supplicant对这些消息进行解析，按照参数的定义将加密的数据存放到对应的Linux文件系统中（默认是`/data/tee`目录）。
+
+以上是对写数据的处理，对读数据的处理类似。
+
+
+(使用OPTEE Secure Storage为REE提供加密文件存储)=
+### 使用OPTEE Secure Storage为REE提供加密文件存储
+
+配置TA作为服务端调用OPTEE OS提供的存储接口，可以让REE也使用此接口，完成数据的加密存储。
+
+具体可参考demo中的`encrypt_file_storage`。
+
+
+(FAQ)=
+## FAQ
+
+
+(运行tee-supplicant时报错："failed to find an OP-TEE supplicant device")=
+### 运行tee-supplicant时报错："failed to find an OP-TEE supplicant device"
+
+这种情况一般是因为没有启用Linux内核里的optee driver。请参考 “Optee linux driver” 章节，正确启用驱动。
+
+
+(运行ca demo时，卡在`TEEC_OpenSession()`里无响应)=
+### 运行ca demo时，卡在`TEEC_OpenSession()`里无响应
+
+这种情况一般是因为`tee-supplicant`没有运行。请运行`tee-supplicant`后重试。
+
+
+(运行tee-supplicant时报错：找不到动态库)=
+### 运行tee-supplicant时报错：找不到动态库
+
+报错如下：
+```shell
+/ # /tee-supplicant &
+tee-supplicant: error while loading shared libraries: libteec.so.1: cannot open shared object file: No such file or directory
+```
+
+解决办法：请检查动态库`libteec.so*`是否被正确地集成在文件系统中了。动态库的路径一般为`/usr/lib`或`/usr/lib64`或`/lib`或`/lib64`。
+
+
+(编译TEE Demo时报错：no_avaliable_toolchain_found)=
+### 编译TEE Demo时报错：no_avaliable_toolchain_found
+- 报错如下：
+
+```
+Build demo 'api_demo' ...
+make: Entering directory '~/tina-5.0/tee_kit/demo/api_demo'
+make[1]: Entering directory '~/tina-5.0/tee_kit/demo/api_demo/ca'
+  LD      ~/tina-5.0/tee_kit/demo/api_demo/out/ca/api_demo_ca
+/bin/sh: 1: no_avaliable_toolchain_found!: not found
+Makefile:57: recipe for target 'api_demo_ca' failed
+make[1]: *** [api_demo_ca] Error 127
+make[1]: Leaving directory '~/tina-5.0/tee_kit/demo/api_demo/ca'
+Makefile:61: recipe for target 'ca' failed
+make: *** [ca] Error 2
+make: Leaving directory '~/tina-5.0/tee_kit/demo/api_demo'
+
+(make failed to build some targets  ####)=
+##### make failed to build some targets  ####
+```
+- 解决办法：请先执行`./build.sh -t`，安装编译工具链。
+
+
+(签名ta失败)=
+### 签名ta失败
+
+- 问题现象：
+
+```SHELL
+${SDK}/tee_kit$ ./build.sh demo
+0. api_demo --- show how to do HAMC and AES with TEE API in TA
+
+
+(省略中间编译过程)=
+## 省略中间编译过程
+
+  CPP     ${SDK}tee_kit/demo/api_demo/out/ta/ta.lds
+  LD      ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.elf
+  OBJDUMP ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.dmp
+  OBJCOPY ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.stripped.elf
+  SIGN AND AES ENCRYPT    ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta
+Traceback (most recent call last):
+  File "${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py", line 269, in <module>
+    main()
+  File "${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py", line 253, in main
+    img=pad(img,AES.block_size)
+  File "${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py", line 132, in pad
+    data = data + chr(pad) * pad
+
+
+(重点是这个报错)=
+## 重点是这个报错
+TypeError: can't concat str to bytes 
+
+${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/mk/link.mk:109: recipe for target '${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta' failed
+make[1]: *** [${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta] Error 1
+make[1]: Leaving directory '${SDK}tee_kit/demo/api_demo/ta'
+Makefile:67: recipe for target 'ta' failed
+make: *** [ta] Error 2
+```
+
+- 解决办法：此问题是由于在签名的工具 sign.py 中尝试将字符串与字节串进行连接而引起的。而在Python 3中，字符串和字节串是不同的数据类型，不能直接进行连接操作，所以在运行强制指定 sign.py 的Python版本为2.7版本即可：
+
+```shell
+-- a/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py
++++ b/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/env python2.7
+```
+
+
+
+
+(参考资料)=
+## 参考资料
+
+
+(TrustZone)=
+### TrustZone
+* PRD29-GENC-009492C_trustzone_security_whitepaper.pdf
+
+
+(GlobalPlatform)=
+### GlobalPlatform
+* GPD_TEE_SystemArch_v1.1.pdf
+* GPD_TEE_Client_API_v1.0_EP_v1.0.pdf
+* GPD_TEE_Internal_Core_API_Specification_v1.1.pdf
+* GPD_TEE_TA_Debug_Spec_v1.0.pdf
+
+
+(OPTE)=
+### OPTE
+* https://www.op-tee.org/documentation/
+* optee_os/documentation/secure_storage.md

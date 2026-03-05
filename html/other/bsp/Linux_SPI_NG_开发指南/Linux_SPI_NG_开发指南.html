@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_SPI_NG_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_Standby_开发指南" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_SPINOR_开发指南" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_SPI_NG_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#a733-linux-6-6">A733                             Linux-6.6</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#spi-serial-peripheral-interface">SPI                     Serial Peripheral Interface，同步串行外设接口</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#spi-camera-spicamera-soc">SPI Camera              使用SPI接口的CAMERA模组设备，此模式下，模组为主，SoC为从</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#allwinner-spi">Allwinner SPI功能特点</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id24">模块介绍及配置说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id26">模块配置说明</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#soc">soc级设备树配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#board">board级设备树配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#pinmux">引脚PINMUX配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id31">设备节点配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">内核配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#allwinner-driver">Allwinner Driver配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#kernel-driver">Kernel Driver配置</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id37">源码结构介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id39">内核框架介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id41">用户空间</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id43">内核空间</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#spi-spi-core">SPI驱动核心层（SPI Core）</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#spi-spi-device-driver">SPI设备驱动层（SPI Device Driver）</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#spi-spi-master-driver">SPI控制器驱动层（SPI Master Driver）</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id48">硬件</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id50">驱动框架介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#master">Master</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#flash">Flash</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#slave">Slave</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dbi">DBI</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#bit">BIT</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#camera">CAMERA</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id58">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id60">设备注册接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#spi-register-driver">spi_register_driver</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-unregister-driver">spi_unregister_driver</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id64">数据传输接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#spi-message-init">spi_message_init</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-message-add-tail">spi_message_add_tail</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-sync">spi_sync</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-async">spi_async</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#spi-slave-abort">spi_slave_abort</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#header-id3">模块功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#header-id1">Master模式功能开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id73">Master模式开发流程</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id75">软件配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id77">设备树配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id79">Master模式注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#header-id4">Master模式编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id82">Master模式测试流程</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#header-id2">Slave模式功能开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id85">Slave模式开发流程</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id87">软件配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id89">设备树配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id91">Slave模式注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id93">Slave模式编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id95">Slave模式测试流程</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id97">Slave模式客户定制方法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id99">Flash模式功能开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id101">Flash模式开发流程</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id103">软件配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id105">设备树配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id107">Flash模式注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id109">Flash模式编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id111">Flash模式测试方法</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id113">DBI模式功能开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id115">DBI模式开发流程</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id117">软件配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id119">设备树配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id121">DBI模式注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id123">DBI模式编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id125">DBI模式测试流程</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id127">BIT模式功能开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id129">BIT模式开发流程</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id131">软件配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id133">设备树配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id135">BIT模式注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id137">BIT模式编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id139">BIT模式测试流程</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id141">CAMERA模式功能开发</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id143">CAMERA模式开发流程</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id145">软件配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id147">设备树配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id149">CAMERA模式注意事项</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id151">CAMERA模式编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id153">CAMERA模式测试方法</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id155">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id157">调试工具</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id159">驱动调试节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#debug-mask">debug_mask</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id163">控制器调式节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#info">info</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#status">status</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#fifo">fifo</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#dump">dump</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#calibrate">calibrate</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id170">常见问题</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id172">如何区分当前使用是新/老驱动及驱动版本</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#dtsi-compatible">通过dtsi compatible属性</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#deconfig">通过内核配置deconfig</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#log">通过启动log打印</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#cpu">如何强制使用CPU传输</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id178">常见排查方法</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#faq">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_SPI_NG_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-spi-ng">
+<h1>Linux_SPI_NG_开发指南<a class="headerlink" href="#linux-spi-ng" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍SPI NG模块的使用方法，方便开发人员使用。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>SPI NG模块的驱动开发/维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>从A523开始，启用重构后的全新SPI驱动，以适配内核新的SPI框架。</p>
+<p>为了在主分支中兼容所有平台，旧驱动依旧保留。重构后的驱动将使用新名字SPI-NG，其中NG为next generation的缩写。</p>
+<p>Table:适用产品列表</p>
+<hr class="docutils" />
+<p><strong>产品名称</strong>                     <strong>内核版本</strong></p>
+<hr class="docutils" />
+<p>A523                             Linux-5.15</p>
+<p>MR527                            Linux-5.15</p>
+<p>AI985                            Linux-5.15</p>
+<p>A527                             Linux-5.15</p>
+<p>T527                             Linux-5.15</p>
+<p>H728                             Linux-5.15</p>
+<p>MR536                            Linux-5.15</p>
+<p>V821                             Linux-5.4</p>
+</section>
+</section>
+<section id="a733-linux-6-6">
+<h2>A733                             Linux-6.6<a class="headerlink" href="#a733-linux-6-6" title="此标题的永久链接"></a></h2>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>SUNXI                   指Allwinner的一系列SOC硬件平台</p>
+</section>
+</section>
+</section>
+<section id="spi-serial-peripheral-interface">
+<h2>SPI                     Serial Peripheral Interface，同步串行外设接口<a class="headerlink" href="#spi-serial-peripheral-interface" title="此标题的永久链接"></a></h2>
+<section id="id21">
+<span id="id22"></span><h3>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>SPI Master              SPI主模式</p>
+<p>SPI Slave               SPI从模式</p>
+<p>SPI Device              挂在SPI总线上的设备</p>
+</section>
+</section>
+<section id="spi-camera-spicamera-soc">
+<h2>SPI Camera              使用SPI接口的CAMERA模组设备，此模式下，模组为主，SoC为从<a class="headerlink" href="#spi-camera-spicamera-soc" title="此标题的永久链接"></a></h2>
+</section>
+<section id="allwinner-spi">
+<span id="id23"></span><h2>Allwinner SPI功能特点<a class="headerlink" href="#allwinner-spi" title="此标题的永久链接"></a></h2>
+<p>SPI是一种高速、高效率的串行外围设备接口。由Motorola公司提出，是一种高速、全双工、同步通信总线。SPI以主从方式工作，通常是有一个主设备和一个或多个从设备，无应答机制。</p>
+<p>全志的SPI控制器支持以下功能：</p>
+<ul class="simple">
+<li><p>全双工同步串行接口</p></li>
+<li><p>Master/Slave模式可配置</p></li>
+<li><p>支持最大100MHz时钟频率</p></li>
+<li><p>支持SPI Mode0/1/2/3</p></li>
+<li><p>支持多片选</p></li>
+<li><p>片选和时钟的极性和相位可配置</p></li>
+<li><p>支持CPU(中断)或DMA模式传输</p></li>
+<li><p>支持TX/RX FIFO缓存</p></li>
+<li><p>支持Standard Single/Dual/Quad数据模式（Slave模式不支持Dual/Quad）</p></li>
+<li><p>支持BIT模式，用于3Wire场景，支持可编程0~32bits帧长度（仅支持Master模式，且不支持DMA和FIFO功能）</p></li>
+<li><p>支持DBI模式，用于显示设备场景，用于传输视频数据*</p></li>
+<li><p>支持Camera模式，用于SPI-Camera场景，支持Single/Dual/Quad-input数据模式，具有VSYNC/FRAMEHEAD/IDLEWAIT三种硬件帧检测功能*</p></li>
+</ul>
+<div class="note docutils">
+<p>其中DBI/Camera模式并非所有平台的控制器都支持，详细情况见芯片手册说明</p>
+</div>
+</section>
+<section id="id24">
+<span id="id25"></span><h2>模块介绍及配置说明<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h2>
+<section id="id26">
+<span id="id27"></span><h3>模块配置说明<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h3>
+<section id="soc">
+<span id="id28"></span><h4>soc级设备树配置<a class="headerlink" href="#soc" title="此标题的永久链接"></a></h4>
+<p>在不同的SUNXI硬件平台中，SPI控制器的数目也不同，但对于每一个SPI控制器来说，在设备树中配置参数相似，平台设备树文件的路径为：bsp/configs/内核版本/CHIP.dtsi(CHIP为研发代号，如sun55iw3p1等)：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>##include &lt;dt-bindings/spi/sunxi-spi.h&gt;
+......
+spi0: spi@4025000 {
+	#address-cells = &lt;1&gt;;
+	#size-cells = &lt;0&gt;;
+	compatible = &quot;allwinner,sunxi-spi-v1.3&quot;;		// 具体的设备，用于驱动和设备的绑定
+	reg = &lt;0x0 0x04025000 0x0 0x1000&gt;;				// 模块寄存器地址
+	interrupts = &lt;GIC_SPI 16 IRQ_TYPE_LEVEL_HIGH&gt;;	// 总线中断号、中断类型
+	clocks = &lt;&amp;ccu CLK_PLL_PERI0_300M&gt;, &lt;&amp;ccu CLK_SPI0&gt;, &lt;&amp;ccu CLK_BUS_SPI0&gt;;	// 设备使用的时钟
+	clock-names = &quot;pll&quot;, &quot;mod&quot;, &quot;bus&quot;;				// 设备使用的时钟名称
+	resets = &lt;&amp;ccu RST_BUS_SPI0&gt;;					// 设备的reset时钟
+	dmas = &lt;&amp;dma 22&gt;, &lt;&amp;dma 22&gt;;					// 控制器使用的dma通道号
+	dma-names = &quot;tx&quot;, &quot;rx&quot;;							// 控制器使用通道号对应的名字
+	clock-frequency = &lt;100000000&gt;;					// 控制器支持的最大时钟频率（通常为100MHz）
+	sunxi,spi-num-cs = &lt;1&gt;;							// 控制器支持的最大片选数量（一般CS0默认引出，CS1~3根据IC平台决定）
+	status = &quot;disabled&quot;;							// 控制器是否使能
+};
+</pre></div>
+</div>
+<p>为了在SPI总线驱动代码中区分每一个SPI控制器，需要在设备树中为每个SPI控制器指定别名：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">aliases</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">spi0</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">spi0</span><span class="p">;</span>
+	<span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>别名形式为字符串 “spi”加连续编号的数字，在 SPI 总线驱动程序中可以通过<code class="docutils literal notranslate"><span class="pre">of_alias_get_id</span></code>函数获取对应SPI控制器的数字编号，从而区别每一个SPI控制器。</p>
+</section>
+<section id="board">
+<span id="id29"></span><h4>board级设备树配置<a class="headerlink" href="#board" title="此标题的永久链接"></a></h4>
+<p>配置文件路径为：/device/config/chips/{IC}/configs/{BOARD}/board.dts, 用于保存每一个板级平台设备差异化的信息的补充，具体配置如下：</p>
+<section id="pinmux">
+<span id="id30"></span><h5>引脚PINMUX配置<a class="headerlink" href="#pinmux" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">spi0_pins_default</span><span class="p">:</span> <span class="n">spi0</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+	<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PC12&quot;</span><span class="p">,</span> <span class="s2">&quot;PC2&quot;</span><span class="p">,</span> <span class="s2">&quot;PC4&quot;</span><span class="p">;</span> <span class="o">/*</span> <span class="n">clk</span><span class="p">,</span> <span class="n">mosi</span><span class="p">,</span> <span class="n">miso</span> <span class="o">*/</span>
+	<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;spi0&quot;</span><span class="p">;</span>
+	<span class="n">drive</span><span class="o">-</span><span class="n">strength</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">spi0_pins_cs</span><span class="p">:</span> <span class="n">spi0</span><span class="o">@</span><span class="mi">1</span> <span class="p">{</span>
+	<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PC3&quot;</span><span class="p">;</span>
+	<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;spi0&quot;</span><span class="p">;</span>
+	<span class="n">drive</span><span class="o">-</span><span class="n">strength</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">bias</span><span class="o">-</span><span class="n">pull</span><span class="o">-</span><span class="n">up</span><span class="p">;</span>   <span class="o">/*</span> <span class="n">cs</span><span class="p">,</span> <span class="n">hold</span><span class="p">,</span> <span class="n">wp</span> <span class="n">should</span> <span class="n">be</span> <span class="n">pulled</span> <span class="n">up</span> <span class="o">*/</span>
+<span class="p">};</span>
+
+<span class="n">spi0_pins_sleep</span><span class="p">:</span> <span class="n">spi0</span><span class="o">@</span><span class="mi">2</span> <span class="p">{</span>
+	<span class="n">pins</span> <span class="o">=</span> <span class="s2">&quot;PC12&quot;</span><span class="p">,</span> <span class="s2">&quot;PC2&quot;</span><span class="p">,</span> <span class="s2">&quot;PC4&quot;</span><span class="p">,</span> <span class="s2">&quot;PC3&quot;</span><span class="p">;</span>
+	<span class="n">function</span> <span class="o">=</span> <span class="s2">&quot;gpio_in&quot;</span><span class="p">;</span>
+	<span class="n">drive</span><span class="o">-</span><span class="n">strength</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id31">
+<span id="id32"></span><h5>设备节点配置<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h5>
+<p>这里仅展示控制器节点的配置方法，其他模式或子节点配置见下文<a class="reference internal" href="#header-id3">模块功能开发</a>章节</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi0_pins_default</span> <span class="o">&amp;</span><span class="n">spi0_pins_cs</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi0_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_MASTER</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_AUTO</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>sunxi,spi-num-cs：定义该SPI控制器最多支持多少个片选。</p></li>
+<li><p>sunxi,spi-bus-mode：定义SPI控制器所处的状态，可配置为如下几种模式。</p>
+<ul>
+<li><p>SUNXI_SPI_BUS_MASTER：处于Master模式，外接SPI Device。</p></li>
+<li><p>SUNXI_SPI_BUS_SLAVE：处于Slave模式，被其他Master访问。</p></li>
+<li><p>SUNXI_SPI_BUS_DBI：处于DBI模式，外接DBI屏幕。</p></li>
+<li><p>SUNXI_SPI_BUS_BIT：处于BIT模式，使用3Wire方式进行数据传输。</p></li>
+<li><p>SUNXI_SPI_BUS_NOR：处于NOR模式，用于外接SPI Nor Flash的情况。</p></li>
+<li><p>SUNXI_SPI_BUS_NAND：处于NAND模式，用于外接SPI Nand Flash的情况。</p></li>
+<li><p>SUNXI_SPI_BUS_CAMERA：处于CAMERA模式，用于外接SPI Camera的情况</p></li>
+</ul>
+</li>
+<li><p>sunxi,spi-cs-mode：定义SPI控制器对片选的控制方式，可配置为如下几种模式。</p>
+<ul>
+<li><p>SUNXI_SPI_CS_AUTO：硬件自动控制，不需要驱动或软件介入。</p></li>
+<li><p>SUNXI_SPI_CS_SOFT：软件手动控制，由驱动完成相关操作。</p></li>
+</ul>
+</li>
+</ul>
+<div class="note docutils">
+<ul class="simple">
+<li><p>更多配置属性可参考内核文档<code class="docutils literal notranslate"><span class="pre">Documentation/devicetree/bindings/spi/spi-controller.yaml</span></code></p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>内核配置<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<p>运行对应命令进入kernel menuconfig界面</p>
+<section id="allwinner-driver">
+<span id="id35"></span><h5>Allwinner Driver配置<a class="headerlink" href="#allwinner-driver" title="此标题的永久链接"></a></h5>
+<p>选择Allwinner BSP选项进入下一级配置，如下图所示。</p>
+<p><img alt="Allwinner BSP配置选项" src="../../../_images/Menuconfig_Main.jpg" /></p>
+<p>选择Device Drivers选项进入下一级配置，如下图所示。</p>
+<p><img alt="Device Drivers配置选项" src="../../../_images/Menuconfig_BSP.jpg" /></p>
+<p>选择SPI Drivers选项进入下一级配置，如下图所示。</p>
+<p><img alt="SPI Drivers配置选项" src="../../../_images/Menuconfig_Drivers.jpg" /></p>
+<p>选择SPI Support for Allwinner SoCs选项，可选择直接编译进内核，也可编译成模块。如下图所示。</p>
+<p><img alt="SPI Support for Allwinner SoCs配置选项" src="../../../_images/Menuconfig_SPI_NG.jpg" /></p>
+</section>
+<section id="kernel-driver">
+<span id="id36"></span><h5>Kernel Driver配置<a class="headerlink" href="#kernel-driver" title="此标题的永久链接"></a></h5>
+<p>选择Device Drivers选项进入下一级配置，如下图所示。</p>
+<p><img alt="Device Drivers配置选项" src="../../../_images/Menuconfig_Main.jpg" /></p>
+<p>选择SPI support选项，进入下一级配置，如下图所示。</p>
+<p><img alt="SPI support配置选项" src="../../../_images/Menuconfig_Device.jpg" /></p>
+<p>如果想要放开spi的一些调试打印，可以选上<code class="docutils literal notranslate"><span class="pre">Debug</span> <span class="pre">support</span> <span class="pre">for</span> <span class="pre">SPI</span> <span class="pre">drivers</span></code>。</p>
+<p><img alt="SPI support配置选项" src="../../../_images/Menuconfig_SPI.jpg" /></p>
+</section>
+</section>
+</section>
+<section id="id37">
+<span id="id38"></span><h3>源码结构介绍<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h3>
+<p>SPI总线驱动的源代码位于SDK的bsp/drivers/spi目录下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>include/dt-bindings/spi/sunxi-spi.h	# dts定义头文件
+include/linux/spi/sunxi-spi.h		# 对外接口头文件
+drivers/spi-ng
+├── bit
+│   ├── spi-sunxi-bit.h			# bit模式头文件，包括BIT模式所使用的寄存器信息
+│   └── spi-sunxi-bit.c			# bit模式源文件，包括BIT模式功能配置的寄存器读写配置等实现
+├── dbi
+│   ├── spi-sunxi-dbi.h			# dbi模式头文件，包括DBI模式所使用的寄存器信息
+│   └── spi-sunxi-dbi.c			# dbi模式源文件，包括DBI模式功能配置的寄存器读写配置等实现
+├── calibrate
+│   ├── spi-sunxi-calibrate.c	# delaychain校准头文件，包括校准所使用的寄存器信息
+│   └── spi-sunxi-calibrate.h	# delaychain校准源文件，包括校准功能的寄存器读写配置等实现
+├── camera
+│   ├── spi-sunxi-camera.c		# camera模式头文件，包括CAMERA模式所使用的寄存器信息
+│   └── spi-sunxi-camera.h		# camera模式源文件，包括CAMERA模式功能配置的寄存器读写配置等实现
+├── spi-sunxi-debug.h			# debug相关定义，包括打印寄存器和数据的接口
+├── spi-sunxi.h					# 驱动头文件，包括私有结构体及寄存器信息
+├── spi-sunxi.c					# 驱动源文件，对接框架实现控制器对应功能及接口
+├── spi-sunxi-slave-test.c		# slave设备驱动示例，模拟一个类似EEPROM的存储设备
+└── spi-sunxi-camera-test.c		# spi camera驱动示例，配合Camera模式使用，接收接收数据并进行解析，将YUV格式的RAW文件返回给用户空间查看
+</pre></div>
+</div>
+<p>其中bit/dbi/camera为独立功能，配置可单独裁剪</p>
+</section>
+<section id="id39">
+<span id="id40"></span><h3>内核框架介绍<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h3>
+<p>Linux中SPI体系结构分为三个层次，如下图所示。</p>
+<p><img alt=" Linux SPI体系结构图 " src="../../../_images/spi_software_block_diagram.png" /></p>
+<section id="id41">
+<span id="id42"></span><h4>用户空间<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h4>
+<p>包括所有使用SPI设备的应用程序，在这一层用户可以根据自己的实际需求，将spi设备进行一些特殊的处理，此时控制器驱动程序并不清楚和关注设备的具体功能，SPI设备的具体功能是由用户层程序完成的。例如，和MTD层交互以便把SPI接口的存储设备实现为某个文件系统，和TTY子系统交互把SPI设备实现为一个TTY设备，和网络子系统交互以便把一个SPI设备实现为一个网络设备，等等。当然，如果是一个专有的SPI设备，我们也可以按设备的协议要求，实现自己的专有协议驱动。同时这部分我们不用关注。</p>
+</section>
+<section id="id43">
+<span id="id44"></span><h4>内核空间<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h4>
+<p>内核空间我们同样的会分为一下三部分：</p>
+<section id="spi-spi-core">
+<span id="id45"></span><h5>SPI驱动核心层（SPI Core）<a class="headerlink" href="#spi-spi-core" title="此标题的永久链接"></a></h5>
+<p>SPI Core是Linux内核用来维护和管理spi的核心部分，SPI Core提供操作接口函数，允许一个spi master，spi driver和spi device初始化时在SPI Core中进行注册，以及退出时进行注销。</p>
+</section>
+<section id="spi-spi-device-driver">
+<span id="id46"></span><h5>SPI设备驱动层（SPI Device Driver）<a class="headerlink" href="#spi-spi-device-driver" title="此标题的永久链接"></a></h5>
+<p>SPI Driver是对应于spi设备端的驱动程序，通过接口函数向SPI Core进行注册，SPI Driver的作用是将spi设备挂接到spi总线上。</p>
+</section>
+<section id="spi-spi-master-driver">
+<span id="id47"></span><h5>SPI控制器驱动层（SPI Master Driver）<a class="headerlink" href="#spi-spi-master-driver" title="此标题的永久链接"></a></h5>
+<p>SPI Master针对不同类型的spi控制器硬件，实现spi总线的硬件访问操作。SPI Master通过接口函数向SPI Core注册一个控制器。</p>
+</section>
+</section>
+<section id="id48">
+<span id="id49"></span><h4>硬件<a class="headerlink" href="#id48" title="此标题的永久链接"></a></h4>
+<p>这一层是实际的物理器件，其中包括我们的spi控制器以及与控制器相连的各个spi子设备，通过spi总线能够与cpu进行数据的交互。</p>
+</section>
+</section>
+<section id="id50">
+<span id="id51"></span><h3>驱动框架介绍<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<p>根据SPI控制器集成了BYTE/BIT/DBI三个IP的特性，将驱动分3个IP域和5个功能逻辑块：master/slave/flash/dbi/bit。其中BIT/DBI为一一对应关系，BYTE则对应Master/Flash/Slave三个不同功能逻辑块。</p>
+<img src="figures/spi_software_designed_framework.jpg" alt=" SPI NG驱动框架 " style="zoom:67%;" />
+<section id="master">
+<span id="id52"></span><h4>Master<a class="headerlink" href="#master" title="此标题的永久链接"></a></h4>
+<p>该模式属于BYTE模式的一种，数据的最小单位为BYTE，即一次发送会产生8个CLK将一个Byte数据全部发送出去。支持Single/Dual/Quad三种模式，常见的使用常见为通用SPI外设。</p>
+</section>
+<section id="flash">
+<span id="id53"></span><h4>Flash<a class="headerlink" href="#flash" title="此标题的永久链接"></a></h4>
+<p>该模式属于BYTE模式的一种，但驱动专门针对Nor/Nand Flash传输过程做了优化，当外设连接的是Flash的情况下，可以提高读写性能。支持1-1-1，1-1-2，1-1-4三种SPI-Flash模式。只能使用于SPI-Flash外设。</p>
+</section>
+<section id="slave">
+<span id="id54"></span><h4>Slave<a class="headerlink" href="#slave" title="此标题的永久链接"></a></h4>
+<p>该模式属于BYTE模式的一种，但此时控制器处于从机模式下，等待其他Master的访问，在该模式下仅支持使用Single Mode进行数据传输。
+针对数据同步的问题，增加ready脚的sync机制，该机制为纯软件逻辑，需要对方的Master端的适配支持，才能正常使用。若不用ready同步机制，则需要上层应用在传输时进行相应的delay等待。</p>
+</section>
+<section id="dbi">
+<span id="id55"></span><h4>DBI<a class="headerlink" href="#dbi" title="此标题的永久链接"></a></h4>
+<p>该模式专门针对SPI显示外设设计，使用DBI协议。支持3线或四线传输，且同时兼容多种视频数据格式。</p>
+</section>
+<section id="bit">
+<span id="id56"></span><h4>BIT<a class="headerlink" href="#bit" title="此标题的永久链接"></a></h4>
+<p>该模式专门针对特殊外设设计，数据的最小单位为BIT，即可以将数据分成单个Bit在MOSI/MISO上进行发送或接受，一个CLK对应一个bit，长度为0~32可编程。常见的使用场景为3Wire模式。</p>
+</section>
+<section id="camera">
+<span id="id57"></span><h4>CAMERA<a class="headerlink" href="#camera" title="此标题的永久链接"></a></h4>
+<p>该模式专门针对SPI摄像头模组设计，此时控制器处于从机模式下，支持Single/Dual/Quad-input数据模式，具有VSYNC/FRAMEHEAD/IDLEWAIT三种硬件帧检测功能</p>
+</section>
+</section>
+</section>
+<section id="id58">
+<span id="id59"></span><h2>模块接口说明<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h2>
+<section id="id60">
+<span id="id61"></span><h3>设备注册接口<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h3>
+<p>接口定义在include/linux/spi/spi.h，主要包含spi_register_driver与spi_unregister_driver接口，
+其中给出了快速注册的SPI设备驱动的宏module_spi_driver，定义如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">##define module_spi_driver(__spi_driver) \</span>
+	<span class="n">module_driver</span><span class="p">(</span><span class="n">__spi_driver</span><span class="p">,</span> <span class="n">spi_register_driver</span><span class="p">,</span> \
+			<span class="n">spi_unregister_driver</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="spi-register-driver">
+<span id="id62"></span><h4>spi_register_driver<a class="headerlink" href="#spi-register-driver" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型:int spi_register_driver(struct spi_driver *sdrv)</p></li>
+<li><p>作用:注册一个SPI设备驱动</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>sdrv:spi_driver类型的指针，其中包含了SPI设备的名称、probe等接口信息</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>其他:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="spi-unregister-driver">
+<span id="id63"></span><h4>spi_unregister_driver<a class="headerlink" href="#spi-unregister-driver" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：void spi_unregister_driver(struct spi_driver *sdrv)</p></li>
+<li><p>作用：注销一个SPI设备驱动。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>sdrv:spi_driver类型的指针，其中包含了SPI设备的名称、probe等接口信息。</p></li>
+</ul>
+</li>
+<li><p>返回：无</p></li>
+</ul>
+</section>
+</section>
+<section id="id64">
+<span id="id65"></span><h3>数据传输接口<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h3>
+<p>SPI设备驱动使用”struct spi_message”向SPI总线请求读写I/O。一个spi_message中包含了一个操作序列，每一个操作称作spi_transfer，这样方便SPI总线驱动中串行的执行一个个原子的序列。内核线程使用队列实现了异步传输的功能，对于同一个数据传输的发起者，既然异步方式无需等待数据传输完成即可返回，返回后，该发起者可以立刻又发起一个message，而这时上一个message还没有处理完。 对于另外一个不同的发起者来说，也有可能同时发起一次message传输请求。</p>
+<p><img alt=" Linux SPI数据传输流程 " src="../../../_images/spi_software_data_chain.jpg" /></p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>struct spi_transfer {
+	const void	*tx_buf;
+	void		*rx_buf;
+	unsigned	len;
+
+	dma_addr_t	tx_dma;
+	dma_addr_t	rx_dma;
+
+	unsigned	cs_change:1;
+	u8		bits_per_word;
+	u16		delay_usecs;
+	u32		speed_hz;
+
+	struct list_head transfer_list;
+};
+
+struct spi_message {
+	struct list_head	transfers;
+	struct spi_device	*spi;
+	unsigned		is_dma_mapped:1;
+	void			(*complete)(void *context);
+	void			*context;
+	unsigned		actual_length;
+	int			status;
+	struct list_head	queue;
+	void			*state;
+};
+</pre></div>
+</div>
+<section id="spi-message-init">
+<span id="id66"></span><h4>spi_message_init<a class="headerlink" href="#spi-message-init" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：void spi_message_init(struct spi_message *m)</p></li>
+<li><p>作用：初始化一个SPI message结构，主要是清零和初始化transfer队列。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>m:spi_message类型的指针。</p></li>
+</ul>
+</li>
+<li><p>返回：无</p></li>
+</ul>
+</section>
+<section id="spi-message-add-tail">
+<span id="id67"></span><h4>spi_message_add_tail<a class="headerlink" href="#spi-message-add-tail" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：void spi_message_add_tail(struct spi_transfer *t, struct spi_message *m)</p></li>
+<li><p>作用：向SPI message中添加一个transfer。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>t:指向待添加到SPI transfer结构;</p></li>
+<li><p>m:spi_message类型的指针。</p></li>
+</ul>
+</li>
+<li><p>返回：无</p></li>
+</ul>
+</section>
+<section id="spi-sync">
+<span id="id68"></span><h4>spi_sync<a class="headerlink" href="#spi-sync" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：int spi_sync(struct spi_device *spi, struct spi_message *message)</p></li>
+<li><p>作用：数据传输同步接口，该函数会阻塞至传输完成才会返回。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>spi:指向当前的SPI设备;</p></li>
+<li><p>m:spi_message类型的指针，其中有待处理的SPI transfer队列。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>小于0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="spi-async">
+<span id="id69"></span><h4>spi_async<a class="headerlink" href="#spi-async" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：int spi_async(struct spi_device *spi, struct spi_message *message)</p></li>
+<li><p>作用：数据传输异步接口，该函数不会阻塞立刻返回，当数据真正完成后通过回调通知设备驱动。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>spi:指向当前的SPI设备;</p></li>
+<li><p>m:spi_message类型的指针，其中有待处理的SPI transfer队列。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>小于0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="spi-slave-abort">
+<span id="id70"></span><h4>spi_slave_abort<a class="headerlink" href="#spi-slave-abort" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>原型：int spi_slave_abort(struct spi_device *spi)</p></li>
+<li><p>作用：当控制器处于从模式时，中止正在进行的传输</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>spi:指向当前的SPI设备;</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>0:成功</p></li>
+<li><p>小于0:失败</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="header-id3">
+<span id="id71"></span><h2>模块功能开发<a class="headerlink" href="#header-id3" title="此标题的永久链接"></a></h2>
+<section id="header-id1">
+<span id="id72"></span><h3>Master模式功能开发<a class="headerlink" href="#header-id1" title="此标题的永久链接"></a></h3>
+<section id="id73">
+<span id="id74"></span><h4>Master模式开发流程<a class="headerlink" href="#id73" title="此标题的永久链接"></a></h4>
+<section id="id75">
+<span id="id76"></span><h5>软件配置<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h5>
+<p>打开kernel menuconfig中如下配置项</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_AW_SPI_NG</span>
+<span class="n">CONFIG_SPI_SPIDEV</span>
+</pre></div>
+</div>
+</section>
+<section id="id77">
+<span id="id78"></span><h5>设备树配置<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi1</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_MASTER</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_AUTO</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+
+	<span class="n">spidev0</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;rohm,dh2228fv&quot;</span><span class="p">;</span>
+		<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="nb">max</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">100000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">rx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">tx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id79">
+<span id="id80"></span><h5>Master模式注意事项<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>用户空间测试依赖于<code class="docutils literal notranslate"><span class="pre">/dev/spidevX.Y</span></code>节点</p></li>
+<li><p>SPI模式配置有许多选项，如：SPI_CPHA|SPI_CPOL|SPI_LSB_FIRST|SPI_CS_HIGH等</p></li>
+</ul>
+</section>
+<section id="header-id4">
+<span id="id81"></span><h5>Master模式编程示例<a class="headerlink" href="#header-id4" title="此标题的永久链接"></a></h5>
+<p>内核空间驱动编程示例参考<code class="docutils literal notranslate"><span class="pre">kernel/drivers/spi/spidev.c</span></code></p>
+<p>用户空间应用编程示例参考<code class="docutils literal notranslate"><span class="pre">bsptest/cases/spi/apps/spidev-test.c</span></code>或<code class="docutils literal notranslate"><span class="pre">kernel/tools/spi/spidev_test.c</span></code></p>
+<p>更多详细说明参考内核文档<code class="docutils literal notranslate"><span class="pre">kernel/Documentation/spi/spidev.rst</span></code></p>
+<ul class="simple">
+<li><p>打开设备并配置相关参数</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SPI_MODE_0</span><span class="p">;</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10000000</span><span class="p">;</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="s">&quot;/dev/spidevX.Y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_MODE32</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">mode</span><span class="p">);</span><span class="w"> </span><span class="c1">// set spi mode</span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_BITS_PER_WORD</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bits</span><span class="p">);</span><span class="w"> </span><span class="c1">// set bit per word</span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_MAX_SPEED_HZ</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">speed</span><span class="p">);</span><span class="w"> </span><span class="c1">// set max speed hz</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>收发数据</p></li>
+</ul>
+<p>构造传输结构体，调用ioctl进行数据传输</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">spi_ioc_transfer</span><span class="w"> </span><span class="n">tr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">tx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">tx</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">rx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">rx</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">tx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">rx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">speed_hz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed</span><span class="p">,</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_MESSAGE</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tr</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p>若只发不收，则rx_buf指针填为NULL；若只收不发，则tx_buf指针填为NULL；若同时收发，则指针指向对应数据。</p>
+<p>若传输时需要使用single/dual/quad模式，则将对应方向的nbits参数写为1/2/4。</p>
+<ul class="simple">
+<li><p>关闭设备</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id82">
+<span id="id83"></span><h4>Master模式测试流程<a class="headerlink" href="#id82" title="此标题的永久链接"></a></h4>
+<p>硬件上将SPI的MOSI/MISO引脚短接，使用回环自发自收进行测试。</p>
+<ul class="simple">
+<li><p>Master测试工具使用方法</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>spidev_test -h<span class="o">)=</span>
+<span class="c1">## spidev_test -h</span>
+Usage: spidev_test <span class="o">[</span>-DsbdlHOLC3vpNR24SI<span class="o">]</span>
+  -D --device   device to use <span class="o">(</span>default /dev/spidev1.1<span class="o">)</span>
+  -s --speed    max speed <span class="o">(</span>Hz<span class="o">)</span>
+  -d --delay    delay <span class="o">(</span>usec<span class="o">)</span>
+  -b --bpw      bits per word
+  -i --input    input data from a file <span class="o">(</span>e.g. <span class="s2">&quot;test.bin&quot;</span><span class="o">)</span>
+  -o --output   output data to a file <span class="o">(</span>e.g. <span class="s2">&quot;results.bin&quot;</span><span class="o">)</span>
+  -l --loop     loopback
+  -H --cpha     clock phase
+  -O --cpol     clock polarity
+  -L --lsb      least significant bit first
+  -C --cs-high  chip <span class="k">select</span> active high
+  -3 --3wire    SI/SO signals shared
+  -v --verbose  Verbose <span class="o">(</span>show tx buffer<span class="o">)</span>
+  -p            Send data <span class="o">(</span>e.g. <span class="s2">&quot;1234\xde\xad&quot;</span><span class="o">)</span>
+  -N --no-cs    no chip <span class="k">select</span>
+  -R --ready    slave pulls low to pause
+  -2 --dual     dual transfer
+  -4 --quad     quad transfer
+  -S --size     transfer size
+  -I --iter     iterations
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>CPU模式回环自测</p></li>
+</ul>
+<p>低于FIFO大小数据量的传输，将会使用CPU进行搬运</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spidev-test -D /dev/spidev3.0 -s 100000000 -S 32 -I 1 -v</span>
+spi mode: 0x0
+bits per word: <span class="m">8</span>
+max speed: <span class="m">100000000</span> Hz <span class="o">(</span><span class="m">100000</span> kHz<span class="o">)</span>
+TX <span class="p">|</span> <span class="m">52</span> 5D 4D 8A 1A A3 <span class="m">56</span> DA DF D1 1E <span class="m">26</span> 9A <span class="m">41</span> <span class="m">01</span> <span class="m">84</span> 0B 4C FC F0 <span class="m">12</span> F7 <span class="m">34</span> <span class="m">87</span> D2 F7 7E <span class="m">11</span> DC <span class="m">35</span> <span class="m">45</span> 2F  <span class="p">|</span>R<span class="o">]</span>M...V....<span class="p">&amp;</span>.A...L....4...~..5E/<span class="p">|</span>
+RX <span class="p">|</span> <span class="m">52</span> 5D 4D 8A 1A A3 <span class="m">56</span> DA DF D1 1E <span class="m">26</span> 9A <span class="m">41</span> <span class="m">01</span> <span class="m">84</span> 0B 4C FC F0 <span class="m">12</span> F7 <span class="m">34</span> <span class="m">87</span> D2 F7 7E <span class="m">11</span> DC <span class="m">35</span> <span class="m">45</span> 2F  <span class="p">|</span>R<span class="o">]</span>M...V....<span class="p">&amp;</span>.A...L....4...~..5E/<span class="p">|</span>
+total size   : <span class="m">32</span> B
+total <span class="nb">time</span>   : <span class="m">55</span>.33 us
+averange rate: <span class="m">0</span>.55 MB/s
+averange time: <span class="m">55</span>.33 us
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>DMA模式回环自测</p></li>
+</ul>
+<p>超过FIFO大小数据量的传输，将会使用DMA进行搬运</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spidev-test -D /dev/spidev3.0 -s 10000000 -S 1024 -I 1</span>
+spi mode: 0x0
+bits per word: <span class="m">8</span>
+max speed: <span class="m">10000000</span> Hz <span class="o">(</span><span class="m">10000</span> kHz<span class="o">)</span>
+total size   : <span class="m">1</span>.00 KB
+total <span class="nb">time</span>   : <span class="m">985</span>.00 us
+averange rate: <span class="m">0</span>.99 MB/s
+averange time: <span class="m">985</span>.00 us
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>DMA模式性能测试</p></li>
+</ul>
+<p>将速率提高至最高100MHz，测试接口带宽性能</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spidev-test -D /dev/spidev3.0 -s 100000000 -S 4096 -I 1024</span>
+spi mode: 0x0
+bits per word: <span class="m">8</span>
+max speed: <span class="m">100000000</span> Hz <span class="o">(</span><span class="m">100000</span> kHz<span class="o">)</span>
+total size   : <span class="m">4</span>.00 MB
+total <span class="nb">time</span>   : <span class="m">391</span>.14 ms
+averange rate: <span class="m">10</span>.23 MB/s
+averange time: <span class="m">381</span>.97 us
+</pre></div>
+</div>
+<p>100MHz下的理论值为12.5MB/s，当前Master驱动能达到81.84%的性能</p>
+</section>
+</section>
+<section id="header-id2">
+<span id="id84"></span><h3>Slave模式功能开发<a class="headerlink" href="#header-id2" title="此标题的永久链接"></a></h3>
+<section id="id85">
+<span id="id86"></span><h4>Slave模式开发流程<a class="headerlink" href="#id85" title="此标题的永久链接"></a></h4>
+<section id="id87">
+<span id="id88"></span><h5>软件配置<a class="headerlink" href="#id87" title="此标题的永久链接"></a></h5>
+<p>打开kernel menuconfig中如下配置项</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_AW_SPI_NG</span>
+<span class="n">CONFIG_AW_SPI_SLAVETEST</span>
+</pre></div>
+</div>
+</section>
+<section id="id89">
+<span id="id90"></span><h5>设备树配置<a class="headerlink" href="#id89" title="此标题的永久链接"></a></h5>
+<p>考虑到稳定性，Slave端建议使用10MHz以下的频率</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi2</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">clock</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10000000</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_SLAVE</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_AUTO</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+
+	<span class="n">slave</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;sunxi,spislave&quot;</span><span class="p">;</span>
+		<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="nb">max</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">slave</span><span class="o">-</span><span class="n">cachesize</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4096</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>若要使用ready同步功能，需要在master/slave两边添加用于同步的引脚，配置如下：</p>
+<ul class="simple">
+<li><p>Master节点</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi1</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">ready</span><span class="o">-</span><span class="n">gpio</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PC</span> <span class="mi">15</span> <span class="n">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Slave节点</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi2</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">ready</span><span class="o">-</span><span class="n">gpio</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PC</span> <span class="mi">16</span> <span class="n">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">......</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id91">
+<span id="id92"></span><h5>Slave模式注意事项<a class="headerlink" href="#id91" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>Master的MOSI接Slave的MOSI，Master的MISO接Slave的MISO，如果接错会导致数据收发异常</p></li>
+</ul>
+</section>
+<section id="id93">
+<span id="id94"></span><h5>Slave模式编程示例<a class="headerlink" href="#id93" title="此标题的永久链接"></a></h5>
+<p>内核空间驱动编程示例参考<code class="docutils literal notranslate"><span class="pre">bsp/drivers/spi-ng/spi-sunxi-slave-test.c</span></code></p>
+<p>用户空间应用编程示例参考<code class="docutils literal notranslate"><span class="pre">bsptest/cases/spi/apps/spislave-test.c</span></code></p>
+<p>本示例站在master的角度展示了向slave写入数据再回读的过程</p>
+<ul class="simple">
+<li><p>打开设备</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SPI_MODE_0</span><span class="p">;</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10000000</span><span class="p">;</span><span class="w"></span>
+<span class="kt">int</span><span class="w"> </span><span class="n">fd</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="s">&quot;/dev/spidevX.Y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">O_RDWR</span><span class="p">);</span><span class="w"></span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_MODE32</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">mode</span><span class="p">);</span><span class="w"> </span><span class="c1">// set spi mode</span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_BITS_PER_WORD</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bits</span><span class="p">);</span><span class="w"> </span><span class="c1">// set bit per word</span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_MAX_SPEED_HZ</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">speed</span><span class="p">);</span><span class="w"> </span><span class="c1">// set max speed hz</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>写入数据</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">char</span><span class="w"> </span><span class="n">head_buf</span><span class="p">[</span><span class="n">PKT_HEAD_LEN</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">SUNXI_OP_WR</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x10</span><span class="w"> </span><span class="p">};</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">spi_ioc_transfer</span><span class="w"> </span><span class="n">tr</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span><span class="w"></span>
+
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">tx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">head_buf</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">tx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">head_buf</span><span class="p">);</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">speed_hz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">tx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">tx_buf</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">tx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">rx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">speed_hz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_MESSAGE</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w"></span>
+<span class="n">usleep</span><span class="p">(</span><span class="mi">10000</span><span class="p">);</span><span class="w"></span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_MESSAGE</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>回读数据</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">char</span><span class="w"> </span><span class="n">head_buf</span><span class="p">[</span><span class="n">PKT_HEAD_LEN</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">SUNXI_OP_RD</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x10</span><span class="w"> </span><span class="p">};</span><span class="w"></span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">spi_ioc_transfer</span><span class="w"> </span><span class="n">tr</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span><span class="w"></span>
+
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">tx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">head_buf</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">tx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">rx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">head_buf</span><span class="p">);</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">speed_hz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">tx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">rx_buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">rx_buf</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">rx_nbits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len</span><span class="p">;</span><span class="w"></span>
+<span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">speed_hz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_MESSAGE</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tr</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w"></span>
+<span class="n">usleep</span><span class="p">(</span><span class="mi">10000</span><span class="p">);</span><span class="w"></span>
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_MESSAGE</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tr</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>关闭设备</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id95">
+<span id="id96"></span><h4>Slave模式测试流程<a class="headerlink" href="#id95" title="此标题的永久链接"></a></h4>
+<p>使用2路SPI接口，一个做Master，一个做Slave，并将Master与Slave的信号线按顺序依次连接。</p>
+<ul class="simple">
+<li><p>加载Slave设备驱动</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>insmod spi-sunxi-slave-test.ko<span class="o">)=</span>
+<span class="c1">## insmod spi-sunxi-slave-test.ko</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Slave测试工具使用方法</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>spislave-test -h<span class="o">)=</span>
+<span class="c1">## spislave-test -h</span>
+Usage: spislave-test <span class="o">[</span>-DsbdlHOLC3vpNR24SI<span class="o">]</span>
+  -D --device   device to use <span class="o">(</span>default /dev/spidev1.1<span class="o">)</span>
+  -s --speed    max speed <span class="o">(</span>Hz<span class="o">)</span>
+  -H --cpha     clock phase
+  -O --cpol     clock polarity
+  -L --lsb      least significant bit first
+  -C --cs-high  chip <span class="k">select</span> active high
+  -R --ready    slave pulls low to pause
+  -2 --dual     dual transfer
+  -4 --quad     quad transfer
+  -v --verbose  Verbose <span class="o">(</span>show tx buffer<span class="o">)</span>
+  -a --addr     operation address
+  -S --size     transfer size
+  -I --iter     iterations
+  -d --delay    delay <span class="nb">time</span> between package
+  -F --full     use full-duplex mode
+</pre></div>
+</div>
+<p>若使用ready同步功能则加上-R参数，Master/Slave将自动通过该gpio的翻转信号进行数据同步。</p>
+<p>若使用delay等待功能则加上-d参数，Master将会在等待相应时间后再进行数据操作。</p>
+<p>若使用全双工模式功能则加上-F参数，Master/Slave将在数据包使用全双工方式进行数据收发。</p>
+<ul class="simple">
+<li><p>CPU模式半双工收发测试</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spislave-test -D /dev/spidev0.0 -R -s 10000000 -a 0 -S 32 -v</span>
+spi mode: 0x80
+max speed: <span class="m">10000000</span> Hz <span class="o">(</span><span class="m">10000</span> kHz<span class="o">)</span>
+op addr : <span class="m">0</span>
+op size : <span class="m">32</span>
+package head : <span class="o">{</span> 0x01 0x00 0x00 0x00 0x20 <span class="o">}</span>
+package head : <span class="o">{</span> 0x03 0x00 0x00 0x00 0x20 <span class="o">}</span>
+TX <span class="p">|</span> A0 <span class="m">07</span> B0 <span class="m">44</span> <span class="m">47</span> 9E CD <span class="m">15</span> AC 0E CC <span class="m">85</span> E8 CF <span class="m">46</span> D4 <span class="m">16</span> F9 4B F8 3F 5A F7 A0 <span class="m">91</span> <span class="m">22</span> <span class="m">02</span> <span class="m">10</span> B1 BD B6 <span class="m">51</span>  <span class="p">|</span>...DG.........F...K.?Z...<span class="s2">&quot;.....Q|</span>
+<span class="s2">RX | A0 07 B0 44 47 9E CD 15 AC 0E CC 85 E8 CF 46 D4 16 F9 4B F8 3F 5A F7 A0 91 22 02 10 B1 BD B6 51  |...DG.........F...K.?Z...&quot;</span>.....Q<span class="p">|</span>
+
+/ <span class="c1"># hexdump  /sys/class/spi_slave/spi1/spi1.0/sunxi-slave-test</span>
+<span class="m">0000000</span> 07a0 44b0 9e47 15cd 0eac 85cc cfe8 d446
+<span class="m">0000010</span> f916 f84b 5a3f a0f7 <span class="m">2291</span> <span class="m">1002</span> bdb1 51b6
+<span class="m">0000020</span> ffff ffff ffff ffff ffff ffff ffff ffff
+*
+<span class="m">0001000</span>
+</pre></div>
+</div>
+<p><img alt="Slave CPU 32B" src="../../../_images/wave_slave_cpu_32B.jpg" /></p>
+<ul class="simple">
+<li><p>CPU模式全双工收发测试</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spislave-test -D /dev/spidev0.0 -s 10000000 -a 0 -S 32 -I 1 -d 5000 -F -v</span>
+spi mode: 0x0
+max speed: <span class="m">10000000</span> Hz <span class="o">(</span><span class="m">10000</span> kHz<span class="o">)</span>
+op addr : <span class="m">0</span>
+op size : <span class="m">32</span>
+package head : <span class="o">{</span> 0x03 0x01 0x00 0x00 0x00 0x20 <span class="o">}</span>
+package head : <span class="o">{</span> 0x03 0x01 0x00 0x00 0x00 0x20 <span class="o">}</span>
+TX0 <span class="p">|</span> 0F <span class="m">48</span> 9D 8B <span class="m">18</span> 1B <span class="m">49</span> <span class="m">28</span> 3D AD E2 <span class="m">29</span> 6A <span class="m">59</span> 7E <span class="m">54</span> EE 9D <span class="m">09</span> 1E <span class="m">09</span> <span class="m">88</span> DE <span class="m">84</span> BD F8 7E <span class="m">49</span> <span class="m">60</span> 0B D5 6C  <span class="p">|</span>.H....I<span class="o">(=</span>..<span class="o">)</span>jY~T..........~I<span class="sb">`</span>..l<span class="p">|</span>
+RX0 <span class="p">|</span> FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF  <span class="p">|</span>................................<span class="p">|</span>
+TX1 <span class="p">|</span> BB 0F 6D <span class="m">93</span> E1 <span class="m">67</span> A4 <span class="m">31</span> 0C DC 4D AA 3F <span class="m">23</span> <span class="m">32</span> 8D 9C 8B <span class="m">28</span> <span class="m">21</span> 3A <span class="m">53</span> B0 1B <span class="m">31</span> 9F <span class="m">21</span> E8 A2 DE 5F C3  <span class="p">|</span>..m..g.1..M.?#2...<span class="o">(</span>!:S..1.!..._.<span class="p">|</span>
+RX1 <span class="p">|</span> 0F <span class="m">48</span> 9D 8B <span class="m">18</span> 1B <span class="m">49</span> <span class="m">28</span> 3D AD E2 <span class="m">29</span> 6A <span class="m">59</span> 7E <span class="m">54</span> EE 9D <span class="m">09</span> 1E <span class="m">09</span> <span class="m">88</span> DE <span class="m">84</span> BD F8 7E <span class="m">49</span> <span class="m">60</span> 0B D5 6C  <span class="p">|</span>.H....I<span class="o">(=</span>..<span class="o">)</span>jY~T..........~I<span class="sb">`</span>..l<span class="p">|</span>
+
+/ <span class="c1"># hexdump /sys/class/spi_slave/spi1/spi1.0/sunxi-slave-test</span>
+<span class="m">0000000</span> 0fbb 936d 67e1 31a4 dc0c aa4d 233f 8d32
+<span class="m">0000010</span> 8b9c <span class="m">2128</span> 533a 1bb0 9f31 e821 dea2 c35f
+<span class="m">0000020</span> ffff ffff ffff ffff ffff ffff ffff ffff
+*
+<span class="m">0001000</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>DMA模式半双工收发测试</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spislave-test -D /dev/spidev0.0 -R -s 10000000 -a 0 -S 2048</span>
+spi mode: 0x80
+max speed: <span class="m">10000000</span> Hz <span class="o">(</span><span class="m">10000</span> kHz<span class="o">)</span>
+op addr : <span class="m">0</span>
+op size : <span class="m">2048</span>
+
+/ <span class="c1"># hexdump  /sys/class/spi_slave/spi1/spi1.0/sunxi-slave-test</span>
+<span class="m">0000000</span> 1f89 c9a0 398f 433d a5da 7fd7 8c0b <span class="m">1757</span>
+<span class="m">0000010</span> 1de3 <span class="m">6033</span> 49d7 381a a556 aba4 40fb <span class="m">8443</span>
+<span class="m">0000020</span> e360 ef4e 8b1c f633 0a30 3b75 cc96 7a52
+<span class="m">0000030</span> 85e9 c1da f4ce 24f9 9d9a 95d0 13dd 3d1a
+......
+00007d0 e04c cd0d a110 bbd4 <span class="m">3426</span> <span class="m">2236</span> a904 debc
+00007e0 4c0b d35e 1d50 2a50 <span class="m">4377</span> ce0f <span class="m">1254</span> a093
+00007f0 a0f2 026d <span class="m">4141</span> 67bd f376 7a8a 469d a858
+<span class="m">0000800</span> ffff ffff ffff ffff ffff ffff ffff ffff
+*
+<span class="m">0001000</span>
+</pre></div>
+</div>
+<p><img alt="Slave DMA 2048B" src="../../../_images/wave_slave_dma_2048B.jpg" /></p>
+<ul class="simple">
+<li><p>DMA模式全双工收发测试</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># spislave-test -D /dev/spidev0.0 -s 10000000 -a 0 -S 128 -I 1 -d 5000 -F -v</span>
+spi mode: 0x0
+max speed: <span class="m">10000000</span> Hz <span class="o">(</span><span class="m">10000</span> kHz<span class="o">)</span>
+op addr : <span class="m">0</span>
+op size : <span class="m">128</span>
+package head : <span class="o">{</span> 0x03 0x01 0x00 0x00 0x00 0x80 <span class="o">}</span>
+package head : <span class="o">{</span> 0x03 0x01 0x00 0x00 0x00 0x80 <span class="o">}</span>
+TX0 <span class="p">|</span> <span class="m">10</span> F5 <span class="m">42</span> A7 <span class="m">51</span> E5 9E AB <span class="m">69</span> D8 <span class="m">53</span> D9 5A D4 <span class="m">69</span> <span class="m">17</span> <span class="m">76</span> 4B 4B 8B <span class="m">11</span> 0C F0 EB 4F <span class="m">28</span> <span class="m">36</span> CC 0C ED <span class="m">76</span> EF  <span class="p">|</span>..B.Q...i.S.Z.i.vKK.....O<span class="o">(</span><span class="m">6</span>...v.<span class="p">|</span>
+TX0 <span class="p">|</span> <span class="m">12</span> A4 2C F9 A0 EC BC E9 9C AF <span class="m">12</span> <span class="m">63</span> 1C <span class="m">94</span> <span class="m">56</span> 7E BD C5 <span class="m">52</span> <span class="m">26</span> C3 <span class="m">82</span> EA 8B 7C <span class="m">59</span> B6 AC 0D <span class="m">65</span> C3 CB  <span class="p">|</span>..,........c..V~..R<span class="p">&amp;</span>....<span class="p">|</span>Y...e..<span class="p">|</span>
+TX0 <span class="p">|</span> <span class="m">06</span> <span class="m">69</span> 4E 4A A2 <span class="m">91</span> <span class="m">37</span> <span class="m">13</span> <span class="m">57</span> <span class="m">41</span> <span class="m">28</span> DF 2E <span class="m">99</span> <span class="m">28</span> <span class="m">72</span> F5 <span class="m">86</span> 6B <span class="m">55</span> 9C <span class="m">99</span> <span class="m">03</span> <span class="m">86</span> <span class="m">18</span> <span class="m">67</span> B4 <span class="m">77</span> 8B D4 <span class="m">75</span> E1  <span class="p">|</span>.iNJ..7.WA<span class="o">(</span>...<span class="o">(</span>r..kU.....g.w..u.<span class="p">|</span>
+TX0 <span class="p">|</span> <span class="m">21</span> AF <span class="m">37</span> <span class="m">99</span> EB A6 DF <span class="m">48</span> F3 <span class="m">39</span> F5 8A C0 <span class="m">33</span> A4 A1 7B <span class="m">52</span> <span class="m">54</span> <span class="m">85</span> 1E 2D <span class="m">57</span> F6 <span class="m">24</span> F2 DF 9A DA D5 E2 <span class="m">43</span>  <span class="p">|</span>!.7....H.9...3..<span class="o">{</span>RT..-W.$......C<span class="p">|</span>
+RX0 <span class="p">|</span> BB 0F 6D <span class="m">93</span> E1 <span class="m">67</span> A4 <span class="m">31</span> 0C DC 4D AA 3F <span class="m">23</span> <span class="m">32</span> 8D 9C 8B <span class="m">28</span> <span class="m">21</span> 3A <span class="m">53</span> B0 1B <span class="m">31</span> 9F <span class="m">21</span> E8 A2 DE 5F C3  <span class="p">|</span>..m..g.1..M.?#2...<span class="o">(</span>!:S..1.!..._.<span class="p">|</span>
+RX0 <span class="p">|</span> FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF  <span class="p">|</span>................................<span class="p">|</span>
+RX0 <span class="p">|</span> FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF  <span class="p">|</span>................................<span class="p">|</span>
+RX0 <span class="p">|</span> FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF  <span class="p">|</span>................................<span class="p">|</span>
+TX1 <span class="p">|</span> A1 D1 3E D3 1F <span class="m">70</span> 7F 3C <span class="m">98</span> CF <span class="m">72</span> <span class="m">29</span> 0B 5C D5 <span class="m">79</span> 0D B8 F2 9C <span class="m">70</span> AF B7 <span class="m">59</span> C4 A3 <span class="m">01</span> <span class="m">91</span> A1 <span class="m">75</span> <span class="m">05</span> EC  <span class="p">|</span>..&gt;..p.&lt;..r<span class="o">)</span>.<span class="se">\.</span>y....p..Y.....u..<span class="p">|</span>
+TX1 <span class="p">|</span> 3A 5D 2F 3D <span class="m">05</span> <span class="m">90</span> D8 0C <span class="m">11</span> D2 7B 1E <span class="m">51</span> <span class="m">92</span> <span class="m">83</span> <span class="m">68</span> <span class="m">22</span> E9 BE F2 <span class="m">12</span> 7F 6B <span class="m">86</span> 3A 8E BC D2 <span class="m">40</span> <span class="m">63</span> E3 <span class="m">80</span>  <span class="p">|</span>:<span class="o">]</span>/<span class="o">=</span>......<span class="o">{</span>.Q..h<span class="s2">&quot;.....k.:...@c..|</span>
+<span class="s2">TX1 | 90 58 8F 11 CC 8C 1C B3 6C 0D ED 36 44 F1 65 2E DB 44 D0 0D E6 D3 AC 5A C7 41 46 E2 10 B3 46 6B  |.X......l..6D.e..D.....Z.AF...Fk|</span>
+<span class="s2">TX1 | 67 8C 04 D3 33 EE 2C F8 AF A7 B0 80 5E 36 14 C5 50 B2 EB 3F 2B FE 75 4A 2F 1A 7C 9F CE 7E 76 5E  |g...3.,.....^6..P..?+.uJ/.|..~v^|</span>
+<span class="s2">RX1 | 10 F5 42 A7 51 E5 9E AB 69 D8 53 D9 5A D4 69 17 76 4B 4B 8B 11 0C F0 EB 4F 28 36 CC 0C ED 76 EF  |..B.Q...i.S.Z.i.vKK.....O(6...v.|</span>
+<span class="s2">RX1 | 12 A4 2C F9 A0 EC BC E9 9C AF 12 63 1C 94 56 7E BD C5 52 26 C3 82 EA 8B 7C 59 B6 AC 0D 65 C3 CB  |..,........c..V~..R&amp;....|Y...e..|</span>
+<span class="s2">RX1 | 06 69 4E 4A A2 91 37 13 57 41 28 DF 2E 99 28 72 F5 86 6B 55 9C 99 03 86 18 67 B4 77 8B D4 75 E1  |.iNJ..7.WA(...(r..kU.....g.w..u.|</span>
+<span class="s2">RX1 | 21 AF 37 99 EB A6 DF 48 F3 39 F5 8A C0 33 A4 A1 7B 52 54 85 1E 2D 57 F6 24 F2 DF 9A DA D5 E2 43  |!.7....H.9...3..{RT..-W.</span>$<span class="s2">......C|</span>
+
+<span class="s2">/ # hexdump /sys/class/spi_slave/spi1/spi1.0/sunxi-slave-test</span>
+<span class="s2">0000000 d1a1 d33e 701f 3c7f cf98 2972 5c0b 79d5</span>
+<span class="s2">0000010 b80d 9cf2 af70 59b7 a3c4 9101 75a1 ec05</span>
+<span class="s2">0000020 5d3a 3d2f 9005 0cd8 d211 1e7b 9251 6883</span>
+<span class="s2">0000030 e922 f2be 7f12 866b 8e3a d2bc 6340 80e3</span>
+<span class="s2">0000040 5890 118f 8ccc b31c 0d6c 36ed f144 2e65</span>
+<span class="s2">0000050 44db 0dd0 d3e6 5aac 41c7 e246 b310 6b46</span>
+<span class="s2">0000060 8c67 d304 ee33 f82c a7af 80b0 365e c514</span>
+<span class="s2">0000070 b250 3feb fe2b 4a75 1a2f 9f7c 7ece 5e76</span>
+<span class="s2">0000080 ffff ffff ffff ffff ffff ffff ffff ffff</span>
+<span class="s2">*</span>
+<span class="s2">0001000</span>
+</pre></div>
+</div>
+</section>
+<section id="id97">
+<span id="id98"></span><h4>Slave模式客户定制方法<a class="headerlink" href="#id97" title="此标题的永久链接"></a></h4>
+<p>AW提供的Slave驱动只是一个使用示例，其功能是模拟了一个内存设备，可以被Master进行访问，进行数据传输，验证方法即是Master对Slave设备进行写数据，再回读，数据一致即测试成功。客户可以参考该驱动进行定制修改。</p>
+</section>
+</section>
+<section id="id99">
+<span id="id100"></span><h3>Flash模式功能开发<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h3>
+<section id="id101">
+<span id="id102"></span><h4>Flash模式开发流程<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h4>
+<section id="id103">
+<span id="id104"></span><h5>软件配置<a class="headerlink" href="#id103" title="此标题的永久链接"></a></h5>
+<p>打开kernel menuconfig中如下配置项</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_AW_SPI_NG</span>
+</pre></div>
+</div>
+<p>其余配置参考《Linux_SPINAND_开发指南》或《Linux_SPINOR_开发指南》</p>
+</section>
+<section id="id105">
+<span id="id106"></span><h5>设备树配置<a class="headerlink" href="#id105" title="此标题的永久链接"></a></h5>
+<p>SPI NOR Flash设备树配置参考如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi0_pins_default</span> <span class="o">&amp;</span><span class="n">spi0_pins_cs</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi0_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_NOR</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_SOFT</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+
+	<span class="n">spi_board0</span> <span class="p">{</span>
+		<span class="n">device_type</span> <span class="o">=</span> <span class="s2">&quot;spi_board0&quot;</span><span class="p">;</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;spi-nor&quot;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="nb">max</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">100000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">m25p</span><span class="p">,</span><span class="n">fast</span><span class="o">-</span><span class="n">read</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="o">/*</span><span class="n">individual_lock</span><span class="p">;</span><span class="o">*/</span>
+		<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">rx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">tx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>SPI NAND Flash设备树配置参考如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi0</span> <span class="p">{</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi0_pins_default</span> <span class="o">&amp;</span><span class="n">spi0_pins_cs</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi0_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_NAND</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_SOFT</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+
+	<span class="n">spi</span><span class="o">-</span><span class="n">nand</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;spi-nand&quot;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="nb">max</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">100000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">rx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">tx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id107">
+<span id="id108"></span><h5>Flash模式注意事项<a class="headerlink" href="#id107" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>当<code class="docutils literal notranslate"><span class="pre">sunxi,spi-bus-mode</span></code>配置为<code class="docutils literal notranslate"><span class="pre">SUNXI_SPI_BUS_NOR/SUNXI_SPI_BUS_NAND</span></code>时，<code class="docutils literal notranslate"><span class="pre">sunxi,spi-cs-mode</span></code>会强制使用<code class="docutils literal notranslate"><span class="pre">SUNXI_SPI_CS_SOFT</span></code>模式</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">spi-max-frequency</span></code>是该SPI外设的最大输出时钟频率，配置时不可超过父节点中配置的SPI控制器最大时钟频率<code class="docutils literal notranslate"><span class="pre">clock-frequency</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">spi-rx-bus-width/spi-tx-bus-width</span></code>是spi的读写线宽，根据Flash特性可配置为1/2/4</p></li>
+</ul>
+</section>
+<section id="id109">
+<span id="id110"></span><h5>Flash模式编程示例<a class="headerlink" href="#id109" title="此标题的永久链接"></a></h5>
+<p>参考《Linux_SPINAND_开发指南》或《Linux_SPINOR_开发指南》</p>
+</section>
+</section>
+<section id="id111">
+<span id="id112"></span><h4>Flash模式测试方法<a class="headerlink" href="#id111" title="此标题的永久链接"></a></h4>
+<p>参考Flash引脚封装图，将SPI控制器引脚与Flash对应的引脚连接。参考对应开发指南适配完成系统启动后，使用dd命令测试：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>##time dd if=/dev/mtd3 of=/dev/null bs=4096 count=10240
+命令分析：
+    time：		 命令常用于测量一个命令的运行时间。
+	dd：			 用指定大小的块拷贝一个文件，并在拷贝的同时进行指定的转换。
+	if=文件名：    输入文件名，缺省为标准输入。即指定源文件。&lt; if=input file &gt;
+	/dev/mtd3：	 物理分区，根据你实际使用情况选择，对它的读取会产生IO
+	of=文件名：	   输出文件名，缺省为标准输出。即指定目的文件。&lt; of=output file &gt;
+	/dev/null：   是一个伪设备，相当于回收站，of到该设备不会产生IO（也可以指定存在的文件，但会产生IO）
+	bs=bytes：    同时设置读入/输出的块大小为bytes个字节。
+	count=blocks：仅拷贝blocks个块，块大小等于ibs指定的字节数。
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id113">
+<span id="id114"></span><h3>DBI模式功能开发<a class="headerlink" href="#id113" title="此标题的永久链接"></a></h3>
+<section id="id115">
+<span id="id116"></span><h4>DBI模式开发流程<a class="headerlink" href="#id115" title="此标题的永久链接"></a></h4>
+<section id="id117">
+<span id="id118"></span><h5>软件配置<a class="headerlink" href="#id117" title="此标题的永久链接"></a></h5>
+<p>打开kernel menuconfig中如下配置项</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_AW_SPI_NG</span>
+<span class="n">CONFIG_AW_SPI_NG_DBI</span>
+</pre></div>
+</div>
+<p>其余配置参考《Linux_LCD_开发指南》</p>
+</section>
+<section id="id119">
+<span id="id120"></span><h5>设备树配置<a class="headerlink" href="#id119" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi1</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_DBI</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_AUTO</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">lcd_fb0</span> <span class="p">{</span>
+	<span class="n">lcd_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_driver_name</span> <span class="o">=</span> <span class="s2">&quot;kld2844b&quot;</span><span class="p">;</span>
+	<span class="n">lcd_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_dbi_if</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_data_speed</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_spi_bus_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_x</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">240</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_y</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">320</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_pixel_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_dbi_fmt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_rgb_order</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_height</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">95</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_pwm_used</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_pwm_ch</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">6</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_pwm_freq</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">5000</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_pwm_pol</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_frm</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_gamma_en</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">fb_buffer_num</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_backlight</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">100</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_fps</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_dbi_te</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_dbi_clk_mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">lcd_gpio_0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PD</span> <span class="mi">4</span> <span class="n">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="o">/*</span><span class="n">lcd_spi_dc_pin</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PD</span> <span class="mi">5</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span><span class="o">*/</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id121">
+<span id="id122"></span><h5>DBI模式注意事项<a class="headerlink" href="#id121" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>DBI模式下，SPI的其他功能（如Master/Slave/Flash等）将无法使用</p></li>
+</ul>
+</section>
+<section id="id123">
+<span id="id124"></span><h5>DBI模式编程示例<a class="headerlink" href="#id123" title="此标题的永久链接"></a></h5>
+<p>参考《Linux_LCD_开发指南》</p>
+</section>
+</section>
+<section id="id125">
+<span id="id126"></span><h4>DBI模式测试流程<a class="headerlink" href="#id125" title="此标题的永久链接"></a></h4>
+<p>将SPI与屏幕对应的引脚连接，按照开发指南适配启动后，屏幕能点亮并显示内容</p>
+</section>
+</section>
+<section id="id127">
+<span id="id128"></span><h3>BIT模式功能开发<a class="headerlink" href="#id127" title="此标题的永久链接"></a></h3>
+<section id="id129">
+<span id="id130"></span><h4>BIT模式开发流程<a class="headerlink" href="#id129" title="此标题的永久链接"></a></h4>
+<section id="id131">
+<span id="id132"></span><h5>软件配置<a class="headerlink" href="#id131" title="此标题的永久链接"></a></h5>
+<p>打开kernel menuconfig中如下配置项</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_AW_SPI_NG</span>
+<span class="n">CONFIG_AW_SPI_NG_BIT</span>
+<span class="n">CONFIG_SPI_SPIDEV</span>
+</pre></div>
+</div>
+</section>
+<section id="id133">
+<span id="id134"></span><h5>设备树配置<a class="headerlink" href="#id133" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi0</span> <span class="p">{</span>
+	<span class="o">......</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_BIT</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_AUTO</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+
+	<span class="n">spidev</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;rohm,dh2228fv&quot;</span><span class="p">;</span>
+		<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="mi">3</span><span class="n">wire</span><span class="p">;</span> <span class="c1"># 3线bit模式</span>
+		<span class="n">spi</span><span class="o">-</span><span class="nb">max</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10000000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">rx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">tx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id135">
+<span id="id136"></span><h5>BIT模式注意事项<a class="headerlink" href="#id135" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>用户空间测试依赖于<code class="docutils literal notranslate"><span class="pre">/dev/spidevX.Y</span></code>节点</p></li>
+<li><p>BIT模式仅支持CPU传输方式，不支持DMA和全双工模式</p></li>
+</ul>
+</section>
+<section id="id137">
+<span id="id138"></span><h5>BIT模式编程示例<a class="headerlink" href="#id137" title="此标题的永久链接"></a></h5>
+<p>BIT模式大部分的流程跟Master非常类似，可直接参考<a class="reference internal" href="#header-id4">Master模式编程示例</a>，其中有差异的部分是会通过bpw代替len来决定一次传输的长度。</p>
+<ul class="simple">
+<li><p>打开设备并配置相关参数</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span><span class="w"></span>
+
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_WR_BITS_PER_WORD</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bits</span><span class="p">);</span><span class="w"> </span><span class="c1">// set bit per word</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>收发数据</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">spi_ioc_transfer</span><span class="w"> </span><span class="n">tr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">......</span><span class="w"></span>
+<span class="w">	</span><span class="p">.</span><span class="n">bits_per_word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="p">,</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+
+<span class="n">ioctl</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">SPI_IOC_MESSAGE</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tr</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id139">
+<span id="id140"></span><h4>BIT模式测试流程<a class="headerlink" href="#id139" title="此标题的永久链接"></a></h4>
+<p>将SPI信号线接入示波器或逻辑分析仪查看波形是否正确</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>/bsptest/bin/spidev-test -D /dev/spidev1.0 -s <span class="m">10000000</span> -S <span class="m">4</span> -I <span class="m">1</span> -3 -b <span class="m">12</span> -v<span class="o">)=</span>
+<span class="c1">## /bsptest/bin/spidev-test -D /dev/spidev1.0 -s 10000000 -S 4 -I 1 -3 -b 12 -v</span>
+spi mode: 0x10
+bits per word: <span class="m">12</span>
+max speed: <span class="m">10000000</span> Hz <span class="o">(</span><span class="m">10000</span> kHz<span class="o">)</span>
+TX <span class="p">|</span> 7C FD <span class="m">89</span> 4C __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __  <span class="o">||</span>..L<span class="p">|</span>
+RX <span class="p">|</span> <span class="m">00</span> <span class="m">00</span> <span class="m">00</span> <span class="m">00</span> __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __ __  <span class="p">|</span>....<span class="p">|</span>
+rx/tx buffer is not same, data error!!!
+total size   : <span class="m">4</span> B
+total <span class="nb">time</span>   : <span class="m">46</span>.17 us
+averange rate: <span class="m">0</span>.08 MB/s
+averange time: <span class="m">46</span>.17 us
+</pre></div>
+</div>
+<p><img alt="SPI BIT模式波形图" src="../../../_images/spi_bit_test.png" /></p>
+</section>
+</section>
+<section id="id141">
+<span id="id142"></span><h3>CAMERA模式功能开发<a class="headerlink" href="#id141" title="此标题的永久链接"></a></h3>
+<section id="id143">
+<span id="id144"></span><h4>CAMERA模式开发流程<a class="headerlink" href="#id143" title="此标题的永久链接"></a></h4>
+<section id="id145">
+<span id="id146"></span><h5>软件配置<a class="headerlink" href="#id145" title="此标题的永久链接"></a></h5>
+<p>打开kernel menuconfig中如下配置项</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_AW_TWI</span>
+<span class="n">CONFIG_AW_SPI_NG</span>
+<span class="n">CONFIG_AW_SPI_NG_CAMERA</span>
+<span class="n">CONFIG_AW_SPI_CAMERATEST</span>
+</pre></div>
+</div>
+</section>
+<section id="id147">
+<span id="id148"></span><h5>设备树配置<a class="headerlink" href="#id147" title="此标题的永久链接"></a></h5>
+<p>这里以4-Bit framehead模式为例，配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">spi3</span> <span class="p">{</span>
+	<span class="n">clock</span><span class="o">-</span><span class="n">frequency</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">24000000</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">0</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi3_pins_default</span> <span class="o">&amp;</span><span class="n">spi3_pins_cs</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="mi">1</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">spi3_pins_sleep</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">pinctrl</span><span class="o">-</span><span class="n">names</span> <span class="o">=</span> <span class="s2">&quot;default&quot;</span><span class="p">,</span> <span class="s2">&quot;sleep&quot;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_BUS_CAMERA</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">sunxi</span><span class="p">,</span><span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">mode</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">SUNXI_SPI_CS_AUTO</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+
+	<span class="n">bf20a6_4bit</span><span class="p">:</span> <span class="n">slave</span><span class="o">@</span><span class="mi">3</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;sunxi,spicamera&quot;</span><span class="p">;</span>
+		<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">cs</span><span class="o">-</span><span class="n">high</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">cpol</span><span class="p">;</span>
+		<span class="n">spi</span><span class="o">-</span><span class="n">rx</span><span class="o">-</span><span class="n">bus</span><span class="o">-</span><span class="n">width</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">pixel</span><span class="o">-</span><span class="n">horizontal</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">640</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">pixel</span><span class="o">-</span><span class="n">vertical</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">480</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">pixel</span><span class="o">-</span><span class="nb">bytes</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">camera</span><span class="o">-</span><span class="nb">type</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span> <span class="o">/*</span> <span class="mi">0</span><span class="p">:</span><span class="n">vsync</span> <span class="mi">1</span><span class="p">:</span><span class="n">vsyncinput</span> <span class="mi">2</span><span class="p">:</span><span class="n">framehead</span> <span class="mi">3</span><span class="p">:</span><span class="n">idlewait</span> <span class="o">*/</span>
+		<span class="n">pwdn</span><span class="o">-</span><span class="n">gpio</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PK</span> <span class="mi">14</span> <span class="n">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">avdd</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_aldo1</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">avdd</span><span class="o">-</span><span class="n">microvolt</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">2800000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">start</span><span class="o">-</span><span class="n">of</span><span class="o">-</span><span class="n">frame</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">8</span> <span class="o">&lt;</span><span class="mh">0xff</span> <span class="mh">0x00</span> <span class="mh">0x00</span> <span class="mh">0xab</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">start</span><span class="o">-</span><span class="n">of</span><span class="o">-</span><span class="n">line</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">8</span> <span class="o">&lt;</span><span class="mh">0xff</span> <span class="mh">0x00</span> <span class="mh">0x00</span> <span class="mh">0x80</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">end</span><span class="o">-</span><span class="n">of</span><span class="o">-</span><span class="n">line</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">8</span> <span class="o">&lt;</span><span class="mh">0xff</span> <span class="mh">0x00</span> <span class="mh">0x00</span> <span class="mh">0x9d</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">end</span><span class="o">-</span><span class="n">of</span><span class="o">-</span><span class="n">frame</span> <span class="o">=</span> <span class="o">/</span><span class="n">bits</span><span class="o">/</span> <span class="mi">8</span> <span class="o">&lt;</span><span class="mh">0xff</span> <span class="mh">0x00</span> <span class="mh">0x00</span> <span class="mh">0xb6</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;disabled&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id149">
+<span id="id150"></span><h5>CAMERA模式注意事项<a class="headerlink" href="#id149" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>CAMERA模式本质是Slave功能，但不可与上述Slave功能混淆</p></li>
+</ul>
+</section>
+<section id="id151">
+<span id="id152"></span><h5>CAMERA模式编程示例<a class="headerlink" href="#id151" title="此标题的永久链接"></a></h5>
+<p>内核空间驱动编程示例参考<code class="docutils literal notranslate"><span class="pre">bsp/drivers/spi-ng/spi-sunxi-camera-test.c</span></code></p>
+</section>
+</section>
+<section id="id153">
+<span id="id154"></span><h4>CAMERA模式测试方法<a class="headerlink" href="#id153" title="此标题的永久链接"></a></h4>
+<p>以bf20a6模组为例，将SPI与bf20a6按照引脚连接</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># insmod /lib/modules/*/spi-sunxi-camera-test.ko</span>
+<span class="o">[</span>   <span class="m">50</span>.265167<span class="o">]</span> sunxi-spi-camera spi2.0: get pixel h_640 v_480 bytes_2
+<span class="o">[</span>   <span class="m">50</span>.290303<span class="o">]</span> sun55iw5-pinctrl <span class="m">2000000</span>.pinctrl: supply vcc-ph not found, using dummy regulator
+<span class="o">[</span>   <span class="m">50</span>.320253<span class="o">]</span> sunxi-spi-camera spi2.0: camera get pwdn gpio <span class="m">224</span>
+<span class="o">[</span>   <span class="m">50</span>.338754<span class="o">]</span> sunxi-spi-camera spi2.0: camera get <span class="nb">type</span> <span class="m">2</span>
+<span class="o">[</span>   <span class="m">50</span>.345755<span class="o">]</span> sunxi-spi-camera spi2.0: get flag start-of-frame: ff <span class="m">00</span> <span class="m">00</span> ab
+<span class="o">[</span>   <span class="m">50</span>.368948<span class="o">]</span> sunxi-spi-camera spi2.0: get flag start-of-line: ff <span class="m">00</span> <span class="m">00</span> <span class="m">80</span>
+<span class="o">[</span>   <span class="m">50</span>.388991<span class="o">]</span> sunxi-spi-camera spi2.0: get flag end-of-line: ff <span class="m">00</span> <span class="m">00</span> 9d
+<span class="o">[</span>   <span class="m">50</span>.397705<span class="o">]</span> sunxi-spi-camera spi2.0: get flag end-of-frame: ff <span class="m">00</span> <span class="m">00</span> b6
+<span class="o">[</span>   <span class="m">50</span>.469015<span class="o">]</span> sunxi-spi-camera spi2.0: raw buffer len <span class="m">618248</span>
+<span class="o">[</span>   <span class="m">50</span>.496755<span class="o">]</span> sunxi-spi-camera spi2.0: img buffer len <span class="m">614400</span>
+/ <span class="c1"># echo on &gt; /sys/class/spi_slave/spi2/spi2.0/pwdn</span>
+<span class="o">[</span>   <span class="m">50</span>.903756<span class="o">]</span> sunxi-spi-camera spi2.0: spi camera power on
+
+<span class="o">(</span>./BF20A6_YUV_6M_AW_4BIT_ENCODE.sh <span class="m">0</span> 0x6e<span class="o">)=</span>
+<span class="c1">## ./BF20A6_YUV_6M_AW_4BIT_ENCODE.sh 0 0x6e</span>
+/ <span class="c1"># echo &gt; /sys/class/spi_slave/spi2/spi2.0/capture</span>
+<span class="o">[</span>  <span class="m">111</span>.890857<span class="o">]</span> sunxi-spi-camera spi2.0: camera capture start
+<span class="o">[</span>  <span class="m">113</span>.021656<span class="o">]</span> sunxi-spi-camera spi2.0: buffer decode size <span class="m">614400</span> start
+<span class="o">[</span>  <span class="m">113</span>.044927<span class="o">]</span> sunxi-spi-camera spi2.0: buffer decode size <span class="m">614400</span> <span class="k">done</span>
+<span class="o">[</span>  <span class="m">113</span>.053530<span class="o">]</span> sunxi-spi-camera spi2.0: camera capture <span class="k">done</span>
+/ <span class="c1"># dd if=/sys/class/spi_slave/spi2/spi2.0/sunxi-camera-test-img of=/capture.bin</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>配置脚本需根据不同模组进行适配，不随SDK发布</p>
+</div>
+<p>将capture.bin文件用adb拉到电脑上，用RawViewer.exe打开</p>
+<p><img alt="BF20A6 4-bit模组实际效果图" src="../../../_images/BF20A6_YUV_6M_AW_4BIT_framehead_capture.jpg" /></p>
+</section>
+</section>
+</section>
+<section id="id155">
+<span id="id156"></span><h2>调试方法<a class="headerlink" href="#id155" title="此标题的永久链接"></a></h2>
+<section id="id157">
+<span id="id158"></span><h3>调试工具<a class="headerlink" href="#id157" title="此标题的永久链接"></a></h3>
+<p>见上文章节<a class="reference internal" href="#header-id1">Master模式功能开发</a>及<a class="reference internal" href="#header-id2">Slave模式功能开发</a>的描述和使用方法。</p>
+</section>
+<section id="id159">
+<span id="id160"></span><h3>驱动调试节点<a class="headerlink" href="#id159" title="此标题的永久链接"></a></h3>
+<section id="debug-mask">
+<span id="id161"></span><h4>debug_mask<a class="headerlink" href="#debug-mask" title="此标题的永久链接"></a></h4>
+<p>用于动态打开调试打印以跟踪每次数据传输前后的寄存器状态变化即收发的数据内容</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="n">SUNXI_SPI_DEBUG_DUMP_REG</span><span class="w">	</span><span class="o">=</span><span class="w"> </span><span class="n">BIT</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"></span>
+<span class="w">	</span><span class="n">SUNXI_SPI_DEBUG_DUMP_DATA</span><span class="w">	</span><span class="o">=</span><span class="w"> </span><span class="n">BIT</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<p>当前有spi/dbi两个节点控制，向其写入对应的bit掩码，即可打开对应打印信息</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span> <span class="m">3</span> &gt; /sys/module/spi_sunxi_ng/parameters/spi_debug_mask
+<span class="nb">echo</span> <span class="m">3</span> &gt; /sys/module/spi_sunxi_ng/parameters/dbi_debug_mask
+</pre></div>
+</div>
+</section>
+<section id="version">
+<span id="id162"></span><h4>version<a class="headerlink" href="#version" title="此标题的永久链接"></a></h4>
+<p>用于查看当前软件驱动的版本号</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>cat /sys/module/spi_sunxi_ng/version
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id163">
+<span id="id164"></span><h3>控制器调式节点<a class="headerlink" href="#id163" title="此标题的永久链接"></a></h3>
+<section id="info">
+<span id="id165"></span><h4>info<a class="headerlink" href="#info" title="此标题的永久链接"></a></h4>
+<p>打印SPI控制器的硬件资源信息。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># cat /sys/devices/platform/soc@3000000/4025000.spi/info</span>
+IP <span class="nv">Version</span> <span class="o">=</span> V1.3
+pdev-&gt;id   <span class="o">=</span> <span class="m">0</span>
+pdev-&gt;name <span class="o">=</span> <span class="m">4025000</span>.spi
+pdev-&gt;num_resources <span class="o">=</span> <span class="m">2</span>
+pdev-&gt;resource <span class="o">=</span> <span class="o">[</span>mem 0x04025000-0x04025fff flags 0x200<span class="o">]</span>
+ctlr-&gt;bus_num <span class="o">=</span> <span class="m">0</span>
+ctlr-&gt;num_chipselect <span class="o">=</span> <span class="m">1</span>
+ctlr-&gt;dma_alignment  <span class="o">=</span> <span class="m">128</span>
+ctlr-&gt;mode_bits <span class="o">=</span> <span class="m">3855</span>
+ctlr-&gt;dma_tx <span class="o">=</span> <span class="o">[</span>dma0chan0<span class="o">]</span>
+ctlr-&gt;dma_rx <span class="o">=</span> <span class="o">[</span>dma0chan1<span class="o">]</span>
+ctlr-&gt;min_speed_hz <span class="o">=</span> <span class="m">187500</span>
+ctlr-&gt;max_speed_hz <span class="o">=</span> <span class="m">100000000</span>
+sspi-&gt;base_addr <span class="o">=</span> 0xffffffc0093e1000
+sspi-&gt;irq <span class="o">=</span> <span class="m">118</span>
+sspi-&gt;bus_mode <span class="o">=</span> <span class="m">16</span>
+sspi-&gt;bus_num  <span class="o">=</span> <span class="m">0</span>
+sspi-&gt;bus_freq <span class="o">=</span> <span class="m">100000000</span>
+sspi-&gt;cs_mode  <span class="o">=</span> <span class="m">1</span>
+sspi-&gt;cs_num   <span class="o">=</span> <span class="m">1</span>
+sspi-&gt;pre_speed_hz <span class="o">=</span> <span class="m">0</span>
+sspi-&gt;bus_sample_mode  <span class="o">=</span> <span class="m">0</span> <span class="o">[</span>auto<span class="o">]</span>
+sspi-&gt;spi_sample_mode  <span class="o">=</span> 0x0
+sspi-&gt;spi_sample_delay <span class="o">=</span> 0x0
+</pre></div>
+</div>
+</section>
+<section id="status">
+<span id="id166"></span><h4>status<a class="headerlink" href="#status" title="此标题的永久链接"></a></h4>
+<p>打印SPI控制器运行状态信息。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># cat /sys/devices/platform/soc@3000000/4025000.spi/status</span>
+ctlr-&gt;flags <span class="o">=</span> 0x20
+ctlr-&gt;busy <span class="o">=</span> <span class="m">0</span>
+ctlr-&gt;running <span class="o">=</span> <span class="m">1</span>
+sspi-&gt;mode_type <span class="o">=</span> <span class="m">0</span>
+sspi-&gt;result <span class="o">=</span> <span class="m">0</span>
+</pre></div>
+</div>
+</section>
+<section id="fifo">
+<span id="id167"></span><h4>fifo<a class="headerlink" href="#fifo" title="此标题的永久链接"></a></h4>
+<p>打印SPI控制器的fifo状态（包括硬件fifo大小，触发水线及数据的实时数量）。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># cat /sys/devices/platform/soc@3000000/4025000.spi/fifo</span>
+tx fifo size      : <span class="m">64</span>
+rx fifo size      : <span class="m">128</span>
+tx trigger level  : <span class="m">32</span>
+rx trigger level  : <span class="m">64</span>
+
+tx <span class="nb">shift</span> buf count: <span class="m">0</span>
+tx buffer count   : <span class="m">0</span>
+tx fifo   count   : <span class="m">0</span>
+rx buffer count   : <span class="m">0</span>
+rx fifo   count   : <span class="m">0</span>
+</pre></div>
+</div>
+</section>
+<section id="dump">
+<span id="id168"></span><h4>dump<a class="headerlink" href="#dump" title="此标题的永久链接"></a></h4>
+<p>打印SPI控制器的寄存器信息</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># cat /sys/devices/platform/soc@3000000/4025000.spi/dump</span>
+<span class="o">[</span> <span class="m">7781</span>.698377<span class="o">]</span> 0x04025000: <span class="m">00010003</span> <span class="m">00000087</span> 000000c7 <span class="m">00000000</span>
+<span class="o">[</span> <span class="m">7781</span>.704639<span class="o">]</span> 0x04025010: <span class="m">00000000</span> <span class="m">00000032</span> <span class="m">00200040</span> <span class="m">00000000</span>
+<span class="o">[</span> <span class="m">7781</span>.710888<span class="o">]</span> 0x04025020: <span class="m">00000000</span> <span class="m">00000002</span> <span class="m">00002000</span> <span class="m">00000000</span>
+<span class="o">[</span> <span class="m">7781</span>.717138<span class="o">]</span> 0x04025030: <span class="m">00000000</span> <span class="m">00000000</span> <span class="m">00000000</span> <span class="m">00000000</span>
+<span class="o">[</span> <span class="m">7781</span>.723385<span class="o">]</span> 0x04025040: 000000a0 <span class="m">00000000</span> <span class="m">00000000</span> <span class="m">00000000</span>
+<span class="o">[</span> <span class="m">7781</span>.729628<span class="o">]</span> 0x04025400: <span class="m">00000000</span> <span class="m">00000000</span> <span class="m">00000000</span> <span class="m">00000000</span>
+</pre></div>
+</div>
+</section>
+<section id="calibrate">
+<span id="id169"></span><h4>calibrate<a class="headerlink" href="#calibrate" title="此标题的永久链接"></a></h4>
+<p>针对Flash模式，用于扫描并校准当前速率下的可用延时窗口</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># echo &gt; /sys/devices/platform/soc@3000000/4025000.spi/calibrate</span>
+<span class="o">[</span>  <span class="m">161</span>.393648<span class="o">]</span> mode<span class="o">(</span><span class="m">0</span><span class="o">)</span>: ----------------------------------------------------------------
+<span class="o">[</span>  <span class="m">161</span>.404807<span class="o">]</span> mode<span class="o">(</span><span class="m">1</span><span class="o">)</span>: ----------------------------------------------------------------
+<span class="o">[</span>  <span class="m">161</span>.416357<span class="o">]</span> mode<span class="o">(</span><span class="m">2</span><span class="o">)</span>: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+<span class="o">[</span>  <span class="m">161</span>.427200<span class="o">]</span> mode<span class="o">(</span><span class="m">3</span><span class="o">)</span>: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+<span class="o">[</span>  <span class="m">161</span>.438869<span class="o">]</span> mode<span class="o">(</span><span class="m">4</span><span class="o">)</span>: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+<span class="o">[</span>  <span class="m">161</span>.450083<span class="o">]</span> mode<span class="o">(</span><span class="m">5</span><span class="o">)</span>: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+<span class="o">[</span>  <span class="m">161</span>.461251<span class="o">]</span> mode<span class="o">(</span><span class="m">6</span><span class="o">)</span>: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+<span class="o">[</span>  <span class="m">161</span>.470175<span class="o">]</span> sunxi:spi-4025000.spi:<span class="o">[</span>INFO<span class="o">]</span>: calibrate suitable sample mode:0 delay:31
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id170">
+<span id="id171"></span><h2>常见问题<a class="headerlink" href="#id170" title="此标题的永久链接"></a></h2>
+<section id="id172">
+<span id="id173"></span><h3>如何区分当前使用是新/老驱动及驱动版本<a class="headerlink" href="#id172" title="此标题的永久链接"></a></h3>
+<section id="dtsi-compatible">
+<span id="id174"></span><h4>通过dtsi compatible属性<a class="headerlink" href="#dtsi-compatible" title="此标题的永久链接"></a></h4>
+<p>老驱动一般名字是：allwinner,sunXXi-spi（如allwinner,sun8i-spi、allwinner,sun50i-spi）</p>
+<p>而新驱动名字是：allwinner,sunxi-spi-vX.Y（如allwinner,sunxi-spi-v1.3）</p>
+</section>
+<section id="deconfig">
+<span id="id175"></span><h4>通过内核配置deconfig<a class="headerlink" href="#deconfig" title="此标题的永久链接"></a></h4>
+<p>老驱动配置为：CONFIG_AW_SPI</p>
+<p>新驱动配置为：CONFIG_AW_SPI_NG</p>
+</section>
+<section id="log">
+<span id="id176"></span><h4>通过启动log打印<a class="headerlink" href="#log" title="此标题的永久链接"></a></h4>
+<p>老驱动使用pr_xxx接口进行打印，启动log如下：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>spi spi0: supply spi not found, using dummy regulator
+sunxi_spi_resource_get<span class="o">()</span><span class="m">2482</span> - <span class="o">[</span>spi0<span class="o">]</span> SPI MASTER MODE
+sunxi_spi_resource_get<span class="o">()</span><span class="m">2524</span> - Failed to get sample mode
+sunxi_spi_resource_get<span class="o">()</span><span class="m">2529</span> - Failed to get sample delay
+sunxi_spi_resource_get<span class="o">()</span><span class="m">2533</span> - sample_mode:-1431633921 sample_delay:-1431633921
+sunxi_spi_clk_init<span class="o">()</span><span class="m">2577</span> - <span class="o">[</span>spi0<span class="o">]</span> mclk <span class="m">100000000</span>
+sunxi_spi_probe<span class="o">()</span><span class="m">3028</span> - <span class="o">[</span>spi0<span class="o">]</span>: driver probe succeed, base f005c000, irq <span class="m">43</span>
+</pre></div>
+</div>
+<p>新驱动使用dev_xxx接口进行打印，启动log如下：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sunxi-spi-ng <span class="m">4025000</span>.spi: bus is <span class="k">in</span> flash mode, cs must use software contorl
+sunxi-spi-ng <span class="m">4025000</span>.spi: bus sample mode old
+sunxi-spi-ng <span class="m">4025000</span>.spi: supply spi not found, using dummy regulator
+sunxi-spi-ng <span class="m">4025000</span>.spi: bus num_0 mode_4 freq_100000000
+sunxi-spi-ng <span class="m">4025000</span>.spi: cs num_1 mode_1
+sunxi-spi-ng <span class="m">4025000</span>.spi: spi fifosize tx_64 rx_128
+sunxi-spi-ng <span class="m">4025000</span>.spi: Request DMA channel dma0chan0<span class="o">(</span>tx<span class="o">)</span> and dma0chan1<span class="o">(</span>rx<span class="o">)</span>
+sunxi-spi-ng <span class="m">4025000</span>.spi: init mclk freq <span class="m">100000000</span>
+sunxi-spi-ng <span class="m">4025000</span>.spi: probe succeed <span class="o">(</span>Version <span class="m">2</span>.3.4<span class="o">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="cpu">
+<span id="id177"></span><h3>如何强制使用CPU传输<a class="headerlink" href="#cpu" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>关闭DMA相关配置宏 CONFIG_DMADEVICES/CONFIG_AW_DMA/CONFIG_DMA_ENGINE</p></li>
+<li><p>注释dtsi中SPI控制器的dma-names = “tx”, “rx”配置信息</p></li>
+<li><p>将SPI驱动中的sspi-&gt;use_dma强制修改为false</p></li>
+</ul>
+<p>以上三种办法任选其一即可。</p>
+</section>
+<section id="id178">
+<span id="id179"></span><h3>常见排查方法<a class="headerlink" href="#id178" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>确保SPI驱动正常注册</p></li>
+<li><p>确保板级设备树SPI和PINMUX配置无误</p></li>
+<li><p>如果SPI DMA传输异常，强制使用CPU传输看看有没有问题</p></li>
+<li><p>其他问题请联系FAE或者提Aservice单</p></li>
+</ul>
+</section>
+<section id="faq">
+<span id="id180"></span><h3>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>[FAQ1285] SPI需要支持SPI_NO_CS模式</p></li>
+<li><p>[FAQ1527] T3_linux5.10 spi设置低波特率通信失败</p></li>
+<li><p>[FAQ1560] Linux SPI驱动中如何使用自定义GPIO口用作CS功能</p></li>
+<li><p>[FAQ1567] T3 linux5.10 uboot spi2支持</p></li>
+<li><p>[FAQ1773] SPI控制器发出的CLK信号不连续</p></li>
+<li><p>[FAQ2234] R_SPI使用DMA0(SYS_DMA)通信超时/失败</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_SPINOR_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_Standby_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

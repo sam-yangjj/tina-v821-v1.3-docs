@@ -1,0 +1,447 @@
+---
+title: Linux RTC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.07.28
+  author: XAA0270
+  desc: |
+        初始版本
+- ver: 1.1
+  date: 2022.11.07
+  author: XAA0190
+  desc: |
+        1.2小节添加适用范围
+- ver: 1.2
+  date: 2022.12.07
+  author: XAA0190
+  desc: |
+        3.1小节修改dtsi名称
+- ver: 1.3
+  date: 2023.02.17
+  author: XAA0190
+  desc: |
+        4.1小节添加rtc ioctl指令及功能描述
+- ver: 1.4
+  date: 2023.03.16
+  author: XAA0190
+  desc: |
+        修改全文字体格式，更新6.1小节图片
+- ver: 1.5
+  date: 2023.04.23
+  author: XAA0190
+  desc: |
+        3.1小节添加menuconfig选项信息
+- ver: 1.6
+  date: 2024.01.17
+  author: XAA0190
+  desc: |
+        删除3.4小节board.dts板级配置
+        更新3.3章节内容
+- ver: 1.7
+  date: 2025.2.18
+  author: XAA0339
+  desc: |
+        修改文档格式
+- ver: 1.8
+  date: 2025.3.15
+  author: XAA0331
+  desc: |
+        修改适用范围及FAQ描述
+---
+
+# Linux_RTC_开发指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+介绍Allwinner RTC模块的使用方法，为RTC设备的使用者和维护者提供参考。
+
+
+(适用范围)=
+### 适用范围
+适用于使用bsp独立仓库的所有内核及版本，linux-5.4/linux-5.4-ansc及以上。
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+| 术语  | 解释说明                           |
+| ----- | ---------------------------------- |
+| Sunxi | 指 Allwinner 的一系列 SoC 硬件平台 |
+| RTC   | Real Time Clock，实时时钟          |
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能介绍)=
+### 模块功能介绍
+
+Linux内核中,RTC驱动的结构图如下所示,可以分为三个层次:
+
+![](figures/RTCkuangjiatu.png)
+
+
+* 接口层，负责向用户空间提供操作的结点以及相关接口。
+
+* `RTC Core`,为RTC驱动提供了一套API,完成设备和驱动的注册等。
+
+* `RTC` 驱动层，负责具体的RTC驱动实现，如设置时间、闹钟等设置寄存器的操作。
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+```c
+/drivers/rtc
+├── Kconfig
+├── Makefile
+├── rtc-jxr160.c
+├── rtc-sd2059.c
+├── rtc-sunxi.c
+├── rtc-sunxi.h
+└── sunxi_timer_alarm.c
+```
+
+
+(模块配置介绍)=
+## 模块配置介绍
+
+
+(menuconfig 配置)=
+### menuconfig 配置
+
+在命令行中进入longan顶层目录，执行`./build.sh config`，按照提示配置平台、板型等信息（如果之前已经配置过，可跳过此步骤）。
+
+然后执行`./build.sh menuconfig`，并按以下步骤操作：
+
+	 Allwinner BSP  --->
+	     Device Drivers  --->
+		    RTC Drivers  --->
+			    <*> RTC Support for Allwinner SoCs
+			    [*]   Enable RTC General Registers for Reboot Flag
+			    [*]   Enable RTC Alarm in Power-Off Stat
+上述menuconfig配置时也可直接搜索并打开如下配置项进行配置:
+```
+CONFIG_AW_RTC
+```
+
+
+(device tree源码结构和路径)=
+### device tree源码结构和路径
+
+SoC级设备树文件（`sun*.dtsi`）是针对该SoC所有方案的通用配置，SoC级设备树路径：
+`bsp/configs/linux-5.10/${chip}.dtsi`
+
+板级设备树路径：`device/config/chips/{IC}/configs/{BOARD}/board.dts`
+
+`device tree`的源码结构关系如下：
+
+```c
+board.dts
+  └--------${chip}.dtsi
+```
+
+
+(device tree对RTC控制器的通用配置)=
+### device tree对RTC控制器的通用配置
+
+RTC作为一个系统资源，不会跟随外设而变化，仅需配置dtsi文件，无需适配board.dts文件。
+
+在设备树文件（bsp/configs/linux-xxx/sunxxx.dtsi）中里新增对RTC的描述。
+
+注意：下述配置使用过程中无需修改，直接采用默认配置即可。
+
+```c
+/ {
+  rtc: rtc@7000000 {
+    compatible = "allwinner,sun50iw10p1-rtc"; //用于probe驱动加载
+    device_type = "rtc";
+    wakeup-source;             //表示RTC是具备休眠唤醒能力的中断唤醒源
+    reg = <0x0 0x07000000 0x0 0x200>; //RTC寄存器基地址和映射范围
+    interrupts = <GIC_SPI 108 IRQ_TYPE_LEVEL_HIGH>; //RTC硬件中断号
+    clocks = <&r_ccu CLK_R_AHB_BUS_RTC>, <&rtc_ccu CLK_RTC_1K>;  //RTC所用到的时钟
+    clock-names = "r-ahb-rtc", "rtc-1k";  //上述时钟的名字
+    resets = <&r_ccu RST_R_AHB_BUS_RTC>;
+    gpr_cur_pos = <6>;              //当前被用作reboot-flag的通用寄存器的序号
+    gpr_bootcount_pos = <7>;        //用于存储启动原因，如冷启动，热启动
+    gprcm_reg = <0x0 0x4a000000 0x0 0x20> //仅在公共寄存器基地址和rtc基地址不连续时配置，仅适用于部分平台，如sun300iw1p1
+  };
+}
+```
+
+其中：
+
+- compatible属性要与C代码里的`sunxi_rtc_dt_ids[]`里的`compatible`保持一致。
+
+
+(接口描述)=
+## 接口描述
+
+RTC驱动加载成功后会注册生成串口设备`/dev/rtcN`，应用层的使用只需遵循Linux系统中的标准RTC编程方法即可。
+
+
+(确认RTC驱动正确加载)=
+### 确认RTC驱动正确加载
+小机端执行命令:
+```shell
+ls /dev/rtc*
+```
+能够查询到RTC设备，表明内核RTC驱动正确加载。
+
+RTC驱动支持ioctl指令功能描述:
+
+Table:RTC驱动ioctl指令功能描述
+
+| 指令            | 功能描述                      |
+| --------------- | ----------------------------- |
+| RTC_ALM_READ    | 读取闹钟时间                  |
+| RTC_ALM_SET     | 设置闹钟时间                  |
+| RTC_SET_TIME    | 设置时间与日期                |
+| RTC_PIE_ON      | 开RTC 全局中断                |
+| RTC_PIE_OFF     | 关RTC 全局中断                |
+| RTC_AIE_ON      | 使能RTC闹钟中断               |
+| RTC_AIE_OFF     | 禁止RTC闹钟中断               |
+| RTC_UIE_ON      | 使能RTC更新中断               |
+| RTC_UIE_OFF     | 禁止RTC更新中断               |
+| RTC_IRQP_SET    | 设置中断的频率                |
+
+
+(打开/关闭`RTC`设备)=
+### 打开/关闭`RTC`设备
+
+使用标准的文件打开函数：
+
+```c
+int open(const char *pathname, int flags);
+int close(int fd);
+```
+
+需要引用头文件：
+
+```c
+##include <sys/types.h>
+##include <sys/stat.h>
+##include <fcntl.h>
+##include <unistd.h>
+```
+
+
+(设置和获取`RTC`时间)=
+### 设置和获取`RTC`时间
+
+同样使用标准的`ioctl`函数：
+
+```c
+int ioctl(int d, int request, ...);
+```
+
+需要引用头文件：
+
+```c
+##include <sys/ioctl.h>
+##include <linux/rtc.h>
+```
+设置RTC时间：
+```c
+ioctl(fd, RTC_SET_TIME, &rtc_tm)
+```
+
+获取RTC时间：
+```c
+ioctl(fd, RTC_RD_TIME, &rtc_tm)
+```
+
+
+(模块使用范例)=
+## 模块使用范例
+
+此`demo`程序是打开一个`RTC`设备，然后设置和获取`RTC`时间以及设置闹钟功能。
+
+```c
+##include <stdio.h>      /*标准输入输出定义*/
+##include <stdlib.h>     /*标准函数库定义*/
+##include <unistd.h>     /*Unix 标准函数定义*/
+##include <sys/types.h>
+##include <sys/stat.h>
+##include <fcntl.h>      /*文件控制定义*/
+##include <linux/rtc.h>  /*RTC支持的CMD*/
+##include <errno.h>      /*错误号定义*/
+##include <string.h>
+
+##define RTC_DEVICE_NAME   "/dev/rtc0"
+
+int set_rtc_timer(int fd)
+{
+  struct rtc_time rtc_tm = {0};
+  struct rtc_time rtc_tm_temp = {0};
+
+  rtc_tm.tm_year = 2020 - 1900;   /* 需要设置的年份，需要减1900 */
+  rtc_tm.tm_mon = 11 - 1;         /* 需要设置的月份,需要确保在0-11范围 */
+  rtc_tm.tm_mday = 21;      /* 需要设置的日期 */
+  rtc_tm.tm_hour = 10;      /* 需要设置的时间 */
+  rtc_tm.tm_min = 12;       /* 需要设置的分钟时间 */
+  rtc_tm.tm_sec = 30;       /* 需要设置的秒数 */
+
+  /* 设置RTC时间 */
+  if (ioctl(fd, RTC_SET_TIME, &rtc_tm) < 0) {
+    printf("RTC_SET_TIME failed\n");
+    return -1;
+  }
+
+  /* 获取RTC时间 */
+  if (ioctl(fd, RTC_RD_TIME, &rtc_tm_temp) < 0) {
+    printf("RTC_RD_TIME failed\n");
+    return -1;
+  }
+  printf("RTC_RD_TIME return %04d-%02d-%02d %02d:%02d:%02d\n",
+          rtc_tm_temp.tm_year + 1900, rtc_tm_temp.tm_mon + 1, rtc_tm_temp.tm_mday,
+          rtc_tm_temp.tm_hour, rtc_tm_temp.tm_min, rtc_tm_temp.tm_sec);
+  return 0;
+}
+
+int set_rtc_alarm(int fd)
+{
+  struct rtc_time rtc_tm = {0};
+  struct rtc_time rtc_tm_temp = {0};
+
+  rtc_tm.tm_year = 0;   /* 闹钟忽略年设置 */
+  rtc_tm.tm_mon = 0;    /* 闹钟忽略月设置 */
+  rtc_tm.tm_mday = 0;   /* 闹钟忽略日期设置 */
+  rtc_tm.tm_hour = 10;  /* 需要设置的时间 */
+  rtc_tm.tm_min = 12;   /* 需要设置的分钟时间 */
+  rtc_tm.tm_sec = 30;   /* 需要设置的秒数 */
+
+  /* set alarm time */
+  if (ioctl(fd, RTC_ALM_SET, &rtc_tm) < 0) {
+    printf("RTC_ALM_SET failed\n");
+    return -1;
+  }
+
+  if (ioctl(fd, RTC_AIE_ON) < 0) {
+    printf("RTC_AIE_ON failed!\n");
+    return -1;
+  }
+
+  if (ioctl(fd, RTC_ALM_READ, &rtc_tm_temp) < 0) {
+    printf("RTC_ALM_READ failed\n");
+    return -1;
+  }
+
+  printf("RTC_ALM_READ return %04d-%02d-%02d %02d:%02d:%02d\n",
+              rtc_tm_temp.tm_year + 1900, rtc_tm_temp.tm_mon + 1, rtc_tm_temp.tm_mday,
+              rtc_tm_temp.tm_hour, rtc_tm_temp.tm_min, rtc_tm_temp.tm_sec);
+  return 0;
+}
+
+int main(int argc, char *argv[])
+{
+    int fd;
+    int ret;
+
+    /* open rtc device */
+    fd = open(RTC_DEVICE_NAME, O_RDWR);
+    if (fd < 0) {
+      printf("open rtc device %s failed\n", RTC_DEVICE_NAME);
+      return -ENODEV;
+    }
+
+  /* 设置RTC时间 */
+  ret = set_rtc_timer(fd);
+  if (ret < 0) {
+    printf("set rtc timer error\n");
+    return -EINVAL;
+  }
+
+  /* 设置闹钟 */
+  ret = set_rtc_alarm(fd);
+  if (ret < 0) {
+    printf("set rtc alarm error\n");
+    return -EINVAL;
+  }
+
+  close(fd);
+  return 0;
+}
+```
+
+
+(`FAQ`)=
+## `FAQ`
+
+
+(`RTC时间不准`)=
+### `RTC时间不准`
+
+1. 请确认RTC所使用的时钟源是否准确。
+
+   ```ABAP
+   Warning: Using internal RC 16M clock source. Time may be inaccurate!
+   ```
+
+   如存在上述打印，则表明RTC时钟源为RC16M，因为RC16M有正负50%的偏差，可能会导致RTC时间不准。
+
+
+2. 如果使用外部晶体，则请确认外部晶体的震荡频率是否正确。
+
+
+(`RTC时间不走`)=
+### `RTC时间不走`
+
+1. 请查看RTC时钟源图，确认一下使用的时钟源。
+
+2. 当RTC时钟源为外部32K时，请确认一下外部32k晶体的起振情况。
+
+:::note
+  当使用示波器测量外部32k晶体起振情况时，有可能会导致32k晶体起振。
+:::
+
+3. 当RTC时钟源为外部32K且确认时钟源没有问题后，通过以下命令`dump rtc`相关寄存器，查看与外部32K晶振相关的寄存器配置是否正常。
+
+```
+/ # echo 0x07000000,0x07000200 > /sys/class/sunxi_dump/dump; cat /sys/class/sunxi_dump/dump
+0x0000000007000000: 0x00004010 0x00000004 0x0000000f 0x7a000000
+0x0000000007000010: 0x00000001 0x00000023 0x00000000 0x00000000
+0x0000000007000020: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000030: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000040: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000050: 0x00000001 0x00000000 0x00000000 0x00000000
+0x0000000007000060: 0x00000004 0x00000000 0x00000000 0x00000000
+0x0000000007000070: 0x00010003 0x00000000 0x00000000 0x00000000
+0x0000000007000080: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000090: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070000a0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070000b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070000c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070000d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070000e0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070000f0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000100: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000110: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000120: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000130: 0x00000000 0x000030ea 0x04001000 0x00006061
+0x0000000007000140: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000150: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000160: 0x083f10f7 0x00000043 0x00000000 0x00000000
+0x0000000007000170: 0x00000000 0x00000000 0x00000000 0x00000000
+0x0000000007000180: 0x00000000 0x00000000 0x00010001 0x00000000
+0x0000000007000190: 0x00000004 0x00000000 0x00000000 0x00000000
+0x00000000070001a0: 0x000090ff 0x00000000 0x00000000 0x00000000
+0x00000000070001b0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070001c0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070001d0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070001e0: 0x00000000 0x00000000 0x00000000 0x00000000
+0x00000000070001f0: 0x00000000 0x00000001 0x00000000 0x00000000
+0x0000000007000200: 0x10000000
+```
+
+note：
+	每款SoC的模块首地址是不一样的，具体根据`spec`或`data sheet`确认模块首地址。

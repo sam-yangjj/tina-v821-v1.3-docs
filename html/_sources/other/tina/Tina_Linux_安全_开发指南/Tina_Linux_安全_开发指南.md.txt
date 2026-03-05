@@ -1,0 +1,538 @@
+---
+title: Tina Linux 安全
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2024.10.15
+  author: AWA0916
+  desc: |
+	初始版本
+
+---
+
+#1 概述
+
+##1.1 编写目的
+介绍TinaLinux下V821安全方案的功能，覆盖SID/efuse、加密引擎（Crypto Engine）、安全启动（Secure Boot）等方面。
+
+##1.2 适用范围
+适用于基于硬件平台: 全志 V821 芯片。
+
+软件平台: Tina V5.0 及其后续版本。
+
+##1.3 相关人员
+适用于TinaLinux平台的客户及相关技术人员。
+
+##1.4 配置文件
+
+本文涉及到一些配置文件，在此进行说明。
+
+- ```env*.cfg```配置文件路径：
+```
+tina/device/config/chips/<chip>/configs/<board>/env-<kernel-version>.cfg  #优先级高
+tina/device/config/chips/<chip>/configs/<board>/env.cfg  #优先级中
+tina/device/config/chips/<chip>/configs/default/env.cfg  #优先级低
+```
+
+- ```sys_config.fex```路径：
+```
+tina/device/config/chips/<chip>/configs/<board>/sys_config.fex
+```
+
+- ```uboot-board.dts```路径：
+```
+tina/device/config/chips/<chip>/configs/<board>/uboot-board.dts
+```
+
+- ```dragon_toc*.cfg```配置文件路径：
+```
+tina/device/config/chips/<chip>/configs/default/dragon_toc*.cfg  #优先级高
+tina/device/config/common/sign_config/dragon_toc*.cfg  #优先级低
+```
+
+
+#2 安全系统基础
+
+##2.1 安全系统介绍
+安全系统是基于硬件配合软件的安全解决方案。其主要目的是保障系统资源的完整性、保密性、可用性，从而为系统提供一个可信的运行环境。
+
+##2.2 密码学基础介绍
+
+###2.2.1 数据加密模型
+
+（1）明文P: 准备加密的文本，称为明文。
+
+（2）密文Y: 加密后的文本，称为密文。
+
+（3）加解密算法E(D): 用于实现从明文到密文或从密文到明文的一种转换关系。
+
+（4）密钥K: 密钥是加密和解密算法中的关键参数。
+
+![数据加密模型](figures/shujujiamimoxing.png){width=12cm, height=5cm}
+
+###2.2.2 加密算法
+
+对称加密算法：加密、解密用的是同一个密钥。比如AES算法。
+
+![对称/非对称加密算法](figures/duichenfeiduichenjiamisuanfa.png){width=6cm, height=6cm}
+
+非对称加密算法：加密、解密用的是不同的密钥，一个密钥公开，即公钥，另一个密钥持有，即私钥。其中一把用于加密，另一把用于解密。比如RSA算法。
+
+散列（hash）算法：一种摘要算法，把一笔任意长度的数据通过计算得到固定长度的输出，但不能通过这个输出得到原始计算的数据。
+
+![SHA256算法](figures/SHA256suanfa.png)
+
+###2.2.3 数字签名
+
+数字签名：数字签名是非对称密钥加密技术与数字摘要技术的应用。数字签名保证信息是由签名者自己签名发送的，签名者不能否认或难以否认；可保证信息自签发后到收到为止未曾作过任何修改，签发的文件是真实文件。
+
+![数字签名与认证](figures/shuziqianmingyurenzheng.png){width=10cm, height=5cm}
+
+非对称加密算法与散列算法在数字签名的具体应用：
+
+如上左图所示，数字信息利用SHA256算法计算出数字信息的hash散列值，再用非对称加密RSA算法的私钥对消息散列值进行加密，得到的即是该数字信息的数字签名。数字签名的验证过程如上右图所示，将计算的数字信息散列值和数字签名解密的散列值进行对比，验证数字信息的正确性。在安全启动中，固件的签名校验原理同此。
+
+
+###2.2.4 数字证书
+
+数字证书：是一个经证书授权中心数字签名的包含公开密钥拥有者信息以及公开密钥的文件，是一种权威性的电子文档。
+
+![数字证书](figures/shuzizhengshu.png){width=6cm, height=7cm}
+
+
+##2.3 硬件安全模块
+在Tina SOC系列方案中，我们设计了相关硬件模块来支持安全功能。
+
+###2.3.1 SID
+Secure ID，控制efuse的访问。efuse的访问只能通过sid模块进行。
+
+###2.3.2 efuse
+efuse：一次性可编程熔丝技术，是一种OTP（One-Time Programmable，一次性可编程）存储器。efuse内部数据只能从0变成1，不能从1变成0，只能写入一次。
+
+###2.3.3 CE
+Crypto Engine，硬件加解密加速引擎。支持多种对称加密、摘要以及随机数生成算法等。具体见Soc的``datasheet/user manual``。
+
+###2.3.4 TRNG
+True Random Number Generator，真随机数生成器。V821上能输出128bit真随机数。
+
+##2.4 相关术语
+
+-   CE： Crypto Engine，Sunxi SOC中的加解密算法引擎。
+-   AES： Advanced Encryption Standard，高级加密标准。
+-   DES： Data Encryption Standard，数据加密标准。
+-   ECC： Elliptic Curves Cryptography，椭圆曲线密码编码算法。
+-   MD5： Message Digest Algorithm 5，消息摘要算法第五版。
+-   SHA： Secure Hash Algorithm，安全散列算法。
+-   PRNG： Pesudo Random Number Generator，伪随机数生成器。
+-   TRNG： True Random Number Generator，真随机数生成器。
+
+#3 加解密硬件
+
+CE：Crypto Engine，Sunxi SOC中的系统安全加密算法引擎，支持多种硬件加密解密算法。
+
+Tina应用层调用CE有两种方法：openssl方式和CE设备节点方式。
+
+如下图所示，可以看到openssl方式是通过AF_ALG引擎调用到linux内核的crypto框架，再调用到CE驱动，调用流程较长，但是接口更通用更规范；CE设备节点方式是通过/dev/ce直接调入CE驱动，没有经过linux crypto框架，加解密速度上更快。
+
+![应用调用CE软件框架图](/figures/CEshebeijiedian.png){width=11cm, height=9cm}
+
+::: warning
+openssl方式与CE设备节点方式是互斥的，同一固件只能选择使用一种。
+:::
+
+##3.1 算法支持
+
+Tina 5.0中V821平台支持的CE加密算法如下：
+
+|         算法          | 支持情况 |
+| :-------------------: | :-----: |
+| AES-ECB/CBC/CTR/CTS   |  支持   |
+| DES/3DES-ECB/CBC/CTR  |  支持   |
+| HASH-MD5/SHA1/SHA256  |  支持   |
+|       PRNG-160        |  支持   |
+|       TRNG-128        |  支持   |
+
+::: note
+1. AES的keysize支持128/192/256 bits。
+2. TRNG实际是由TRNG模块提供，这里在CE里进行说明。
+:::
+
+##3.2 源码结构
+
+CE/TRNG驱动的源代码位于```tina/bsp/drivers/ce/``` 目录下:
+
+```
+xulu@AwExdroid66:~/work/last-v821/bsp/drivers/ce$ tree
+.
+├── Kconfig
+├── Makefile
+├── sunxi_ce.c			// CE算法注册、处理流程的实现，对接linux crypto框架实现
+├── sunxi_ce_cdev.c		// 各版本CE控制器共用的字符设备驱动实现，ioctl逻辑实现
+├── sunxi_ce_cdev.h
+├── sunxi_ce_proc_comm.c	// 各版本CE控制器共用的算法处理过程
+├── sunxi_ce_proc.h
+├── sunxi_hwrng.c		// 对接linux hwrng实现 
+├── sunxi_trng			// TRNG驱动
+│   └── sunxi_trng.c
+└── v1
+    ├── sunxi_ce_cdev_comm.c	// 特定版本CE控制器的算法处理过程，ioctl方式 
+    ├── sunxi_ce_proc.c		// 特定版本CE控制器的算法处理过程，crypto框架方式
+    ├── sunxi_ce_reg.c		// 特定版本CE控制器的寄存器接口实现
+    └── sunxi_ce_reg.h
+```
+
+##3.3 openssl调用方式
+
+###3.3.1 openssl方式内核配置
+
+执行make kernel_menuconfig，开启如下选项：
+
+```
+Linux/riscv 5.4.220 Kernel Configuration
+    Allwinner BSP  --->
+        Device Drivers  --->
+            CE Drivers  --->
+                <*> Support socket AF_ALG API for CE                                        
+                < > CE support the systemcall interface for user api                        
+                < > Support for sunxi hwrng driver                                          
+                < > Support socket AF_ALG API for CE secure key(HUK, SSK, ...) crypt/decrypt
+                <*> Support for sunxi trng                                                  
+    -*- Cryptographic API  --->
+        [*]   Disable run-time self tests
+        <*>   Userspace cryptographic algorithm configuration
+        <*>   CBC support
+        <*>   CTR support
+        <*>   CTS support
+        -*-   ECB support
+        -*-   HMAC support
+        -*-   MD5 digest algorithm
+        -*-   SHA1 digest algorithm
+        -*-   SHA224 and SHA256 digest algorithm
+        -*-   AES cipher algorithms
+        -*-   DES and Triple DES EDE cipher algorithms
+        <*>   Pseudo Random Number Generation for Cryptographic modules
+        <*>   User-space interface for hash algorithms
+        <*>   User-space interface for symmetric key cipher algorithms
+        <*>   User-space interface for random number generator algorithms
+        <*>   User-space interface for AEAD cipher algorithms
+        [*]   Hardware crypto devices  --->
+```
+
+###3.3.2 openssl方式应用配置
+
+执行make menuconfig，开启如下选项：
+```
+OpenWrt Configuration
+    Libraries  --->
+        SSL  --->
+            -*- libopenssl........................... Open source SSL toolkit (libraries)  --->
+                [*]   Enable engine support
+                <*>   libopenssl-afalg...................... AFALG hardware acceleration engine
+```
+
+###3.3.3 openssl方式测试程序
+
+openssl调用方式可通过afalgtest用例进行测试，通过adb工具将测试工具包push到小机端，以v821为例进行如下操作：
+
+```
+adb push tina/out/v821/ipc/openwrt/build_dir/target/openssl-1.1.1n/test/afalgtest /tmp/
+```
+
+进入小机端，执行```/tmp/afalgtest```测试，（注意需要修改afalgtest执行权限），测试结果如下：
+
+```
+root@TinaLinux:/# /tmp/afalgtest
+e7af05f74f745a59a8fdea9c790bf372e6645116
+afalg digest nid 64 is pass
+197adab535b907316b71d382401396274207844437f0b5637ab69177
+afalg digest nid 675 is pass
+cf1567fb4bfb4e1050ea1e5054d60ac93a1ea0946a343005317cf8c657b87129
+afalg digest nid 672 is pass
+d456d400d679fa159fa51e1110c4ad5f
+afalg digest nid 4 is pass
+nid:418 test pass
+nid:422 test pass
+nid:426 test pass
+nid:419 test pass
+nid:423 test pass
+nid:427 test pass
+nid:904 test pass
+nid:905 test pass
+nid:906 test pass
+nid:29 test pass
+nid:31 test pass
+nid:33 test pass
+nid:44 test pass
+PASS
+```
+
+##3.4 设备节点调用方式
+
+具体请参考《Linux_CE_开发指南》。
+
+#4 Secure Boot
+
+Secure Boot，即安全启动，主要目的是保护设备只启动正确签名的固件，无签名固件以及其他密钥签名的固件将无法启动。Tina上安全启动主要包含如下功能：
+
+> - 建立完整的安全信任链，确保启动阶段每个加载的各种镜像是可信的。V821安全启动提供安全保障到linux kernel。
+> - 安全固件防回滚。
+
+##4.1 安全启动原理
+
+Tina V821安全方案基于私钥签名-公钥验签的业界公认非对称算法实现完整的安全启动方案，签名算法是ECC_Prime256v1-SHA256。
+
+量产时，先使用私钥给固件进行签名生成安全固件，再将根密钥公钥的SHA256值即rotpk.bin烧写至芯片中efuse中的roptk区域。
+
+启动时，固化在芯片的brom程序首先会读取efuse中的rotpk值，将该值与保存在flash上的根证书中公钥进行SHA256运算后的值进行比对，验证根证书中公钥的可信任性。然后会使用flash上存储的证书链中的一系列公钥来对各个子镜像进行逐级安全校验。启动顺序为brom->sboot->opensbi->uboot->kernel。efuse的不可更改性确保了证书链的可信任，整个流程的设计确保了整个Linux方案的安全启动。
+
+###4.1.1 安全启动流程
+
+V821安全启动流程如下所示，其中蓝色箭头表示验签流程。brom验签sboot，sboot验签opensbi、uboot，uboot验签linux kernel。
+
+![V821安全启动流程](figures/V821anquanqidongliucheng.png)  
+
+###4.1.2 验签流程
+
+V821安全启动中各Image大致校验过程如下图所示，简单来说，每个Image均对应一个签名与公钥，Image、签名与公钥放在Flash上，更密钥的公钥Hash存放在芯片的OTP（eFuse）上。启动阶段，首先验证公钥的合法性，公钥合法之后再进行数字签名验签，通过之后才进行后续启动流程。
+
+![安全校验示意图](figures/anquanxiaoyanshiyitu.png)  
+
+##4.2 生成安全固件
+
+Tina SDK已经将安全固件制作流程中密钥的生成和必要的签名过程集成在打包脚本内部，所以安全固件的编译及打包流程与非安全固件的几乎一致，只是在最后的打包的时候有差异。非安全固件的打包可参考用户《Tina_Linux_系统软件_开发指南》文档，安全固件的打包步骤如下：
+
+```
+$ source build/envsetup.sh
+==> 设置环境变量。
+$ lunch
+==> 选择方案。
+$ make [-jN]
+==> 编译，-jN 参数选择并行编译进程数量。
+$ ./build/createkeys
+==> 基于选择的平台生成一组用于签名的密钥，不需要每次执行，详见4.2.2小节。
+$ pack -s
+==> 打包固件。-s 表示制作安全固件；
+```
+
+后续几个小节将对安全固件生成过程中一些注意事项进行说明。
+
+###4.2.1 安全固件配置
+
+执行make menuconfig，确保如下选项配置正确。
+
+```
+Tina Configuration
+└─> Target Images
+    └─> [ ] Build filesystem for Boot (SD Card) partition
+    └─> Boot (SD Card) Kernel format (boot.img)
+```
+
+上述选项的目的是保障linux内核镜像的格式符合安全签名要求。
+
+###4.2.2 签名密钥
+
+::: warning
+在首次进行安全固件打包之前，必须运行一次./scripts/createkeys 创建自己的签名密钥，并将创建的秘钥妥善保存。每次执行 createkeys 后都会生成新的密钥，因此不用每次都执行，除非需要更换密钥。
+:::
+
+Tina V821平台支持ECC签名密钥，createkeys脚本会根据```dragon_toc*.cfg```生成一组用于签名的密钥，生成的密钥保存在```out/{CHIP}/common/keys/```目录下，该目录下还包括rotpk.bin文件，这个文件是根密钥公钥的SHA256值，量产时需写入到efuse中，具体参考4.3章节。
+
+执行 pack ‑s 时，会使用这些密钥分别对相应的镜像进行签名并生成证书。
+
+![dragon_toc配置文件说明](figures/dragon_tocpeizhiwenjianshuoming.png)  
+
+如上图所示，[key_para]中配置了签名密钥算法类型，[key_toc0]与[key_toc1]中配置了需要签名的item名和对应的签名密钥名，[rollback_ver]中配置防回滚版本号，[toc0]和[toc1]分别配置了包含的item、待签名的文件名和生成的证书文件名。
+
+若需要增加签名的item，则需要手动在[key_toc0]与[key_toc1]中增加签名的密钥对，并在[toc0]或[toc1]中增加对应的item、待签名的文件名和生成的证书文件名。
+
+###4.2.3 安全固件版本管理
+
+Tina提供了一种安全固件防回退机制，具体实现是：在设备启动过程中会比较当前flash上固件版本与efuse中版本信息，如果efuse中版本信息更高，启动失败；如果flash上固件的版本更高，将此版本信息写入efuse中，继续启动；如果版本信息一致，正常启动。
+
+安全固件版本号，由```dragon_toc*.cfg```文件中的配置[rollback_ver]决定，最多支持更新32个版本。pack -s打包完成后，生成的安全镜像位于```out/```目录下，文件名为```<chip>_linux_<board>_<uart0/card0>_secure_v[NUM].img```，其中NUM为表示安全固件版本。
+
+##4.3 开启安全启动
+
+完全开启安全启动**共需三个前提**：
+
+> 1. 烧写efuse中的secure enable bit。
+> 2. 烧写rotpk.bin到efuse中rotpk区域。
+> 3. 烧写安全固件到flash中。
+
+::: warning
+- efuse的硬件特性决定了efuse中每个bit仅能烧写一次。
+
+- 烧写secure enable bit后，后续将只能启动安全固件，启动不了非安全固件，此操作是不可逆的。默认情况下，通过LiveSuit/PhoenixSuit烧写安全固件完成时会自动烧写secure enable bit。
+
+- 如果既烧写了secure enable bit，又烧写了rotpk.bin，设备就只能启动与rotpk.bin对应密钥签名的安全固件；如果只烧写secure enable bit，没有烧写rotpk.bin，此设备上任何密钥签名的安全固件都可以启动。开发阶段可只烧写secure enable bit，但是设备出厂前必须要烧写rotpk.bin。
+:::
+
+如何判断secure enable bit是否烧写？
+
+> - 因为只有secure enable bit烧写后才能启动安全固件，所以如果是安全启动，secure enable bit就一定烧写了。安全启动过程中有一些特有的打印，如```“SBOOT is starting!”、“sboot commit...”、“OLD version:...”、“NEW version: ...”、“secure enable bit: 1”```等等，可用来进行判断。
+>
+> - 执行```cat /sys/class/sunxi_info/sys_info```，如果输出的结果中sunxi_secure为secure，则表明secure enable bit已经烧写。
+
+如何判断rotpk.bin是否烧写？
+
+> - 执行```cat /sys/class/sunxi_info/sys_info```，如果输出的结果中sunxi_rotpk为1，则表明rotpk.bin已经烧写。
+>
+> - 反证法。烧录使用其他key签名的安全固件（安全固件版本一致），如果不能启动，则表明已经烧写rotpk。
+
+##4.4 烧写rotpk.bin与secure enable bit
+
+###4.4.1 方法一
+方法一为通用方法，主要包含两个步骤：
+
+> 1. 使用LiveSuit/PhoenixSuit烧写安全固件，安全固件烧写完毕时自动烧写efuse中的secure enable bit位。
+>
+> 2. 使用DragonSN工具将rotpk.bin烧写到设备的efuse中。
+
+DragonSN是AW开发的PC端烧key（SN号、MAC地址、rotpk等）工具，可以将key烧录到private分区、efuse或keybox中，当前仅支持在windows上运行。DragonSN与设备之间通过USB通信，控制设备烧录配置好的key信息。
+
+**方法一的优缺点：**
+
+- 优点： 所有IC都支持；方便调试；
+
+- 缺点： 需要使用Windows端工具；量产时通常需要两个工位。
+
+####4.4.1.1 DragonSN烧写rotpk.bin步骤
+
+DragonSN烧rotpk.bin具体步骤如下：
+
+- 设置burn_key属性为1。只有burn_key的值为1，设备才会接收DragonSN通过usb传过来的信息，进行烧录动作。该属性位于```uboot-board.dts```或者```sys_config.fex```文件中[target]项下。如果未显式配置，按照burn_key=0来处理。
+
+- 打包安全固件，烧写到flash中。
+
+![rotpk烧写配置](figures/rotpkshaoxiepeizhi.png){width=10cm, height=8cm}
+
+- 在PC端对DragonSN工具进行配置。打开DragonSNConfig.exe，如上图所示，点击“添加”，在“类型”一栏下拉菜单中选择rotpk，点击“保存”、“确定”。点击“全局配置”,设置“烧写模式”为“安全key”。配置完成后，关闭配置工具。
+
+- 运行DragonSN.exe工具，配置rotpk.bin所在的路径。然后将设备通过usb与PC连接，重启设备。当DragonSN提示框显示设备已连接后，开始烧录。为了保证不会烧录错误的rotpk.bin，在烧录过程中，会将PC端下发的rotpk.bin与当前flash上安全固件中根证书公钥的SHA256值进行对比，匹配后才烧录该rotpk.bin。
+
+###4.4.2 方法二
+方法二在烧写安全固件完毕时，解析安全固件获取rotpk.bin并写入efuse，然后再将efuse中的secure enable bit置1。
+
+::: note
+- 要支持此功能，需要在"烧录uboot"源码目录下的```configs/{CHIP}_efex_defconfig```文件中打开如下宏：
+	CONFIG_SUNXI_BURN_ROTPK_ON_SPRITE=y
+
+- 此功能仅在首次烧写安全固件时生效。如果secure enable bit已经烧录，该方法不可用。
+:::
+
+**方法二的优缺点：**
+
+- 优点： 量产时比较方便。
+
+- 缺点： 烧写安全固件时默认就烧写了rotpk.bin。
+
+##4.5 安全启动代价
+
+###4.5.1 启动时间增加
+
+安全启动过程中会逐级对下一阶段运行的镜像进行校验，会增加启动时间。相对于非安全启动，整体会增长500ms左右（不包括rootfs的校验）。实际增加时间会因存储介质、硬件CE版本、cpu/dram频率等因素的影响而不同。
+
+###4.5.2 ota升级的变化
+
+由4.2小节可知，安全固件封包与非安全固件有一定的差异，因此在ota升级时，请确保使用正确的文件。
+
+- 升级opensbi/uboot，需要使用```tina/out/${CHIP}/${BOARD}/pack_out/toc1.fex```文件；
+- 升级sboot，需要使用```tina/out/${CHIP}/${BOARD}/pack_out/toc0.fex```文件；
+- 升级linux kernel，需要使用```tina/out/${CHIP}/${BOARD}/pack_out/boot.fex```文件；
+
+#5 量产工具
+
+从整个安全系统的角度看，需要一整套工具来配合完成对应的工作。
+
+##5.1 ECC密钥对生成工具
+
+目前，有公开的密钥对生成工具openssl，可以生成足够长度的密钥对。
+
+Tina开发平台下提供了一个生成密钥对的脚本build/createkeys，该脚本调用dragon_securetool工具，解析dragon_toc.cfg中相关字段，并基于字段的内容生成对应名字的密钥对。
+
+##5.2 安全固件版本管理
+
+安全固件打包时会解析```dragon_toc*.cfg```文件决定。
+
+在efuse中会有一块区域用来记录固件版本。
+
+当设备启动时，会将efuse中记录的版本号同固件中的版本号比较，如果固件中的版本较低，则不能继续启动；如果固件中的版本比较高，将固件中的版本写入efuse，继续启动；如果版本相同，正常启动。可防止固件版本回退。
+
+##5.3 数据封包工具
+
+###5.3.1 ECC签名数据封包工具
+
+Tina开发平台中，使用ECC签名时使用的封包工具是dragon_securetool，在安全固件打包过程中对相关镜像进行签名，生成特定格式的证书，在启动过程对镜像文件进行校验，验证完整性。
+
+##5.4 烧key工具
+
+烧key工具用来将rotpk.bin烧写到设备的efuse中，efuse位于IC内部，由于efuse中内容一旦写入便不可更改，所以从根源上保证了根证书公钥hash的安全性。
+
+可用的烧key工具包含DragonKey或者DragonSN，工具的使用说明位于工具包中。
+
+##5.5 密钥说明
+
+###5.5.1 固件签名密钥
+
+----------------------------------------------------------------------------------------------------------------
+密钥         安全固件签名私钥
+----------   ---------------------------------------------------------------------------------------------------
+功能         ECC签名私钥。对sboot、opensbi、uboot、boot等分区进行签名
+
+SDK路径      ```tina/out/${CHIP}/common/keys/*.pem```与```tina/out/${CHIP}/common/keys/*.bin```，除开rotpk.bin
+
+设备位置     设备上不保存
+
+烧写方式     不烧写
+
+保密         是
+
+----------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------
+密钥         安全固件签名公钥
+----------   ---------------------------------------------------------------------------------------------------
+功能         ECC公钥。对sboot、opensbi、uboot、boot等分区进行验签
+
+SDK路径      位于```tina/out/${CHIP}/${BOARD}/pack_out/toc0```以及```toc1```目录下的证书中
+
+设备位置     flash上TOC0、TOC1、boot等分区中
+
+烧写方式     随固件一起烧写
+
+保密         否
+
+----------------------------------------------------------------------------------------------------------------
+
+###9.6.2 efuse中密钥
+
+----------------------------------------------------------------------------------------------------------------
+密钥         rotpk
+----------   ---------------------------------------------------------------------------------------------------
+功能         签名根密钥公钥的sha256值，用于安全启动中根证书的校验。长度256bit。
+
+SDK路径    	 ```tina/out/${CHIP}/common/keys/rotpk.bin```
+
+设备位置   	 IC中efuse中的rotpk区域
+
+烧写方式     DragonSN等，参考4.4小节
+
+保密         否
+
+----------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------
+密钥         huk
+----------   ---------------------------------------------------------------------------------------------------
+功能         对称密钥。可用于数据加密。
+
+SDK路径    	 SDK中没有
+
+设备位置   	 IC中efuse中的huk区域
+
+烧写方式     对于V821，安全固件第一次启动时自动使用CE产生的随机数进行烧写。
+
+保密         是
+
+----------------------------------------------------------------------------------------------------------------

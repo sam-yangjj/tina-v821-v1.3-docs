@@ -1,0 +1,737 @@
+---
+title: Linux 外部RTC
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2023.07.06
+  author: XAA0310
+  desc: |
+        初始版本
+- ver: 2.0
+  date: 2024.10.31
+  author: XAA0331
+  desc: |
+       修正排布格式，重构开发流程，给出编写示例
+---
+
+# Linux_外部RTC_开发指南
+
+
+(1. 前言)=
+## 1. 前言
+
+
+(1.1 文档简介)=
+### 1.1 文档简介
+
+该文档用于介绍Linux内核中外挂RTC驱动的适配和调试方法，为RTC设备的使用者和维护者提供参考。
+
+
+(1.2 适用范围)=
+### 1.2 适用范围
+
+本文档以linux-5.15，SD2059型号RTC举例说明，所有内核版本和版型均可参考该文档进行外挂RTC配置。
+
+
+(1.3 相关人员)=
+### 1.3 相关人员
+
+RTC驱动及应用层的开发/维护人员。
+
+
+(2 模块介绍)=
+## 2 模块介绍
+
+:::note
+
+外挂RTC驱动开发时：
+
+* 若RTC模块厂商已提供驱动代码，则直接适配使用即可；
+
+* 若无当前型号驱动代码，则可参考类似型号的RTC驱动代码，适配调试；
+
+* 若无任何现存或可参考驱动代码，则需开发新驱动并适配验证；
+
+为缩短开发时间，开发前尽量先确认上述现有驱动或可参考驱动是否已存在后，再着手开发，本文开发时参考SD3078型号驱动代码。
+
+:::
+
+
+(2.1 内核配置介绍)=
+### 2.1 内核配置介绍
+
+驱动文件位置： ${SDK}/bsp/drivers/rtc/sd2059.c
+
+${SDK}/bsp/drivers/rtc/Makefile修改如下：
+
+![Makefile配置](./figures/Makefilepeizhi.png)
+
+${SDK}/bsp/drivers/rtc/Kconfig修改如下：
+
+![Kconfig配置](./figures/Kconfigpeizhi.png)
+
+以上配置，保证驱动可以正常编译至内核。适配时为避免不必要的错误，可以将**内部RTC关闭**！
+
+**关闭内部RTC方法**：在根目录下执行`./build.sh menuconfig`打开配置选项，关闭 CONFIG_AW_RTC配置项即可
+
+
+(2.2 dts配置介绍)=
+### 2.2 dts配置介绍
+
+外挂RTC通常是通过TWI完成数据交互，一般挂载在TWI总线上。在此次适配中，SD2059挂载在S_TWI2下（对应TWI8），对应TWI的dts节点中配置RTC信息如下
+
+修改${SDK}/device/config/chips/t527/configs/demo/board.dts文件，如下所示：
+
+```
+&twi8 {
+        clock-frequency = <400000>;
+        pinctrl-0 = <&s_twi2_pins_default>;
+        pinctrl-1 = <&s_twi2_pins_sleep>;
+        pinctrl-names = "default", "sleep";
+        /* For stability and backwards compatibility, we recommend setting ‘twi_drv_used’ to 1 */
+        twi_drv_used = <1>;
+        twi-supply = <&reg_aldo3>;
+	    status = "disabled";
+        status = "okay";
+       /* sd2059配置内容 */
+        sd2059@32 {
+               compatible = "whwave,sd2059";
+               reg = <0x32>;              /* 从设备地址（rtc spec中获取）*/
+               #clock-cells = <0>;
+               clock-frequency = <32768>;    /* 时钟频率 */
+               clock-output-name = "xin32k"; /* 时钟名 */
+               irq-gpios = <&r_pio PL 2 GPIO_ACTIVE_LOW>;  /* 闹钟中断引脚配置 */
+               wakeup-source;            /* 表示RTC是具备休眠唤醒能力的中断唤醒源 */
+               status = "okay";
+       };
+};
+```
+
+
+(2.3 驱动代码配置介绍)=
+### 2.3 驱动代码配置介绍
+
+
+(2.3.1 驱动代码开发步骤)=
+#### 2.3.1 驱动代码开发步骤
+
+在驱动文件中，代码开发主要分为以下3个步骤：
+
+1. 驱动框架开发；
+2. 读写时间、闹钟函数开发；
+3. 闹钟中断函数开发。
+
+:::note
+驱动框架可借鉴厂家提供的sd3078型号RTC驱动代码
+:::
+
+
+(2.3.2 开发注意事项)=
+#### 2.3.2 开发注意事项
+
+读写时间、读写闹钟函数适配时应先看spec熟悉IP原理，根据原理进行适配。如：
+
+（1）有的RTC hour寄存器只支持24进制，有的12进制与24进制均支持；
+
+（2）有的RTC 寄存器均以BCD码形式保存，有的week寄存器不支持BCD码形式；
+
+（3）有的RTC闹钟可设置为年月日，有的只支持设置时分秒或星期时分秒；
+
+（4）有的RTC闹钟可精确到秒，有的只支持到分种；
+
+（5）有的RTC闹钟来临时引脚输出电不需配置，有的需要配置；
+
+（6）有的RTC写操作会有安全保护操作，有的没有。
+
+**除以上内容适配时需要注意外，各厂家RTC还会有很多细微差别，请根据具体硬件设计进行适配。**
+
+
+(3 模块接口说明)=
+## 3 模块接口说明
+
+
+(3.1 内核态接口)=
+### 3.1 内核态接口
+
+
+(3.1.1 sd2059_rtc_read_time)=
+#### 3.1.1 sd2059_rtc_read_time
+
+* 函数原型：
+
+  ```
+  nt sd2059_rtc_read_time(struct device *dev, struct rtc_time *tm)
+  ```
+
+* 作用：读取硬件时间
+
+* 参数：
+
+	- 参数1:设备结构体
+	- 参数2:存放时间结构体
+
+* 返回：
+
+	- 0: 成功
+	- 非0:失败
+
+
+(3.1.2 sd2059_rtc_set_time)=
+#### 3.1.2 sd2059_rtc_set_time
+
+* 函数原型：
+
+  ```
+  int sd2059_rtc_set_time(struct device *dev, struct rtc_time *tm)
+  ```
+
+* 作用：设置硬件时间
+
+* 参数：
+
+	- 参数1:设备结构体
+	- 参数2:存放时间结构体
+
+* 返回：
+
+	- 0: 成功
+	- 非0:失败
+
+
+(3.1.3 sd2059_rtc_read_alarm)=
+#### 3.1.3 sd2059_rtc_read_alarm
+
+* 函数原型：
+
+  ```
+  int sd2059_rtc_read_alarm(struct device *dev, struct rtc_wkalrm *alm)
+  ```
+
+* 作用：读取闹钟时间
+
+* 参数：
+
+	- 参数1:设备结构体
+	- 参数2:存放时间结构体
+
+* 返回：
+
+	- 0: 成功
+	- 非0:失败
+
+
+(3.1.4 sd2059_rtc_set_alarm)=
+#### 3.1.4 sd2059_rtc_set_alarm
+
+* 函数原型：
+
+  ```
+  int sd2059_rtc_set_alarm(struct device *dev, struct rtc_wkalrm *alm)
+  ```
+
+* 作用：设置闹钟时间
+
+* 参数：
+
+	- 参数1:设备结构体
+	- 参数2:存放时间结构体
+
+* 返回：
+
+	- 0: 成功
+	- 非0:失败
+
+
+(3.1.5  内核态开发示例)=
+#### 3.1.5  内核态开发示例
+
+```
+static int sd2059_rtc_read_time(struct device *dev, struct rtc_time *tm)
+{
+  unsigned char hour;
+
+  unsigned char rtc_data[NUM_TIME_REGS] = {0};
+
+  struct i2c_client *client = to_i2c_client(dev);
+
+  struct sd2059 *sd2059 = i2c_get_clientdata(client);
+
+  int ret;
+
+  ret = regmap_bulk_read(sd2059->regmap, SD2059_REG_SC, rtc_data,
+
+          NUM_TIME_REGS);
+
+  if (ret < 0) {
+
+    dev_err(dev, "use I2C reading time from RTC failed with err:%d\n", ret);
+
+    return ret;
+
+  }
+
+  /* Date and time data are stored in registers in BCD format, and conversion is required when reading them */
+
+  tm->tm_sec  = bcd2bin(rtc_data[SD2059_REG_SC] & SEC_MASK);
+
+  tm->tm_min  = bcd2bin(rtc_data[SD2059_REG_MN] & MIN_MASK);
+
+  /*
+
+   \* The sd2059 supports 12/24 hour mode.
+
+   \* When getting time,
+
+   \* we need to convert the 12 hour mode to the 24 hour mode.
+
+   */
+
+  hour = rtc_data[SD2059_REG_HR];
+
+  if (hour & 0x80) /* 24H MODE */
+
+    tm->tm_hour = bcd2bin(rtc_data[SD2059_REG_HR] & HOUR_24H_MASK);
+
+  else if (hour & 0x20) /* 12H MODE PM */
+
+    tm->tm_hour = bcd2bin(rtc_data[SD2059_REG_HR] & HOUR_12H_MASK) + HOUR_12H_DEVIATION;
+
+  else /* 12H MODE AM */
+
+    tm->tm_hour = bcd2bin(rtc_data[SD2059_REG_HR] & HOUR_12H_MASK);
+
+  tm->tm_wday = rtc_data[SD2059_REG_DW] & WEEK_MASK;
+
+  tm->tm_mday = bcd2bin(rtc_data[SD2059_REG_DM] & DAY_MASK);
+
+  tm->tm_mon  = bcd2bin(rtc_data[SD2059_REG_MO] & MON_MASK) - MON_DEVIATION;
+
+  tm->tm_year = bcd2bin(rtc_data[SD2059_REG_YR]) + YEAR_DEVIATION;
+
+  return 0;
+
+}
+
+static int sd2059_rtc_set_time(struct device *dev, struct rtc_time *tm)
+{
+    unsigned char rtc_data[NUM_TIME_REGS];
+    struct i2c_client *client = to_i2c_client(dev);
+    struct sd2059 *sd2059 = i2c_get_clientdata(client);
+    int ret;
+
+    rtc_data[SD2059_REG_SC] = bin2bcd(tm->tm_sec);
+    rtc_data[SD2059_REG_MN] = bin2bcd(tm->tm_min);
+    rtc_data[SD2059_REG_HR] = bin2bcd(tm->tm_hour) | 0x80;
+    rtc_data[SD2059_REG_DW] = tm->tm_wday & WEEK_MASK;
+    rtc_data[SD2059_REG_DM] = bin2bcd(tm->tm_mday);
+    rtc_data[SD2059_REG_MO] = bin2bcd(tm->tm_mon + MON_DEVIATION);
+    rtc_data[SD2059_REG_YR] = bin2bcd(tm->tm_year - YEAR_DEVIATION);
+
+##if WRITE_PROTECT_EN
+    sd2059_enable_reg_write(sd2059);
+##endif
+
+    ret = regmap_bulk_write(sd2059->regmap, SD2059_REG_SC, rtc_data,
+                NUM_TIME_REGS);
+    if (ret < 0) {
+        dev_err(dev, "use I2C writing to RTC failed with err:%d\n", ret);
+        return ret;
+    }
+
+##if WRITE_PROTECT_EN
+    sd2059_disable_reg_write(sd2059);
+##endif
+
+    return 0;
+}
+
+static int sd2059_rtc_read_alarm(struct device *dev, struct rtc_wkalrm *alm)
+{
+    unsigned char rtc_data[NUM_ALARM_REGS] = {0};
+    struct i2c_client *client = to_i2c_client(dev);
+    struct sd2059 *sd2059 = i2c_get_clientdata(client);
+    int ret;
+
+    ret = regmap_bulk_read(sd2059->regmap, SD2059_REG_ALARM_SC, rtc_data,
+                   NUM_ALARM_REGS);
+    if (ret < 0) {
+        dev_err(dev, "use I2C reading alarm from RTC failed with err:%d\n", ret);
+        return ret;
+    }
+
+    alm->time.tm_sec  = bcd2bin(rtc_data[SD2059_REG_ALARM_SC - SD2059_REG_ALARM_SC]);
+    alm->time.tm_min  = bcd2bin(rtc_data[SD2059_REG_ALARM_MN - SD2059_REG_ALARM_SC]);
+    alm->time.tm_hour = bcd2bin(rtc_data[SD2059_REG_ALARM_HR - SD2059_REG_ALARM_SC]);
+    alm->time.tm_mday = bcd2bin(rtc_data[SD2059_REG_ALARM_DW - SD2059_REG_ALARM_SC]);
+    alm->time.tm_wday = bcd2bin(rtc_data[SD2059_REG_ALARM_DM - SD2059_REG_ALARM_SC]);
+    alm->time.tm_mon  = bcd2bin(rtc_data[SD2059_REG_ALARM_MO - SD2059_REG_ALARM_SC]);
+    alm->time.tm_year = bcd2bin(rtc_data[SD2059_REG_ALARM_YR - SD2059_REG_ALARM_SC]);
+
+    /* check whether alarm interruption is allowed */
+    if ((rtc_data[SD2059_ALARM_ALLOED - SD2059_REG_ALARM_SC] & 0x7f) != 0)  /* SD2059_ALARM_ALLOED register are only valid for the lower seven bits */
+        alm->enabled = 1;
+
+    /* check if there is an alarm interrupt */
+    ret = regmap_bulk_read(sd2059->regmap, SD2059_REG_CTRL1, rtc_data, 1);
+    if (ret < 0) {
+        dev_err(dev, "use I2C reading SD2059_REG_CTRL1 from RTC failed with err:%d\n", ret);
+        return ret;
+    }
+    if ((rtc_data[0] & SD2059_INT_AF) != 0)
+        alm->pending = 1;
+    else
+        alm->pending = 0;
+
+    return 0;
+}
+
+static int sd2059_rtc_set_alarm(struct device *dev, struct rtc_wkalrm *alm)
+{
+    unsigned char rtc_data[NUM_ALARM_REGS];
+    struct i2c_client *client = to_i2c_client(dev);
+    struct sd2059 *sd2059 = i2c_get_clientdata(client);
+    int ret;
+
+    rtc_data[SD2059_REG_ALARM_SC - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_sec);
+    rtc_data[SD2059_REG_ALARM_MN - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_min);
+    rtc_data[SD2059_REG_ALARM_HR - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_hour);
+    rtc_data[SD2059_REG_ALARM_DW - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_wday);
+    rtc_data[SD2059_REG_ALARM_DM - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_mday);
+    rtc_data[SD2059_REG_ALARM_MO - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_mon + MON_DEVIATION);
+    rtc_data[SD2059_REG_ALARM_YR - SD2059_REG_ALARM_SC] = bin2bcd(alm->time.tm_year - YEAR_DEVIATION);
+
+    if (alm->enabled == 1)
+        rtc_data[SD2059_ALARM_ALLOED - SD2059_REG_ALARM_SC] = 0x7f; /* SD2059_ALARM_ALLOED register are only valid for the lower seven bits */
+    else
+        rtc_data[SD2059_ALARM_ALLOED - SD2059_REG_ALARM_SC] = 0;
+
+##if WRITE_PROTECT_EN
+    sd2059_enable_reg_write(sd2059);
+##endif
+
+    ret = regmap_bulk_write(sd2059->regmap, SD2059_REG_ALARM_SC, rtc_data,
+                NUM_ALARM_REGS);
+    if (ret < 0) {
+        dev_err(dev, "writing alarm from RTC failed with err:%d\n", ret);
+        return ret;
+    }
+
+    ret = regmap_bulk_read(sd2059->regmap, SD2059_REG_CTRL2, rtc_data, 1);
+    rtc_data[0] &= ~SD2059_INTS1;
+    rtc_data[0] |= SD2059_INTS0;
+    rtc_data[0] |= SD2059_INTAE;
+    rtc_data[0] &= ~SD2059_IM;
+
+    /* set enable interrupt, set alarm interrupt output, set single event alarm */
+    ret = regmap_bulk_write(sd2059->regmap, SD2059_REG_CTRL2, rtc_data, 1);
+    if (ret < 0) {
+        dev_err(dev, "writing alarm from RTC failed with err:%d\n", ret);
+        return ret;
+    }
+
+##if WRITE_PROTECT_EN
+    sd2059_disable_reg_write(sd2059);
+##endif
+
+    return 0;
+}
+
+static irqreturn_t rtc_handle_irq(int irq, void *dev_id)
+{
+    struct i2c_client *client = dev_id;
+    struct sd2059 *sd2059 = i2c_get_clientdata(client);
+    unsigned char rtc_data[1];
+
+    /* clear rtc interrupt flag bit */
+    regmap_bulk_read(sd2059->regmap, SD2059_REG_CTRL1, rtc_data, 1);
+    rtc_data[0] &= ~SD2059_INT_AF;
+    regmap_bulk_write(sd2059->regmap, SD2059_REG_CTRL1, rtc_data, 1);
+
+    rtc_update_irq(sd2059->rtc, 1, RTC_IRQF | RTC_AF);
+
+    return IRQ_HANDLED;
+}
+
+static const struct rtc_class_ops sd2059_rtc_ops = {
+    .read_time  = sd2059_rtc_read_time,
+    .set_time   = sd2059_rtc_set_time,
+    .read_alarm     = sd2059_rtc_read_alarm,
+    .set_alarm      = sd2059_rtc_set_alarm,
+};
+```
+
+
+(3.2 用户态接口)=
+### 3.2 用户态接口
+
+
+(3.2.1 指令功能描述)=
+#### 3.2.1 指令功能描述
+
+Table:RTC驱动ioctl指令功能描述
+
+| 指令         | 功能描述        |
+| ------------ | --------------- |
+| RTC_ALM_READ | 读取闹钟时间    |
+| RTC_ALM_SET  | 设置闹钟时间    |
+| RTC_SET_TIME | 设置时间与日期  |
+| RTC_PIE_ON   | 开RTC 全局中断  |
+| RTC_PIE_OFF  | 关RTC 全局中断  |
+| RTC_AIE_ON   | 使能RTC闹钟中断 |
+| RTC_AIE_OFF  | 禁止RTC闹钟中断 |
+| RTC_UIE_ON   | 使能RTC更新中断 |
+| RTC_UIE_OFF  | 禁止RTC更新中断 |
+| RTC_IRQP_SET | 设置中断的频率  |
+
+
+(3.2.2 打开/关闭`RTC`设备)=
+#### 3.2.2 打开/关闭`RTC`设备
+
+使用标准的文件打开函数：
+
+```c
+int open(const char *pathname, int flags);
+int close(int fd);
+```
+
+需要引用头文件：
+
+```c
+##include <sys/types.h>
+##include <sys/stat.h>
+##include <fcntl.h>
+##include <unistd.h>
+```
+
+
+(3.2.3 设置和获取`RTC`时间)=
+#### 3.2.3 设置和获取`RTC`时间
+
+同样使用标准的`ioctl`函数：
+
+```c
+int ioctl(int d, int request, ...);
+```
+
+需要引用头文件：
+
+```c
+##include <sys/ioctl.h>
+##include <linux/rtc.h>
+```
+
+设置RTC时间：
+
+```c
+ioctl(fd, RTC_SET_TIME, &rtc_tm)
+```
+
+获取RTC时间：
+
+```c
+ioctl(fd, RTC_RD_TIME, &rtc_tm)
+```
+
+
+(3.2.4 用户态开发示例)=
+#### 3.2.4 用户态开发示例
+
+此`demo`程序是打开一个`RTC`设备，然后设置和获取`RTC`时间以及设置闹钟功能。
+
+```c
+##include <stdio.h>      /*标准输入输出定义*/
+##include <stdlib.h>     /*标准函数库定义*/
+##include <unistd.h>     /*Unix 标准函数定义*/
+##include <sys/types.h>
+##include <sys/stat.h>
+##include <fcntl.h>      /*文件控制定义*/
+##include <linux/rtc.h>  /*RTC支持的CMD*/
+##include <errno.h>      /*错误号定义*/
+##include <string.h>
+
+##define RTC_DEVICE_NAME   "/dev/rtc0"
+
+int set_rtc_timer(int fd)
+{
+  struct rtc_time rtc_tm = {0};
+  struct rtc_time rtc_tm_temp = {0};
+
+  rtc_tm.tm_year = 2020 - 1900;   /* 需要设置的年份，需要减1900 */
+  rtc_tm.tm_mon = 11 - 1;         /* 需要设置的月份,需要确保在0-11范围 */
+  rtc_tm.tm_mday = 21;      /* 需要设置的日期 */
+  rtc_tm.tm_hour = 10;      /* 需要设置的时间 */
+  rtc_tm.tm_min = 12;       /* 需要设置的分钟时间 */
+  rtc_tm.tm_sec = 30;       /* 需要设置的秒数 */
+
+  /* 设置RTC时间 */
+  if (ioctl(fd, RTC_SET_TIME, &rtc_tm) < 0) {
+    printf("RTC_SET_TIME failed\n");
+    return -1;
+  }
+
+  /* 获取RTC时间 */
+  if (ioctl(fd, RTC_RD_TIME, &rtc_tm_temp) < 0) {
+    printf("RTC_RD_TIME failed\n");
+    return -1;
+  }
+  printf("RTC_RD_TIME return %04d-%02d-%02d %02d:%02d:%02d\n",
+          rtc_tm_temp.tm_year + 1900, rtc_tm_temp.tm_mon + 1, rtc_tm_temp.tm_mday,
+          rtc_tm_temp.tm_hour, rtc_tm_temp.tm_min, rtc_tm_temp.tm_sec);
+  return 0;
+}
+
+int set_rtc_alarm(int fd)
+{
+  struct rtc_time rtc_tm = {0};
+  struct rtc_time rtc_tm_temp = {0};
+
+  rtc_tm.tm_year = 0;   /* 闹钟忽略年设置 */
+  rtc_tm.tm_mon = 0;    /* 闹钟忽略月设置 */
+  rtc_tm.tm_mday = 0;   /* 闹钟忽略日期设置 */
+  rtc_tm.tm_hour = 10;  /* 需要设置的时间 */
+  rtc_tm.tm_min = 12;   /* 需要设置的分钟时间 */
+  rtc_tm.tm_sec = 30;   /* 需要设置的秒数 */
+
+  /* set alarm time */
+  if (ioctl(fd, RTC_ALM_SET, &rtc_tm) < 0) {
+    printf("RTC_ALM_SET failed\n");
+    return -1;
+  }
+
+  if (ioctl(fd, RTC_AIE_ON) < 0) {
+    printf("RTC_AIE_ON failed!\n");
+    return -1;
+  }
+
+  if (ioctl(fd, RTC_ALM_READ, &rtc_tm_temp) < 0) {
+    printf("RTC_ALM_READ failed\n");
+    return -1;
+  }
+
+  printf("RTC_ALM_READ return %04d-%02d-%02d %02d:%02d:%02d\n",
+              rtc_tm_temp.tm_year + 1900, rtc_tm_temp.tm_mon + 1, rtc_tm_temp.tm_mday,
+              rtc_tm_temp.tm_hour, rtc_tm_temp.tm_min, rtc_tm_temp.tm_sec);
+  return 0;
+}
+
+int main(int argc, char *argv[])
+{
+    int fd;
+    int ret;
+
+    /* open rtc device */
+    fd = open(RTC_DEVICE_NAME, O_RDWR);
+    if (fd < 0) {
+      printf("open rtc device %s failed\n", RTC_DEVICE_NAME);
+      return -ENODEV;
+    }
+
+  /* 设置RTC时间 */
+  ret = set_rtc_timer(fd);
+  if (ret < 0) {
+    printf("set rtc timer error\n");
+    return -EINVAL;
+  }
+
+  /* 设置闹钟 */
+  ret = set_rtc_alarm(fd);
+  if (ret < 0) {
+    printf("set rtc alarm error\n");
+    return -EINVAL;
+  }
+
+  close(fd);
+  return 0;
+}
+```
+
+
+
+
+(4 外挂RTC驱动调试验证)=
+## 4 外挂RTC驱动调试验证
+
+RTC模块主要涉及4个功能：读时间、写时间、读闹钟、写闹钟，这4个功能使用4个函数实现。以下调试方法可以结合使用，达到目的即可。
+
+
+(4.1 I2C读写RTC寄存器)=
+### 4.1 I2C读写RTC寄存器
+
+外挂RTC（sd2059）通常使用I2C通信协议与主处理器进行通信，在调试过程中可以使用TWI提供指令直接读写RTC寄存器定位问题，其指令如下：
+
+* 读取一个寄存器指令：i2cget -f -y 8 0x32 0x00；
+
+  8代表TWI8下挂载的从设备，0x32代表从设备地址，0x00表示读取设备寄存器地址；
+
+* 写入一个寄存器指令：i2cset -f -y 8 0x32 0x01 0x03；
+
+  8代表TWI8下挂载的从设备，0x32代表从设备地址，0x01表示写入设备寄存器地址；0x03代表写入寄存器值；
+
+使用上述指令可以观测外挂RTC寄存器状态，实现调试功能。
+
+
+(4.2 节点测试)=
+### 4.2 节点测试
+
+小机端执行命令:
+
+```shell
+ls /dev/rtc*
+```
+
+能够查询到RTC设备，表明内核RTC驱动正确加载。
+
+内核框架为RTC设备提供了sysfs节点，方便使用与调试。外挂RTC注册进内核后，可通过操作节点调用rtc内部读写时间以及读写闹钟的函数。
+
+* 设置当前时间：```date -s "2008-05-12 14:28:04"```
+
+  将当前时间写入硬件时钟：```hwclock -w；```
+
+  一般前两条指令连续使用将设置时间写入rtc；
+
+* 查看时间：```cat /sys/class/rtc/rtc0/time```；即可显示当前时间（时分秒）；
+
+* 查看日期：```cat /sys/class/rtc/rtc0/date```；即可显示当前日期（年月日）；
+
+* 设置闹钟：```echo "+10" > sys/class/rtc/rtc0/wakealarm```；表示设置当前时间10秒后产生闹钟；此句指令是读取当前rtc时间加上延迟时间后写入rtc闹钟时间实现功能。
+
+* 查看闹钟：```cat /sys/class/rtc/rtc0/wakealarm```；表示查看当前闹钟时间，其结果是一个时间戳，表示从1970年1月1日开始的秒数,转换为真正的时间使用date ‑d命令即可;
+
+  如：
+
+  ```
+  /# cat sys/class/rtc/rtc0/wakealarm 
+  /# 950594921
+  /# date ‑d @950594921 
+  /# Tue Feb 15 06:08:41 UTC 2000
+  ```
+
+
+(5. FAQ)=
+## 5. FAQ
+
+* BCD码是二进制编码的一种形式，用于表示十进制数，它将每个十进制数表示为4位二进制数。例如：54可表示为01010100。BCD码一般用于RTC芯片。
+
+* RTC类似型号驱动可能有差别，比如SD3078型号RTC的alarm寄存器读写是不需要进行BCD码转化的，而SD2059型号RTC的alarm寄存器需要进行BCD码转化。一般读写时间以及读写闹钟是否需要BCD码转化要看data sheet介绍（大部分都需要）。
+
+* 如下图是内核中月份与年份的定义：月份的范围是0-11；年份的起始范围是1900。
+
+  这表示：在通过节点向RTC写入时间时，月份变量tm_mon需要进行加1操作，才能真正表示当前月份。如果设置时间为2002年，那么tm_year等于102；若RTC年份也是从1900年开始便可直接写入102；sd2059是从2000年开始，则需要减100后写入。在调试时需要根据具体情况具体分析！
+
+  ![内核日期定义差异](./figures/neiheriqidingyichayi.png)
+
+* 内核中，rtc_time结构体有两个day相关变量：tm_mday以及tm_yday。其中tm_mday表示正常日期，tm_yday表示一年中第多少天。在读写时间以及读写闹钟时需要注意。
+
+* RTC核心功能就是实现四个函数，但是开发调试过程中要注意每个IP的硬件设计是如何实现的（尤其是闹钟产生中断的流程及配置）。在调试时推荐先根据ip设计裸写寄存器验证功能，再根据逻辑书写代码。
+
+* 闹钟中断中出现panic：RTC闹钟中断会将引脚GPIO电平拉低进入中断函数，中断函数中需要通过TWI将RTC寄存器中中断标志位清0，而：
+
+  （1）TWI完成读写操作依靠中断完成，Linux不支持中断嵌套。
+
+  （2）TWI传输过程中会睡眠，等待信号量。中断中不能睡眠。
+
+  解决办法是使用devm_request_threaded_irq()函数注册中断函数，将中断线程化。
+
+参考代码路径：${SDK}/bsp/drivers/rtc/sd2059.c
+

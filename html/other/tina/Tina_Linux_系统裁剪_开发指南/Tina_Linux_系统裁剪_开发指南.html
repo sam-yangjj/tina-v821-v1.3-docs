@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_系统裁剪_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_系统调试_使用指南" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_电源管理_开发指南" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_syslog_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_syslog_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_系统裁剪_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">软件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#rootfs-rootfs">rootfs                  文件系统，同时也指rootfs分区的镜像</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tina">Tina系统裁剪简介</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#boot0">boot0裁剪</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#uboot">uboot裁剪</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id24">uboot压缩方式</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id26">内核裁剪</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id28">删除不使用的功能</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id30">删除不使用的驱动</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#size">size工具</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#nm">nm命令</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#kernel">kernel压缩方式</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id35">文件系统裁剪</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id37">应用程序及冗余文件裁剪</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id39">库的裁剪</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#c">C库的选择</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id42">删除没用到的库</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#strip">应用程序与库strip</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id45">文件系统压缩</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#tina5-0">tina5.0 改了内核压缩格式不生效</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id49">一号通FAQ列表</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id51">参考资料</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_系统裁剪_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux">
+<h1>Tina_Linux_系统裁剪_开发指南<a class="headerlink" href="#tina-linux" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档介绍<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>嵌入式产品往往为了压缩成本而使用较小的flash存储器，因此可能需要对系统进行裁剪来减少对flash的占用。系统经过裁剪过后，通常也会提升启动速度以及减少内存占用。</p>
+<p>本文介绍TinaLinux中系统裁剪的方法，为有裁剪需求的使用者提供参考。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>适用于TinaLinux平台的客户及相关技术人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>适用于基于硬件平台: 全志 R/MR/V/H/T/AI系列 芯片。</p>
+<p>软件平台: Tina V3.5 及其后续版本。</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>软件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>boot0                   芯片启动的第一个软件程序，用于引导uboot启动， 同时也指boot0分区的镜像文件</p>
+<p>uboot                   芯片启动的第二阶段程序，一般用于引导kernel启动， 同时也指uboot分区的镜像文件</p>
+<p>kernel                  Linux内核程序，它会挂载rootfs分区， 同时也指boot分区的镜像文件</p>
+</section>
+</section>
+</section>
+<section id="rootfs-rootfs">
+<h2>rootfs                  文件系统，同时也指rootfs分区的镜像<a class="headerlink" href="#rootfs-rootfs" title="此标题的永久链接"></a></h2>
+</section>
+<section id="tina">
+<span id="id21"></span><h2>Tina系统裁剪简介<a class="headerlink" href="#tina" title="此标题的永久链接"></a></h2>
+<p>Tina固件中通常包含boot0、uboot、kernel、rootfs等镜像。基于经验，各个镜像尺寸的量级如下表所示：</p>
+<p>Table: 各镜像尺寸的量级</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: center;">镜像</th>
+<th style="text-align: center;">大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">boot0</td>
+<td style="text-align: center;">&lt; 100K</td>
+</tr>
+<tr>
+<td style="text-align: center;">uboot</td>
+<td style="text-align: center;">&lt; 1M</td>
+</tr>
+<tr>
+<td style="text-align: center;">kernel</td>
+<td style="text-align: center;">&gt;= 3M， &lt; 15M</td>
+</tr>
+<tr>
+<td style="text-align: center;">rootfs</td>
+<td style="text-align: center;">&gt;= 4M</td>
+</tr>
+</tbody>
+</table>
+<p>可以看到boot0、uboot、kernel、rootfs的尺寸是依次增大的。对于大尺寸的裁剪效果往往比小尺寸的裁剪效果明显，比如rootfs裁剪1M可能很容易，对于uboot来说，则非常困难。</p>
+<p>因此，后续主要介绍kernel以及rootfs的裁剪。</p>
+<section id="boot0">
+<span id="id22"></span><h3>boot0裁剪<a class="headerlink" href="#boot0" title="此标题的永久链接"></a></h3>
+<p>全志一些平台boot0不开源，所以无法裁剪；</p>
+<p>Tina5.0中V821等平台boot0支持快启系统，所以对boot0进行开源，在这些平台下，可以对boot0进行一些裁剪。</p>
+<p>Tina5.0 boot0 代码仓库位置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">brandy</span><span class="o">/</span><span class="n">brandy</span><span class="o">-</span><span class="mf">2.0</span><span class="o">/</span><span class="n">spl</span>
+</pre></div>
+</div>
+<p>在源码仓库编译后，我们可以利用编译生成的中间件.o文件，来查看有那些文件编译进去，占用多大。
+boot0编译后，在brandy/brandy-2.0/spl 输入如下指令，对编译的.o文件从大到小排列：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">find</span> <span class="o">.</span> <span class="o">-</span><span class="n">name</span> <span class="s2">&quot;*.o&quot;</span> <span class="o">-</span><span class="n">exec</span> <span class="n">ls</span> <span class="o">-</span><span class="n">lS</span> <span class="p">{}</span> <span class="o">+</span>
+
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">1298960</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">common</span><span class="o">/</span><span class="n">libcommon</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">861004</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">drivers</span><span class="o">/</span><span class="n">nand</span><span class="o">/</span><span class="n">general</span><span class="o">/</span><span class="n">libnand</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">809056</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">drivers</span><span class="o">/</span><span class="n">libdrivers</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">757224</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">nboot</span><span class="o">/</span><span class="n">libsun300iw1p1_spinorfastboot</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">619984</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">nboot</span><span class="o">/</span><span class="n">libsun300iw1p1_spinor</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">608728</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">pmboot</span><span class="o">/</span><span class="n">libsun300iw1p1</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">597236</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">nboot</span><span class="o">/</span><span class="n">libsun300iw1p1_nand</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">481884</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">common</span><span class="o">/</span><span class="n">libfdt</span><span class="o">/</span><span class="n">libfdt</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">408036</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">nboot</span><span class="o">/</span><span class="n">libsun300iw1p1_sdcard</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">380392</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">drivers</span><span class="o">/</span><span class="n">mmc</span><span class="o">/</span><span class="n">general</span><span class="o">/</span><span class="n">libmmc</span><span class="o">.</span><span class="n">o</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<p>可以针对上面文件夹/文件名字来判断是什么功能，是否是自己方案需要的。如果觉得方案可以裁剪掉，
+则可以看该文件目录下的Makefile是否包含了编译宏开关。</p>
+<p>如：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span>  <span class="mi">195940</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">common</span><span class="o">/</span><span class="n">lzma</span><span class="o">/</span><span class="n">LzmaDec</span><span class="o">.</span><span class="n">o</span>
+</pre></div>
+</div>
+<p>从文件名字可以看出这是一个lzma解压缩算法功能，如果我方案不需要，则可以减掉这个来优化boot0大小：
+在common文件夹里面就有Makefile来控制该功能是否编译进去(Makefile使用CFG_SUNXI_LZMA宏是否开启)：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">./</span><span class="n">common</span><span class="o">/</span><span class="n">Makefile</span>
+<span class="o">...</span>
+ <span class="mi">61</span>
+ <span class="mi">62</span> <span class="n">ifdef</span> <span class="n">CFG_SUNXI_LZMA</span>
+ <span class="mi">63</span> <span class="n">COBJS</span>   <span class="o">+=</span> <span class="n">lzma</span><span class="o">/</span><span class="n">LzmaDec</span><span class="o">.</span><span class="n">o</span>
+ <span class="mi">64</span> <span class="n">COBJS</span>   <span class="o">+=</span> <span class="n">lzma</span><span class="o">/</span><span class="n">LzmaTools</span><span class="o">.</span><span class="n">o</span>
+ <span class="mi">65</span> <span class="n">endif</span>
+ <span class="o">...</span>
+</pre></div>
+</div>
+<p>可以搜索CFG_SUNXI_LZMA宏是在哪里被开启的。如按照下面方法找到对应配置文件开关：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>./board/sun300iw1p1/spinor.mk  #方案是spinor，所以在spinor.mk里面开关这个宏有效
+···
+33:CFG_SUNXI_LZMA=y
+···
+</pre></div>
+</div>
+<p>如何查看编译后boot0大小？ Tian5.0 编译后会存到以下目录：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/config/chips/${LICHEE_IC}/bin
+或者
+device/config/chips/${LICHEE_IC}/configs/{LICHEE_BOARD}/bin #存在这目录，优先级更高
+
+boot0_nand_sun300iw1p1.bin
+boot0_sdcard_sun300iw1p1.bin
+boot0_spinorfastboot_sun300iw1p1.bin
+boot0_spinor_sun300iw1p1.bin
+</pre></div>
+</div>
+<div class="note docutils">
+<p>后续裁剪也会使用到查找.o方法（find . -name “*.o” -exec ls -lS {} +），此方法下面将会使用简略描述。</p>
+</div>
+</section>
+<section id="uboot">
+<span id="id23"></span><h3>uboot裁剪<a class="headerlink" href="#uboot" title="此标题的永久链接"></a></h3>
+<p>目前tina环境中有不同版本的uboot，分别存在两个不同的文件路径中，以实际sdk的目录为准，cboot可以进入到相应的uoot目录，这两个路径分别为<code class="docutils literal notranslate"><span class="pre">lichee/brandy/u-boot*</span></code>或者<code class="docutils literal notranslate"><span class="pre">lichee/brandy-2.0/u-boot*</span></code></p>
+<div class="note docutils">
+<p>Tina5.0及以后版本，uboot目录路径为tina/brandy/brandy-2.0/u-boot*</p>
+</div>
+<p>在源码仓库编译后，我们可以利用编译生成的中间件.o文件，来查看有那些文件编译进去，占用多大。
+boot0编译后，在brandy/brandy-2.0/spl 输入如下指令，对编译的.o文件从大到小排列：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">find</span> <span class="o">.</span> <span class="o">-</span><span class="n">name</span> <span class="s2">&quot;*.o&quot;</span> <span class="o">-</span><span class="n">exec</span> <span class="n">ls</span> <span class="o">-</span><span class="n">lS</span> <span class="p">{}</span> <span class="o">+</span>
+
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">3802680</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">lib</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">3446208</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">fs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">3135804</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">fs</span><span class="o">/</span><span class="n">ubifs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">2811612</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">drivers</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">1996280</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">drivers</span><span class="o">/</span><span class="n">mmc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">1894508</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">cmd</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">1746728</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">drivers</span><span class="o">/</span><span class="n">mtd</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">rw</span><span class="o">-</span><span class="n">r</span><span class="o">--</span> <span class="mi">1</span> <span class="n">user</span> <span class="n">user</span> <span class="mi">1707136</span> <span class="n">Oct</span> <span class="mi">14</span> <span class="mi">15</span><span class="p">:</span><span class="mi">18</span> <span class="o">./</span><span class="n">common</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<p>可以针对上面文件夹/文件名字来判断是什么功能，是否是自己方案需要的。</p>
+<p>主要有下面两种裁剪思路：</p>
+<ul class="simple">
+<li><p>修改uboot配置文件，删减不需要的配置。uboot配置文件通常位于源码下<code class="docutils literal notranslate"><span class="pre">include/configs/${CHIP}.h</span></code>或者<code class="docutils literal notranslate"><span class="pre">configs/${CHIP}_*_defconfig</span></code>。</p></li>
+<li><p>删除不需要的uboot命令。</p></li>
+</ul>
+<p>如何查看编译后uboot大小？ Tian5.0 编译后会存到以下目录：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/config/chips/${LICHEE_IC}/bin
+或者
+device/config/chips/${LICHEE_IC}/configs/${LICHEE_BOARD}/bin #存在这目录，优先级更高
+
+u-boot-spinor-sun300iw1p1.bin
+u-boot-sun300iw1p1.bin
+</pre></div>
+</div>
+<section id="id24">
+<span id="id25"></span><h4>uboot压缩方式<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h4>
+<p>uboot也可以开启压缩，压缩后的uboot会比较小，但boot0代码上必须开启解压功能，如下配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>uboot/opensbi等开启压缩修改 device/config/chips/${LICHEE_IC}/configs/${LICHEE_BOARD}/boot_package_nor.cfg(nor方案)
+##lzma压缩
+[package]
+;item=Item_TOC_name, Item_filename,
+item=opensbi‑lzma, opensbi.fex.lzma
+item=u‑boot‑lzma, u‑boot‑spinor.fex.lzma
+
+##lz4压缩
+[package]
+;item=Item_TOC_name, Item_filename,
+item=opensbi‑lz4, opensbi.fex.lz4
+item=u‑boot‑lz4, u‑boot‑spinor.fex.lz4
+
+##gzip压缩
+[package]
+;item=Item_TOC_name, Item_filename,
+item=opensbi‑gz, opensbi.fex.gz
+item=u‑boot‑gz, u‑boot‑spinor.fex.gz
+
+</pre></div>
+</div>
+<p>如果上面压缩开启，则boot0需要开启解压缩功能:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>brandy/brandy‑2.0/spl/board/sun300iw1p1/spinor.mk #(正常的nor方案)
+##compression
+CFG_SUNXI_LZMA=y   #打开lzma解压缩功能
+CFG_SUNXI_GUNZIP=y #打开gzip解压缩功能
+CFG_SUNXI_LZ4=y    #打开lz4解压缩功能
+
+</pre></div>
+</div>
+<div class="note docutils">
+<p>以上介绍uboot压缩是在打包的时候做的，所以并不影响uboot编译后的镜像大小，压缩的uboot会打包进boot_package.fex、boot_package_nor.fex。</p>
+</div>
+</section>
+</section>
+<section id="id26">
+<span id="id27"></span><h3>内核裁剪<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h3>
+<p>通常关于Linux内核裁剪主要有如下方法：</p>
+<ul class="simple">
+<li><p>删除不使用的功能。如符号表、打印、调试等功能。</p></li>
+<li><p>删除不使用的驱动。</p></li>
+<li><p>修改内核源代码。</p></li>
+<li><p>内核压缩。</p></li>
+</ul>
+<section id="id28">
+<span id="id29"></span><h4>删除不使用的功能<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h4>
+<p>下表中列出了一些内核选项，包含选项的描述，默认值以及推荐值（减小内核镜像尺寸）。</p>
+<p>Table: 内核选项及描述</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">CONFIG option</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: center;">Def</th>
+<th style="text-align: center;">Small</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">CORE_SMALL</td>
+<td style="text-align: left;">tune some kernel data sizes</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+</tr>
+<tr>
+<td style="text-align: left;">NET_SMALL</td>
+<td style="text-align: left;">tune some net-related data sizes</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y</td>
+</tr>
+<tr>
+<td style="text-align: left;">KMALLOC_ACCOUNTING</td>
+<td style="text-align: left;">turn on kmalloc accounting</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y *</td>
+</tr>
+<tr>
+<td style="text-align: left;">AUDIT_BOOTMEM</td>
+<td style="text-align: left;">print out all bootmem allocations</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y *</td>
+</tr>
+<tr>
+<td style="text-align: left;">DEPRECATE_INLINES</td>
+<td style="text-align: left;">cause compiler to emit info about inlines</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">Y *</td>
+</tr>
+<tr>
+<td style="text-align: left;">PRINTK</td>
+<td style="text-align: left;">printk code and message data</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">BUG</td>
+<td style="text-align: left;">allow elimination of BUG code</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">ELF_CORE</td>
+<td style="text-align: left;">allow disabling of ELF core dumps</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">PROC_KCORE</td>
+<td style="text-align: left;">allow disabling of /proc/kcore</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">AIO</td>
+<td style="text-align: left;">allow disabling of async IO syscalls</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">XATTR</td>
+<td style="text-align: left;">allow disabling of xattr syscalls</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">FILE_LOCKING</td>
+<td style="text-align: left;">allow disabling of file locking syscalls</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">DIRECTIO</td>
+<td style="text-align: left;">allow disabling of direct IO support</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">MAX_SWAPFILES_SHIFT</td>
+<td style="text-align: left;">number of swapfiles</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">NR_LDISCS</td>
+<td style="text-align: left;">number of tty line disciplines</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;">MAX_USER_RT_PRIO</td>
+<td style="text-align: left;">number of RT priority levels</td>
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;">KALLSYMS</td>
+<td style="text-align: left;">load all symbols for debugging/kksymoops</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">SHMEM</td>
+<td style="text-align: left;">allow disabling of shmem filesystem</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">SWAP</td>
+<td style="text-align: left;">support for a swap segment</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">SYSV_IPC</td>
+<td style="text-align: left;">support for System V IPC</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">POSIX_MQUEUE</td>
+<td style="text-align: left;">POSIX message queue support</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">SYSCTL</td>
+<td style="text-align: left;">allow disabling of sysctl support</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">LOG_BUF_SHIFT</td>
+<td style="text-align: left;">control size of kernel printk buffer</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">11</td>
+</tr>
+<tr>
+<td style="text-align: left;">CC_OPTIMIZE_FOR_SIZE</td>
+<td style="text-align: left;">Use gcc -os to optimize for size</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+</tr>
+<tr>
+<td style="text-align: left;">MODULES</td>
+<td style="text-align: left;">allow support for kernel loadable modules</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">KMOD</td>
+<td style="text-align: left;">automatic kernel module loading</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">PCI</td>
+<td style="text-align: left;">allow support for PCI bus and devices</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y -</td>
+</tr>
+<tr>
+<td style="text-align: left;">XIP_KERNEL</td>
+<td style="text-align: left;">allow support for kernel Execute-in-Place</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">N</td>
+</tr>
+<tr>
+<td style="text-align: left;">BLK_DEV_LOOP</td>
+<td style="text-align: left;">support for loopback block device</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y -</td>
+</tr>
+<tr>
+<td style="text-align: left;">BLK_DEV_RAM</td>
+<td style="text-align: left;">block devices for RAM filesystems</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y -</td>
+</tr>
+<tr>
+<td style="text-align: left;">IOSCHED_AS</td>
+<td style="text-align: left;">Include Anticipatory IO scheduler</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">Y</td>
+</tr>
+<tr>
+<td style="text-align: left;">IOSCHED_DEADLINE</td>
+<td style="text-align: left;">Include Deadline IO scheduler</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">IOSCHED_CFQ</td>
+<td style="text-align: left;">Include CFQ IO scheduler</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">IP_PNP</td>
+<td style="text-align: left;">support for IP autoconfiguration</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">IP_PNP_DHCP</td>
+<td style="text-align: left;">support for IP autoconfiguration via DHCP</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">IDE</td>
+<td style="text-align: left;">support for IDE devices</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+<tr>
+<td style="text-align: left;">SCSI</td>
+<td style="text-align: left;">support for SCSI devices</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">N +</td>
+</tr>
+</tbody>
+</table>
+<p>其中：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;Y</span> <span class="pre">*&quot;</span></code> - 表示开发的时候设置成Y，发布的时候可以设置成N。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;N</span> <span class="pre">+&quot;</span></code> - 表示基于应用需要来判断是否设置成N。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;Y</span> <span class="pre">-&quot;</span></code> - 表示可能需要，可以设置N尝试一下。</p></li>
+</ul>
+<p>在Tina中，集成了CONFIG_REDUCE_KERNEL_SIZE宏。一旦使能该宏后，将会采用部分上面的裁剪措施来减小kernel镜像尺寸，主要思路是关闭与log/debug等相关的配置，然后对kernel进行xz压缩，可参考tina/scripts/reduce-kernel-size.sh。</p>
+<p>执行make menuconfig，开启如下选项：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina</span> <span class="n">Configuration</span>
+  <span class="n">Target</span> <span class="n">Images</span>  <span class="o">---&gt;</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">downsize</span> <span class="n">the</span> <span class="n">kernel</span> <span class="n">size</span> <span class="p">(</span><span class="n">EXPERIMENTAL</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>此功能当前是EXPERIMENTAL的。建议直接执行make kernel_menuconfig，然后按照上述表格来配置。
+Tina5.0及之后版本暂不支持该功能。</p>
+</div>
+</section>
+<section id="id30">
+<span id="id31"></span><h4>删除不使用的驱动<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h4>
+<p>方案明确之后，所需的内核驱动也明确了。可以执行make kernel_menuconfig，将没有用到的驱动关闭。</p>
+<p>####2.3.3 修改内核源代码
+内核源码庞大，直接修改往往难度很大，可借助相关工具来评估模块以及符号的大小，然后进行针对性的裁剪。</p>
+<section id="size">
+<span id="id32"></span><h5>size工具<a class="headerlink" href="#size" title="此标题的永久链接"></a></h5>
+<p>size命令可查看内核镜像的text、data、bss等段的大小。如执行<code class="docutils literal notranslate"><span class="pre">&quot;size</span> <span class="pre">vmlinux&quot;</span></code>，将会得到：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">text</span>	   <span class="n">data</span>	    <span class="n">bss</span>	    <span class="n">dec</span>	    <span class="nb">hex</span>	<span class="n">filename</span>
+<span class="mi">5818117</span>	<span class="mi">1378944</span>	 <span class="mi">168972</span>	<span class="mi">7366033</span>	 <span class="mi">706591</span>	<span class="n">vmlinux</span>
+</pre></div>
+</div>
+<p>#####2.3.3.2 ksize.py脚本
+在tina/lichee/linux-4.9/scripts目录下有一个ksize脚本，可以对内核目录下的built-in.o进行解析，并将解析的内容按照尺寸进行排序，显示出来。执行结果如下所示：</p>
+<div class="note docutils">
+<p>Tina5.0需要在内核编译目录tina/out/kernel/build下执行tina/kernel/${LICHEE_KERN_VER}/scripts/ksize脚本</p>
+<p>高版本linux可能已经没有/scripts/ksize工具了。可以使用上面介绍的“find . -name “*.o” -exec ls -lS {} +”，在目录tina/out/kernel/build下排序.o文件来查看模块大小。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Linux</span> <span class="n">Kernel</span>                          <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">vmlinux</span>                             <span class="mi">7366033</span> <span class="o">|</span>    <span class="mi">5818117</span>    <span class="mi">1378944</span>     <span class="mi">168972</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">2244823</span> <span class="o">|</span>    <span class="mi">2080782</span>     <span class="mi">123885</span>      <span class="mi">40156</span>
+<span class="n">net</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                      <span class="mi">1682005</span> <span class="o">|</span>    <span class="mi">1630911</span>      <span class="mi">32590</span>      <span class="mi">18504</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                        <span class="mi">975830</span> <span class="o">|</span>     <span class="mi">950780</span>       <span class="mi">5442</span>      <span class="mi">19608</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">678363</span> <span class="o">|</span>     <span class="mi">593347</span>      <span class="mi">41064</span>      <span class="mi">43952</span>
+<span class="n">mm</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                        <span class="mi">302442</span> <span class="o">|</span>     <span class="mi">272965</span>       <span class="mi">7309</span>      <span class="mi">22168</span>
+<span class="n">sound</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">237890</span> <span class="o">|</span>     <span class="mi">227338</span>       <span class="mi">6836</span>       <span class="mi">3716</span>
+<span class="n">security</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">170272</span> <span class="o">|</span>     <span class="mi">145055</span>      <span class="mi">13989</span>      <span class="mi">11228</span>
+<span class="n">block</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">149110</span> <span class="o">|</span>     <span class="mi">145408</span>       <span class="mi">2458</span>       <span class="mi">1244</span>
+<span class="n">crypto</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">145972</span> <span class="o">|</span>     <span class="mi">131610</span>       <span class="mi">7258</span>       <span class="mi">7104</span>
+<span class="n">lib</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                       <span class="mi">141721</span> <span class="o">|</span>     <span class="mi">141093</span>        <span class="mi">559</span>         <span class="mi">69</span>
+<span class="n">init</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                       <span class="mi">33551</span> <span class="o">|</span>      <span class="mi">18558</span>      <span class="mi">14909</span>         <span class="mi">84</span>
+<span class="n">ipc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                        <span class="mi">29998</span> <span class="o">|</span>      <span class="mi">29218</span>        <span class="mi">772</span>          <span class="mi">8</span>
+<span class="n">usr</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                          <span class="mi">138</span> <span class="o">|</span>        <span class="mi">138</span>          <span class="mi">0</span>          <span class="mi">0</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                 <span class="mi">6792115</span> <span class="o">|</span>    <span class="mi">6367203</span>     <span class="mi">257071</span>     <span class="mi">167841</span>
+<span class="n">delta</span>                                <span class="mi">573918</span> <span class="o">|</span>    <span class="o">-</span><span class="mi">549086</span>    <span class="mi">1121873</span>       <span class="mi">1131</span>
+
+
+<span class="n">drivers</span>                               <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">2244823</span> <span class="o">|</span>    <span class="mi">2080782</span>     <span class="mi">123885</span>      <span class="mi">40156</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">usb</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">448756</span> <span class="o">|</span>     <span class="mi">409279</span>      <span class="mi">27813</span>      <span class="mi">11664</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">block</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>             <span class="mi">357202</span> <span class="o">|</span>     <span class="mi">324752</span>      <span class="mi">21582</span>      <span class="mi">10868</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">tty</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">174213</span> <span class="o">|</span>     <span class="mi">155371</span>      <span class="mi">13938</span>       <span class="mi">4904</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">base</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">157961</span> <span class="o">|</span>     <span class="mi">153861</span>       <span class="mi">3460</span>        <span class="mi">640</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">mmc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">133678</span> <span class="o">|</span>     <span class="mi">131782</span>       <span class="mi">1756</span>        <span class="mi">140</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">scsi</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">105021</span> <span class="o">|</span>      <span class="mi">95105</span>       <span class="mi">9348</span>        <span class="mi">568</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">md</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">100909</span> <span class="o">|</span>      <span class="mi">98382</span>       <span class="mi">1291</span>       <span class="mi">1236</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">mtd</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">96023</span> <span class="o">|</span>      <span class="mi">92244</span>       <span class="mi">1467</span>       <span class="mi">2312</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">hid</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">86072</span> <span class="o">|</span>      <span class="mi">81552</span>       <span class="mi">4160</span>        <span class="mi">360</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">clk</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">69737</span> <span class="o">|</span>      <span class="mi">58289</span>      <span class="mi">10856</span>        <span class="mi">592</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">cpufreq</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">51525</span> <span class="o">|</span>      <span class="mi">44400</span>       <span class="mi">1793</span>       <span class="mi">5332</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">pinctrl</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">50463</span> <span class="o">|</span>      <span class="mi">46458</span>       <span class="mi">3921</span>         <span class="mi">84</span>
+<span class="n">drivers</span><span class="o">/</span><span class="nb">input</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">45250</span> <span class="o">|</span>      <span class="mi">44046</span>       <span class="mi">1156</span>         <span class="mi">48</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">i2c</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">43511</span> <span class="o">|</span>      <span class="mi">42791</span>        <span class="mi">656</span>         <span class="mi">64</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">spi</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">39888</span> <span class="o">|</span>      <span class="mi">38323</span>       <span class="mi">1557</span>          <span class="mi">8</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">thermal</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">38654</span> <span class="o">|</span>      <span class="mi">36673</span>       <span class="mi">1893</span>         <span class="mi">88</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">regulator</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>          <span class="mi">36217</span> <span class="o">|</span>      <span class="mi">35257</span>        <span class="mi">820</span>        <span class="mi">140</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">of</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">35994</span> <span class="o">|</span>      <span class="mi">35095</span>        <span class="mi">407</span>        <span class="mi">492</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">gpio</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">29432</span> <span class="o">|</span>      <span class="mi">29167</span>        <span class="mi">224</span>         <span class="mi">41</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">leds</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">25548</span> <span class="o">|</span>      <span class="mi">25076</span>        <span class="mi">464</span>          <span class="mi">8</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">rtc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">25072</span> <span class="o">|</span>      <span class="mi">24428</span>        <span class="mi">460</span>        <span class="mi">184</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">tee</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">24823</span> <span class="o">|</span>      <span class="mi">24662</span>        <span class="mi">113</span>         <span class="mi">48</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">char</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">23718</span> <span class="o">|</span>      <span class="mi">21642</span>       <span class="mi">1224</span>        <span class="mi">852</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">soc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">20916</span> <span class="o">|</span>      <span class="mi">13980</span>       <span class="mi">6804</span>        <span class="mi">132</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">bluetooth</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>          <span class="mi">20223</span> <span class="o">|</span>      <span class="mi">19319</span>        <span class="mi">100</span>        <span class="mi">804</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">dma</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">17892</span> <span class="o">|</span>      <span class="mi">17458</span>        <span class="mi">334</span>        <span class="mi">100</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">irqchip</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">14767</span> <span class="o">|</span>      <span class="mi">12371</span>       <span class="mi">2308</span>         <span class="mi">88</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">pwm</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">14636</span> <span class="o">|</span>      <span class="mi">14036</span>        <span class="mi">472</span>        <span class="mi">128</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">dma</span><span class="o">-</span><span class="n">buf</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">13975</span> <span class="o">|</span>      <span class="mi">13904</span>         <span class="mi">23</span>         <span class="mi">48</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">cpuidle</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">12613</span> <span class="o">|</span>      <span class="mi">10848</span>       <span class="mi">1749</span>         <span class="mi">16</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">watchdog</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">9986</span> <span class="o">|</span>       <span class="mi">9660</span>        <span class="mi">281</span>         <span class="mi">45</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">power</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">9836</span> <span class="o">|</span>       <span class="mi">8296</span>       <span class="mi">1224</span>        <span class="mi">316</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">clocksource</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>         <span class="mi">9608</span> <span class="o">|</span>       <span class="mi">8708</span>        <span class="mi">796</span>        <span class="mi">104</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">misc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">8471</span> <span class="o">|</span>       <span class="mi">8105</span>        <span class="mi">340</span>         <span class="mi">26</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">bus</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">6357</span> <span class="o">|</span>       <span class="mi">5691</span>        <span class="mi">618</span>         <span class="mi">48</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">hwmon</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">5230</span> <span class="o">|</span>       <span class="mi">5054</span>        <span class="mi">144</span>         <span class="mi">32</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">hwspinlock</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>          <span class="mi">4792</span> <span class="o">|</span>       <span class="mi">4664</span>        <span class="mi">128</span>          <span class="mi">0</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">firmware</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">4453</span> <span class="o">|</span>       <span class="mi">4384</span>          <span class="mi">9</span>         <span class="mi">60</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">reset</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">3818</span> <span class="o">|</span>       <span class="mi">3686</span>        <span class="mi">132</span>          <span class="mi">0</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">net</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">1803</span> <span class="o">|</span>       <span class="mi">1755</span>         <span class="mi">48</span>          <span class="mi">0</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">mfd</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">1623</span> <span class="o">|</span>       <span class="mi">1511</span>        <span class="mi">108</span>          <span class="mi">4</span>
+<span class="n">drivers</span><span class="o">/</span><span class="n">video</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">379</span> <span class="o">|</span>        <span class="mi">379</span>          <span class="mi">0</span>          <span class="mi">0</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                 <span class="mi">2381045</span> <span class="o">|</span>    <span class="mi">2212444</span>     <span class="mi">125977</span>      <span class="mi">42624</span>
+<span class="n">delta</span>                               <span class="o">-</span><span class="mi">136222</span> <span class="o">|</span>    <span class="o">-</span><span class="mi">131662</span>      <span class="o">-</span><span class="mi">2092</span>      <span class="o">-</span><span class="mi">2468</span>
+
+
+<span class="n">net</span>                                   <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">net</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                      <span class="mi">1682005</span> <span class="o">|</span>    <span class="mi">1630911</span>      <span class="mi">32590</span>      <span class="mi">18504</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">net</span><span class="o">/</span><span class="n">ipv4</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">428233</span> <span class="o">|</span>     <span class="mi">401161</span>      <span class="mi">14719</span>      <span class="mi">12353</span>
+<span class="n">net</span><span class="o">/</span><span class="n">mac80211</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">302085</span> <span class="o">|</span>     <span class="mi">301822</span>        <span class="mi">259</span>          <span class="mi">4</span>
+<span class="n">net</span><span class="o">/</span><span class="n">core</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">267334</span> <span class="o">|</span>     <span class="mi">256693</span>       <span class="mi">8573</span>       <span class="mi">2068</span>
+<span class="n">net</span><span class="o">/</span><span class="n">bluetooth</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>             <span class="mi">227913</span> <span class="o">|</span>     <span class="mi">226708</span>       <span class="mi">1033</span>        <span class="mi">172</span>
+<span class="n">net</span><span class="o">/</span><span class="n">wireless</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">160236</span> <span class="o">|</span>     <span class="mi">158651</span>        <span class="mi">557</span>       <span class="mi">1028</span>
+<span class="n">net</span><span class="o">/</span><span class="n">xfrm</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                   <span class="mi">74537</span> <span class="o">|</span>      <span class="mi">72737</span>       <span class="mi">1384</span>        <span class="mi">416</span>
+<span class="n">net</span><span class="o">/</span><span class="n">bridge</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">59936</span> <span class="o">|</span>      <span class="mi">58812</span>       <span class="mi">1112</span>         <span class="mi">12</span>
+<span class="n">net</span><span class="o">/</span><span class="n">sched</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">29706</span> <span class="o">|</span>      <span class="mi">28344</span>       <span class="mi">1346</span>         <span class="mi">16</span>
+<span class="n">net</span><span class="o">/</span><span class="n">packet</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">26453</span> <span class="o">|</span>      <span class="mi">26172</span>        <span class="mi">281</span>          <span class="mi">0</span>
+<span class="n">net</span><span class="o">/</span><span class="n">netlink</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">26105</span> <span class="o">|</span>      <span class="mi">25498</span>        <span class="mi">455</span>        <span class="mi">152</span>
+<span class="n">net</span><span class="o">/</span><span class="n">unix</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                   <span class="mi">24671</span> <span class="o">|</span>      <span class="mi">22266</span>        <span class="mi">340</span>       <span class="mi">2065</span>
+<span class="n">net</span><span class="o">/</span><span class="n">key</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">21095</span> <span class="o">|</span>      <span class="mi">20783</span>        <span class="mi">308</span>          <span class="mi">4</span>
+<span class="n">net</span><span class="o">/*.</span><span class="n">o</span>                               <span class="mi">16279</span> <span class="o">|</span>      <span class="mi">15811</span>        <span class="mi">412</span>         <span class="mi">56</span>
+<span class="n">net</span><span class="o">/</span><span class="mi">8021</span><span class="n">q</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">15245</span> <span class="o">|</span>      <span class="mi">14981</span>        <span class="mi">264</span>          <span class="mi">0</span>
+<span class="n">net</span><span class="o">/</span><span class="n">ipv6</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">9445</span> <span class="o">|</span>       <span class="mi">8295</span>       <span class="mi">1136</span>         <span class="mi">14</span>
+<span class="n">net</span><span class="o">/</span><span class="n">rfkill</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">7142</span> <span class="o">|</span>       <span class="mi">6710</span>        <span class="mi">408</span>         <span class="mi">24</span>
+<span class="n">net</span><span class="o">/</span><span class="n">ethernet</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">2431</span> <span class="o">|</span>       <span class="mi">2391</span>         <span class="mi">40</span>          <span class="mi">0</span>
+<span class="n">net</span><span class="o">/</span><span class="n">llc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">2068</span> <span class="o">|</span>       <span class="mi">1980</span>         <span class="mi">72</span>         <span class="mi">16</span>
+<span class="n">net</span><span class="o">/</span><span class="mi">802</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">1944</span> <span class="o">|</span>       <span class="mi">1792</span>        <span class="mi">140</span>         <span class="mi">12</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                 <span class="mi">1702858</span> <span class="o">|</span>    <span class="mi">1651607</span>      <span class="mi">32839</span>      <span class="mi">18412</span>
+<span class="n">delta</span>                                <span class="o">-</span><span class="mi">20853</span> <span class="o">|</span>     <span class="o">-</span><span class="mi">20696</span>       <span class="o">-</span><span class="mi">249</span>         <span class="mi">92</span>
+
+
+<span class="n">fs</span>                                    <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                        <span class="mi">975830</span> <span class="o">|</span>     <span class="mi">950780</span>       <span class="mi">5442</span>      <span class="mi">19608</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">fs</span><span class="o">/*.</span><span class="n">o</span>                               <span class="mi">351665</span> <span class="o">|</span>     <span class="mi">339511</span>       <span class="mi">1774</span>      <span class="mi">10380</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">ext4</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                   <span class="mi">295807</span> <span class="o">|</span>     <span class="mi">294110</span>       <span class="mi">1125</span>        <span class="mi">572</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">jffs2</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                   <span class="mi">99642</span> <span class="o">|</span>      <span class="mi">99446</span>        <span class="mi">124</span>         <span class="mi">72</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">proc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">77696</span> <span class="o">|</span>      <span class="mi">73111</span>        <span class="mi">377</span>       <span class="mi">4208</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">fat</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">49264</span> <span class="o">|</span>      <span class="mi">49088</span>        <span class="mi">144</span>         <span class="mi">32</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">jbd2</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">47379</span> <span class="o">|</span>      <span class="mi">47254</span>         <span class="mi">65</span>         <span class="mi">60</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">overlayfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">24939</span> <span class="o">|</span>      <span class="mi">24842</span>         <span class="mi">93</span>          <span class="mi">4</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">squashfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">23156</span> <span class="o">|</span>      <span class="mi">23092</span>         <span class="mi">60</span>          <span class="mi">4</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">kernfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">21086</span> <span class="o">|</span>      <span class="mi">16863</span>        <span class="mi">111</span>       <span class="mi">4112</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">configfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">18193</span> <span class="o">|</span>      <span class="mi">17916</span>        <span class="mi">261</span>         <span class="mi">16</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">debugfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">16120</span> <span class="o">|</span>      <span class="mi">16056</span>         <span class="mi">52</span>         <span class="mi">12</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">pstore</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">13904</span> <span class="o">|</span>      <span class="mi">13531</span>        <span class="mi">325</span>         <span class="mi">48</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">crypto</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">13083</span> <span class="o">|</span>      <span class="mi">12799</span>        <span class="mi">264</span>         <span class="mi">20</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">notify</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">12525</span> <span class="o">|</span>      <span class="mi">12186</span>        <span class="mi">227</span>        <span class="mi">112</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">nls</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">11024</span> <span class="o">|</span>      <span class="mi">10904</span>        <span class="mi">116</span>          <span class="mi">4</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">sysfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">7041</span> <span class="o">|</span>       <span class="mi">6990</span>         <span class="mi">39</span>         <span class="mi">12</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">devpts</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                   <span class="mi">3359</span> <span class="o">|</span>       <span class="mi">2986</span>        <span class="mi">365</span>          <span class="mi">8</span>
+<span class="n">fs</span><span class="o">/</span><span class="n">ramfs</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">1820</span> <span class="o">|</span>       <span class="mi">1776</span>         <span class="mi">40</span>          <span class="mi">4</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                 <span class="mi">1087703</span> <span class="o">|</span>    <span class="mi">1062461</span>       <span class="mi">5562</span>      <span class="mi">19680</span>
+<span class="n">delta</span>                               <span class="o">-</span><span class="mi">111873</span> <span class="o">|</span>    <span class="o">-</span><span class="mi">111681</span>       <span class="o">-</span><span class="mi">120</span>        <span class="o">-</span><span class="mi">72</span>
+
+
+<span class="n">kernel</span>                                <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                    <span class="mi">678363</span> <span class="o">|</span>     <span class="mi">593347</span>      <span class="mi">41064</span>      <span class="mi">43952</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">kernel</span><span class="o">/*.</span><span class="n">o</span>                           <span class="mi">376931</span> <span class="o">|</span>     <span class="mi">346029</span>      <span class="mi">17531</span>      <span class="mi">13371</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">sched</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">127386</span> <span class="o">|</span>     <span class="mi">119841</span>       <span class="mi">6265</span>       <span class="mi">1280</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">time</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">101386</span> <span class="o">|</span>      <span class="mi">89633</span>       <span class="mi">7465</span>       <span class="mi">4288</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">printk</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">55033</span> <span class="o">|</span>      <span class="mi">18477</span>       <span class="mi">8444</span>      <span class="mi">28112</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">irq</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">47323</span> <span class="o">|</span>      <span class="mi">44325</span>        <span class="mi">906</span>       <span class="mi">2092</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">rcu</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">29815</span> <span class="o">|</span>      <span class="mi">27655</span>       <span class="mi">2131</span>         <span class="mi">29</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">locking</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>             <span class="mi">25617</span> <span class="o">|</span>      <span class="mi">25592</span>         <span class="mi">21</span>          <span class="mi">4</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">power</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>               <span class="mi">16652</span> <span class="o">|</span>      <span class="mi">15256</span>        <span class="mi">848</span>        <span class="mi">548</span>
+<span class="n">kernel</span><span class="o">/</span><span class="n">bpf</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">8348</span> <span class="o">|</span>       <span class="mi">7988</span>         <span class="mi">68</span>        <span class="mi">292</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                  <span class="mi">788491</span> <span class="o">|</span>     <span class="mi">694796</span>      <span class="mi">43679</span>      <span class="mi">50016</span>
+<span class="n">delta</span>                               <span class="o">-</span><span class="mi">110128</span> <span class="o">|</span>    <span class="o">-</span><span class="mi">101449</span>      <span class="o">-</span><span class="mi">2615</span>      <span class="o">-</span><span class="mi">6064</span>
+
+
+<span class="n">sound</span>                                 <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">sound</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">237890</span> <span class="o">|</span>     <span class="mi">227338</span>       <span class="mi">6836</span>       <span class="mi">3716</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">sound</span><span class="o">/</span><span class="n">soc</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                 <span class="mi">125556</span> <span class="o">|</span>     <span class="mi">119220</span>       <span class="mi">5416</span>        <span class="mi">920</span>
+<span class="n">sound</span><span class="o">/</span><span class="n">core</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                <span class="mi">108923</span> <span class="o">|</span>     <span class="mi">104799</span>       <span class="mi">1400</span>       <span class="mi">2724</span>
+<span class="n">sound</span><span class="o">/*.</span><span class="n">o</span>                              <span class="mi">6612</span> <span class="o">|</span>       <span class="mi">6440</span>         <span class="mi">28</span>        <span class="mi">144</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                  <span class="mi">241091</span> <span class="o">|</span>     <span class="mi">230459</span>       <span class="mi">6844</span>       <span class="mi">3788</span>
+<span class="n">delta</span>                                 <span class="o">-</span><span class="mi">3201</span> <span class="o">|</span>      <span class="o">-</span><span class="mi">3121</span>         <span class="o">-</span><span class="mi">8</span>        <span class="o">-</span><span class="mi">72</span>
+
+
+<span class="n">security</span>                              <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">security</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                  <span class="mi">170272</span> <span class="o">|</span>     <span class="mi">145055</span>      <span class="mi">13989</span>      <span class="mi">11228</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">security</span><span class="o">/</span><span class="n">selinux</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>          <span class="mi">142606</span> <span class="o">|</span>     <span class="mi">119156</span>      <span class="mi">12250</span>      <span class="mi">11200</span>
+<span class="n">security</span><span class="o">/</span><span class="n">keys</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>              <span class="mi">31690</span> <span class="o">|</span>      <span class="mi">30618</span>        <span class="mi">788</span>        <span class="mi">284</span>
+<span class="n">security</span><span class="o">/*.</span><span class="n">o</span>                          <span class="mi">25826</span> <span class="o">|</span>      <span class="mi">24091</span>       <span class="mi">1719</span>         <span class="mi">16</span>
+<span class="n">security</span><span class="o">/</span><span class="n">integrity</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>          <span class="mi">1838</span> <span class="o">|</span>       <span class="mi">1806</span>         <span class="mi">20</span>         <span class="mi">12</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                  <span class="mi">201960</span> <span class="o">|</span>     <span class="mi">175671</span>      <span class="mi">14777</span>      <span class="mi">11512</span>
+<span class="n">delta</span>                                <span class="o">-</span><span class="mi">31688</span> <span class="o">|</span>     <span class="o">-</span><span class="mi">30616</span>       <span class="o">-</span><span class="mi">788</span>       <span class="o">-</span><span class="mi">284</span>
+
+
+<span class="n">block</span>                                 <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">block</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">149110</span> <span class="o">|</span>     <span class="mi">145408</span>       <span class="mi">2458</span>       <span class="mi">1244</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">block</span><span class="o">/*.</span><span class="n">o</span>                            <span class="mi">145968</span> <span class="o">|</span>     <span class="mi">142021</span>       <span class="mi">2699</span>       <span class="mi">1248</span>
+<span class="n">block</span><span class="o">/</span><span class="n">partitions</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>            <span class="mi">7563</span> <span class="o">|</span>       <span class="mi">7543</span>         <span class="mi">16</span>          <span class="mi">4</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                  <span class="mi">153531</span> <span class="o">|</span>     <span class="mi">149564</span>       <span class="mi">2715</span>       <span class="mi">1252</span>
+<span class="n">delta</span>                                 <span class="o">-</span><span class="mi">4421</span> <span class="o">|</span>      <span class="o">-</span><span class="mi">4156</span>       <span class="o">-</span><span class="mi">257</span>         <span class="o">-</span><span class="mi">8</span>
+
+
+<span class="n">lib</span>                                   <span class="n">total</span> <span class="o">|</span>       <span class="n">text</span>       <span class="n">data</span>        <span class="n">bss</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">lib</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                       <span class="mi">141721</span> <span class="o">|</span>     <span class="mi">141093</span>        <span class="mi">559</span>         <span class="mi">69</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="n">lib</span><span class="o">/*.</span><span class="n">o</span>                              <span class="mi">216133</span> <span class="o">|</span>     <span class="mi">214935</span>       <span class="mi">1092</span>        <span class="mi">106</span>
+<span class="n">lib</span><span class="o">/</span><span class="n">zlib_inflate</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>           <span class="mi">11187</span> <span class="o">|</span>      <span class="mi">11187</span>          <span class="mi">0</span>          <span class="mi">0</span>
+<span class="n">lib</span><span class="o">/</span><span class="n">xz</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                      <span class="mi">8215</span> <span class="o">|</span>       <span class="mi">8179</span>         <span class="mi">36</span>          <span class="mi">0</span>
+<span class="n">lib</span><span class="o">/</span><span class="n">lzo</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">2551</span> <span class="o">|</span>       <span class="mi">2551</span>          <span class="mi">0</span>          <span class="mi">0</span>
+<span class="n">lib</span><span class="o">/</span><span class="n">lz4</span><span class="o">/</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span><span class="o">.</span><span class="n">o</span>                     <span class="mi">1188</span> <span class="o">|</span>       <span class="mi">1188</span>          <span class="mi">0</span>          <span class="mi">0</span>
+<span class="o">--------------------------------------------------------------------------------</span>
+<span class="nb">sum</span>                                  <span class="mi">239274</span> <span class="o">|</span>     <span class="mi">238040</span>       <span class="mi">1128</span>        <span class="mi">106</span>
+<span class="n">delta</span>                                <span class="o">-</span><span class="mi">97553</span> <span class="o">|</span>     <span class="o">-</span><span class="mi">96947</span>       <span class="o">-</span><span class="mi">569</span>        <span class="o">-</span><span class="mi">37</span>
+</pre></div>
+</div>
+<p>可以对各个模块的代码段数据段的统计信息进行确认，对占用空间大的进行针对性优化。</p>
+<div class="note docutils">
+<p>Tina5.0需要在内核编译目录tina/out/kernel/build下执行tina/kernel/linux-5.4/scripts/ksize脚本</p>
+</div>
+</section>
+<section id="nm">
+<span id="id33"></span><h5>nm命令<a class="headerlink" href="#nm" title="此标题的永久链接"></a></h5>
+<p>nm命令可查看内核模块中各个符号的尺寸。如执行<code class="docutils literal notranslate"><span class="pre">&quot;nm</span> <span class="pre">--size</span> <span class="pre">-r</span> <span class="pre">vmlinux</span> <span class="pre">|</span> <span class="pre">head</span> <span class="pre">-10&quot;</span></code>，可得到：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">00004000</span> <span class="n">b</span> <span class="n">__log_buf</span>
+<span class="mf">00003e58</span> <span class="n">D</span> <span class="n">nand_tbl</span>
+<span class="mi">00003</span><span class="n">b14</span> <span class="n">T</span> <span class="n">__blockdev_direct_IO</span>
+<span class="mi">0000398</span><span class="n">c</span> <span class="n">T</span> <span class="n">hidinput_connect</span>
+<span class="mi">00002</span><span class="n">f6c</span> <span class="n">t</span> <span class="n">ext4_fill_super</span>
+<span class="mi">000027</span><span class="n">fc</span> <span class="n">T</span> <span class="n">hci_event_packet</span>
+<span class="mi">0000245</span><span class="n">c</span> <span class="n">t</span> <span class="n">l2cap_recv_frame</span>
+<span class="mi">000023</span><span class="n">d4</span> <span class="n">T</span> <span class="n">dev_ethtool</span>
+<span class="mi">00002274</span> <span class="n">t</span> <span class="n">test_atomics</span>
+<span class="mf">000020e4</span> <span class="n">t</span> <span class="n">nl80211_send_wiphy</span>
+</pre></div>
+</div>
+<p>说明，一共有三列数据，分别表示大小、符号类型、符号名。其中符号类型：</p>
+<ul class="simple">
+<li><p>b/B - 符号位于bss段。</p></li>
+<li><p>t/T - 符号位于text段。</p></li>
+<li><p>d/D - 符号位于data段。</p></li>
+</ul>
+<p>如果某些函数或者全局变量占用较大，可以进行针对性的优化。</p>
+</section>
+<section id="kernel">
+<span id="id34"></span><h5>kernel压缩方式<a class="headerlink" href="#kernel" title="此标题的永久链接"></a></h5>
+<p>如果是arm32bit的主控，tina环境提供了几种压缩格式方式，选择方式为make kernel_menuconfig:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">General</span> <span class="n">setup</span>  <span class="o">---&gt;</span>
+    <span class="n">Kernel</span> <span class="n">compression</span> <span class="n">mode</span> <span class="p">(</span><span class="n">Gzip</span><span class="p">)</span>  <span class="o">---&gt;</span>
+		<span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="n">Gzip</span>                          
+        <span class="p">(</span> <span class="p">)</span> <span class="n">LZMA</span>                          
+        <span class="p">(</span> <span class="p">)</span> <span class="n">XZ</span>                            
+        <span class="p">(</span> <span class="p">)</span> <span class="n">LZO</span>                           
+        <span class="p">(</span> <span class="p">)</span> <span class="n">LZ4</span>
+</pre></div>
+</div>
+<p>如果是使用arm64bit主控或者risc-v主控的方案（如v821）, 则内核不提供自解压模式。开启压缩需要改以下配置文件：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/config/chips/${LICHEE_IC}/configs/default/BoardConfig.mk  #非spinor方案
+device/config/chips/${LICHEE_IC}/configs/default/BoardConfig_nor.mk #spinor方案
+或者(下面优先级更高)
+device/config/chips/${LICHEE_IC}/configs/${LICHEE_BOARD}/BoardConfig.mk     #非spinor方案
+device/config/chips/${LICHEE_IC}/configs/${LICHEE_BOARD}/BoardConfig_nor.mk #spinor方案
+
+LICHEE_COMPRESS:=gzip   #开启gzip压缩
+LICHEE_COMPRESS:=lzma   #开启lzma压缩
+LICHEE_COMPRESS:=lz4    #开启lz4压缩
+LICHEE_COMPRESS:=lzo    #开启lzo压缩
+LICHEE_COMPRESS:=bzip2  #开启bzip2压缩
+LICHEE_COMPRESS:=       #不开启压缩
+</pre></div>
+</div>
+<p>同一个kernel镜像使用不同的压缩方式，镜像大小如下表所示：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>压缩方式</th>
+<th>镜像大小</th>
+<th>加载内核时间（从falsh加载到dram的时间）</th>
+<th>解压时间</th>
+<th>总时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GZIP</td>
+<td>2.31M</td>
+<td>124ms</td>
+<td>89ms</td>
+<td>213ms</td>
+</tr>
+<tr>
+<td>LZO</td>
+<td>2.53M</td>
+<td>136ms</td>
+<td>23ms</td>
+<td>159ms</td>
+</tr>
+<tr>
+<td>LZ4</td>
+<td>2.68M</td>
+<td>143ms</td>
+<td>27ms</td>
+<td>170ms</td>
+</tr>
+<tr>
+<td>XZ</td>
+<td>1.95M</td>
+<td>104ms</td>
+<td>667ms</td>
+<td>771ms</td>
+</tr>
+</tbody>
+</table>
+<div class="tip docutils">
+<p>xz压缩是lzma的一种。上面的类比可以把lzma当成xz.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="id35">
+<span id="id36"></span><h3>文件系统裁剪<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h3>
+<p>对于文件系统裁剪来说，主要思路是删、换、压。</p>
+<ul class="simple">
+<li><p>删。删除不需要的内容。如帮助文档、没用到的库、调试程序等。</p></li>
+<li><p>换。使用小尺寸的实现替换大尺寸的实现。如使用musl libc库替换glibc库等。</p></li>
+<li><p>压。使用合适的压缩算法。</p></li>
+</ul>
+<section id="id37">
+<span id="id38"></span><h4>应用程序及冗余文件裁剪<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h4>
+<p>在不影响整体功能的情况下，一些应用程序或冗余文件往往可以删除：</p>
+<ul class="simple">
+<li><p>调试工具。比如tcpdump、mpstat、strace等等。</p></li>
+<li><p>性能测试工具。比如lmbench、sysstat、tiobench等等。</p></li>
+<li><p>冗余文件。帮助文档、辅助程序、配置文件和数据模块等，又比如很多应用有相同的共能，只留其一。</p></li>
+<li><p>采用具有通用功能的替代软件包。Linux上有许多具有相似功能的软件包，可以选择其中占存储空间较小的软件包并移植到嵌入式设备上。</p></li>
+<li><p>资源文件。一些音视频以及UI资源往往占用很大空间，如果没有用到，也需要删除。</p></li>
+</ul>
+<p>可以通过查看编译好后文件系统大小，来看看各种应用文件大小</p>
+<ol class="arabic simple">
+<li><p>先进入到编译好的rootfs</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>tina SDK可以支持快速进入到编译好的rootfs目录的命令是：crootfs
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>在rootfs目录下，输入以下脚本，对文件进行排序：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>find ./ -type f -exec ls -lS {} +
+
+-rwxrwxr-x 1 user user 1590436 Sep 29 14:15 ./lib/libstdc++.so.6.0.28
+-rwxr-xr-x 1 user user 1389280 Sep 29 14:15 ./usr/lib/pdet/libawnnSIM.so
+-rw-r--r-- 1 user user 1292332 Sep 29 14:15 ./usr/lib/libcrypto.so.1.1
+-rwxr-xr-x 1 user user  890952 Sep 29 14:15 ./usr/lib/libgio-2.0.so.0.6600.4
+-rwxr-xr-x 1 user user  838772 Sep 29 14:15 ./usr/lib/libglib-2.0.so.0.6600.4
+-rwxrwxr-x 1 user user  604056 Sep 29 14:15 ./lib/libc.so
+-rw-r--r-- 1 user user  478908 Sep 29 14:15 ./lib/modules/5.4.220/vin_v4l2.ko
+-rwxr-xr-x 1 user user  434672 Sep 29 14:15 ./usr/lib/libasound.so.2.0.0
+-rw-r--r-- 1 user user  322372 Sep 29 14:15 ./usr/lib/libssl.so.1.1
+-rwxr-xr-x 1 user user  285320 Sep 29 14:15 ./bin/busybox
+···
+</pre></div>
+</div>
+<p>通过对比上面应用，评估哪些是不需要的，通过make menuconfig去关掉它的编译；或者改写他的Makefile,让它不要拷贝到rootfs。</p>
+</section>
+<section id="id39">
+<span id="id40"></span><h4>库的裁剪<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h4>
+<p>关于库的裁剪主要有两个思路：</p>
+<ul class="simple">
+<li><p>使用较小的C库，如musl libc， uclibc等来替换glibc。</p></li>
+<li><p>删除没有用到的库。</p></li>
+</ul>
+<section id="c">
+<span id="id41"></span><h5>C库的选择<a class="headerlink" href="#c" title="此标题的永久链接"></a></h5>
+<p>下表列出了当前一些通用的C库及其特征。</p>
+<p>Table: 常用C库及其特征</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>C库</th>
+<th>环境</th>
+<th>大小</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>glibc</td>
+<td>Distribution</td>
+<td>大</td>
+<td>强大稳定，支持最多的cpu架构</td>
+<td>占用空间大</td>
+</tr>
+<tr>
+<td>uclibc</td>
+<td>Embedded</td>
+<td>小</td>
+<td>为嵌入式设计，可配置性好</td>
+<td>不支持libdb与libnss</td>
+</tr>
+<tr>
+<td>bionic</td>
+<td>Android</td>
+<td>小</td>
+<td>提供了Android特性的函数</td>
+<td>不提供libthread_db/libm</td>
+</tr>
+<tr>
+<td>musl</td>
+<td>Embedded</td>
+<td>小</td>
+<td>更小，高效静态链接，稳定</td>
+<td>支持较少的cpu arch</td>
+</tr>
+</tbody>
+</table>
+<p>当前Tina环境下可支持glibc与musl libc两种C库。具体可通过menuconfig的方式来配置使用哪一套。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Advanced</span> <span class="n">configuration</span> <span class="n">options</span> <span class="p">(</span><span class="k">for</span> <span class="n">developers</span><span class="p">)</span>  <span class="o">---&gt;</span>
+    <span class="n">Select</span> <span class="n">external</span> <span class="n">toolchain</span> <span class="n">C</span> <span class="n">library</span> <span class="p">(</span><span class="n">Use</span> <span class="n">glibc</span><span class="p">)</span>  <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<p>注意，更换C库后，需要清除方案编译产物(可执行make distclean)，重新编译。</p>
+</section>
+<section id="id42">
+<span id="id43"></span><h5>删除没用到的库<a class="headerlink" href="#id42" title="此标题的永久链接"></a></h5>
+<p>嵌入式产品通常应用程序有限，因此可能存在很多库不会被用到，可以进行删除。</p>
+<p>当前Tina环境提供了一种删除方法，执行make menuconfig，打开如下选项：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina</span> <span class="n">Configuration</span>
+  <span class="n">Target</span> <span class="n">Images</span>  <span class="o">---&gt;</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">downsize</span> <span class="n">the</span> <span class="n">root</span> <span class="n">filesystem</span> <span class="ow">or</span> <span class="n">initramfs</span>
+</pre></div>
+</div>
+<p>打开之后，在生成rootfs/initramfs之前会对其中没有用到的库进行删除。</p>
+<p>具体可参考scripts/reduce-rootfs-size.sh文件，其主要思路是：</p>
+<ul class="simple">
+<li><p>分析rootfs下的应用程序所依赖的库。</p></li>
+<li><p>分析”应用程序依赖库”所依赖的库，一直递归下去，直到完全找出所有依赖的库。</p></li>
+<li><p>根据上述查找结果，删除没有被依赖的库。</p></li>
+</ul>
+<div class="note docutils">
+<p>此方法有一定的限制：</p>
+<ul class="simple">
+<li><p>当前只分析/lib，/usr/lib下的库，其他目录不会处理。</p></li>
+<li><p>对于部分使用dlopen的应用程序，解析库可能会出现问题。</p></li>
+</ul>
+<p>Tina5.0下，该脚本位于tina/openwrt/build/reduce-rootfs-size.sh</p>
+</div>
+</section>
+</section>
+<section id="strip">
+<span id="id44"></span><h4>应用程序与库strip<a class="headerlink" href="#strip" title="此标题的永久链接"></a></h4>
+<p>strip会去掉应用程序与库的符号信息和调试信息，大大减少空间占用。</p>
+<p>当前Tina环境下默认开启了strip功能，如果没开启，请确保开启以减少空间占用。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina</span> <span class="n">Configuration</span>
+  <span class="n">Global</span> <span class="n">build</span> <span class="n">settings</span>  <span class="o">---&gt;</span>
+    <span class="n">Binary</span> <span class="n">stripping</span> <span class="n">method</span> <span class="p">(</span><span class="n">strip</span><span class="p">)</span>  <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>注：Tina上还支持sstrip，即super strip，相对于strip来说，更能减少应用与库的大小。</p>
+</div>
+</section>
+<section id="id45">
+<span id="id46"></span><h4>文件系统压缩<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h4>
+<p>有些文件系统支持压缩，有些不支持。下表列出了常见的文件系统类型：</p>
+<p>Table: 常用文件系统类型</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>FS</th>
+<th>使用</th>
+<th>压缩</th>
+<th>读写</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ext2</td>
+<td>block device</td>
+<td>无</td>
+<td>RW</td>
+<td>突然断电或当机时可能导致数据丢失</td>
+</tr>
+<tr>
+<td>ext3</td>
+<td>block device</td>
+<td>无</td>
+<td>RW</td>
+<td>向前兼容ext3，日志式文件系统，非常成熟稳定</td>
+</tr>
+<tr>
+<td>ext4</td>
+<td>block device</td>
+<td>无</td>
+<td>RW</td>
+<td>向前兼容ext2和ext3，扩展存储限制，提升性能</td>
+</tr>
+<tr>
+<td>btrfs</td>
+<td>block device</td>
+<td>有</td>
+<td>RW</td>
+<td>着重于容错、修复及易管理</td>
+</tr>
+<tr>
+<td>FAT</td>
+<td>block device</td>
+<td>无</td>
+<td>RW</td>
+<td>Windows，长期使用速度变慢，不支持&gt;4G文件</td>
+</tr>
+<tr>
+<td>NTFS</td>
+<td>block device</td>
+<td>有</td>
+<td>RW</td>
+<td>Windows，基于FAT做若干改进，日志文件系统</td>
+</tr>
+<tr>
+<td>Cramfs</td>
+<td>NAND Flash</td>
+<td>无</td>
+<td>RO</td>
+<td>2013停用，使用Squashfs</td>
+</tr>
+<tr>
+<td>Squashfs</td>
+<td>Raw Flash</td>
+<td>有</td>
+<td>RO</td>
+<td>压缩度更高，没有大小限制</td>
+</tr>
+<tr>
+<td>UBIFS</td>
+<td>Raw Flash</td>
+<td>有</td>
+<td>RW</td>
+<td>基于JFFS2，Linux3.7之后</td>
+</tr>
+<tr>
+<td>JFFS2</td>
+<td>Raw Flash</td>
+<td>有</td>
+<td>RW</td>
+<td>mount时间很慢，读写性能不好</td>
+</tr>
+<tr>
+<td>YAFFS2</td>
+<td>NAND Flash</td>
+<td>无</td>
+<td>RW</td>
+<td>没有透明压缩，不在Linux主线</td>
+</tr>
+</tbody>
+</table>
+<p>当前Tina环境下比较常用的是squahfs、ext4、jfss2三种文件系统。
+具体可执行make menuconfig进行选择：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Tina</span> <span class="n">Configuration</span>
+  <span class="n">Target</span> <span class="n">Images</span>  <span class="o">---&gt;</span>
+    <span class="o">***</span> <span class="n">Root</span> <span class="n">filesystem</span> <span class="n">images</span> <span class="o">***</span>
+    <span class="p">[</span> <span class="p">]</span> <span class="n">ext4</span>  <span class="o">----</span>
+    <span class="p">[</span> <span class="p">]</span> <span class="n">jffs2</span>
+    <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">squashfs</span>  <span class="o">---&gt;</span>
+</pre></div>
+</div>
+<p>常见的压缩有lzop，gzip，xz等，压缩率最高的是xz。但是xz压缩解压最慢，非常影响启动速度。实际在选择压缩方式时应综合考虑。</p>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id47"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="tina5-0">
+<span id="id48"></span><h3>tina5.0 改了内核压缩格式不生效<a class="headerlink" href="#tina5-0" title="此标题的永久链接"></a></h3>
+<p><strong>问题现象</strong>：</p>
+<p>tina5.0 risc-v方案，改了内核压缩格式，但编译后boot.img还是一样大小，压缩方式和大小都没有变化。</p>
+<p><strong>问题分析</strong>：</p>
+<p>改了板级配置的BoardConfig.mk或者BoardConfig_nor.mk 都需要重新source才可以生效。</p>
+<p><strong>问题排查步骤</strong>：</p>
+<p>无</p>
+</section>
+<section id="id49">
+<span id="id50"></span><h3>一号通FAQ列表<a class="headerlink" href="#id49" title="此标题的永久链接"></a></h3>
+<p>无</p>
+</section>
+</section>
+<section id="id51">
+<span id="id52"></span><h2>参考资料<a class="headerlink" href="#id51" title="此标题的永久链接"></a></h2>
+<p>[1] https://elinux.org/Kernel_Size_Tuning_Guide</p>
+<p>[2] Karim Yaghmour. Building Embedded Linux Systems [M]</p>
+<p>[3] Michael Opdenacker. Embedded Linux size reduction techniques</p>
+<p>[4] https://tiny.wiki.kernel.org/</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_电源管理_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_系统调试_使用指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

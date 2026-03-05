@@ -1,0 +1,442 @@
+---
+title: RTOS HWSPINLOCK
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2022.10.28
+  author: XAA0250
+  desc: |
+		初始版本
+- ver: 1.1
+  date: 2024.10.26
+  author: AW1942
+  desc: |
+		基于新模板更新文档
+---
+
+# RTOS_HWSPINLOCK_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+本文档介绍AW平台RTOS中HWSPINLOCK驱动的接口及使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+* RTOS HWSPINLOCK 模块开发工程师
+
+* RTOS HWSPINLOCK 模块使用工程师
+
+
+(适用范围)=
+### 适用范围
+
+-------------------------------------------------------------------------------------
+**产品名称** **内核版本**            **驱动文件**
+------------ ----------------------- ------------------------------------------------
+F133         Melis                   hal_hwspinlock.c
+
+R128         FreeRTOS                hal_hwspinlock.c
+
+A523         FreeRTOS                hal_hwspinlock.c
+
+XR875         FreeRTOS               hal_hwspinlock.c
+
+R528         FreeRTOS                hal_hwspinlock.c
+
+V821         FreeRTOS                hal_hwspinlock.c
+-------------------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024
+
+                         1 M        1 048 576
+    
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+    
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+
+(硬件术语)=
+#### 硬件术语
+
+Table:硬件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**
+----------------------- -------------------------------------------------------------
+-------------------------------------------------------------------------------------
+
+
+(软件术语)=
+#### 软件术语
+
+-------------------------------------------------------------------------------------
+**术语**                **解释说明**
+----------------------- -------------------------------------------------------------
+hwspinlock              在多核系统中，hwspinlock提供一种硬件锁同步机制
+
+HAL                     Hardware Abstraction Layer，硬件抽象层
+-------------------------------------------------------------------------------------
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+hwspinlock提供一种硬件同步机制，lock操作可以防止多处理器同时处理共享数据。保证数据的一致性。
+
+
+(模块配置)=
+### 模块配置
+
+
+(menuconfig 配置说明)=
+#### menuconfig 配置说明
+
+```shell
+Drivers Options  --->
+    soc related device drivers  --->
+         [*] enable hwspinlock driver
+         [ ]   enable hwspinlock hal APIS test command
+         [*]   enable hwspinlock clk init in other core
+```
+
+
+(源码结构介绍)=
+### 源码结构介绍
+
+1. 驱动源码
+```shell
+hal/source/hwspinlock/
+├── hal_hwspinlock.c
+├── hwspinlock.h
+├── Kconfig
+├── Makefile
+├── platform
+│   ├── hwspinlock-sun20iw2.h
+│   ├── hwspinlock-sun50iw11.h
+│   └── hwspinlock-sun8iw20.h
+│   └── hwspinlock-sun300iw1.h
+└── platform-hwspinlock.h
+```
+
+2. 驱动APIs声明头文件
+```shell
+include/hal/
+└── hal_hwspinlock.h
+```
+
+3. 驱动APIs测试代码
+```shell
+hal/test/hwspinlock/
+├── Makefile
+└── test_hwspinlock.c
+```
+
+
+(软件框架)=
+### 软件框架
+
+![RTOS HWSPINLOCK驱动框架](figures/rtos-hal.png)
+
+
+(模块接口说明)=
+## 模块接口说明
+
+
+(模块配置介绍)=
+### 模块配置介绍
+
+配置路径如下:
+```shell
+There is no help available for this option.
+Symbol: DRIVERS_HWSPINLOCK [=y]
+Type  : boolean
+Prompt: enable hwspinlock driver
+  Location:
+    -> Drivers options
+      -> Supported drivers
+        -> HW SPINLOCK Devices
+```
+
+
+(模块接口说明)=
+## 模块接口说明
+
+Table:模块接口列表
+
++------------------------------------+-----------------------------------------+
+| API                                | 解释说明                                 |
++====================================+=========================================+
+| hal_hwspinlock_put                 | hwspinlock解锁（非阻塞）                 |
++------------------------------------+-----------------------------------------+
+| hal_hwspinlock_get                 | hwspinlock上锁（非阻塞）                 |
++------------------------------------+-----------------------------------------+
+| hal_hwspinlock_check_taken         | hwspinlock获取上锁状态                   |
++------------------------------------+-----------------------------------------+
+| hal_hwspin_lock                    | hwspinlock上锁（阻塞）                   |
++------------------------------------+-----------------------------------------+
+| hal_hwspin_lock_timeout            | hwspinlock带超时上锁                     |
++------------------------------------+-----------------------------------------+
+| hal_hwspin_unlock                  | hwspinlock解锁（阻塞）                   |
++------------------------------------+-----------------------------------------+
+
+
+(hal_hwspinlock_put)=
+### hal_hwspinlock_put
+* 作用：hwspinlock解锁（非阻塞）
+* 参数：
+	- num：锁序号
+* 返回：
+	- 非0：失败
+    - 0：成功
+
+
+(hal_hwspinlock_get)=
+### hal_hwspinlock_get
+* 作用：hwspinlock上锁（非阻塞），无论上锁是否成功都会立即返回
+* 参数：
+	- num：锁序号
+* 返回：
+	- 非0：失败
+    - 0：成功
+
+
+(hal_hwspinlock_check_taken)=
+### hal_hwspinlock_check_taken
+* 作用：hwspinlock检查上锁状态
+* 参数：
+	- num：锁序号
+* 返回：
+	- 非0：已上锁
+    - 0：未上锁
+
+
+(hal_hwspin_lock)=
+### hal_hwspin_lock
+* 作用：hwspinlock上锁（阻塞），直到上锁成功才会返回
+* 参数：
+	- num：锁序号
+* 返回：
+	- 非0：失败
+    - 0：成功
+
+
+(hal_hwspin_lock_timeout)=
+### hal_hwspin_lock_timeout
+* 作用：hwspinlock上锁（阻塞），直到上锁成功或超时后才会返回
+* 参数：
+	- num：锁序号
+    - ms_timeout：上锁超时时间
+* 返回：
+	- 非0：超时
+    - 0：成功
+
+
+(hal_hwspin_unlock)=
+### hal_hwspin_unlock
+* 作用：hwspinlock上锁（阻塞）
+* 参数：
+	- num：锁序号
+* 返回：
+	- void
+
+
+(功能开发)=
+## 功能开发
+
+
+(开发流程)=
+### 开发流程
+
+**步骤1**  根据需求调用其中一个接口上锁，hal_hwspinlock_get（非阻塞上锁）/hal_hwspin_lock（阻塞上锁）/hal_hwspin_lock_timeout（超时上锁）
+
+**步骤2**  执行需要保护的代码。
+
+**步骤3**  执行hal_hwspinlock_put/hal_hwspin_unlock解锁，两个接口实现一致，只是接口命名上和上锁接口有对应关系。
+
+
+(编程示例)=
+### 编程示例
+
+1. 测试demo路径
+
+```c
+lichee/rtos-hal/hal/test/hwspinlock/test_hwspinlock.c
+```
+
+2. 驱动调用示例
+
+非阻塞上锁应用
+```c
+void app_lock_unblock(void)
+{
+	/* hwspinlock0 lock unblock */
+	if (hal_hwspinlock_get(0)) {
+		/* hwspinlock0 lock fail */
+		return ;
+	}
+	
+	/* code need to protect */
+	...
+	...
+	...
+
+	/* hwspinlock0 unlock */
+	hal_hwspinlock_put(0);
+}
+```
+
+阻塞上锁应用
+```c
+void app_lock_block(void)
+{
+	/* hwspinlock0 lock block */
+	hal_hwspin_lock(0)
+	
+	/* code need to protect */
+	...
+	...
+	...
+
+	/* hwspinlock0 unlock */
+	hal_hwspin_unlock(0);
+}
+```
+
+超时上锁应用
+```c
+void app_lock_timeout(void)
+{
+	/* hwspinlock0 lock 1s timeout */
+	if (hal_hwspin_lock_timeout(0, 1000)) {
+		/* hwspinlock0 lock timeout */
+		return ;
+	}
+	
+	/* code need to protect */
+	...
+	...
+	...
+
+	/* hwspinlock0 unlock */
+	hal_hwspin_unlock(0);
+}
+```
+
+
+(调试方法)=
+## 调试方法
+
+
+(调试节点)=
+### 调试节点
+
+
+(hal_hwspinlock_get)=
+#### hal_hwspinlock_get
+
+- hal_hwspinlock_get XX
+
+- 用途：hwspinlock上锁测试
+
+使用示例：
+```shell
+uart>hal_hwspinlock_get 0
+hwspinlock get success
+```
+
+
+(hal_hwspinlock_put)=
+#### hal_hwspinlock_put
+
+- hal_hwspinlock_put XX
+
+- 用途：hwspinlock解锁测试
+
+使用示例：
+```shell
+uart>hal_hwspinlock_put 0
+hwspinlock put success
+```
+
+
+(FAQ)=
+## FAQ
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+暂无

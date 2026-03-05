@@ -1,0 +1,3346 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_PMIC_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Linux_PWM_开发指南" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Linux_MSGBOX_开发指南" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_PMIC_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id9">相关术语介绍</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id11">模块介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id13">模块功能介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id15">模块配置介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sys-config-fex">sys_config.fex 配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#boot0">boot0</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#device-tree">Device Tree 配置说明</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#uboot">uboot</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#kernel">kernel</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#kernel-menuconfig">kernel menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id23">驱动框架介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id25">源码结构介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id27">boot0</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id29">uboot</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#v0-0-x">v0.0.x</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#v1-0-x">v1.0.x及之后</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">kernel</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id35">v0.0.x</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id37">v1.0.x及之后</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id39">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id41">uboot调压接口</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-get-voltage-by-phandle">sunxi_get_voltage_by_phandle</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-get-voltage-by-full-name">sunxi_get_voltage_by_full_name</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-set-voltage-by-phandle">sunxi_set_voltage_by_phandle</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#sunxi-set-voltage-by-full-name">sunxi_set_voltage_by_full_name</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id47">模块使用范例</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#regulatordemo">regulator使用demo</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#gpiodemo">gpio使用demo</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#power-supplydemo">power_supply使用demo</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#watchdogdemo">watchdog使用demo</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id53">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id55">调试工具</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#power-key">调试power key</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id58">调试节点</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#regulator">设置regulator电压</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id61">获取regulator引用设备</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id63">查询regulator状态</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pmic">手动读写PMIC寄存器</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#regmap-registers">使用标准regmap registers节点</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#axp-reg">axp_reg节点</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id68">查看供电状态</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#battery">battery</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#usb">usb</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#axp">其他AXP调试节点</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#debug-mask">debug_mask节点</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id75">常见功能配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id77">唤醒/开关机/重启配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id79">唤醒源配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id81">开关机配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id83">重启配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#powerkey">powerkey自定义属性</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id86">无电池方案属性</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id88">uboot供电调节</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id90">开机判断配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id92">低电图标显示模式配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id94">关机充电模式配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#gpio">GPIO口耐压值配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id97">基础电池属性</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id99">电池满充电压、电池内阻、电池容量</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id101">低电警告电量</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id103">输入限流/限压</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id105">充电属性配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#bc1-2">bc1.2模式配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id108">电池充电限流</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id110">预充电电流限制</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id112">截止充电电流</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id114">充电温控策略</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id116">充电指示灯配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#drivevbus">drivevbus属性配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ntc">NTC温控属性配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#ntcjeitajeita">ntc、jeita使能、jeita限流参数</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#ts">电池温度参数、ts电流配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id122">开关机温度限制（uboot）</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id124">触发限流、停充、关机的电压阈值</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#adcntc">多adc进行ntc温控功能实现</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#type-c">type-c属性配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#acin">ACIN属性配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id129">ACIN方案原理图</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#menuconfig">menuconfig配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id132">Device Tree配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#dcdc">外挂DCDC配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id135">menuconfig配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id137">Device Tree配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id139">其他配置</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id141">常见问题</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id143">内核阶段-电池图标显示异常</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id145">uboot阶段-开机流程错误</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pmu">PMU异常断电</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%AE%89%E5%85%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_安全_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_PMIC_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux-pmic">
+<h1>Linux_PMIC_开发指南<a class="headerlink" href="#linux-pmic" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>介绍PMIC模块配置和调试方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>PMIC模块开发、维护人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<p>+——————-+——————-+————————-+
+|  产品名称         |  内核版本         | 驱动文件                |
++===================+===================+=========================+
+| A133              | Linux-5.10/5.15   | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| T507              | Linux-5.10        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+|A40i/A40i-C/A40i-H | Linux-5.10        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+|T3/T3-C/T3-Pro     | Linux-5.10        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| A523              | Linux-5.15        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| MR527             | Linux-5.15        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| AI985             | Linux-5.15        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| T527              | Linux-5.15        | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| MR536             | Linux-5.15-origin | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| T536              | Linux-5.10-origin | bsp/drivers/power/      |
++——————-+——————-+————————-+
+| A733              | Linux-6.6         | bsp/drivers/power/      |
++——————-+——————-+————————-+</p>
+</section>
+<section id="id9">
+<span id="id10"></span><h3>相关术语介绍<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<p>Table:术语介绍</p>
+<p>+——————-+—————————————————————————————————+
+| 术语              | 说明        |
++===================+================================+
+| PMU               | 电源管理单元。 |
++——————-+——————————————————————————————————–+
+| BMU               | 电池控制器。 |
++——————-+——————————————————————————————————–+
+| PMIC              | 电源管理芯片。 |
++——————-+——————————————————————————————————–+
+| AXP               | 全志PMU的名称，如AXP2202等。 |
++——————-+——————————————————————————————————–+
+| LDO               | 文档里指低压差线性稳压器经过调节的输出。 |
++——————-+——————————————————————————————————–+
+| DC-DC             | 文档里把直流变直流由开关方式实现的器件和对应输出叫DCDC。 |
++——————-+——————————————————————————————————–+
+| Regulator         | linux内核对LDO、DC-DC的控制核心。 |
++——————-+——————————————————————————————————–+
+| powerkey          | 电源按键和其控制核心。 |
++——————-+——————————————————————————————————–+
+| TWI               | 同等于I2C，AXP的使用需要用到I2C的通讯进行读写寄存器。 |
++——————-+——————————————————————————————————–+
+| GPIO              | 通用型输入和输出，其引脚可以作为输入、输出或其他特殊功能，如中断。 |
++——————-+——————————————————————————————————–+
+| WDT               | 看门狗计时器，一种硬件计时设备，常用于在程序异常时的处理和重启。 |
++——————-+——————————————————————————————————–+
+| VBUS              | 文档内指从usb线输入pmu的供电或供电源。 |
++——————-+——————————————————————————————————–+
+| NTC               | 热敏电阻器，文档内指电池过温停充的策略。 |
++——————-+——————————————————————————————————–+
+| JETIA             | 一种锂电池使用和充电规范，文档内指电池过温限流的策略。 |
++——————-+——————————————————————————————————–+</p>
+<p>Table:相同驱动AXP对照表</p>
+<p>+—————-+————————-+
+| 驱动命名       | 对应AXP编号             |
++================+=========================+
+| AXP803         | AXP803、AXP707          |
++—————-+————————-+
+| AXP2202        | AXP2202、AXP717         |
++—————-+————————-+
+| AXP1530        | AXP1530、AXP313、AXP323 |
++—————-+————————-+
+| AXP22x         | AXP221s、AXP223         |
++—————-+————————-+</p>
+</section>
+</section>
+<section id="id11">
+<span id="id12"></span><h2>模块介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h2>
+<p>如无特殊说明，以下介绍均适用于所有版本的AXP。</p>
+<section id="id13">
+<span id="id14"></span><h3>模块功能介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<p>电源管理单元，负责系统各模块供电及电池充放电管理。</p>
+</section>
+<section id="id15">
+<span id="id16"></span><h3>模块配置介绍<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h3>
+<p>这部分将讲述一个正常运行的PMIC驱动需要具备的基础配置。</p>
+<p>其中，PMIC模块在dtsi中无用户可用配置，device tree相关的所有配置项几乎都在device下，根据配置生效时间分布在不同的配置文件中。</p>
+<p>Table:不同版本的配置文件一览</p>
+<p>+—————+——————+————–+
+| 生效时间      |  配置文件        |  配置项数量  |
++===============+==================+==============+
+| boot0         | sys_config.fex   | 少           |
++—————+——————+————–+
+| uboot         | uboot-board.dts  | 中           |
++—————+——————+————–+
+| kernel        | board.dts        | 多           |
++—————+——————+————–+</p>
+<section id="sys-config-fex">
+<span id="id17"></span><h4>sys_config.fex 配置说明<a class="headerlink" href="#sys-config-fex" title="此标题的永久链接"></a></h4>
+<section id="boot0">
+<span id="id18"></span><h5>boot0<a class="headerlink" href="#boot0" title="此标题的永久链接"></a></h5>
+<p>power mode属性决定了当前平台使用哪个PMU，需boot0代码支持解析。</p>
+<div class="note docutils">
+<p>power mode属性是否有效与产品平台有关。</p>
+<p>生效产品平台：A133/T509、A523。</p>
+</div>
+<p>以在A133产品平台上使用AXP2202为例，其配置如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">;</span><span class="o">----------------------------------------------------------------------------------</span>
+<span class="p">;</span><span class="n">power_mode</span>	<span class="o">=</span> <span class="n">axp_type</span><span class="p">,</span>   <span class="mi">0</span><span class="p">:</span><span class="n">axp81X</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="n">dummy</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span><span class="n">axp806</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span><span class="n">axp2202</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="n">axp858</span>
+<span class="p">;</span><span class="o">----------------------------------------------------------------------------------</span>
+<span class="p">[</span><span class="n">target</span><span class="p">]</span>
+<span class="n">power_mode</span>      <span class="o">=</span> <span class="mi">3</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="device-tree">
+<span id="id19"></span><h4>Device Tree 配置说明<a class="headerlink" href="#device-tree" title="此标题的永久链接"></a></h4>
+<p>这里只介绍Device Tree的基础配置，若想知道具体哪个功能怎样配置，可参考FAQ章节内的《常见功能配置》。</p>
+<section id="uboot">
+<span id="id20"></span><h5>uboot<a class="headerlink" href="#uboot" title="此标题的永久链接"></a></h5>
+<p>uboot中需要配置一份和内核regulator几乎相同的属性，具体属性含义可参考kernel章节内的regulator。</p>
+<p>同时，有些模块如twi在调压后需等电压稳定才能操作，因此增加power_delay作为延时配置。</p>
+<p>以AXP2202为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;twi6 {
+	clock-frequency = &lt;200000&gt;;
+	pinctrl-0 = &lt;&amp;s_twi0_pins_a&gt;;
+	twi-supply = &lt;&amp;reg_aldo3&gt;;
+	no_suspend = &lt;1&gt;;
+	twi_drv_used = &lt;1&gt;;
+	status = &quot;okay&quot;;
+	pmu0: pmu@34 {
+		compatible = &quot;x-powers,axp2202&quot;;
+		status = &quot;okay&quot;;
+		/* interrupts = &lt;0 IRQ_TYPE_LEVEL_LOW&gt;;
+		 * interrupt-parent = &lt;&amp;gic&gt;; */
+		x-powers,drive-vbus-en;
+
+		wakeup-source;
+
+		regulator0: regulators@0 {
+			reg_dcdc1: dcdc1 {
+				regulator-name = &quot;axp2202-dcdc1&quot;;
+			};
+			reg_dcdc2: dcdc2 {
+				regulator-name = &quot;axp2202-dcdc2&quot;;
+			};
+			……
+		}
+
+&amp;power_delay {
+	device_type = &quot;power_delay&quot;;
+	aldo3_vol_delay = &lt;20000&gt;;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&amp;twi6 {
+	twi-supply = &lt;&amp;reg_aldo3&gt;;
+		这路i2c使用reg_aldo3供电
+}
+	&amp;twi6代表该pmu挂载在twi6下。
+
+&amp;power_delay {
+	xxxx_vol_delay &lt;u32&gt;
+		uboot阶段xxxx这路电调压后的延时时间，单位us。用于部分调压后需等电压稳定才能操作的模块，如：twi等。
+		该属性需与**power_sply**中的xxx_vol属性一块使用，当输出需要开关或调压时才需要进行延时。
+};
+</pre></div>
+</div>
+</section>
+<section id="kernel">
+<span id="id21"></span><h5>kernel<a class="headerlink" href="#kernel" title="此标题的永久链接"></a></h5>
+<p>PMIC在内核中的设备是多个设备同时存在，并存在层次对应关系，主要包含regulator、powerkey和power_supply（battery、usb、ac）三个子系统。</p>
+<p>因此，在内核要使用PMIC需要先配置、打开主设备，其次才能去配置和使用子系统。</p>
+<div class="note docutils">
+<p>当需要关闭特定子系统时，单纯删除dts属性配置不会生效，需要配置status为disabled。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PMU主设备</span><span class="p">(</span><span class="n">MFD</span><span class="p">)</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">regulator</span> <span class="n">device</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">power</span> <span class="n">key</span> <span class="n">device</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">power</span> <span class="n">supply</span> <span class="n">device</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">gpio</span> <span class="n">device</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">wdt</span> <span class="n">device</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">power</span> <span class="n">temp</span> <span class="n">ctrl</span>
+<span class="o">|</span>
+<span class="o">+------&gt;</span> <span class="n">notifier</span>
+</pre></div>
+</div>
+<p>Table:子系统的功能</p>
+<p>+—————–+—————————–+
+| 子系统          | 功能                        |
++=================+=============================+
+| regulator       | 管控各路dcdc/ldo的输出状态  |
++—————–+—————————–+
+| power key       | 管理电源按键                |
++—————–+—————————–+
+| power supply    | 充电和电池信息管理          |
++—————–+—————————–+
+| power temp ctrl | pmic 温控相关管理           |
++—————–+—————————–+
+| notifier        | 管控pmic内部信息传递        |
++—————–+—————————–+
+| gpio            | 管理pmic芯片上的gpio        |
++—————–+—————————–+
+| wdt             | 管理pmic芯片上的wdt         |
++—————–+—————————–+</p>
+<ul class="simple">
+<li><p>mfd</p></li>
+</ul>
+<p>主设备的节点为pmu0，放置在PMIC所使用的i2c节点下。<br />
+后面其余子系统的节点均放在pmu0下。<br />
+以AXP2202为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu0: pmu@0{
+	compatible = &quot;x-powers,axp2202&quot;;
+	reg = &lt;0x34&gt;;
+	#address-cells = &lt;1&gt;;
+	#size-cells = &lt;0&gt;;
+	interrupts = &lt;0 IRQ_TYPE_LEVEL_LOW&gt;;
+	interrupt-parent = &lt;&amp;nmi_intc&gt;;
+	status = &quot;okay&quot;;
+	x-powers,drive-vbus-en;
+	wakeup-source;
+……
+}
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>compatible &lt;char&gt;
+		设备匹配名，对应AXP的型号
+
+reg &lt;u32&gt;
+		i2c寄存器地址
+
+interrupts &lt;args&gt;
+		中断配置，参考内核中断配置文档
+
+interrupt-parent &lt;phandler&gt;
+		上级中断控制器结点
+
+wakeup-source &lt;bool&gt;
+		是否作为唤醒源
+
+x-powers,drive-vbus-en &lt;bool&gt;
+		是否将 N_VBUSEN 作为输出以对外供电
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>regulator</p></li>
+</ul>
+<p>regulator为系统regulator_dev设备，每个regulator_dev代表一路电源，设备通过对regulator_dev的引用建立regulator，用来实现对电源的电压设置等功能。</p>
+<p>Virtual regulator 则是作为虚拟设备，通过引用对应的regulator_dev以增加一些调试节点。</p>
+<p>regulator属性配置和具体含义可参考内核原生regulator使用文档：Documentation/devicetree/bindings/regulator/regulator.yaml</p>
+<p>以AXP2202为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>regulator0: regulators@0{
+	reg_dcdc1: dcdc1 {
+		regulator-name = &quot;axp2202-dcdc1&quot;;
+		regulator-min-microvolt = &lt;1500000&gt;;
+		regulator-max-microvolt = &lt;3400000&gt;;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+	reg_dcdc2: dcdc2 {
+		regulator-name = &quot;axp2202-dcdc2&quot;;
+		regulator-min-microvolt = &lt;500000&gt;;
+		regulator-max-microvolt = &lt;1540000&gt;;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+	……
+};
+virtual-dcdc1 {
+	compatible = &quot;xpower-vregulator,dcdc1&quot;;
+	dcdc1-supply = &lt;&amp;reg_dcdc1&gt;;
+};
+……
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>reg_aldo1: aldo1{
+	regulator-name = &quot;axp2202-dcdc1&quot;;
+			为电源设备的名称
+
+	regulator-min-microvolt = &lt;1500000&gt;;
+			电源的最小值，单位：uV
+
+	regulator-max-microvolt = &lt;3400000&gt;;
+			电源的最大值，单位：uV
+
+	regulator-ramp-delay = &lt;2500&gt;;
+			电源的调压延时，单位：us
+
+	regulator-enable-ramp-delay = &lt;1000&gt;;
+			电源从关闭到开启的使能延时，单位：us
+
+	regulator-boot-on;
+			电源从启动时开启
+
+	regulator-always-on;
+			电源保持常开
+};
+
+virtual-dcdc1 {
+	compatible = &quot;xpower-vregulator,dcdc1&quot;;
+			为虚拟设备的名称
+	dcdc1-supply = &lt;&amp;reg_dcdc1&gt;;
+			引用对应的regulator_dev
+};
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>powerkey</p></li>
+</ul>
+<p>power key设备为按键设备，具体的说为电源按键设备。</p>
+<p>以AXP2202为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>powerkey0: powerkey@0{
+	status = &quot;okay&quot;;
+	compatible = &quot;x-powers,axp2101-pek&quot;;
+……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>compatible &lt;char&gt;
+		在单pmic方案下所有版本的AXP的匹配项都是&quot;x-powers,axp2101-pek&quot;。
+		多pmu方案中，副pmic的匹配项是&quot;x-powers,{axp_name}-pek&quot;,其中axp_name为副pmic的名字，且status必定要配置成disabled。
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>power_supply</p></li>
+</ul>
+<p>power_supply属性配置，根据ac、usb、battery三种供电方式分成三个子节点。</p>
+<p>其中battery为电池节点，ac和usb为充电节点。</p>
+<p>具体节点情况视具体axp而定，部分axp仅包含usb、battery两个子节点。</p>
+<p>Table:各AXP的power supply支持情况</p>
+<p>+—————-+————————-+
+| 驱动名         | 支持的power supply      |
++================+=========================+
+| AXP22x         | ac、usb、battery        |
++—————-+————————-+
+| AXP803         | ac、usb、battery        |
++—————-+————————-+
+| AXP2101        | usb、battery            |
++—————-+————————-+
+| AXP2202        | acin、usb、battery      |
++—————-+————————-+
+| AXP515         | acin、usb、battery      |
++—————-+————————-+</p>
+<div class="note docutils">
+<p>acin的含义与ac的不同，但均为充电节点。</p>
+<p>两者详细差异详见《模块功能配置-ACIN属性配置》章节。</p>
+</div>
+<p>以下例子以包含三种供电方式的axp803为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>ac_power_supply: ac-power-supply {
+	compatible = &quot;x-powers,axp803-ac-power-supply&quot;;
+	status = &quot;okay&quot;;
+	……
+};
+usb_power_supply: usb_power_supply {
+	compatible = &quot;x-powers,axp803-usb-power-supply&quot;;
+	status = &quot;okay&quot;;
+	……
+};
+battery_power_supply: battery-power-supply {
+	compatible = &quot;x-powers,axp803-battery-power-supply&quot;;
+	status = &quot;okay&quot;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>compatible &lt;char&gt;
+		匹配不同的供电模式
+
+注：在一些AXP（例如AXP2202）中，battery的供电节点是以“bat_power_supply”来命名
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>power temp ctrl</p></li>
+</ul>
+<p>power temp ctrl为pmu做温度控制的驱动，一般为虚拟驱动。</p>
+<p>在当使用特定pmu的adc进行温度采样，且根据采样结果进行额外控制时会有dts属性配置。</p>
+<p>以AXP8191为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">power_temp_ctrl0</span><span class="p">:</span> <span class="n">power_temp_ctrl</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;x-powers,axp8191-temp-ctrl&quot;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="n">det_bat_supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">bat_power_supply</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>compatible &lt;char&gt;
+		设备匹配名，对应AXP的型号
+
+det_bat_supply
+		当temp_ctrl设备用于进行管理电池充电限流时，配置相关的battery驱动。
+</pre></div>
+</div>
+</section>
+</section>
+<section id="kernel-menuconfig">
+<span id="id22"></span><h4>kernel menuconfig 配置说明<a class="headerlink" href="#kernel-menuconfig" title="此标题的永久链接"></a></h4>
+<p>进入内核根目录，执行make ARCH=arm menuconfig（64位平台为make ARCH=arm64 menuconfig），
+以AXP2202的设备举例，其他参考相应的defconfig文件。
+进入配置主界面，并按以下步骤操作：</p>
+<ul class="simple">
+<li><p>PMIC</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">I2C</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">I2C</span> <span class="n">Support</span> <span class="k">for</span> <span class="n">Allwinner</span> <span class="n">SoCs</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">X</span><span class="o">-</span><span class="n">POWERS</span> <span class="n">AXP2101</span> <span class="n">PMICs</span> <span class="k">with</span> <span class="n">I2C</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>regulator</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">X</span><span class="o">-</span><span class="n">POWERS</span> <span class="n">AXP2101</span> <span class="n">PMIC</span> <span class="n">Regulators</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>charger</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">AXP2202</span> <span class="n">Power</span> <span class="n">Supply</span> <span class="n">Driver</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>power key</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">X</span><span class="o">-</span><span class="n">POWERS</span> <span class="n">AXP2101</span> <span class="n">Power</span> <span class="n">Button</span> <span class="n">Driver</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>power temp ctrl</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="p">{</span><span class="n">M</span><span class="p">}</span> <span class="n">Allwinner</span> <span class="n">Power</span> <span class="n">Temp</span> <span class="n">Ctrl</span> <span class="n">support</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>notifier</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;</span><span class="n">M</span><span class="o">&gt;</span> <span class="n">Allwinner</span> <span class="n">Power</span> <span class="n">Notifier</span> <span class="n">support</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>virtual regulator</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">Voltage</span> <span class="ow">and</span> <span class="n">Current</span> <span class="n">Regulator</span> <span class="n">Support</span>  <span class="o">---&gt;</span>
+		<span class="o">&lt;*&gt;</span>   <span class="n">Virtual</span> <span class="n">regulator</span> <span class="n">consumer</span> <span class="n">support</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>acin</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">AXP2202</span> <span class="n">Power</span> <span class="n">Virtual</span> <span class="n">ACIN</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id23">
+<span id="id24"></span><h3>驱动框架介绍<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>AXP PMIC是高度集成的电源系统管理芯片，针对单芯锂电池且需要多路电源转换输出的应用，提供简单易用而又可以灵活配置的完整电源解决方案，充分满足目前日益复杂的应用处理器系统对于电源精确控制的要求。</p>
+<p><img alt="PMIC驱动总体结构" src="../../../_images/PMICqudongzongtijiegou.png" /></p>
+<p>其中：</p>
+<ol class="arabic simple">
+<li><p>PMIC的mfd代码，负责管理PMIC整体配置。</p></li>
+<li><p>PMIC的regulator驱动代码，负责对LDO、DC-DC等的控制。</p></li>
+<li><p>PMIC的power key驱动代码，负责电源按键的管理；</p></li>
+<li><p>PMIC的charger驱动代码，负责管理电池和充电等事项。</p></li>
+<li><p>PMIC的gpio驱动代码，负责管理PMIC芯片上的gpio引脚。</p></li>
+<li><p>PMIC的notifier驱动代码，负责管理PMIC驱动之间的互相通讯。</p></li>
+<li><p>PMIC的power temp ctrl驱动代码，负责管理和温控相关的内容。</p></li>
+</ol>
+<div class="note docutils">
+<p>notifier与power temp ctrl一般为虚拟驱动。</p>
+<p>在当使用特定pmu的adc进行温度采样，且根据采样结果进行额外控制时，power temp ctrl才会是实体驱动。</p>
+</div>
+<p>以AXP2202为例，其在原理图如下所示：</p>
+<p><img alt="PMIC原理框图" src="../../../_images/PMICyuanlikuangtu.png" /></p>
+</section>
+<section id="id25">
+<span id="id26"></span><h3>源码结构介绍<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<p>以下源码结构的介绍顺序为开机流程的顺序：</p>
+<section id="id27">
+<span id="id28"></span><h4>boot0<a class="headerlink" href="#id27" title="此标题的永久链接"></a></h4>
+<p>在boot0中，AXP PMIC主要负责以下事项：</p>
+<ul class="simple">
+<li><p>调节cpu、sys的电压</p></li>
+<li><p>给接口让dram进行调压</p></li>
+</ul>
+<p>其源码结构以在sun50iw10p1上使用axp2202为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">brandy</span><span class="o">/</span><span class="n">brandy</span><span class="o">-</span><span class="mf">2.0</span><span class="o">/</span><span class="n">spl</span>
+<span class="o">|--</span> <span class="n">board</span><span class="o">/</span><span class="n">sun50iw10p1</span><span class="o">/</span><span class="n">board</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">power</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp2202</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">axp</span><span class="o">.</span><span class="n">c</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+</section>
+<section id="id29">
+<span id="id30"></span><h4>uboot<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h4>
+<p>在uboot中，AXP PMIC的代码分为PMU（管理LDO、DC-DC、识别按键）和BMU（管理电池、充电）两个部分，主要负责以下事项：</p>
+<ul class="simple">
+<li><p>开机状态判断：正常开机或进入Android充电模式</p></li>
+<li><p>电池低电量检测</p></li>
+<li><p>预充电</p></li>
+<li><p>电池温度状态检测</p></li>
+<li><p>各路电的电压和开关</p></li>
+<li><p>控制各dcdc的pwm模式</p></li>
+</ul>
+<div class="note docutils">
+<p>源码结构v0.0.x与后面的v1.0.x差异较大，使用时注意版本状态。</p>
+</div>
+<div class="note docutils">
+<p>如何区分v0.0.x与v1.0.x：看是否存在相关版本管理文件version。</p>
+<p>version路径：<code class="docutils literal notranslate"><span class="pre">longan\brandy\brandy-2.0\u-boot-2018\drivers\sunxi_power\version</span></code></p>
+</div>
+<p>其源码结构以axp2202为例：</p>
+<section id="v0-0-x">
+<span id="id31"></span><h5>v0.0.x<a class="headerlink" href="#v0-0-x" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">brandy</span><span class="o">/</span><span class="n">brandy</span><span class="o">-</span><span class="mf">2.0</span><span class="o">/</span><span class="n">u</span><span class="o">-</span><span class="n">boot</span><span class="o">-</span><span class="mi">2018</span>
+<span class="o">|--</span> <span class="n">board</span><span class="o">/</span><span class="n">sunxi</span><span class="o">/</span><span class="n">power_manage</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">sunxi_power</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">bmu</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">pmu</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">bmu_axp2202</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">pmu_axp2202</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">include</span><span class="o">/</span><span class="n">sunxi_power</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">power_manage</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">pmu_axp2202</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">bmu_axp2202</span><span class="o">.</span><span class="n">h</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+</section>
+<section id="v1-0-x">
+<span id="id32"></span><h5>v1.0.x及之后<a class="headerlink" href="#v1-0-x" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">brandy</span><span class="o">/</span><span class="n">brandy</span><span class="o">-</span><span class="mf">2.0</span><span class="o">/</span><span class="n">u</span><span class="o">-</span><span class="n">boot</span><span class="o">-</span><span class="mi">2018</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">sunxi_power</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">version</span>
+	<span class="o">|--</span> <span class="n">core</span><span class="o">/</span>
+	    <span class="o">|--</span> <span class="n">axp</span><span class="o">.</span><span class="n">c</span>
+	    <span class="o">|--</span> <span class="n">pmu</span><span class="o">.</span><span class="n">c</span>
+	    <span class="o">|--</span> <span class="n">bmu</span><span class="o">.</span><span class="n">c</span>
+	    <span class="o">|--</span> <span class="n">power_manage</span><span class="o">.</span><span class="n">c</span>
+	    <span class="o">|--</span> <span class="n">pmu_general</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">pmu</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">pmu_axp2202</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">bmu</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">bmu_axp2202</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">include</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">axp</span><span class="o">.</span><span class="n">h</span>
+		<span class="o">|--</span> <span class="n">power_manage</span><span class="o">.</span><span class="n">h</span>
+		<span class="o">|--</span> <span class="n">pmu_axp2202</span><span class="o">.</span><span class="n">h</span>
+		<span class="o">|--</span> <span class="n">bmu_axp2202</span><span class="o">.</span><span class="n">h</span>
+<span class="o">|--</span> <span class="n">include</span><span class="o">/</span><span class="n">sunxi_power</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">sunxi_power</span><span class="o">.</span><span class="n">h</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<p>对比v0.0.x版本，v1.0.x新增了：</p>
+<ol class="arabic simple">
+<li><p>sunxi_power.h头文件专门处理对外接口</p></li>
+<li><p>pmu_general.c专门用于多pmu调压场景。</p></li>
+</ol>
+</section>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>kernel<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>AXP2202下有两个充电管理单元，分别对应管理usb充电和多口充电（ACIN），<br />
+后者与AXP803的ac不同，会在《模块功能配置-ACIN属性配置》章节进行详细介绍</p>
+</div>
+<div class="note docutils">
+<p>源码结构v0.0.x与后面的v1.0.x差异较大，使用时注意版本状态。</p>
+</div>
+<div class="note docutils">
+<p>如何区分v0.0.x与v1.0.x：看是否存在相关版本管理文件version。</p>
+<p>version路径：<code class="docutils literal notranslate"><span class="pre">longan\bsp\drivers\power\version</span></code></p>
+</div>
+<p>其源码结构以axp2202为例：</p>
+<section id="id35">
+<span id="id36"></span><h5>v0.0.x<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">bsp</span><span class="o">/</span>
+<span class="o">|--</span> <span class="n">drivers</span><span class="o">/</span><span class="n">power</span>
+	<span class="o">|--</span> <span class="n">mfd</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">axp2101</span><span class="o">.</span><span class="n">c</span>
+		<span class="o">|--</span> <span class="n">axp2101</span><span class="o">-</span><span class="n">i2c</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">supply</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">axp2202_usb_power</span><span class="o">.</span><span class="n">c</span>
+		<span class="o">|--</span> <span class="n">axp2202_battery</span><span class="o">.</span><span class="n">c</span>
+		<span class="o">|--</span> <span class="n">axp2202_gpio_power</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">regulator</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">axp2101</span><span class="o">-</span><span class="n">regulator</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">power_key</span><span class="o">/</span>
+		<span class="o">|--</span> <span class="n">axp2101</span><span class="o">-</span><span class="n">pek</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">include</span><span class="o">/</span><span class="n">power</span>
+	<span class="o">|--</span> <span class="n">axp2101</span><span class="o">.</span><span class="n">h</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+</section>
+<section id="id37">
+<span id="id38"></span><h5>v1.0.x及之后<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">bsp</span><span class="o">/</span><span class="n">drivers</span><span class="o">/</span><span class="n">power</span>
+<span class="o">|--</span> <span class="n">version</span>
+<span class="o">|--</span> <span class="n">include</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp2101</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">core</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">mfd</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">regulator</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">powerkey</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">supply</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">notifier</span><span class="o">.</span><span class="n">h</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">temp</span><span class="o">-</span><span class="n">ctrl</span><span class="o">.</span><span class="n">h</span>
+<span class="o">|--</span> <span class="n">mfd</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp2101</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">axp2101</span><span class="o">-</span><span class="n">i2c</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">supply</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp2202_usb_power</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">axp2202_battery</span><span class="o">.</span><span class="n">c</span>
+	<span class="o">|--</span> <span class="n">axp2202_gpio_power</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">regulator</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp2101</span><span class="o">-</span><span class="n">regulator</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">power_key</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">axp2101</span><span class="o">-</span><span class="n">pek</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">temp_ctrl</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">sunxi_power_temp_ctrl</span><span class="o">.</span><span class="n">c</span>
+<span class="o">|--</span> <span class="n">notifier</span><span class="o">/</span>
+	<span class="o">|--</span> <span class="n">sunxi</span><span class="o">-</span><span class="n">power</span><span class="o">-</span><span class="n">notifier</span><span class="o">.</span><span class="n">c</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<p>对比v0.0.x版本，v1.0.x新增了：</p>
+<ol class="arabic simple">
+<li><p>include目录以及相关按功能区分的头文件</p></li>
+<li><p>sunxi-power-temp-ctrl.c专门用于处理power相关温控功能。</p></li>
+<li><p>sunxi-power-notifier.c专门用于管理power驱动之间的信息传递。</p></li>
+</ol>
+</section>
+</section>
+</section>
+</section>
+<section id="id39">
+<span id="id40"></span><h2>模块接口说明<a class="headerlink" href="#id39" title="此标题的永久链接"></a></h2>
+<section id="id41">
+<span id="id42"></span><h3>uboot调压接口<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h3>
+<p>当前仅v1.0.x后版本支持，注意相关version信息</p>
+<section id="sunxi-get-voltage-by-phandle">
+<span id="id43"></span><h4>sunxi_get_voltage_by_phandle<a class="headerlink" href="#sunxi-get-voltage-by-phandle" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int sunxi_get_voltage_by_phandle(const void *fdt, uint32_t phandle)</p></li>
+<li><p>作用：根据引用供电的句柄，获取对应供电电路的电压值。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt：从外部传入的work fdt。</p></li>
+<li><p>phandle：指向引用供电的句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回电压值。</p></li>
+<li><p>失败，返回-1。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sunxi-get-voltage-by-full-name">
+<span id="id44"></span><h4>sunxi_get_voltage_by_full_name<a class="headerlink" href="#sunxi-get-voltage-by-full-name" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int sunxi_get_voltage_by_full_name(char *name)</p></li>
+<li><p>作用：根据引用供电的名字，获取对应供电电路的电压值。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>name：供电的名字。</p></li>
+<li><p>phandle：指向引用供电的句柄。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回电压值。</p></li>
+<li><p>失败，返回-1。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sunxi-set-voltage-by-phandle">
+<span id="id45"></span><h4>sunxi_set_voltage_by_phandle<a class="headerlink" href="#sunxi-set-voltage-by-phandle" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int sunxi_set_voltage_by_phandle(const void *fdt, uint32_t phandle, uint vol_value, uint onoff)</p></li>
+<li><p>作用：根据引用供电的句柄，配置对应供电电路的电压值与开关状态。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>fdt：从外部传入的work fdt。</p></li>
+<li><p>phandle：指向引用供电的句柄。</p></li>
+<li><p>vol_value：设置目标电压，-1则不调压。</p></li>
+<li><p>onoff：是否开关供电，-1则不改动开关状态。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sunxi-set-voltage-by-full-name">
+<span id="id46"></span><h4>sunxi_set_voltage_by_full_name<a class="headerlink" href="#sunxi-set-voltage-by-full-name" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>函数原型：int sunxi_set_voltage_by_full_name(char *name, uint vol_value, uint onoff)</p></li>
+<li><p>作用：根据引用供电的句柄，配置对应供电电路的电压值与开关状态。</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>name：供电的名字。</p></li>
+<li><p>vol_value：设置目标电压，-1则不调压。</p></li>
+<li><p>onoff：是否开关供电，-1则不改动开关状态。</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>成功，返回0。</p></li>
+<li><p>失败，返回-1。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id47">
+<span id="id48"></span><h2>模块使用范例<a class="headerlink" href="#id47" title="此标题的永久链接"></a></h2>
+<section id="regulatordemo">
+<span id="id49"></span><h3>regulator使用demo<a class="headerlink" href="#regulatordemo" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>其他设备对regulator_dev设备的引用通过设备树配置。
+	&lt;name&gt;-supply = &lt;&amp;reg_dcdc1&gt;;
+设备中通过对name的获取，可以获取reg_dcdc1的regulator_dev设备，然后对此路电源进行电源开关，电压设置等功能。
+具体设备引用参考内核的regulator使用文档。
+</pre></div>
+</div>
+</section>
+<section id="gpiodemo">
+<span id="id50"></span><h3>gpio使用demo<a class="headerlink" href="#gpiodemo" title="此标题的永久链接"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>其他设备对gpio_chip设备的引用通过设备树配置。
+	&lt;gpio name&gt; = &lt;&amp;axp_gpio 2 GPIO_ACTIVE_HIGH&gt;;
+设备中通过对name的获取，可以获取gpio的gpio_chip设备，然后对此gpio设置输出高低电平等功能。
+具体设备引用参考内核的gpio使用文档。
+</pre></div>
+</div>
+</section>
+<section id="power-supplydemo">
+<span id="id51"></span><h3>power_supply使用demo<a class="headerlink" href="#power-supplydemo" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>dts配置示例</p></li>
+</ul>
+<p>其他设备对power supply设备的引用通过设备树配置。
+<power supply name> = &lt;&amp;usb_power_supply&gt;;
+设备中通过对name的获取，可以获取usb_power_supply的power_supply设备，然后读取或设置此供电状态。<br />
+具体设备引用参考内核的power supply使用文档。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pmu0</span><span class="p">:</span> <span class="n">pmu</span><span class="o">@</span><span class="mi">34</span> <span class="p">{</span>
+<span class="o">...</span>
+	<span class="n">usb_power_supply</span><span class="p">:</span> <span class="n">usb_power_supply</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;x-powers,axp803-usb-power-supply&quot;</span><span class="p">;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+
+	<span class="p">};</span>
+<span class="o">...</span>
+<span class="p">}</span>
+
+<span class="o">...</span>
+<span class="n">udc</span><span class="p">:</span><span class="n">udc</span><span class="o">-</span><span class="n">controller</span><span class="o">@</span><span class="mh">0x05100000</span> <span class="p">{</span>
+	<span class="n">det_vbus_supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">usb_power_supply</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>驱动代码示例</p></li>
+</ul>
+<p>模块驱动通过devm_power_supply_get_by_phandle获取usb_power_supply的power_supply设备，然后使用power_supply_set_property等接口，读取或设置此供电状态。</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>if (of_find_property(g_udc_pdev-&gt;dev.of_node, &quot;det_vbus_supply&quot;, NULL))
+	psy = devm_power_supply_get_by_phandle(&amp;g_udc_pdev-&gt;dev,
+					     &quot;det_vbus_supply&quot;);
+
+if (!psy || IS_ERR(psy)) {
+	DMSG_PANIC(&quot;%s()%d WARN: get power supply failed\n&quot;,
+		   __func__, __LINE__);
+} else {
+	temp.intval = 500;
+
+	power_supply_set_property(psy,
+				POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT, &amp;temp);
+}
+</pre></div>
+</div>
+</section>
+<section id="watchdogdemo">
+<span id="id52"></span><h3>watchdog使用demo<a class="headerlink" href="#watchdogdemo" title="此标题的永久链接"></a></h3>
+<p>PMU会创建一个hw_timeout为4s的一个看门狗，默认timeout为5s。使用方法如下。</p>
+<p>创建的watchdog 会在/dev/watchdog*, 如果使能sunxi-dev的soc内部watchdog，pmic的watchdog会抢先使用/dev/watchdog -&gt; /dev/watchdog0,这样保证直接使用/dev/watchdog 为使用pmic的watchdog。<br />
+在某些情况下面，soc内部的watchdog会存在不能复位pmic的情况，这时需要使用pmic的watchdog。</p>
+<ol class="arabic simple">
+<li><p>pmic的watchdog打开后即开启，关闭文件不能关闭看门狗。</p></li>
+<li><p>如需要关闭看门狗，需要发送’V’字符即可关闭看门狗。</p></li>
+<li><p>看门狗使用标准的set_timeout方法设置看门狗时间。</p></li>
+<li><p>通过写watchdog可以喂狗，或者使用标准的ioctl方法。</p></li>
+</ol>
+</section>
+</section>
+<section id="id53">
+<span id="id54"></span><h2>调试方法<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h2>
+<section id="id55">
+<span id="id56"></span><h3>调试工具<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h3>
+<section id="power-key">
+<span id="id57"></span><h4>调试power key<a class="headerlink" href="#power-key" title="此标题的永久链接"></a></h4>
+<p>在用户空间调用evtest,通过evtest选择pmic的evdev测试。按下按钮为1，弹起为0。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">available</span> <span class="n">devices</span><span class="p">:</span>
+<span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="nb">input</span><span class="o">/</span><span class="n">event0</span><span class="p">:</span>      <span class="n">axp2101</span><span class="o">-</span><span class="n">pek</span>
+<span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="nb">input</span><span class="o">/</span><span class="n">event1</span><span class="p">:</span>      <span class="n">sunxi</span><span class="o">-</span><span class="n">gpadc0</span>
+<span class="n">Select</span> <span class="n">the</span> <span class="n">device</span> <span class="n">event</span> <span class="n">number</span> <span class="p">[</span><span class="mi">0</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span> <span class="mi">0</span>
+<span class="n">Input</span> <span class="n">driver</span> <span class="n">version</span> <span class="ow">is</span> <span class="mf">1.0.1</span>
+<span class="n">Input</span> <span class="n">device</span> <span class="n">ID</span><span class="p">:</span> <span class="n">bus</span> <span class="mh">0x0</span> <span class="n">vendor</span> <span class="mh">0x0</span> <span class="n">product</span> <span class="mh">0x0</span> <span class="n">version</span> <span class="mh">0x0</span>
+<span class="n">Input</span> <span class="n">device</span> <span class="n">name</span><span class="p">:</span> <span class="s2">&quot;axp2101-pek&quot;</span>
+<span class="n">Supported</span> <span class="n">events</span><span class="p">:</span>
+  <span class="n">Event</span> <span class="nb">type</span> <span class="mi">0</span> <span class="p">(</span><span class="n">EV_SYN</span><span class="p">)</span>
+  <span class="n">Event</span> <span class="nb">type</span> <span class="mi">1</span> <span class="p">(</span><span class="n">EV_KEY</span><span class="p">)</span>
+	<span class="n">Event</span> <span class="n">code</span> <span class="mi">116</span> <span class="p">(</span><span class="n">KEY_POWER</span><span class="p">)</span>
+<span class="n">Key</span> <span class="n">repeat</span> <span class="n">handling</span><span class="p">:</span>
+  <span class="n">Repeat</span> <span class="nb">type</span> <span class="mi">20</span> <span class="p">(</span><span class="n">EV_REP</span><span class="p">)</span>
+  <span class="n">Repeat</span> <span class="n">code</span> <span class="mi">0</span> <span class="p">(</span><span class="n">REP_DELAY</span><span class="p">)</span>
+	<span class="n">Value</span>    <span class="mi">250</span>
+  <span class="n">Repeat</span> <span class="n">code</span> <span class="mi">1</span> <span class="p">(</span><span class="n">REP_PERIOD</span><span class="p">)</span>
+	<span class="n">Value</span>     <span class="mi">33</span>
+<span class="n">Properties</span><span class="p">:</span>
+<span class="n">Testing</span> <span class="o">...</span> <span class="p">(</span><span class="n">interrupt</span> <span class="n">to</span> <span class="n">exit</span><span class="p">)</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84985.644515</span><span class="p">,</span> <span class="nb">type</span> <span class="mi">1</span> <span class="p">(</span><span class="n">EV_KEY</span><span class="p">),</span> <span class="n">code</span> <span class="mi">116</span> <span class="p">(</span><span class="n">KEY_POWER</span><span class="p">),</span> <span class="n">value</span> <span class="mi">1</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84985.644515</span><span class="p">,</span> <span class="o">--------------</span> <span class="n">SYN_REPORT</span> <span class="o">------------</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84985.900628</span><span class="p">,</span> <span class="nb">type</span> <span class="mi">1</span> <span class="p">(</span><span class="n">EV_KEY</span><span class="p">),</span> <span class="n">code</span> <span class="mi">116</span> <span class="p">(</span><span class="n">KEY_POWER</span><span class="p">),</span> <span class="n">value</span> <span class="mi">2</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84985.900628</span><span class="p">,</span> <span class="o">--------------</span> <span class="n">SYN_REPORT</span> <span class="o">------------</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84985.934310</span><span class="p">,</span> <span class="nb">type</span> <span class="mi">1</span> <span class="p">(</span><span class="n">EV_KEY</span><span class="p">),</span> <span class="n">code</span> <span class="mi">116</span> <span class="p">(</span><span class="n">KEY_POWER</span><span class="p">),</span> <span class="n">value</span> <span class="mi">0</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84985.934310</span><span class="p">,</span> <span class="o">--------------</span> <span class="n">SYN_REPORT</span> <span class="o">------------</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84986.267772</span><span class="p">,</span> <span class="nb">type</span> <span class="mi">1</span> <span class="p">(</span><span class="n">EV_KEY</span><span class="p">),</span> <span class="n">code</span> <span class="mi">116</span> <span class="p">(</span><span class="n">KEY_POWER</span><span class="p">),</span> <span class="n">value</span> <span class="mi">1</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84986.267772</span><span class="p">,</span> <span class="o">--------------</span> <span class="n">SYN_REPORT</span> <span class="o">------------</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84986.446532</span><span class="p">,</span> <span class="nb">type</span> <span class="mi">1</span> <span class="p">(</span><span class="n">EV_KEY</span><span class="p">),</span> <span class="n">code</span> <span class="mi">116</span> <span class="p">(</span><span class="n">KEY_POWER</span><span class="p">),</span> <span class="n">value</span> <span class="mi">0</span>
+<span class="n">Event</span><span class="p">:</span> <span class="n">time</span> <span class="mf">84986.446532</span><span class="p">,</span> <span class="o">--------------</span> <span class="n">SYN_REPORT</span> <span class="o">------------</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id58">
+<span id="id59"></span><h3>调试节点<a class="headerlink" href="#id58" title="此标题的永久链接"></a></h3>
+<section id="regulator">
+<span id="id60"></span><h4>设置regulator电压<a class="headerlink" href="#regulator" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>需要确保虚拟设备Virtual regulator已编译，详见《模块基础配置-regulator》</p>
+</div>
+<p>对各路电压的控制是常用的调试手段，通过对各路不同电压设置，实现功耗，性能，稳定性等信息。<br />
+内核通过对每一路电源创建一个virtual设备，通过导出virtual设备的电源控制结点，用来对每一路电源的电压进行控制。通过进入不同的virtual设备，来控制不同的电源。</p>
+<p>virtual设备存在于axp2101主设备结点下面，因此设备路径为主设备下面的从设备。以AXP2101的设备举例。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">devices</span><span class="o">/</span><span class="n">platform</span><span class="o">/</span><span class="n">soc</span><span class="o">/</span><span class="n">twi4</span><span class="o">/</span><span class="n">i2c</span><span class="o">-</span><span class="mi">4</span><span class="o">/</span><span class="mi">4</span><span class="o">-</span><span class="mi">0034</span><span class="o">/</span><span class="n">regulator</span><span class="o">/</span><span class="n">regulator</span><span class="mf">.1</span><span class="o">/</span><span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consomer</span><span class="mf">.1</span><span class="o">-</span><span class="n">dcdc1</span><span class="o">/</span>
+</pre></div>
+</div>
+<p>通过此路径下面的max_microvolts和min_microvolts设备结点进行写操作，用来完成对设备电源的控制，此例为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">echo</span> <span class="mi">3000000</span> <span class="o">&gt;</span> <span class="n">max_microvolts</span>  
+<span class="n">echo</span> <span class="mi">3000000</span> <span class="o">&gt;</span> <span class="n">min_microvolts</span>  
+</pre></div>
+</div>
+<p>设置电压为3000000uV，3000mV，3V。</p>
+<div class="note docutils">
+<p>可以通过这个节点，将某路电设置成常开。</p>
+</div>
+</section>
+<section id="id61">
+<span id="id62"></span><h4>获取regulator引用设备<a class="headerlink" href="#id61" title="此标题的永久链接"></a></h4>
+<p>获取有哪几路电源引用了电源，进入需要查看的电源,</p>
+<p>以AXP2101为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>进入/sys/class/regulator/regulator.1
+通过sl查看当前目录下的目录，即可确定有哪几路引用设备。
+</pre></div>
+</div>
+<p>也可以进入入regulator的debugfs结点，用来查看regulator的map信息，详见下章。</p>
+</section>
+<section id="id63">
+<span id="id64"></span><h4>查询regulator状态<a class="headerlink" href="#id63" title="此标题的永久链接"></a></h4>
+<p>kernel提供调试结点供电源进行调试进行，我们可以通过kernel的调试结点获取各路电源的各个详细状态。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">要求内核已打开DEBUG_FS的宏</span>
+</pre></div>
+</div>
+<p>以AXP2101的设备举例，首先需要mount debugfs文件系统。</p>
+<p>然后就可以很直观的看出各路电源有哪几路设备请求，已经请求的值和目前各路电源的状态。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mount</span> <span class="o">-</span><span class="n">t</span> <span class="n">debugfs</span> <span class="n">none</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span>
+<span class="n">cat</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span><span class="o">/</span><span class="n">regulator</span><span class="o">/</span><span class="n">regulator_summary</span>
+
+<span class="n">regulator</span>                      <span class="n">use</span> <span class="nb">open</span> <span class="n">bypass</span> <span class="n">voltage</span> <span class="n">current</span>     <span class="nb">min</span>     <span class="nb">max</span>
+<span class="o">-------------------------------------------------------------------------------</span>
+<span class="n">regulator</span><span class="o">-</span><span class="n">dummy</span>                  <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>     <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>     <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">uart0</span>                                                           <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dcdc1</span>                    <span class="mi">0</span>    <span class="mi">7</span>      <span class="mi">0</span>  <span class="mi">3300</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>  <span class="mi">1500</span><span class="n">mV</span>  <span class="mi">3400</span><span class="n">mV</span>
+   <span class="n">spi0</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">sdc0</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">sdc0</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">sdc0</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">sdc0</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">sdc0</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.1</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dcdc2</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>   <span class="mi">900</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">1540</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.2</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dcdc3</span>                    <span class="mi">0</span>    <span class="mi">2</span>      <span class="mi">0</span>  <span class="mi">1000</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3400</span><span class="n">mV</span>
+   <span class="n">cpu0</span>                                                         <span class="mi">1000</span><span class="n">mV</span>  <span class="mi">1000</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.3</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dcdc4</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">1500</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">1840</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.4</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dcdc5</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">1400</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>  <span class="mi">1400</span><span class="n">mV</span>  <span class="mi">3700</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.5</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">rtcldo</span>                   <span class="mi">0</span>    <span class="mi">0</span>      <span class="mi">0</span>  <span class="mi">1800</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>  <span class="mi">1800</span><span class="n">mV</span>  <span class="mi">1800</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">rtcldo1</span>                  <span class="mi">0</span>    <span class="mi">0</span>      <span class="mi">0</span>  <span class="mi">1800</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>  <span class="mi">1800</span><span class="n">mV</span>  <span class="mi">1800</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">aldo1</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">1800</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.8</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">aldo2</span>                    <span class="mi">0</span>    <span class="mi">2</span>      <span class="mi">0</span>  <span class="mi">3300</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">spi2</span>                                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.9</span>                                             <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">aldo3</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">3300</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.10</span>                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">aldo4</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">3300</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.11</span>                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">bldo1</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">1800</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.12</span>                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">bldo2</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">3300</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.13</span>                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dldo1</span>                    <span class="mi">1</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">1200</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">3500</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.14</span>                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">dldo2</span>                    <span class="mi">0</span>    <span class="mi">1</span>      <span class="mi">0</span>  <span class="mi">1200</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">1400</span><span class="n">mV</span>
+   <span class="n">reg</span><span class="o">-</span><span class="n">virt</span><span class="o">-</span><span class="n">consumer</span><span class="mf">.15</span>                                            <span class="mi">0</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mV</span>
+<span class="n">axp2101</span><span class="o">-</span><span class="n">cpusldo</span>                  <span class="mi">0</span>    <span class="mi">0</span>      <span class="mi">0</span>   <span class="mi">900</span><span class="n">mV</span>     <span class="mi">0</span><span class="n">mA</span>   <span class="mi">500</span><span class="n">mV</span>  <span class="mi">1400</span><span class="n">mV</span>
+</pre></div>
+</div>
+</section>
+<section id="pmic">
+<span id="id65"></span><h4>手动读写PMIC寄存器<a class="headerlink" href="#pmic" title="此标题的永久链接"></a></h4>
+<section id="regmap-registers">
+<span id="id66"></span><h5>使用标准regmap registers节点<a class="headerlink" href="#regmap-registers" title="此标题的永久链接"></a></h5>
+<p>寄存器调试是指直接对PMIC的寄存器进行读写操作，此操作应该对寄存器有了解的情况下进行操作，不正确的操作方式将会导致芯片烧毁。<br />
+在终端中，对抛出的调试结点进行读写操作，即可对寄存器进行读写操作。<br />
+无论是读还是写寄存器，都应该首先挂载debugfs文件系统。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mount</span> <span class="o">-</span><span class="n">t</span> <span class="n">debugfs</span> <span class="n">none</span> <span class="o">/</span><span class="n">sys</span><span class="o">/</span><span class="n">kernel</span><span class="o">/</span><span class="n">debug</span>
+</pre></div>
+</div>
+<p>由于PMIC是通过regmap进行读写操作，应该可以使用regmap的调试结点进行对PMIC的读写访问操作。<br />
+regmap的调试结点在debugfs文件系统下面，通过对regmap调试结点的操作可以对PMIC的寄存器进行读写访问操作。</p>
+<div class="note docutils">
+<p>需要注意，原生内核默认不支持写操作，需要增加宏定义REGMAP_ALLOW_WRITE_DEBUGFS</p>
+<p>对应驱动：<code class="docutils literal notranslate"><span class="pre">drivers/base/regmap/regmap-debugfs.c</span></code></p>
+</div>
+<ul class="simple">
+<li><p>写操作</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>寄存器调试挂载在debugfs文件系统。
+mount -t debugfs none /sys/kernel/debug
+echo ${reg} ${value} &gt; /sys/kernel/debug/regmap/${dev-name}/registers
+
+实例：
+echo 0xff 0x01 &gt; /sys/kernel/debug/regmap/4-0034/registers
+写0xff寄存器值为0x01
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>读操作</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>寄存器调试挂载在debugfs文件系统。
+mount -t debugfs none /sys/kernel/debug
+cat /sys/kernel/debug/regmap/${dev-name}/registers
+
+实例：
+cat /sys/kernel/debug/regmap/4-0034/registers
+读取pmic所有寄存器
+</pre></div>
+</div>
+</section>
+<section id="axp-reg">
+<span id="id67"></span><h5>axp_reg节点<a class="headerlink" href="#axp-reg" title="此标题的永久链接"></a></h5>
+<p>另外，还支持axp驱动自定义节点axp_reg读写寄存器。</p>
+<p>示例如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>往axp寄存器0x0f写入值0x55：
+echo 0x0f55 &gt; /sys/class/axp/axp_reg
+读出axp寄存器0x0f的值：
+echo 0x0f &gt; /sys/class/axp/axp_reg
+cat /sys/class/axp/axp_reg
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id68">
+<span id="id69"></span><h4>查看供电状态<a class="headerlink" href="#id68" title="此标题的永久链接"></a></h4>
+<p>根据供电的种类，读取/sys/class/power_supply/{battery,usb,ac}下面状态，判断一致性。</p>
+<p>以axp517为例，部分节点可能不在其中：</p>
+<section id="battery">
+<span id="id70"></span><h5>battery<a class="headerlink" href="#battery" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span> <span class="c1"># cat sys/class/power_supply/axp517-battery/uevent</span>
+<span class="n">POWER_SUPPLY_NAME</span><span class="o">=</span><span class="n">axp517</span><span class="o">-</span><span class="n">battery</span>
+<span class="n">POWER_SUPPLY_TYPE</span><span class="o">=</span><span class="n">Battery</span>
+<span class="n">POWER_SUPPLY_PRESENT</span><span class="o">=</span><span class="mi">1</span>
+<span class="n">POWER_SUPPLY_CAPACITY</span><span class="o">=</span><span class="mi">99</span>
+<span class="n">POWER_SUPPLY_CAPACITY_LEVEL</span><span class="o">=</span><span class="n">High</span>
+<span class="n">POWER_SUPPLY_HEALTH</span><span class="o">=</span><span class="n">Good</span>
+<span class="n">POWER_SUPPLY_TEMP</span><span class="o">=</span><span class="mi">209</span>
+<span class="n">POWER_SUPPLY_STATUS</span><span class="o">=</span><span class="n">Discharging</span>
+<span class="n">POWER_SUPPLY_VOLTAGE_NOW</span><span class="o">=</span><span class="mi">4268000</span>
+<span class="n">POWER_SUPPLY_CURRENT_NOW</span><span class="o">=</span><span class="mi">19000</span>
+<span class="n">POWER_SUPPLY_CONSTANT_CHARGE_CURRENT</span><span class="o">=</span><span class="mi">1984</span>
+<span class="n">POWER_SUPPLY_CHARGE_CONTROL_LIMIT</span><span class="o">=</span><span class="mi">0</span>
+<span class="n">POWER_SUPPLY_CHARGE_COUNTER</span><span class="o">=</span><span class="mi">6930000</span>
+<span class="n">POWER_SUPPLY_CHARGE_FULL</span><span class="o">=</span><span class="mi">7000000</span>
+<span class="n">POWER_SUPPLY_CYCLE_COUNT</span><span class="o">=</span><span class="mi">0</span>
+<span class="n">POWER_SUPPLY_MODEL_NAME</span><span class="o">=</span><span class="n">axp517</span><span class="o">-</span><span class="n">battery</span>
+<span class="n">POWER_SUPPLY_MANUFACTURER</span><span class="o">=</span><span class="n">xpower</span><span class="p">,</span><span class="n">axp517</span>
+<span class="n">POWER_SUPPLY_CAPACITY_ALERT_MIN</span><span class="o">=</span><span class="mi">5</span>
+<span class="n">POWER_SUPPLY_VOLTAGE_MAX_DESIGN</span><span class="o">=</span><span class="mi">4350</span>
+<span class="n">POWER_SUPPLY_TEMP_ALERT_MIN</span><span class="o">=-</span><span class="mi">100</span>
+<span class="n">POWER_SUPPLY_TEMP_ALERT_MAX</span><span class="o">=</span><span class="mi">648</span>
+<span class="n">POWER_SUPPLY_TEMP_AMBIENT_ALERT_MIN</span><span class="o">=-</span><span class="mi">50</span>
+<span class="n">POWER_SUPPLY_TEMP_AMBIENT_ALERT_MAX</span><span class="o">=</span><span class="mi">600</span>
+<span class="n">POWER_SUPPLY_ENERGY_FULL_DESIGN</span><span class="o">=</span><span class="mi">7000000</span>
+<span class="n">POWER_SUPPLY_CHARGE_FULL_DESIGN</span><span class="o">=</span><span class="mi">7000000</span>
+<span class="n">POWER_SUPPLY_CHARGE_CONTROL_LIMIT_MAX</span><span class="o">=</span><span class="mi">2</span>
+<span class="n">POWER_SUPPLY_MANUFACTURE_YEAR</span><span class="o">=</span><span class="mi">2024</span>
+<span class="n">POWER_SUPPLY_MANUFACTURE_MONTH</span><span class="o">=</span><span class="mi">1</span>
+<span class="n">POWER_SUPPLY_MANUFACTURE_DAY</span><span class="o">=</span><span class="mi">1</span>
+
+</pre></div>
+</div>
+<p>Table:battery状态动态信息一览</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>参数名称</th>
+<th>对应含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POWER_SUPPLY_PRESENT</td>
+<td>电池存在状态</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CAPACITY</td>
+<td>电池电量百分比</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CAPACITY_LEVEL</td>
+<td>电池电量等级</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_HEALTH</td>
+<td>电池健康状态</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TEMP</td>
+<td>电池温度</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_STATUS</td>
+<td>充电状态</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_VOLTAGE_NOW</td>
+<td>电池电压</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CURRENT_NOW</td>
+<td>电池充电电流</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CONSTANT_CHARGE_CURRENT</td>
+<td>充电电流上限</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CHARGE_CONTROL_LIMIT</td>
+<td>charger cooling等级</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CHARGE_COUNTER</td>
+<td>当前电流</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CHARGE_FULL</td>
+<td>当前满充电量</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CYCLE_COUNT</td>
+<td>当前充电循环次数</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TIME_TO_EMPTY_NOW</td>
+<td>放电放光时间</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TIME_TO_FULL_NOW</td>
+<td>电池充满时间</td>
+</tr>
+</tbody>
+</table>
+<p>Table:battery状态静态信息一览</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>参数名称</th>
+<th>对应含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POWER_SUPPLY_NAME</td>
+<td>驱动名称</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TYPE</td>
+<td>驱动类型（电池）</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_MODEL_NAME</td>
+<td>驱动名称</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_MANUFACTURER</td>
+<td>电池驱动名字</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CHARGE_FULL_DESIGN</td>
+<td>设计的满充电量</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_ENERGY_FULL_DESIGN</td>
+<td>设计的满充电量</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CAPACITY_ALERT_MIN</td>
+<td>警告电量</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_VOLTAGE_MAX_DESIGN</td>
+<td>满充电压</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TEMP_ALERT_MIN</td>
+<td>电池欠温关机温度</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TEMP_ALERT_MAX</td>
+<td>电池过温关机温度</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TEMP_AMBIENT_ALERT_MIN</td>
+<td>电池欠温停充温度</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TEMP_AMBIENT_ALERT_MAX</td>
+<td>电池过温停充温度</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_CHARGE_CONTROL_LIMIT_MAX</td>
+<td>charger cooling最大等级</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_MANUFACTURE_YEAR</td>
+<td>电池出厂日期-年</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_MANUFACTURE_MONTH</td>
+<td>电池出厂日期-月</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_MANUFACTURE_DAY</td>
+<td>电池出厂日期-日</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="usb">
+<span id="id71"></span><h5>usb<a class="headerlink" href="#usb" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span> <span class="c1"># cat sys/class/power_supply/axp517-usb/uevent</span>
+<span class="n">POWER_SUPPLY_NAME</span><span class="o">=</span><span class="n">axp517</span><span class="o">-</span><span class="n">usb</span>
+<span class="n">POWER_SUPPLY_TYPE</span><span class="o">=</span><span class="n">USB</span>
+<span class="n">POWER_SUPPLY_ONLINE</span><span class="o">=</span><span class="mi">1</span>
+<span class="n">POWER_SUPPLY_PRESENT</span><span class="o">=</span><span class="mi">1</span>
+<span class="n">POWER_SUPPLY_VOLTAGE_NOW</span><span class="o">=</span><span class="mi">5000</span>
+<span class="n">POWER_SUPPLY_INPUT_CURRENT_LIMIT</span><span class="o">=</span><span class="mi">2500</span>
+<span class="n">POWER_SUPPLY_TEMP</span><span class="o">=</span><span class="mi">353</span>
+<span class="n">POWER_SUPPLY_SCOPE</span><span class="o">=</span><span class="n">Unknown</span>
+<span class="n">POWER_SUPPLY_USB_TYPE</span><span class="o">=</span><span class="n">SDP</span> <span class="p">[</span><span class="n">DCP</span><span class="p">]</span>
+<span class="n">POWER_SUPPLY_MANUFACTURER</span><span class="o">=</span><span class="n">xpower</span><span class="p">,</span><span class="n">axp517</span>
+<span class="n">POWER_SUPPLY_VOLTAGE_MIN_DESIGN</span><span class="o">=</span><span class="mi">4700</span>
+
+</pre></div>
+</div>
+<p>Table:usb状态动态信息一览</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>参数名称</th>
+<th>对应含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POWER_SUPPLY_ONLINE</td>
+<td>usb接入状态</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_PRESENT</td>
+<td>usb接入状态</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_VOLTAGE_NOW</td>
+<td>vbus设置电压</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_INPUT_CURRENT_LIMIT</td>
+<td>输入限流</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TEMP</td>
+<td>充电芯片温度</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_SCOPE</td>
+<td>充电cc状态</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_USB_TYPE</td>
+<td>usb接入充电类型</td>
+</tr>
+</tbody>
+</table>
+<p>Table:usb状态静态信息一览</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>参数名称</th>
+<th>对应含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POWER_SUPPLY_NAME</td>
+<td>驱动名称</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_TYPE</td>
+<td>驱动类型（usb）</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_MANUFACTURER</td>
+<td>充电驱动名字</td>
+</tr>
+<tr>
+<td>POWER_SUPPLY_VOLTAGE_MIN_DESIGN</td>
+<td>vindpm电压</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="axp">
+<span id="id72"></span><h4>其他AXP调试节点<a class="headerlink" href="#axp" title="此标题的永久链接"></a></h4>
+<section id="debug-mask">
+<span id="id73"></span><h5>debug_mask节点<a class="headerlink" href="#debug-mask" title="此标题的永久链接"></a></h5>
+<p>axp驱动自定义节点debug_mask打开和关闭调试信息。相关调试信息参考具体的PMIC驱动。</p>
+<div class="note docutils">
+<p>当前仅AXP803支持</p>
+</div>
+<p>以AXP803为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>系统打印等级设置为8：
+echo 8 &gt; /proc/sys/kernel/printk
+打开所有axp调试信息：
+echo 0xf &gt; /sys/class/axp/debug_mask
+关闭所有axp调试信息：
+echo 0x0 &gt; /sys/class/axp/debug_mask
+</pre></div>
+</div>
+<p>调试信息一般如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>  <span class="mf">712.458412</span><span class="p">]</span> <span class="n">ic_temp</span> <span class="o">=</span> <span class="mi">45</span>
+<span class="p">[</span>  <span class="mf">712.461311</span><span class="p">]</span> <span class="n">vbat</span> <span class="o">=</span> <span class="mi">3977</span>
+<span class="p">[</span>  <span class="mf">712.464082</span><span class="p">]</span> <span class="n">ibat</span> <span class="o">=</span> <span class="o">-</span><span class="mi">779</span>
+<span class="p">[</span>  <span class="mf">712.475174</span><span class="p">]</span> <span class="n">charge_ibat</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="p">[</span>  <span class="mf">712.478448</span><span class="p">]</span> <span class="n">dis_ibat</span> <span class="o">=</span> <span class="mi">779</span>
+<span class="p">[</span>  <span class="mf">712.481545</span><span class="p">]</span> <span class="n">ocv</span> <span class="o">=</span> <span class="mi">4073</span>
+<span class="p">[</span>  <span class="mf">712.484239</span><span class="p">]</span> <span class="n">rest_vol</span> <span class="o">=</span> <span class="mi">96</span>
+<span class="p">[</span>  <span class="mf">712.487182</span><span class="p">]</span> <span class="n">rdc</span> <span class="o">=</span> <span class="mi">123</span>
+<span class="p">[</span>  <span class="mf">712.489862</span><span class="p">]</span> <span class="n">batt_max_cap</span> <span class="o">=</span> <span class="mi">5066</span>
+<span class="p">[</span>  <span class="mf">712.493472</span><span class="p">]</span> <span class="n">coulumb_counter</span> <span class="o">=</span> <span class="mi">4857</span>
+<span class="p">[</span>  <span class="mf">712.497583</span><span class="p">]</span> <span class="n">AXP803_COULOMB_CTL</span> <span class="o">=</span> <span class="mh">0xe0</span>
+<span class="p">[</span>  <span class="mf">712.501803</span><span class="p">]</span> <span class="n">ocv_percentage</span> <span class="o">=</span> <span class="mi">86</span>
+<span class="p">[</span>  <span class="mf">712.505436</span><span class="p">]</span> <span class="n">col_percentage</span> <span class="o">=</span> <span class="mi">96</span>
+<span class="p">[</span>  <span class="mf">712.509061</span><span class="p">]</span> <span class="n">bat_current_direction</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="p">[</span>  <span class="mf">712.513386</span><span class="p">]</span> <span class="n">ext_valid</span> <span class="o">=</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>ic_temp &lt;u32&gt;
+		芯片温度或电池温度，单位°C。
+
+rdc &lt;u32&gt;
+		电池内阻，单位Ω。
+
+vbat、ibat &lt;u32&gt;
+		电池电压、电流，单位分别为mV和mA。
+
+charge_ibat、dis_ibat &lt;u32&gt;
+		充电、放电电流，单位为mA。
+
+rest_vol &lt;u32&gt;
+		电池剩余电量，为百分比。
+
+AXP803_COULOMB_CTL &lt;u32&gt;
+		AXP803_COULOMB_CTL（0xB8）寄存器内的值
+
+batt_max_cap &lt;u32&gt;
+		满充电量，单位mAh。
+
+ocv &lt;u32&gt;
+		电量计中的值。
+
+coulumb_counter &lt;u32&gt;
+		库伦计中的值
+
+ocv_percentage、col_percentage &lt;u32&gt;
+		电量计、库仑计百分比
+
+bat_current_direction &lt;u32&gt;
+		指示USB连接有效且可以选择vbus
+		0：无效
+		1：有效
+
+ext_valid &lt;u32&gt;
+		判断是充电还是放电状态
+		0：放电
+		1：充电
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="faq">
+<span id="id74"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id75">
+<span id="id76"></span><h3>常见功能配置<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h3>
+<p>这部分将根据实现的不同功能进行配置的讲解，可根据功能检索对应配置项。</p>
+<div class="note docutils">
+<p>以下代码演示如无特殊说明均以linux5.15及以上使用axp2202为例，且为通用配置。<br />
+其余版本可以参考模块配置介绍寻找对应配置文件。</p>
+</div>
+<section id="id77">
+<span id="id78"></span><h4>唤醒/开关机/重启配置<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h4>
+<section id="id79">
+<span id="id80"></span><h5>唤醒源配置<a class="headerlink" href="#id79" title="此标题的永久链接"></a></h5>
+<div class="note docutils">
+<p>按键部分的唤醒配置归类在powerkey自定义属性中</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+pmu0: pmu@34 {
+	……
+	pmu_irq_wakeup = &lt;1&gt;;
+	wakeup-source;
+
+	ac_power_supply: ac-power-supply {
+		……
+		wakeup_ac_in;
+		wakeup_ac_out;
+		……
+	};
+
+	usb_power_supply: usb_power_supply {
+		……
+		wakeup_usb_in;
+		wakeup_usb_out;
+		……
+	};
+
+	battery_power_supply: battery-power-supply {
+		……
+		wakeup_bat_out;
+		wakeup_new_soc;
+		/* wakeup_bat_in; */
+		/* wakeup_bat_charging; */
+		/* wakeup_bat_charge_over; */
+		/* wakeup_low_warning1; */
+		/* wakeup_low_warning2; */
+		/* wakeup_bat_untemp_work; */
+		/* wakeup_bat_ovtemp_work; */
+		/* wakeup_bat_untemp_chg; */
+		/* wakeup_bat_ovtemp_chg; */
+		……
+	};
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>wakeup-source &lt;bool&gt;
+		是否作为唤醒源，在使用PMU任何中断时必须配置
+
+pmu_irq_wakeup
+		trigger irq wakeup or not when sleep or power down，default 0
+		0: not wakeup
+		1: wakeup
+
+wakeup_ac_in &lt;bool&gt;
+		ac插入唤醒使能
+
+wakeup_ac_out &lt;bool&gt;
+		ac拔出唤醒使能
+
+wakeup_usb_in &lt;bool&gt;
+		usb插入唤醒使能
+
+wakeup_usb_out &lt;bool&gt;
+		usb拔出唤醒使能
+
+wakeup_bat_in &lt;bool&gt;
+		电池插入唤醒使能
+
+wakeup_bat_out &lt;bool&gt;
+		电池拔出唤醒使能
+
+wakeup_new_soc &lt;bool&gt;
+		电池电量更新唤醒使能
+
+wakeup_bat_charging &lt;bool&gt;
+		电池充电唤醒使能
+
+wakeup_bat_charge_over &lt;bool&gt;
+		电池充电结束唤醒使能
+
+wakeup_low_warning1 &lt;bool&gt;
+		电池低电量告警唤醒使能
+
+wakeup_low_warning2 &lt;bool&gt;
+		电池低电量告警2唤醒使能
+
+wakeup_bat_untemp_chg &lt;bool&gt;
+		电池低温充电唤醒使能
+
+wakeup_bat_ovtemp_chg &lt;bool&gt;
+		电池超温充电唤醒使能
+
+wakeup_bat_untemp_work &lt;bool&gt;
+		电池低温工作唤醒使能，欠温关机必须配置
+
+wakeup_bat_ovtemp_work &lt;bool&gt;
+		电池高温工作唤醒使能，过温关机必须配置
+</pre></div>
+</div>
+</section>
+<section id="id81">
+<span id="id82"></span><h5>开关机配置<a class="headerlink" href="#id81" title="此标题的永久链接"></a></h5>
+<div class="note docutils">
+<p>关机充电电流归类在基础充电属性中</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+pmu0: pmu@0{
+	……
+	pmu_powerok_noreset = &lt;0&gt;;
+	pmu_hot_shutdown = &lt;1&gt;;
+	pmu_hot_shutdown_value = &lt;125&gt;;
+	pmu_over_current = &lt;1&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_powerok_noreset &lt;bool&gt;
+		powerok pin 下拉复位功能使能，默认disable。
+		0：disabe
+		1：enable
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202**
+
+pmu_hot_shutdown
+		配置触发pmu过温保护使能，默认enable。
+		0: disable
+		1: enable
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP803、AXP221/AXP223、AXP809、AXP202/AXP209、AXP152、AXP806、**
+		**AXP1530、AXP858**
+
+pmu_hot_shutdown_value
+		配置触发pmu过温保护时的温度，默认值跟随pmu型号。
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP803、AXP221/AXP223、AXP809、AXP202/AXP209、AXP152、AXP806、**
+		**AXP1530、AXP858**
+
+pmu_over_current
+		配置触发pmu的ldo过流保护使能，默认enable。
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP8191**
+</pre></div>
+</div>
+</section>
+<section id="id83">
+<span id="id84"></span><h5>重启配置<a class="headerlink" href="#id83" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+pmu0: pmu@0{
+	……
+	pmu_reset = &lt;1&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_reset
+		长按按键16s后，进行关机/重启，默认关机
+		0: 关机
+		1: 重启
+		**视具体的PMU驱动来定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP803、AXP221/AXP223、AXP809**
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="powerkey">
+<span id="id85"></span><h4>powerkey自定义属性<a class="headerlink" href="#powerkey" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+powerkey0: powerkey@0{
+	status = &quot;okay&quot;;
+	compatible = &quot;x-powers,axp2101-pek&quot;;
+	pmu_powkey_off_time = &lt;6000&gt;;
+	pmu_powkey_off_func = &lt;0&gt;;
+	pmu_powkey_off_en = &lt;1&gt;;
+	pmu_powkey_long_time = &lt;1500&gt;;
+	pmu_powkey_on_time = &lt;512&gt;;
+	wakeup_rising;
+	wakeup_falling;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_powkey_off_time &lt;u32&gt;
+		控制按下多长时间响应poweroff事件，默认6s
+		可选的值根据不同AXP变化，示例中6000指6s
+
+pmu_powkey_off_func &lt;u32&gt;
+		控制power_off事件功能,如果不配置，默认为关机
+		1 复位系统
+		0 关机
+
+pmu_powkey_off_en &lt;u32&gt;
+		控制按键关机使能，默认使能
+		1 使能
+		0 不使能
+
+pmu_powkey_long_time &lt;u32&gt;
+		控制ponlevel 寄存器，默认1.5s
+		可选的值根据不同AXP变化，示例中1500指1.5s
+
+pmu_powkey_on_time &lt;u32&gt;
+		控制按钮按下多长时间开机，默认1s
+		128  0.128s
+		512  0.512s
+		1000 1s
+		2000 2s
+
+pmu_pwrok_time &lt;u32&gt;
+		delay of PWROK after all power output good，default 64ms
+		8 8ms
+		16 16ms
+		32 32ms
+		64 64ms
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202**
+
+wakeup_rising &lt;bool&gt;
+		控制是否弹起按钮唤醒系统
+
+wakeup_falling &lt;bool&gt;
+		控制是否按下按钮唤醒系统
+</pre></div>
+</div>
+</section>
+<section id="id86">
+<span id="id87"></span><h4>无电池方案属性<a class="headerlink" href="#id86" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	status = &quot;disabled&quot;;
+	……
+	pmu_bat_unused = &lt;0&gt;;
+	……
+};
+
+device/……/uboot-board.dts:
+&amp;power_sply {
+……
+	battery_exist = &lt;0&gt;;
+……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>status = &quot;disabled&quot;;
+		该属性配置后不加载电池驱动，强制认为无电池存在，仅内核生效。
+		建议优先使用该方法来配置无电池模式。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101、AXP2202、AXP515**
+
+pmu_bat_unused &lt;bool&gt;
+		该属性不配置默认为0，仅内核生效。
+		1：强制判断为不使用电池
+		0：根据实际寄存器情况来判断
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP221s/AXP223、AXP2585、AXP203/AXP209**
+
+battery_exist &lt;bool&gt;
+		该属性不配置默认为0，仅uboot生效。
+		0： 强制认为无电池存在，uboot阶段不做电池相关状态判断
+		1： 认为电池存在，uboot阶段正常进行电池状态的相关判断
+
+注：在配置无电池方案的同时，建议关闭NTC温控属性功能，详见《模块功能配置-NTC温控属性配置》
+</pre></div>
+</div>
+</section>
+<section id="id88">
+<span id="id89"></span><h4>uboot供电调节<a class="headerlink" href="#id88" title="此标题的永久链接"></a></h4>
+<p>在uboot阶段，供电可调节：</p>
+<ol class="arabic simple">
+<li><p>各路电的电压和开关</p></li>
+<li><p>dcdc的pwm模式</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;power_sply {
+	aldo1_vol = &lt;1101800&gt;;
+	aldo2_vol = &lt;1101800&gt;;
+	aldo3_vol = &lt;1003300&gt;;
+	aldo4_vol = &lt;1001800&gt;;
+	bldo1_vol = &lt;3300&gt;;
+	bldo2_vol = &lt;1001800&gt;;
+	bldo4_vol = &lt;1101800&gt;;
+	cldo1_vol = &lt;1001800&gt;;
+	cldo3_vol = &lt;1003300&gt;;
+	cldo4_vol = &lt;1103300&gt;;
+	cpusldo_vol = &lt;1000900&gt;;
+	dcdc1_mode = &lt;1&gt;;
+	dcdc2_mode = &lt;1&gt;;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>xxxx_vol &lt;u32&gt;
+		uboot阶段xxxx这路电是否开关及输出电压配置，其中xxxx为供电输出名。属性由前缀(100/000)和后缀组成。
+		未配置的电在uboot阶段不会进行开关电和调压操作。
+		前缀： 100，这路电在uboot阶段打开
+		前缀： 110，这路电在uboot阶段打开，但是烧写时会关闭
+		前缀： 000，这路电在uboot阶段关闭, 可省去		
+		后缀： 3300，这路电输出电压设置为3300 mV
+
+dcdcx_mode &lt;u32&gt;
+		uboot阶段强制将dcdcx设置为fpwm开关模式，提高这路抗负载扰动能力，但同时会增大功耗。
+		该属性不配置默认为0。目前仅AXP806/AXP305/AXP81X/AXP803支持该功能。
+		0： pfm-pwm模式自由切换
+		1： 强制pwm模式
+</pre></div>
+</div>
+</section>
+<section id="id90">
+<span id="id91"></span><h4>开机判断配置<a class="headerlink" href="#id90" title="此标题的永久链接"></a></h4>
+<p>以下几项内容跟开机判断相关：</p>
+<ol class="arabic simple">
+<li><p>强制电池不存在判断</p></li>
+<li><p>机器的开机模式</p></li>
+<li><p>开机最低电压和电量</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;power_sply {
+	charge_mode = &lt;1&gt;;
+	battery_exist = &lt;1&gt;;
+};
+&amp;charger0 {
+	pmu_safe_vol = &lt;3400&gt;;
+	pmu_safe_ratio = &lt;1&gt;;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>battery_exist &lt;u32&gt;
+		强制电池存在状态，uboot阶段根据该属性决定是否做电池状态的相关判断。
+		适用于部分无电持方案或factory_mode的无电池场景的调试。
+		如果该属性不进行配置，默认为1。
+		0： 强制认为无电池存在，uboot阶段不做电池相关状态判断
+		1： 认为电池存在，uboot阶段正常进行电池状态的相关判断
+
+charge_mode &lt;u32&gt;
+        配置开机方式，根据该属性决定接适配器开机的方式：进入充电页面、需等待按键摁下开机和直接开机。
+        适用于不需要充电页面，或者适配器唤醒直接开机的需求。
+        又或者是需要等待按键摁下才能开机的需求。
+        如果该属性不进行配置，默认为1。
+		0： 不进入充电页面，接适配器开机直接进入开机流程
+			此情况下在接适配器时关机后会重启
+		1： 接适配器开机后进入关机充电页面
+			此情况下在接适配器时关机后会进入关机充电页面
+		2： 接适配器开机进入等待状态，摁下按键后直接进入开机流程
+			此情况下在接适配器时关机后会重新进入等待状态，摁下按键后会直接进入开机流程
+
+pmu_safe_vol &lt;u32&gt;
+	uboot阶段允许开机到内核的最低电压，默认为3.4v
+
+pmu_safe_radio &lt;u32&gt;
+	uboot阶段允许开机到内核的最低电量，默认为1%
+
+</pre></div>
+</div>
+</section>
+<section id="id92">
+<span id="id93"></span><h4>低电图标显示模式配置<a class="headerlink" href="#id92" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+pmu0: pmu@0{
+	……
+	bat_bmp_type = &lt;0&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>bat_bmp_type &lt;bool&gt;
+		配置是否第一时间显示低电图标，即，在低电状态下接入充电器时：
+		0：先保持黑屏，直到拔掉充电器或者摁下按键才出现红色图标
+		1：直接显示红色低电图标
+		默认配置是0。
+</pre></div>
+</div>
+</section>
+<section id="id94">
+<span id="id95"></span><h4>关机充电模式配置<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+pmu0: pmu@0{
+	……
+	pmu-charging-poweroff = &lt;1&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu-charging-powerof &lt;bool&gt;
+		配置是否禁用关机充电模式，即，即使有电池+充电器都会走关机流程
+		默认disable。
+		0：使用关机充电模式
+		1：禁用关机充电模式
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2202、AXP803、AXP8191+AXP515**
+</pre></div>
+</div>
+</section>
+<section id="gpio">
+<span id="id96"></span><h4>GPIO口耐压值配置<a class="headerlink" href="#gpio" title="此标题的永久链接"></a></h4>
+<p>该配置在uboot中用于调整GPIOx口的耐压值，使其与GPIOx模块挂载的电压匹配，避免IO口损坏，提升信号质量。</p>
+<div class="note docutils">
+<p>该功能在A523及之后的平台失效。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;gpio_bias {  /* Avoid dtc compiling warnings. @TODO: Developer should modify this to the actual value */
+	device_type = &quot;gpio_bias&quot;;
+	pl_bias = &lt;3300&gt;;
+	pl_supply = &quot;aldo3_vol&quot;;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>xx_bias &lt;u32&gt;
+		GPIOx口的耐压值设置，单位：mV。
+
+xx_supply &lt;char&gt;
+		GPIOx模块挂载的输出电压名，名字格式需与**power_sply**中的xxx_vol一致。该属性如果配上，在GPIOx挂载的输出改变后，会将对应的GPIOx bias耐压值修改过来。
+</pre></div>
+</div>
+</section>
+<section id="id97">
+<span id="id98"></span><h4>基础电池属性<a class="headerlink" href="#id97" title="此标题的永久链接"></a></h4>
+<p>基础电池属性包含以下几个方面：</p>
+<ol class="arabic simple">
+<li><p>电池满充电压、电池内阻、电池容量</p></li>
+<li><p>低电警告电量</p></li>
+<li><p>电池曲线参数</p></li>
+</ol>
+<section id="id99">
+<span id="id100"></span><h5>电池满充电压、电池内阻、电池容量<a class="headerlink" href="#id99" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_init_chgvol = &lt;4200&gt;;
+	pmu_battery_rdc= &lt;147&gt;;
+	pmu_battery_cap = &lt;1771&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_init_chgvol &lt;u32&gt;
+		电池满充电压，默认4.2v
+		单位为mV
+
+pmu_battery_rdc &lt;u32&gt;
+		电池内阻
+		单位为mΩ
+
+pmu_battery_cap &lt;u32&gt;
+		电池容量，默认4000mAh
+		单位为mAh
+</pre></div>
+</div>
+</section>
+<section id="id101">
+<span id="id102"></span><h5>低电警告电量<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h5>
+<p>低电警告电量有两个等级，一般默认为15%和0%</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_battery_warning_level1 = &lt;15&gt;;
+	pmu_battery_warning_level2 = &lt;0&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_battery_warning_level1 &lt;u32&gt;
+		5-20 5% - 20% 警告等级1，默认15%
+
+pmu_battery_warning_level2 &lt;u32&gt;
+		0-15 0% - 15% 警告等级2，默认0%
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>电池曲线参数</p></li>
+</ul>
+<p>电池曲线参数分为两种版本，以AXP803和AXP2202为例：</p>
+<p>AXP803：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_runtime_chgcur = &lt;1000&gt;;
+	pmu_suspend_chgcur = &lt;2000&gt;;
+	pmu_shutdown_chgcur = &lt;2000&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_bat_para1 &lt;u32&gt;
+pmu_bat_para2 &lt;u32&gt;
+...
+pmu_bat_para32 &lt;u32&gt;
+		电池曲线参数，输入的是电量相关的信息，可通过仪器或APP测量出来
+		**电池参数根据使用的电池不同，更换电池后需要重新测量**
+		**当前支持AXP：AXP803、AXP515**
+</pre></div>
+</div>
+<p>AXP2202：</p>
+<div class="note docutils">
+<p>若要更新该参数，可参考1号通上的文档《X-POWERS 电池参数测试系统使用说明_V1.4.pdf》来进行电池参数测试</p>
+<p>当前支持AXP：AXP2202、AXP2101。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+/{
+	axp2101_parameter:axp2101-parameter {
+			select = &quot;battery-model&quot;;
+
+			battery-model {
+					parameter = /bits/ 8 &lt;0x01 0xF5 0x00 0x00 0xFB 0x00 0x00 0xFB
+							0x00 0x1E 0x32 0x01 0x14 0x04 0xD8 0x04
+							0x74 0xFD 0x58 0x0B 0xB3 0x10 0x3F 0xFB
+							0xC8 0x00 0xBE 0x03 0x4E 0x06 0x3F 0x06
+							0x02 0x0A 0xD3 0x0F 0x74 0x0F 0x31 0x09
+							0xE5 0x0E 0xB9 0x0E 0xC0 0x04 0xBE 0x04
+							0xBB 0x09 0xB4 0x0E 0xA0 0x0E 0x92 0x09
+							0x79 0x0E 0x4C 0x0E 0x27 0x03 0xFC 0x03
+							0xD5 0x08 0xBC 0x0D 0x9C 0x0D 0x55 0x06
+							0xB8 0x2E 0x24 0x2E 0x2E 0x24 0x2E 0x24
+							0xC5 0x98 0x7E 0x66 0x4E 0x44 0x38 0x1A
+							0x12 0x0A 0xF6 0x00 0x00 0xF6 0x00 0xF6
+							0x00 0xFB 0x00 0x00 0xFB 0x00 0x00 0xFB
+							0x00 0x00 0xF6 0x00 0x00 0xF6 0x00 0xF6
+							0x00 0xFB 0x00 0x00 0xFB 0x00 0x00 0xFB
+							0x00 0x00 0xF6 0x00 0x00 0xF6 0x00 0xF6&gt;;
+			};
+	};
+};
+
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>param &lt;phandler&gt;
+		指定电池充电结点，节点名称统一为“axp2101_parameter”
+		电池参数由多个字节组成,在param指定的phandler结点里面添加电池结点，然后通过select选择参数结点名字用来指定哪个结点。
+		参考实例：根据前面的pmic参考设备树节点的pmic-parameter结点。
+		**电池参数根据使用的电池不同，通过仪器测量出来。**
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2202、AXP2101**
+</pre></div>
+</div>
+</section>
+<section id="id103">
+<span id="id104"></span><h5>输入限流/限压<a class="headerlink" href="#id103" title="此标题的永久链接"></a></h5>
+<p>限流分为输入限流和电池充电限流，前者决定适配器/pc能输入到机器的电流上限，后者决定充到电池的电流上限。</p>
+<p>限压指的是输入到机器的电压上限。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">输入电流</span> <span class="o">=</span> <span class="n">电池充电电流</span> <span class="o">+</span> <span class="n">SOC功耗</span>
+</pre></div>
+</div>
+<p>以AXP803为例：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+ac_power_supply: ac-power-supply {
+	……
+	pmu_ac_vol = &lt;4600&gt;;
+	pmu_ac_cur = &lt;3000&gt;;
+	……
+};
+usb_power_supply: usb_power_supply {
+	……
+	pmu_usbpc_vol = &lt;4600&gt;;
+	pmu_usbpc_cur = &lt;500&gt;;
+	pmu_usbad_vol = &lt;4000&gt;;
+	pmu_usbad_cur = &lt;2500&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pmu_ac_vol</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">ac输入电压限制值</span>
+		<span class="n">单位为mV</span>
+
+<span class="n">pmu_ac_cur</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">ac输入电流限制值</span>
+		<span class="n">单位为mA</span>
+
+<span class="n">pmu_usbpc_vol</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">usb</span> <span class="n">pc输入电压限制值</span>
+		<span class="n">单位为mV</span>
+
+<span class="n">pmu_usbpc_cur</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">usb</span> <span class="n">pc输入电流限制值</span>
+		<span class="n">单位为mA</span>
+
+<span class="n">pmu_usbad_vol</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">usb</span> <span class="n">adaptor输入电压限制值</span><span class="p">(</span><span class="n">vimdpm</span><span class="p">)</span>
+		<span class="n">单位为mV</span>
+
+<span class="n">pmu_usbad_cur</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">usb</span> <span class="n">adaptor输入电流限制值</span>
+		<span class="n">单位为mA</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id105">
+<span id="id106"></span><h4>充电属性配置<a class="headerlink" href="#id105" title="此标题的永久链接"></a></h4>
+<p>充电相关的内容如下所示：</p>
+<ol class="arabic simple">
+<li><p>bc1.2模式配置</p></li>
+<li><p>电池充电限流</p></li>
+<li><p>预充电电流限制</p></li>
+<li><p>截至充电电流</p></li>
+<li><p>充电温控策略（charger cooling）</p></li>
+</ol>
+<section id="bc1-2">
+<span id="id107"></span><h5>bc1.2模式配置<a class="headerlink" href="#bc1-2" title="此标题的永久链接"></a></h5>
+<div class="note docutils">
+<p>当前仅axp2202/axp803支持内核配置。</p>
+<p>仅axp2202支持uboot配置。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;power_sply {
+	bc12_mode = &lt;0&gt;;
+};
+
+device/……/board.dts:(axp803)
+battery_power_supply: battery-power-supply {
+	……
+	pmu_init_bc_en = &lt;0&gt;;
+	……
+};
+
+device/……/board.dts:(axp2202)
+usb_power_supply: usb-power-supply {
+	……
+	pmu_bc12_en = &lt;0&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>bc12_mode &lt;u32&gt;
+		bc1.2模式开启后可根据充电源（pc或充电器）进行自动调节充电电流。
+		该属性不配置默认为0，仅在uboot阶段生效。
+		0： 不开启bc1.2模式
+		1： 开启bc1.2模式
+
+pmu_init_bc_en\pmu_bc12_en &lt;u32&gt;
+		bc1.2模式开启后可根据充电源（pc或充电器）进行自动调节充电电流。
+		该属性不配置默认为0，仅在内核生效。
+		0： 不开启bc1.2模式
+		1： 开启bc1.2模式
+</pre></div>
+</div>
+</section>
+<section id="id108">
+<span id="id109"></span><h5>电池充电限流<a class="headerlink" href="#id108" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_runtime_chgcur = &lt;1000&gt;;
+	pmu_suspend_chgcur = &lt;2000&gt;;
+	pmu_shutdown_chgcur = &lt;2000&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_runtime_chgcur &lt;u32&gt;
+		运行时constant充电电流限制，默认300mA(axp803)/500mA(axp2202)
+		单位为mA
+
+pmu_suspend_chgcur &lt;u32&gt;
+		休眠时constant充电电流限制，默认1200mA
+		单位为mA
+
+pmu_shutdown_chgcur &lt;u32&gt;
+		关机时constant充电电流限制，默认1200mA
+		单位为mA
+</pre></div>
+</div>
+</section>
+<section id="id110">
+<span id="id111"></span><h5>预充电电流限制<a class="headerlink" href="#id110" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_pre_chg = &lt;100&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pmu_pre_chg</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">设置预充电电流限制</span>
+		<span class="mi">0</span> <span class="o">-</span> <span class="mi">200</span> <span class="n">step</span> <span class="ow">is</span> <span class="mi">25</span><span class="n">单位为mA</span>
+		<span class="o">**</span><span class="n">部分型号PMU驱动暂未支持该功能</span><span class="o">**</span>
+</pre></div>
+</div>
+</section>
+<section id="id112">
+<span id="id113"></span><h5>截止充电电流<a class="headerlink" href="#id112" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_iterm_limit = &lt;100&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_iterm_limit &lt;u32&gt;
+		设置截止充电电流
+		0 - 200 step is 25 mA
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101**
+</pre></div>
+</div>
+</section>
+<section id="id114">
+<span id="id115"></span><h5>充电温控策略<a class="headerlink" href="#id114" title="此标题的永久链接"></a></h5>
+<p>限流值配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_charge_control_lim = &lt;600&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_bat_charge_control_lim &lt;u32&gt;
+		当板卡其他sensor温度偏高时constant充电电流限制，默认600mA
+		单位为mA
+		**视具体的board.dts属性节点而定，部分芯片平台暂未支持该功能**
+		**当前支持平台：A523及之后的平台**
+</pre></div>
+</div>
+<p>限流温度配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="p">{</span>
+	<span class="n">battery_supply_ths</span><span class="p">:</span> <span class="n">battery_supply_ths</span> <span class="p">{</span>
+		<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,sunxi-max-temp-ths&quot;</span><span class="p">;</span>
+		<span class="n">ext</span><span class="o">-</span><span class="n">ths</span><span class="o">-</span><span class="n">rely</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">cpub_thermal_zone</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">cpul_thermal_zone</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">gpu_thermal_zone</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">npu_thermal_zone</span><span class="o">&gt;</span><span class="p">,</span> <span class="o">&lt;&amp;</span><span class="n">ddr_thermal_zone</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="c1">#thermal-sensor-cells = &lt;0&gt;;</span>
+		<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">thermal_zones</span> <span class="p">{</span>
+	<span class="n">battery_zone</span><span class="p">:</span> <span class="n">battery_zone</span> <span class="p">{</span>
+		<span class="n">polling</span><span class="o">-</span><span class="n">delay</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">polling</span><span class="o">-</span><span class="n">delay</span><span class="o">-</span><span class="n">passive</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">10000</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">thermal</span><span class="o">-</span><span class="n">sensors</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">battery_supply_ths</span><span class="o">&gt;</span><span class="p">;</span>
+		<span class="n">trips</span> <span class="p">{</span>
+			<span class="n">battery_trip0</span><span class="p">:</span> <span class="n">t0</span> <span class="p">{</span>
+				<span class="n">temperature</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">60000</span><span class="o">&gt;</span><span class="p">;</span>
+				<span class="n">hysteresis</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+				<span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;passive&quot;</span><span class="p">;</span>
+			<span class="p">};</span>
+			<span class="n">battery_trip1</span><span class="p">:</span> <span class="n">t1</span> <span class="p">{</span>
+				<span class="n">temperature</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">70000</span><span class="o">&gt;</span><span class="p">;</span>
+				<span class="n">hysteresis</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+				<span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;passive&quot;</span><span class="p">;</span>
+			<span class="p">};</span>
+		<span class="p">};</span>
+		<span class="n">cooling</span><span class="o">-</span><span class="n">maps</span> <span class="p">{</span>
+			<span class="n">map0</span> <span class="p">{</span>
+				<span class="n">trip</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">battery_trip0</span><span class="o">&gt;</span><span class="p">;</span>
+				<span class="n">cooling</span><span class="o">-</span><span class="n">device</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">bat_power_supply</span> <span class="mi">1</span> <span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="p">};</span>
+
+			<span class="n">map1</span> <span class="p">{</span>
+				<span class="n">trip</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">battery_trip1</span><span class="o">&gt;</span><span class="p">;</span>
+				<span class="n">cooling</span><span class="o">-</span><span class="n">device</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">bat_power_supply</span> <span class="mi">2</span> <span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+			<span class="p">};</span>
+		<span class="p">};</span>
+	<span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>**视具体的board.dts属性节点而定，部分芯片平台暂未支持该功能**
+**当前支持平台：A733及之后的平台**
+battery_supply_ths {
+	ext-ths-rely
+		当前取哪些sensor的温度，并取其中最高值为温控检测温度
+}
+thermal_zones {
+	battery_zone {
+		battery_trip0
+			过温后恢复限流的温度点
+		battery_trip1
+			开始限流的温度点
+	}
+	cooling-maps {
+		map0 {
+			cooling-device
+				配置相对应的电池驱动
+		};
+	}
+}
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id116">
+<span id="id117"></span><h4>充电指示灯配置<a class="headerlink" href="#id116" title="此标题的永久链接"></a></h4>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_chled_enable = &lt;0&gt;;
+	pmu_chgled_func = &lt;0&gt;;
+	pmu_chgled_type = &lt;0&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_chgled_func &lt;u32&gt;
+		CHGKED pin control
+		0: controlled by pmu
+		1: controlled by Charger
+
+pmu_chgled_type &lt;u32&gt;
+		CHGLED Type select when pmu_chgled_func is 0
+		0: display with type A function
+		1: display with type B function
+		3: output controlled by the register of chgled_out_ctrl
+		**对应指示灯的A、B模式视具体PMU型号而定，可参考对应说明书中《LED指示功能》章节**
+
+pmu_chled_enable &lt;u32&gt;
+		设置CHGLED pin 是否使能
+		0: disalbe
+		1: enable
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+</pre></div>
+</div>
+</section>
+<section id="drivevbus">
+<span id="id118"></span><h4>drivevbus属性配置<a class="headerlink" href="#drivevbus" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>当前支持drivevbus功能的AXP型号为：AXP803、AXP2202。</p>
+</div>
+<p>AXP803：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	x-powers,drive-vbus-en;
+	……
+		regulator0: regulators@0 {
+			……
+			reg_drivevbus: drivevbus {
+				regulator-name = &quot;axp803-drivevbus&quot;;
+				regulator-enable-ramp-delay = &lt;1000&gt;;
+			};
+		};
+	};
+	……
+};
+
+</pre></div>
+</div>
+<p>AXP2202：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+device/……/board.dts:
+pmu0: pmu@0{
+	……
+	x-powers,drive-vbus-en;
+	……
+		regulator0: regulators@0 {
+			……
+			reg_vmid: vmid {
+				regulator-name = &quot;axp2202-vmid&quot;;
+				regulator-enable-ramp-delay = &lt;1000&gt;;
+			};
+			reg_drivevbus: drivevbus {
+				regulator-name = &quot;axp2202-drivevbus&quot;;
+				regulator-enable-ramp-delay = &lt;1000&gt;;
+				drivevbusin-supply = &lt;&amp;reg_vmid&gt;;
+			};
+
+		};
+	};
+	……
+};
+
+</pre></div>
+</div>
+<p>usb部分：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="o">&amp;</span><span class="n">ehci0</span> <span class="p">{</span>
+	<span class="n">drvvbus</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_drivevbus</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">ohci0</span> <span class="p">{</span>
+	<span class="n">drvvbus</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_drivevbus</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+reg_vmid: vmid
+	仅开启boost供电，仅AXP2202-D有实际效果
+
+reg_drivevbus: drivevbus
+	AXP2202-C:同时操作boost供电和rbfet开关
+	AXP2202-D：仅操作rbfet开关
+	其他AXP:控制drivevbus输出pin脚的模式
+	
+</pre></div>
+</div>
+</section>
+<section id="ntc">
+<span id="id119"></span><h4>NTC温控属性配置<a class="headerlink" href="#ntc" title="此标题的永久链接"></a></h4>
+<p>NTC温控相关属性如下所示：</p>
+<ol class="arabic simple">
+<li><p>ntc、jeita使能、jeita限流参数</p></li>
+<li><p>电池温度参数、ts电流配置</p></li>
+<li><p>开机温度限制(uboot)</p></li>
+<li><p>触发限流、停充、关机的电压阈值</p></li>
+<li><p>多adc进行ntc温控功能实现</p></li>
+</ol>
+<div class="note docutils">
+<p>当前支持ntc功能的AXP型号为：AXP803、AXP2202。</p>
+<p>当前支持jeita功能的AXP型号为：AXP2202。</p>
+</div>
+<div class="note docutils">
+<p>需内核过温关机功能，则必须配置过温关机的唤醒源，相关配置归类于唤醒源配置中</p>
+</div>
+<section id="ntcjeitajeita">
+<span id="id120"></span><h5>ntc、jeita使能、jeita限流参数<a class="headerlink" href="#ntcjeitajeita" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;power_sply {
+	ntc_status = &lt;1&gt;;
+};
+
+device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_temp_enable = &lt;0&gt;;
+	pmu_jetia_en        = &lt;0&gt;;
+	pmu_jcool_ifall = &lt;1&gt;;
+	pmu_jwarm_ifall = &lt;1&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>ntc_status &lt;u32&gt;
+		配置ts引脚电流开关，根据该属性决定是否开启，该属性不配置默认为0，仅在uboot生效。
+		如果不使用ntc功能，则配置为0。
+		如果使用ntc功能，则必须配置成1或2。
+		0：关闭ts引脚的电，ntc功能失效
+		1：开启ts引脚的电，ntc功能启用,在过温/欠温时直接关机
+		2：开启ts引脚的电，ntc功能启用,在过温/欠温时进入等待状态，如果没接适配器则关机
+
+pmu_bat_temp_enable &lt;u32&gt;
+		设置电池温度检测、ntc是否使能，该设置必须与ntc_status保持一致。
+		该属性不配置默认为0，仅在内核生效。
+		0: disalbe
+		1: enable
+
+pmu_jetia_en &lt;u32&gt;
+		设置jeita功能是否使能，需配置pmu_bat_temp_enable为1才生效。
+		该属性不配置默认为0，仅在内核生效。
+		0: disalbe
+		1: enable
+
+pmu_jcool_ifall &lt;u32&gt;
+		低温电流限流降，需配置pmu_jetia_en为1才生效
+		该属性不配置默认为50%，仅在内核生效。
+		00：100%
+		01：50%，电流降低到一半
+		10：75%，电流降低到75%
+		00：0%
+
+pmu_jwarm_ifall &lt;u32&gt;
+		高温电流限流降，需配置pmu_jetia_en为1才生效
+		该属性不配置默认为50%，仅在内核生效。
+		00：100%
+		01：50%，电流降低到一半
+		10：75%，电流降低到75%
+		00：0%
+</pre></div>
+</div>
+</section>
+<section id="ts">
+<span id="id121"></span><h5>电池温度参数、ts电流配置<a class="headerlink" href="#ts" title="此标题的永久链接"></a></h5>
+<div class="note docutils">
+<p>由于TS pin电压寄存器存在上下限，因而电池温度参数尽量配置在一定范围内。</p>
+<p>AXP803：80 ~ 3,276mV。</p>
+<p>AXP2202/AXP2101：0 ~ 4,095 mV。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_ts_current = &lt;40&gt;;
+	……
+	pmu_bat_temp_para1 = &lt;2814&gt;;
+	pmu_bat_temp_para2 = &lt;2202&gt;;
+	pmu_bat_temp_para3 = &lt;1737&gt;;
+	pmu_bat_temp_para4 = &lt;1381&gt;;
+	pmu_bat_temp_para5 = &lt;1105&gt;;
+	pmu_bat_temp_para6 = &lt;890&gt;;
+	pmu_bat_temp_para7 = &lt;722&gt;;
+	pmu_bat_temp_para8 = &lt;484&gt;;
+	pmu_bat_temp_para9 = &lt;332&gt;;
+	pmu_bat_temp_para10 = &lt;233&gt;;
+	pmu_bat_temp_para11 = &lt;196&gt;;
+	pmu_bat_temp_para12 = &lt;166&gt;;
+	pmu_bat_temp_para13 = &lt;141&gt;;
+	pmu_bat_temp_para14 = &lt;121&gt;;
+	pmu_bat_temp_para15 = &lt;89&gt;;
+	pmu_bat_temp_para16 = &lt;66&gt;;
+	……
+};
+
+device/……/uboot-board.dts:
+&amp;charger0 {
+	ntc_cur = &lt;40&gt;;
+	pmu_bat_temp_para1 = &lt;2814&gt;;
+	……
+	pmu_bat_temp_para16 = &lt;66&gt;;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_bat_ts_current &lt;u32&gt;
+		TS pin的电流大小配置，电流大小跟随AXP
+		AXP803：20uA/40uA/60uA/80uA 四档可配，默认80uA
+		AXP2202/AXP2101：20uA/40uA/50uA/60uA 四档可配，默认50uA
+		如若修改，下面的pmu_bat_temp_para计算时也要换成对应的TS电流
+
+pmu_bat_temp_para1 &lt;u32&gt;
+		电池包-25度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para2 &lt;u32&gt;
+		电池包-15度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para3 &lt;u32&gt;
+		电池包-10度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para4 &lt;u32&gt;
+		电池包-5度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para5 &lt;u32&gt;
+		电池包0度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para6 &lt;u32&gt;
+		电池包5度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para7 &lt;u32&gt;
+		电池包10度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para8 &lt;u32&gt;
+		电池包20度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para9 &lt;u32&gt;
+		电池包30度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para10 &lt;u32&gt;
+		电池包40度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para11 &lt;u32&gt;
+		电池包45度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para12 &lt;u32&gt;
+		电池包50度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para13 &lt;u32&gt;
+		电池包55度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para14 &lt;u32&gt;
+		电池包60度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para15 &lt;u32&gt;
+		电池包70度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para16 &lt;u32&gt;
+		电池包80度对应的TS pin电压，单位：mV
+		**不同电池包的温敏电阻特性不一样，根据电池包的TS温敏电阻手册，找到pmu_bat_temp_para[1-16]对应温度点的电阻阻值，将阻值乘以pmu_bat_ts_current中的值得到的电压数值（单位：mV），将电压数值填进pmu_bat_temp_para[1-16]的节点中即可**
+
+ntc_cur &lt;u32&gt;
+		配置ts引脚电流，默认为0，该配置必须跟内核dts的一致
+
+pmu_bat_temp_para[16] &lt;u32&gt;
+		配置16个ntc参数，默认为0，该配置必须跟内核dts的一致
+</pre></div>
+</div>
+</section>
+<section id="id122">
+<span id="id123"></span><h5>开关机温度限制（uboot）<a class="headerlink" href="#id122" title="此标题的永久链接"></a></h5>
+<div class="note docutils">
+<p>uboot阶段中，目前仅AXP2202支持了温控配置。</p>
+</div>
+<p>开关机温度限制即只允许一定温度范围内的机器开机：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;charger0 {
+	safe_temp_H = &lt;600&gt;;
+	safe_temp_L = &lt;0xFFFFFFCE&gt;;
+};
+
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>safe_temp_H\safe_temp_L &lt;u32&gt;
+		配置uboot阶段允许开机的温度范围，该范围为小于safe_temp_H，大于safe_temp_L
+		该属性不配置默认为0，仅在uboot生效。
+		注：此处填入的值为: 温度值 * 10，负数需要转化成32进制负数
+		例：在-5°~60°才能开机
+		safe_temp_H = &lt;600&gt;;
+		safe_temp_L = &lt;0xFFFFFFCE&gt;;
+</pre></div>
+</div>
+</section>
+<section id="id124">
+<span id="id125"></span><h5>触发限流、停充、关机的电压阈值<a class="headerlink" href="#id124" title="此标题的永久链接"></a></h5>
+<div class="note docutils">
+<p>由于寄存器存在上下限，因此TS pin电压阈值必须配置在一定范围内。</p>
+<p>AXP803可配范围：0 ~ 3624mV。</p>
+<p>AXP2202可配范围：</p>
+<p>停充/关机过温：0 ~ 8160mV。</p>
+<p>停充/关机欠温：0 ~ 510mV。</p>
+<p>限流过温：0-4080mV。</p>
+<p>限流欠温：0-2040mV。</p>
+</div>
+<div class="note docutils">
+<p>对于限流、停充、关机的阈值</p>
+<p>过温情况下：关机 &lt;= 停充 &lt;= 限流
+欠温情况下：关机 &gt;= 停充 &gt;= 限流</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_bat_charge_ltf = &lt;1105&gt;;
+	pmu_bat_charge_htf = &lt;141&gt;;
+	pmu_bat_shutdown_ltf = &lt;1381&gt;;
+	pmu_bat_shutdown_htf = &lt;89&gt;;
+	pmu_jetia_cool = &lt;722&gt;;
+	pmu_jetia_warm = &lt;196&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_bat_charge_ltf &lt;u32&gt;
+		触发电池低温停充的TS pin电压阈值，单位：mV
+		默认：1312mV
+		范围：0-8160mV
+
+pmu_bat_charge_htf &lt;u32&gt;
+		触发电池高温停充的TS pin电压阈值，单位：mV
+		默认：176mV
+		范围：0-510mV
+
+pmu_bat_shutdown_ltf &lt;u32&gt;
+		非充电模式下，触发电池低温中断的TS pin电压阈值，单位：mV
+		默认：1984mV
+		范围：0-8160mV
+
+pmu_bat_shutdown_htf &lt;u32&gt;
+		非充电模式下，触发电池高温中断的TS pin电压阈值，单位：mV
+		默认：152mV
+		范围：0-510mV
+
+pmu_jetia_cool &lt;u32&gt;
+		触发电池低温限流/限压的TS pin电压阈值，单位：mV
+		默认：880mV(10°C)
+		范围：0-4080mV
+		
+pmu_jetia_warm &lt;u32&gt;
+		触发电池高温限流/限压的TS pin电压阈值，单位：mV
+		默认：240mV(45°C)
+		范围：0-2040mV
+</pre></div>
+</div>
+</section>
+<section id="adcntc">
+<span id="id126"></span><h5>多adc进行ntc温控功能实现<a class="headerlink" href="#adcntc" title="此标题的永久链接"></a></h5>
+<p>有部分bmu由于自身中断数不足，无法实现jeita功能。
+此时就需要借用pmu的adc来补全jeita逻辑，来实现完整的ntc功能。</p>
+<div class="note docutils">
+<p>当前支持AXP：AXP8191+AXP515</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">power_temp_ctrl0</span><span class="p">:</span> <span class="n">power_temp_ctrl</span><span class="o">@</span><span class="mi">0</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;x-powers,axp8191-temp-ctrl&quot;</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+	<span class="n">det_bat_supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">bat_power_supply</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>power_temp_ctrl0: power_temp_ctrl@0 {
+	status
+		在不使用jeita的场景下，status一定要配置disabled
+
+	det_bat_supply = &lt;&amp;bat_power_supply&gt;;
+		配置相对应的电池驱动
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="type-c">
+<span id="id127"></span><h4>type-c属性配置<a class="headerlink" href="#type-c" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>当前支持type-c功能的AXP型号为：AXP2202。</p>
+<p>且同时需要配置pmic和usb的节点。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+usb_power_supply: usb_power_supply {
+	……
+	pmu_usb_typec_used = &lt;1&gt;;
+	……
+};
+usbc0:usbc0@0 {
+	……
+	usb_detect_type = &lt;0x2&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pmu_usb_typec_used</span> <span class="o">&lt;</span><span class="nb">bool</span><span class="o">&gt;</span>
+		<span class="n">usb接口为type</span><span class="o">-</span><span class="n">c</span>
+		<span class="mi">1</span><span class="p">:</span><span class="n">使用type</span><span class="o">-</span><span class="n">c接口</span>
+		<span class="mi">0</span><span class="p">:</span><span class="n">不使用type</span><span class="o">-</span><span class="n">c接口</span>
+
+<span class="n">usb_detect_type</span> <span class="o">&lt;</span><span class="n">u32</span><span class="o">&gt;</span>
+		<span class="n">设置usb的扫描模式</span>
+		<span class="mi">2</span><span class="p">:</span><span class="n">使用type</span><span class="o">-</span><span class="n">c接口</span>
+		<span class="mi">1</span><span class="p">:</span><span class="n">不使用type</span><span class="o">-</span><span class="n">c接口</span>
+</pre></div>
+</div>
+</section>
+<section id="acin">
+<span id="id128"></span><h4>ACIN属性配置<a class="headerlink" href="#acin" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>当前支持acin功能的AXP型号为：AXP2202、AXP515。</p>
+<p>且同时硬件要满足能使用acin的要求。</p>
+</div>
+<p>ACIN，为AXP下特殊的一种多口充电管理驱动。</p>
+<p>因初次应用于普通充电口（USB）+ 火牛充电（AC）口的场景中，故以ACIN来命名驱动。</p>
+<p>其特点是：</p>
+<ol class="arabic simple">
+<li><p>有两个充电口，一般分别根据使用的驱动称呼为USB与AC口</p></li>
+<li><p>当AC口接入充电器时，充电限流固定为usb adaptor的输入电流限制值（pmu_usbad_cur）</p></li>
+</ol>
+<p>当前应用场景：</p>
+<ol class="arabic">
+<li><p>ACIN：普通充电口（USB）+ 火牛充电（AC）</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>  其中usb口能接入外设，而ac口仅能作为充电使用
+</pre></div>
+</div>
+</li>
+<li><p>双TYPE-C：type-c充电口（USB/USB0）+ type-c充电口（USB-EXT/USB1）</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>  其中两个type-c口都能接入外设，usb1口接入充电器时，充电限流固定为pmu_usbad_cur
+</pre></div>
+</div>
+</li>
+</ol>
+<p>Table:各AXP的ACIN支持情况</p>
+<p>+—————-+————————-+
+| 驱动名         | ACIN支持情况            |
++================+=========================+
+| AXP2202        | 支持ACIN                |
++—————-+————————-+
+| AXP515         | 支持ACIN与双TYPE-C      |
++—————-+————————-+</p>
+<p>因ACIN与双TYPE-C的电源部分驱动配置差异不大，因此以下内容以ACIN应用场景为例介绍电源配置。</p>
+<div class="note docutils">
+<p>ACIN与双TYPE-C的硬件与usb配置差异很大，进行开发使用时需要注意。</p>
+</div>
+<section id="id129">
+<span id="id130"></span><h5>ACIN方案原理图<a class="headerlink" href="#id129" title="此标题的永久链接"></a></h5>
+<p><img alt="PMIC_ACIN方案原理图" src="../../../_images/PMIC_acinfanganyuanlitu.png" /></p>
+<p>ACIN兼容方案电路，整体包含A、B、C三个模块：</p>
+<ol class="arabic simple">
+<li><p>当客户方案确认没有ACIN接口，A、B两个模块NC，C模块电路贴片。</p></li>
+<li><p>当客户方案确认有ACIN需求，A、B两个模块包含元件需贴片，C模块NC。</p></li>
+</ol>
+<p>对于OTG的供电开关的使能方案，有solution1（软件GPIO控制）和solution2（纯硬件电平控制）。</p>
+<ol class="arabic simple">
+<li><p>若IO数量充裕，可选solution1。</p></li>
+<li><p>若IO数量紧张，建议采用solution2。</p></li>
+</ol>
+<p>具体方案由客户实际情况而定，对于驱动配置而言，默认按solution1配置。</p>
+</section>
+<section id="menuconfig">
+<span id="id131"></span><h5>menuconfig配置<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h5>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">AXP2202</span> <span class="n">Power</span> <span class="n">Virtual</span> <span class="n">ACIN</span>
+</pre></div>
+</div>
+</section>
+<section id="id132">
+<span id="id133"></span><h5>Device Tree配置<a class="headerlink" href="#id132" title="此标题的永久链接"></a></h5>
+<p>电源部分配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+usb_power_supply: usb_power_supply {
+	……
+	det_acin_supply = &lt;&amp;gpio_power_supply&gt;;
+	pmu_acin_usbid_drv = &lt;&amp;pio PH 12 GPIO_ACTIVE_LOW&gt;;
+	pmu_vbus_det_gpio = &lt;&amp;pio PH 13 GPIO_ACTIVE_LOW&gt;;
+	……
+};
+
+gpio_power_supply: gpio_power_supply {
+	compatible = &quot;x-powers,axp2202-acin-power-supply&quot;;
+	status = &quot;disabled&quot;;
+	pmu_acin_det_gpio = &lt;&amp;pio PH 14 GPIO_ACTIVE_LOW&gt;;
+	//extcon = &lt;&amp;extcon_usb1&gt;;
+	det_usb_supply = &lt;&amp;usb_power_supply&gt;;
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>det_acin_supply = &lt;&amp;gpio_power_supply&gt;;
+		引用acin配置，用于检测ac接入状态。
+
+pmu_acin_usbid_drv
+		当usb-id不存在时，用于充当usb-id的gpio口。
+		仅在type-c使用的情况下有效。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2202**
+
+pmu_vbus_det_gpio
+		检测vbus接入的gpio口，用于判断usb接入。
+
+status &lt;args&gt;
+		配置是否加载acin这个驱动，默认为disabled。
+
+pmu_acin_det_gpio
+		检测ac接入的gpio口，用于判断ac接入。
+
+extcon = &lt;&amp;extcon_usb1&gt;
+		检测ac接入的extcon来源，用于判断ac接入。
+		当acin接入时，usb进行接入判断，并将结果通过extcon的方式发给acin驱动。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP515**
+
+</pre></div>
+</div>
+<p>usb部分配置：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="n">usbc0</span> <span class="p">{</span>
+	<span class="n">usb_drv_vbus_gpio</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PH</span> <span class="mi">7</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">enable</span><span class="o">-</span><span class="n">active</span><span class="o">-</span><span class="n">high</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">ehci0</span> <span class="p">{</span>
+	<span class="n">drvvbus</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_vmid</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="n">ohci0</span> <span class="p">{</span>
+	<span class="n">drvvbus</span><span class="o">-</span><span class="n">supply</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">reg_vmid</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="n">extcon_usb1</span><span class="p">:</span> <span class="n">extcon</span><span class="o">-</span><span class="n">usb1</span> <span class="p">{</span>
+	<span class="n">compatible</span> <span class="o">=</span> <span class="s2">&quot;allwinner,extcon-usb-gpio&quot;</span><span class="p">,</span> <span class="s2">&quot;linux,extcon-usb-gpio&quot;</span><span class="p">;</span>
+	<span class="n">reg</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x0</span> <span class="mh">0x10</span> <span class="mh">0x0</span> <span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">interrupt</span><span class="o">-</span><span class="n">parent</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">r_pio</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="nb">id</span><span class="o">-</span><span class="n">gpios</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">r_pio</span> <span class="n">PL</span> <span class="mi">3</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">vbus</span><span class="o">-</span><span class="n">gpios</span> <span class="o">=</span> <span class="o">&lt;&amp;</span><span class="n">pio</span> <span class="n">PJ</span> <span class="mi">27</span> <span class="n">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="nb">id</span><span class="o">-</span><span class="nb">set</span><span class="o">-</span><span class="n">debounce</span> <span class="o">=</span> <span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+	<span class="n">wakeup</span><span class="o">-</span><span class="n">source</span><span class="p">;</span>
+	<span class="n">status</span> <span class="o">=</span> <span class="s2">&quot;okay&quot;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>det_usb_supply = &lt;&amp;usb_power_supply&gt;;
+		引用usb配置，用于检测usb接入状态，同时进行限流处理。
+
+usb_drv_vbus_gpio = &lt;&amp;pio PH 7 GPIO_ACTIVE_HIGH&gt;;
+enable-active-high;
+		需要在usbc0下多加上一个gpio口配置。
+		用于检测到otg存在时打开drivvbus-en的gpio口。
+
+drvvbus-supply = &lt;&amp;reg_vmid&gt;;
+		需要将ehci0和ohci0下引用的reg_drivevbus修改成reg_vmid。
+
+extcon_usb1: extcon-usb1 {
+	id-gpios = &lt;&amp;r_pio PL 3 GPIO_ACTIVE_HIGH&gt;;
+		配置识别usb id的gpio口。
+	vbus-gpios = &lt;&amp;pio PJ 27 GPIO_ACTIVE_HIGH&gt;;
+		配置识别acin接入充电器的gpio口。
+};
+
+</pre></div>
+</div>
+</section>
+</section>
+<section id="dcdc">
+<span id="id134"></span><h4>外挂DCDC配置<a class="headerlink" href="#dcdc" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>当前支持外挂DCDC功能的平台为：A133、A523、A537。</p>
+</div>
+<section id="id135">
+<span id="id136"></span><h5>menuconfig配置<a class="headerlink" href="#id135" title="此标题的永久链接"></a></h5>
+<p>menuconfig配置所有外挂芯片都一致。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Allwinner</span> <span class="n">BSP</span>  <span class="o">---&gt;</span>  <span class="n">Device</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>
+	<span class="n">PMIC</span> <span class="n">Drivers</span>  <span class="o">---&gt;</span>  <span class="o">&lt;*&gt;</span> <span class="n">PMU_EXT</span> <span class="n">Power</span> <span class="n">regulator</span>
+</pre></div>
+</div>
+</section>
+<section id="id137">
+<span id="id138"></span><h5>Device Tree配置<a class="headerlink" href="#id137" title="此标题的永久链接"></a></h5>
+<p>以外挂芯片TCS4838为例。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/uboot-board.dts:
+&amp;power_sply {
+	……
+	tcs_dcdc0_mode = &lt;0&gt;;
+	tcs_dcdc1_mode = &lt;0&gt;;
+	……
+};
+
+device/……/board.dts:
+twi6: s_twi@0x07081400{
+	……
+	tcs0: tcs@41 {
+		compatible = &quot;ti,tcs4838&quot;;
+		reg = &lt;0x41&gt;;
+		status = &quot;okay&quot;;
+		tcs4838_delay = &lt;0&gt;;
+		regulator1: regulators@1 {
+			reg_tcs0: dcdc0 {
+				regulator-name = &quot;tcs4838-dcdc0&quot;;
+				regulator-min-microvolt = &lt;712500&gt;;
+				regulator-max-microvolt = &lt;1500000&gt;;
+				regulator-always-on;
+				regulator-boot-on;
+			};
+			reg_tcs1: dcdc1 {
+				regulator-name = &quot;tcs4838-dcdc1&quot;;
+				regulator-min-microvolt = &lt;712500&gt;;
+				regulator-max-microvolt = &lt;1500000&gt;;
+			};
+		};
+	};
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>tcs_dcdcx_mode &lt;u32&gt;
+		uboot阶段强制将dcdcx设置为fpwm开关模式，提高这路抗负载扰动能力，但同时会增大功耗。
+		该属性不配置默认为0，仅在uboot生效。
+		0： pfm-pwm模式自由切换
+		1： 强制pwm模式
+
+regulator基础配置与AXP一致
+tcs4838_delay &lt;u32&gt;
+		修改外挂芯片的调压速率。
+		该属性不配置默认为0，仅在内核生效。
+		0:10mv/0.15us
+		1:10mv/0.3us
+		2:10mv/0.6us
+		3:10mv/1.2us
+		4:10mv/2.4us
+		5:10mv/4.8us
+		6:10mv/9.6us
+		7:10mv/19.2us
+		**当前支持外挂芯片型号：TCS4838、SY8827G**
+</pre></div>
+</div>
+<p>Table:外挂芯片型号、节点简称和基地址对照表</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>外挂芯片型号</th>
+<th>节点简称</th>
+<th>基地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCS4838</td>
+<td>tcs</td>
+<td>0x41</td>
+</tr>
+<tr>
+<td>SY8827G</td>
+<td>sy</td>
+<td>0x60</td>
+</tr>
+<tr>
+<td>AXP323</td>
+<td>axp1530</td>
+<td>0x36</td>
+</tr>
+</tbody>
+</table>
+<div class="note docutils">
+<p>外挂芯片需要用到独立的驱动和独立的配置，这里的axp323不使用axp1530的驱动。</p>
+</div>
+</section>
+</section>
+<section id="id139">
+<span id="id140"></span><h4>其他配置<a class="headerlink" href="#id139" title="此标题的永久链接"></a></h4>
+<div class="note docutils">
+<p>视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能，为无效参数。</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>device/……/board.dts:
+bat_power_supply: bat-power-supply {
+	……
+	pmu_chg_ic_temp = &lt;0&gt;;
+	pmu_bat_det = &lt;0&gt;;
+	……
+};
+
+&amp;power_sply {
+	……
+	axp_bus_num = &lt;0&gt;;
+	……
+};
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pmu_chg_ic_temp &lt;u32&gt;
+		1: 可读PMIC芯片温度。
+		0: 不可读PMIC芯片温度。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+
+pmu_bat_det &lt;u32&gt;
+		bat_det此为一个byte写入bat_det寄存器，由三个有效数据或组成。
+		battery detection means select
+		byte[2]: 0 charge/discharge
+				 1 NTC
+		battery detection charge/discharge current time
+		byte[1]: 0 1s
+				 1 128ms
+		battery detection enable
+		byte[0]: 0 disable
+				 1 enable
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP2101**
+
+axp_bus_num &lt;u32&gt;
+		为pmu所引用的twi的编号。
+		**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+		**当前支持AXP：AXP221s**
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id141">
+<span id="id142"></span><h3>常见问题<a class="headerlink" href="#id141" title="此标题的永久链接"></a></h3>
+<section id="id143">
+<span id="id144"></span><h4>内核阶段-电池图标显示异常<a class="headerlink" href="#id143" title="此标题的永久链接"></a></h4>
+<p><strong>问题现象：</strong></p>
+<p>电池图标无法正常显示</p>
+<p><strong>问题分析：</strong></p>
+<p>电池状态的获取函数在<code class="docutils literal notranslate"><span class="pre">driver/power/supply</span></code>目录下的xxx-battery.c 中定义。
+以axp2202为例，系统需要获取电池状态时会调用<code class="docutils literal notranslate"><span class="pre">axp2202_bat_get_property()</span></code>，根据电池图标异常的类型可以进到对应的case路径下进行排查。
+代码如下：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>static int axp2202_bat_get_property(struct power_supply *psy,
+				enum power_supply_property psp,
+				union power_supply_propval *val)
+	...
+	switch (psp) {
+	...
+	case POWER_SUPPLY_PROP_CAPACITY_LEVEL: // customer modify
+		ret = axp2202_get_bat_present(psy, val);
+		if (ret &lt; 0)
+			return ret;
+
+		if (val-&gt;intval) {
+			ret = axp2202_get_soc(psy, val);
+			if (ret &lt; 0)
+				return ret;
+
+			if (val-&gt;intval == 100)
+				val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_FULL;
+			else if (val-&gt;intval &gt; 80)
+				val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_HIGH;
+			else if (val-&gt;intval &gt; bat_power-&gt;dts_info.pmu_battery_warning_level1)
+				val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_NORMAL;
+			else if (val-&gt;intval &gt; bat_power-&gt;dts_info.pmu_battery_warning_level2)
+				val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_LOW;
+			else if (val-&gt;intval &gt;= 0)
+				val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_CRITICAL;
+			else
+				val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_UNKNOWN;
+			}
+		else
+			val-&gt;intval = POWER_SUPPLY_CAPACITY_LEVEL_UNKNOWN;
+		break;
+	case POWER_SUPPLY_PROP_STATUS:
+		ret = axp2202_get_bat_status(psy, val);
+		if (ret &lt; 0)
+			return ret;
+		break;
+	case POWER_SUPPLY_PROP_PRESENT:
+		ret = axp2202_get_bat_present(psy, val);
+		if (ret &lt; 0)
+			return ret;
+		break;
+	...
+}
+</pre></div>
+</div>
+<p><strong>问题原因：</strong></p>
+<p>造成电池图标显示异常的原因一般为PMU设计缺陷导致驱动读出的电池有效状态错误，电池状态返回0导致。</p>
+</section>
+<section id="id145">
+<span id="id146"></span><h4>uboot阶段-开机流程错误<a class="headerlink" href="#id145" title="此标题的永久链接"></a></h4>
+<p><strong>问题现象：</strong></p>
+<p>无法正常开机，开机卡在uboot阶段。</p>
+<p><strong>问题分析：</strong></p>
+<p>目前sunxi平台在boot阶段的开机流程如下：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>										|Y-&gt;为上次插着适配器关机，走关机充电流程
+						|Y-&gt;适配器是否存在|
+  		  				|			    |N-&gt;上次插着适配器关机，但是后来适配器移除，走关机流程
+						|									  
+	|Y-&gt;上次关机时是否往  |	          		     |-&gt;适配器接入开机：走关机充电流程
+    |  PMU BUFF里面写值  |					    |
+  电|				   |					  |		    |-&gt;电池低电量：走关机充电流程
+  池|				   |N-&gt;为正常开机，判断开机源|-&gt;按键开机|
+  存|										  |         |-&gt;电池非低电量：走正常开机流程
+  在|										  |
+  ？|										  |-&gt;无开机源：上次系统重启，走正常开机流程
+	|
+	|N-&gt;走开机流程，因为没有电池但系统能跑，一定是接了适配器
+</pre></div>
+</div>
+<p>开机时系统在uboot阶段会调用board/sunxi/power_manage.c中的sunxi_update_axp_info()获取开机源和适配器状态，其最终会调用对应AXP驱动下的.get_poweron_source 更新chargemode属性，当chargemode属性为1时，系统走关机充电流程，当chargemode为0时，系统走开机流程。代码如下：</p>
+<div class="highlight-{#idcpp notranslate"><div class="highlight"><pre><span></span>int sunxi_update_axp_info(void)
+{
+	...
+	if ((val == -1) &amp;&amp; (pmu_get_sys_mode() == SUNXI_CHARGING_FLAG)) {
+		val = AXP_BOOT_SOURCE_CHARGER;
+		pmu_set_sys_mode(0);
+	}
+	switch (val) {
+	case AXP_BOOT_SOURCE_BUTTON:
+		strncpy(bootreason, &quot;button&quot;, sizeof(&quot;button&quot;));
+		break;
+	case AXP_BOOT_SOURCE_IRQ_LOW:
+		strncpy(bootreason, &quot;irq&quot;, sizeof(&quot;irq&quot;));
+		break;
+	case AXP_BOOT_SOURCE_VBUS_USB:
+		strncpy(bootreason, &quot;usb&quot;, sizeof(&quot;usb&quot;));
+		break;
+	case AXP_BOOT_SOURCE_CHARGER:
+		strncpy(bootreason, &quot;charger&quot;, sizeof(&quot;charger&quot;));
+		gd-&gt;chargemode = 1;
+		break;
+	case AXP_BOOT_SOURCE_BATTERY:
+		strncpy(bootreason, &quot;battery&quot;, sizeof(&quot;battery&quot;));
+		break;
+	default:
+		strncpy(bootreason, &quot;unknow&quot;, sizeof(&quot;unknow&quot;));
+		break;
+	}
+	env_set(&quot;bootreason&quot;, bootreason);
+	return 0;
+	...
+}
+</pre></div>
+</div>
+<p><strong>问题排查步骤：</strong></p>
+<p>顺着uboot开机流程进行加打印调试，定位问题地点。</p>
+</section>
+<section id="pmu">
+<span id="id147"></span><h4>PMU异常断电<a class="headerlink" href="#pmu" title="此标题的永久链接"></a></h4>
+<p><strong>问题现象：</strong></p>
+<p>系统运行过程中突然挂死，VDD-CPU、VDD-SYS均掉电，疑似PMIC异常断电</p>
+<p><strong>问题分析：</strong></p>
+<p>PMIC支持过温、过压、欠压等多种关机源，当出现关机源时PMIC会自动断电保护。PMIC支持的关机源说明如下，仅供参考，详见PMIC芯片手册。</p>
+<p><img alt="AXP2202关机源" src="../../../_images/AXP2202guanjiyuan.png" /></p>
+<p><img alt="AXP8191关机源" src="../../../_images/AXP8191guanjiyuan.png" /></p>
+<p>当出现PMIC异常断电时，可以按RESET键复位或先长按电源键关机后短按电源键开机，系统重新启动，u-boot阶段打印出开关机源寄存器信息，可以确定PMIC异常断电原因。</p>
+<p>以AXP2202为例说明，“onoff status: 0x20 = 0x1, 0x21 = 0x80”即关机源寄存器0x21的值为0x80，所以关机源是“Die over temperature”即PMIC芯片过温。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mf">00.551</span><span class="p">]</span><span class="n">CPU</span><span class="p">:</span>   <span class="n">Allwinner</span> <span class="n">Family</span>
+<span class="p">[</span><span class="mf">00.553</span><span class="p">]</span><span class="n">Model</span><span class="p">:</span> <span class="n">sun55iw3</span>
+<span class="n">I2C</span><span class="p">:</span>   <span class="n">ready</span>
+<span class="p">[</span><span class="mf">00.564</span><span class="p">]</span><span class="n">DRAM</span><span class="p">:</span>  <span class="mi">2</span> <span class="n">GiB</span>
+<span class="p">[</span><span class="mf">00.568</span><span class="p">]</span><span class="n">Relocation</span> <span class="n">Offset</span> <span class="ow">is</span><span class="p">:</span> <span class="mf">75e98000</span>
+<span class="p">[</span><span class="mf">00.613</span><span class="p">]</span><span class="n">secure</span> <span class="n">enable</span> <span class="n">bit</span><span class="p">:</span> <span class="mi">0</span>
+<span class="p">[</span><span class="mf">00.616</span><span class="p">]</span><span class="n">PMU</span><span class="p">:</span> <span class="n">AXP2202</span>
+<span class="p">[</span><span class="mf">00.618</span><span class="p">]</span><span class="n">BMU</span><span class="p">:</span> <span class="n">AXP2202</span>
+<span class="p">[</span><span class="mf">00.620</span><span class="p">][</span><span class="n">AXP2202</span><span class="p">]</span> <span class="n">comm</span> <span class="n">status</span> <span class="p">:</span> <span class="mh">0x0</span> <span class="o">=</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x1</span> <span class="o">=</span> <span class="mh">0x90</span>
+<span class="p">[</span><span class="mf">00.625</span><span class="p">][</span><span class="n">AXP2202</span><span class="p">]</span> <span class="n">onoff</span> <span class="n">status</span><span class="p">:</span> <span class="mh">0x20</span> <span class="o">=</span> <span class="mh">0x1</span><span class="p">,</span> <span class="mh">0x21</span> <span class="o">=</span> <span class="mh">0x80</span>
+<span class="p">[</span><span class="mf">00.630</span><span class="p">][</span><span class="n">AXP2202</span><span class="p">]</span> <span class="n">reboot</span><span class="o">/</span><span class="n">charge</span> <span class="n">status</span><span class="p">:</span> <span class="mh">0xf0</span> <span class="o">=</span> <span class="mh">0x0</span>
+</pre></div>
+</div>
+<p><strong>问题原因：</strong></p>
+<p>通过u-boot阶段打印出开关机源寄存器信息，对照PMIC芯片手册，可以确定PMIC异常断电原因。</p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_MSGBOX_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Linux_PWM_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

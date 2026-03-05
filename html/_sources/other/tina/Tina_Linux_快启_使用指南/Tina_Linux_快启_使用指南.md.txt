@@ -1,0 +1,550 @@
+---
+title: Tina Linux 快启
+subtitle: 使用指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2023.11.21
+  author: AWA2046
+  desc: |
+    初始版本。
+---
+
+
+# Tina_Linux_快启_使用指南
+
+
+(概述)=
+## 概述
+
+
+(编写目的)=
+### 编写目的
+
+本文主要服务于使用Tina软件快启平台的广大客户，以及帮助客户使用Tina平台的快启方案的使用以及配置。
+
+
+(适用范围)=
+### 适用范围
+
+基于brandy-2.0版本的Tina快启平台的方案。
+
+
+(相关人员)=
+### 相关人员
+
+适用Tina的快启平台的广大客户和关心快启方案的相关人员。
+
+
+
+(快速使用)=
+## 快速使用
+
+若方案从非快启配置成快启，则需要执行以下几步操作即可。
+
+1、在SDK根目录执行：source build/envsetup.sh；作用是使快捷命令生效。
+
+2、执行fastboot_config命令，然后输入dram的大小，单位为M。此命令只需执行一次，后续不再执行。
+
+此命令作用是往board.dts添加chosen和memory节点。若后续修改sys_partition.fex，
+
+需要同步修改chosen节点的parttitions变量，此变量的值与分区表中分区一一对应。
+
+3、若有申请boot0代码，则参考**模块功能及其配置**章节，配置boot0，然后mboot0重新编译boot0。
+
+4、若没有boot0代码，则可以提一个问题单，让全志相关同事提供一个快启的boot0 bin文件；
+
+复制到device/config/chips/${IC}/bin目录。
+
+5、执行cconfigs进入一个目录，修改BoardConfig.mk的LICHEE_REDUNDANT_ENV_SIZE变量，值改为0x1000
+
+```
+LICHEE_REDUNDANT_ENV_SIZE:=0x1000
+```
+
+6、重新source build/envsetup.sh；然后执行mkernel重新编译内核，最后打包烧录。
+
+:::tip
+若烧录完后，启动log已经能判断没有uboot过程，并能进入内核串口正常使用，则后续章节可不用阅读，
+有需要再去了解。
+:::
+
+
+
+(boot编译)=
+## boot编译
+
+1. boot0编译
+
+```
+进入文件夹编译
+
+brandy/brandy-2.0/spl
+cboot0			// 使用source和lunch操作后可跳转至boot0目录
+make boot0		// 编译boot0
+make fes		// 编译fes
+```
+
+2. uboot编译
+
+```
+brandy/brandy-2.0/u-boot-2018
+cboot
+make sun55iw3p1_merge_power_defconfig		//mmc,根据方案需要选择
+make -j14		// 编译uboot
+```
+
+3. 快速编译
+
+快速编译为打开到指定目录即可编译，需要进行source和lunch操作后才可使用
+
+```
+mboot		// 编译uboot和boot0
+muboot		// 编译uboot
+mboot0		// 编译boot0
+```
+
+4. 打包
+
+boot0编译产生的文件不依赖其它生成文件，编译成功后即可打包
+
+```
+pack		// tina环境，在sdk的根目录位置使用
+p			// tina环境，快速打包命令，可以在sdk的任意位置使用（source和lunch操作后才可使用）。
+p -s		// tina环境，安全打包
+```
+
+
+
+(启动引导流程)=
+## 启动引导流程
+
+
+(启动流程框图)=
+### 启动流程框图
+
+sunxi平台的启动引导流程框图如下，相较于非快启方案的启动流程中，在正常启动流程中裁剪了uboot。
+
+正常启动流程：
+
+![正常启动流程](figures/1.png)
+
+快速启动流程：
+
+![快速启动流程](figures/2.png)
+
+
+
+(存储分布)=
+## 存储分布
+
+
+(SPINOR方案)=
+### SPINOR方案
+
+* boot0：sunxi平台第一级bootloader，初始化NVM，DRAM，引导内核，引导E907。
+* isp param：仅快启平台用到的分区，存放isp相关参数。
+* boot param：dram flash经常改变的参数。
+* bootpackage：存放E907和内核dtb。
+* MBR：主引导记录。
+* kernel：MBR表后的第一个分区。
+
+![norflash 存储分区](figures/3.png)
+
+
+(eMMC方案)=
+### eMMC方案
+
+* boot0：sunxi平台第一级bootloader，初始化NVM，DRAM，引导内核，引导E907。
+* boot0_b：boot0分区备份。
+* uboot：即boot_package,存放E907和内核dtb。
+* uboot_b：uboot分区备份。
+* secure storage：存放安全密钥，快启方案未使用。
+* isp param：仅快启平台用到的分区，存放isp相关参数。
+* MBR：主引导记录。
+* kernel：MBR表后的第一个分区。
+
+![emmcflash 存储分区](figures/4.png)
+
+
+
+(模块功能及其配置)=
+## 模块功能及其配置
+
+
+(快启环境配置)=
+### 快启环境配置
+
+
+(device仓库修改)=
+#### device仓库修改
+
+此处的分区配置为逻辑分区以及设备树的配置，需要保证以下两个配置正常。
+
+1、device仓库中的配置文件sys_partition.fex的分区配置与内核设备树board.dts的chosen节点顺序保持一致，且设备树中的root指向根文件系统，sunxi平台已在打包时做检查，若分区不一致将会打包失败。
+
+例如分区表为：
+
+```
+[mbr]
+size = 512
+
+[partition_start]
+
+[partition]
+    name         = boot
+    size         = 56320
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs
+    size         = 194560
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfs_data
+    size         = 61440
+    user_type    = 0x8000
+
+```
+
+那么与之对应的设备树节点为：
+
+```
+chosen {
+        bootargs = "earlycon=uart8250,mmio32,0x02500000 clk_ignore_unused initcall_debug=0 console=ttyAS0,115200 loglevel=0 root=/dev/mmcblk0p2 rootwait init=/init rdinit=/rdinit partitions=boot@mmcblk0p1:rootfs@mmcblk0p2:rootfs_data@mmcblk0p3 cma=64M snum=81275688b1c2489200e mac_addr= wifi_mac= bt_mac= selinux=0 specialstr= gpt=1 androidboot.mode=normal boot_type=2 gpt=1 uboot_message=2018";
+    };
+```
+
+如果是第一次配置开快启方案，可以将非快启方案的内核的cmdline拷贝过来，再进行修改，注意将分区表顺序与设备树中节点保持一致。
+
+2、需要在方案目录下的配置文件中，BoardConfig.mk文件中添加使用快启方案的配置，与之对应的boot0配置将在下一小节详细说明：
+
+```
+LICHEE_BOOT0_BIN_NAME:=mmcfastboot
+```
+
+3、添加boot_package文件
+
+快启方案默认不包含u-boot文件，但是可能需要其他文件，比如dtb，scp，启动logo等文件，那么需要放在方案目录下0，执行打包命令时一同打包到固件中。
+
+```
+[package]
+;item=Item_TOC_name,         Item_filename,
+;item=u-boot,                  u-boot.fex
+item=monitor,                 monitor.fex
+item=scp,                     scp.fex
+item=logo,                    bootlogo_fast.fex
+item=dtb,                    sunxi.fex
+```
+
+4、如果启动时不需要过多的log打印，减少启动到内核的时间，可以更改以下两个位置提高打印等级：
+
+boot0打印，将sys_config.fex中debug_mode修改为0，重新编译boot0即可：
+```
+sys_config.fex:
+
+[platform]
+debug_mode  = 0
+```
+
+内核打印：
+```
+修改board.dts中新添加的chosen节点，将loglevel设置为0，重新编译内核即可。
+
+chosen {
+        bootargs = "... loglevel=0 ...};
+```
+
+
+
+(boot0仓库修改)=
+#### boot0仓库修改
+
+1、快启方案要求第一个逻辑分区必须为boot分区，否则会导致boot0可能load不到内核镜像。
+
+目前的配置可以将boot放在其它位置，但是需要注意一点，如果boot不是分区表中第一个分区，那么需要在boot0中的配置做修改，修改boot0读取内核的偏移，将偏移位置设置为内核镜像的位置。
+
+举例，如果kernel的分区在分区表中第二个分区时候，那么内核偏移为：
+
+CFG_MMC_KERNEL_OFFSET = 第一个分区的大小 + 分区表大小。
+
+比如分区表中mbr的size为512，那么分区表大小为：mbr_size = 512 * 1024 / 512 = 0x400。
+
+如下为boot0引导kernel时所需要的信息：
+
+```
+CFG_BOOT0_LOAD_KERNEL=y
+CFG_KERNEL_BOOTIMAGE=y
+CFG_KERNEL_CHECKSUM=n			# y will check kernel checksum in bimage, but slower
+CFG_MMC_KERNEL_OFFSET=0x400		# mbr_size = 512 * 1024 / 512 = 0x400
+CFG_MMC_LOGICAL_OFFSET=40960	# 逻辑起始地址，mmc介质前20M固定内容，20 * 1024 * 1024 / 512 = 40960 sectors
+CFG_KERNEL_LOAD_ADDR=0x40007800	# 内核加载地址，32位内核为0x40007800，64位为0x4007f800
+CFG_SUNXI_FDT_ADDR=0x41d00000	# DTB 地址
+```
+
+上面的配置是一个快启方案必需的配置，如果将非快启方案配置成快启方案，上面的配置是不可缺少的。
+
+
+2、boot0中在方案配置下添加编译快启方案配置文件，可以将非快启的配置文件mmc.mk复制一份改名为mmcfastboot.mk。
+
+注意，上面 mk 文件命名需要与上一章节 device 仓库中 BoardConfig.mk 文件中的\
+
+LICHEE_BOOT0_BIN_NAME 变量一致，否则不会编译到该文件中的配置。
+
+复制一份非快启的配置文件后，需要添加上面boot0引导kernel所需要的配置，并将内核偏移设置正确。
+
+
+3、修改方案目录下的common.mk文件，设置当前编译为快启方案boot0，需要添加下面一行：
+
+```
+BOARD_BUILD_NBOOT = mmcfastboot
+```
+
+检查完上面配置后，返回根目录重新执行source、lunch设置环境变量，使配置生效。
+
+
+
+(GPT与ENV功能)=
+### GPT与ENV功能
+
+目前已经支持快启方案使用env和gpt功能，读取分区表。
+
+因为使用env功能需要读取分区大小以及设置偏移，虽然不使用GPT功能也可以将ENV功能实现，但是需要将读取env分区的偏移设置为固定，所以兼容性不是很好。为了考虑平台通用性，添加了GPT与ENV的功能。
+
+在使用时需要将boot0中方案对应的mk文件打开相应的宏：
+
+```
+//brandy/brandy-2.0/spl/board/sun55iw3p1/mmcfastboot.mk
+
+CFG_SUNXI_GPT=y
+CFG_MMC_GPT_ARD=0			# 0 or 40960 sector
+CFG_SUNXI_ENV=y
+CFG_SUNXI_ENV_SIZE=0x1000	# linux should be the same with LICHEE_REDUNDANT_ENV_SIZE.
+CFG_SUNXI_HAVE_REDUNDENV=y
+```
+
+CFG_SUNXI_ENV_SIZE 需要与device仓库中设置的LICHEE_REDUNDANT_ENV_SIZE大小相同，否则会出现检验失败Bad CRC现象。
+
+打开上面宏后，gpt功能读分区表顺序以及大小，就不用在boot0中写内核固定的偏移，代码中自动从分区表中获取。
+
+所以需要在上述配置中做一些修改即可使用：
+
+```
+CFG_BOOT0_LOAD_KERNEL=y
+CFG_KERNEL_BOOTIMAGE=y
+CFG_KERNEL_CHECKSUM=n
+##CFG_MMC_KERNEL_OFFSET=0x400	# 内核镜像偏移，通过gpt功能读取，不用设置固定偏移，打开ENV和GPT功能后，该配置可以去掉
+##CFG_MMC_LOGICAL_OFFSET=40960	# 逻辑起始地址，打开ENV和GPT功能后，该配置可以去掉
+CFG_KERNEL_LOAD_ADDR=0x4007f800
+CFG_SUNXI_FDT_ADDR=0x41f00000
+CFG_RESERVE_FDT_SIZE=0x30000
+CFG_SUNXI_NO_UPDATE_FDT_CHOSEN=y
+CFG_LOAD_DTB_FROM_KERNEL=y		# 将设备树放进内核中，主要用于AB系统切换系统使用，后续介绍
+CFG_SUNXI_SUPPORT_RAMDISK=y		# 支持ramdisk镜像，主要用于recovery系统
+CFG_RAMDISK_ADDR=0x43000000		# ramdisk镜像存放地址
+```
+
+由于emmc使用的GPT记录的分区信息是绝对偏移的，而nor使用的GPT记录的分区信息是相对偏移的。
+
+所以，对于nor介质，需要加上CFG_SUNXI_LOGIC_OFFSET，此宏的值为GPT在flash的扇区。
+```
+CFG_SUNXI_LOGIC_OFFSET =4032 #sector
+```
+
+
+
+(FDT功能)=
+### FDT功能
+
+使用FDT功能需要打开以下宏，此处使用的时标准fdt的开源代码，操作的设备树为内核设备树。
+
+```
+//brandy/brandy-2.0/spl/board/sun55iw3p1/mmcfastboot.mk
+
+CFG_SUNXI_FDT=y
+```
+
+
+(GPADC功能)=
+### GPADC功能
+
+使用GPADC功能需要打开以下两个宏：
+
+```
+//brandy/brandy-2.0/spl/board/sun55iw3p1/mmcfastboot.mk
+
+CFG_SUNXI_PHY_KEY=y
+CFG_GPADC_KEY=y
+```
+
+
+(烧录功能)=
+### 烧录功能
+
+sunxi平台的快启方案支持usb烧录，卡烧录，以及离线烧录，卡烧录和usb烧录都需要uboot完成，当完成烧录之后，uboot并不存在flash中。
+
+如果想启动uboot，需要将u-boot放回boot_package，并设定启动方式，详情见下一章。
+
+
+
+(相关功能修改)=
+## 相关功能修改
+
+
+(启动uboot)=
+### 启动uboot
+
+目前快启方案，没有u-boot，与量产工具交互需要启动uboot，目前的ai985方案中，u-boot已经放回到boot_package中：
+
+```
+//device/config/chips/ai985/configs/scanp_fastboot/boot_package.cfg
+
+[package]
+item=u-boot,                  u-boot.fex
+item=monitor,                 monitor.fex
+item=scp,                     scp.fex
+item=melis-elf,               amp_rv0.fex
+item=logo,                    bootlogo_fast.fex
+;item=dtb,                    sunxi.fex
+```
+
+默认不启动uboot，如果使用量产工具需要启动uboot时，可以使用特定方式启动uboot。
+
+目前ai985使用同时判断两个io的电平高低决定uboot是否启动，参考以下修改：
+
+目前ai985有两种方式启动uboot：
+
+1、打开此配置，启动时按住 mic 语音按键 (PL4) 和挡板扫描按键 (PL6)，根据以上两者电平判断是否进入 uboot。
+
+```
+// brandy/brandy‑2.0/spl/board/sun55iw3p1/mmcfastboot.mk
+
+##if you want use uboot, please open this configuration
+CFG_UBOOT_UP=y
+```
+
+2、PL11 的 io 口为低电平时也可以启动 uboot。
+
+
+
+(二次升级功能)=
+### 二次升级功能
+
+如果需要使用二次升级功能，将uboot中的配置和设备树中的auto_fel节点打开，并按照上面启动uboot方式进行验证：
+
+```
+//brandy/brandy-2.0/u-boot-2018/configs/sun55iw3p1_merge_power_defconfig
+
+CONFIG_CMD_SUNXI_AUTO_FEL=y
+```
+
+```
+//device/config/chips/ai985/configs/scanp_fastboot/uboot-board.dts
+
+auto_fel = <1>;
+```
+
+
+(reboot efex功能)=
+#### reboot efex功能
+
+目前在boot0中的rtc中添加了判断，在内核输入reboot efex时会在rtc的寄存器中写标志位，如果boot0中判断rtc寄存器的值为EFEX的设置值。将会跳入烧写模式。
+
+在boot0中对应方案的mk文件中添加下面宏即可：
+
+```
+//brandy/brandy-2.0/spl/board/sun55iw3p1/mmcfastboot.mk
+
+CFG_BOOT_EFEX=y
+```
+
+
+(OTA功能)=
+### OTA功能
+
+OTA功能目前使用方法基本上没有修改，下面配置文件有所修改：
+
+
+(AB升级)=
+#### AB升级
+
+AB系统目前使用独立内核和设备树，A系统使用系统默认设备树，B系统使用的设备树名字需要命名为board-B.dts，与board.dts放在同一个目录下。
+
+编译B系统的内核需要使用以下命令：
+
+```
+swupdate_make_kernelB_img
+```
+编译使用board-B.dts内容，生成bootB.img，经过打包脚本处理为bootB.fex，所以分区表中bootB分区的downloadfile为bootB.fex，env.cfg中的内容指定当前boot以及rootfs分区即可。
+
+```
+//device/config/chips/ai985/configs/scanp_fastboot/linux-5.15/sys_partition.fex
+
+[partition]
+    name         = bootA
+    size         = 56320
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfsA
+    size         = 194560
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = bootB
+    size         = 56320
+    downloadfile = "boot.fex"
+    user_type    = 0x8000
+
+[partition]
+    name         = rootfsB
+    size         = 194560
+    downloadfile = "rootfs.fex"
+    user_type    = 0x8000
+```
+除了修改分区表，设备树中的chosen节点需要与分区表中的顺序修改为一致。并指定当前root分区
+
+```
+//device/config/chips/ai985/configs/scanp_fastboot/board.dts
+
+chosen {
+        bootargs = "earlycon=uart8250,mmio32,0x02500000 clk_ignore_unused initcall_debug=0 console=ttyAS0,115200 loglevel=0 root=/dev/mmcblk0p2 rootwait init=/init rdinit=/rdinit partitions=bootA@mmcblk0p1:rootfsA@mmcblk0p2:bootB@mmcblk0p3:rootfsB@mmcblk0p4: .................";
+    };
+```
+上面修改的为A系统的设备树，B系统的设备树与A系统一样，但是要将root分区指定为B系统的rootfs分区：
+
+```
+//device/config/chips/ai985/configs/scanp_fastboot/board-B.dts
+
+chosen {
+        bootargs = "earlycon=uart8250,mmio32,0x02500000 clk_ignore_unused initcall_debug=0 console=ttyAS0,115200 loglevel=0 root=/dev/mmcblk0p4 rootwait init=/init rdinit=/rdinit partitions=bootA@mmcblk0p1:rootfsA@mmcblk0p2:bootB@mmcblk0p3:rootfsB@mmcblk0p4: .................";
+    };
+```
+
+在打包OTA包时需要将两个内核的镜像全部打包到OTA包中，升级内核时注意区分OTA包中AB镜像的名字。
+
+上面在介绍GPT和ENV的功能时，提到了对快启方案boot0中配置的修改：
+
+```
++CFG_LOAD_DTB_FROM_KERNEL=y		# 将设备树放进内核中，主要用于AB系统切换系统使用，后续介绍
+```
+
+因为ab升级完成后，需要切换系统（切换boot以及rootfs分区），因为设备树中指定了当前使用的root节点，所以只通过一份设备树是很难操作的。
+
+目前将上面提到的A系统的设备树和B系统的设备树放到各自的内核镜像中，boot0修改逻辑并添加了从内核镜像中读取设备树的宏。
+
+
+(recovery升级)=
+#### recovery升级
+
+recovery升级在使用方法和配置上都没有修改。
+
+需要注意：增加recovery分区时，需要同时添加设备树中的chosen节点，按照分区表中的顺序，在对应位置添加即可。
+
+其它使用方法按照正常使用方法使用。可参考《Tina_Linux_OTA_开发指南》。
+

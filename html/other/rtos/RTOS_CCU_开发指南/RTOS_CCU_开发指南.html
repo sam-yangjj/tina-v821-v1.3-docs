@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTOS_CCU_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="RTOS_DMAC_开发指南" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="rtos" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">rtos</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RTOS_CCU_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#v821-freertos-hal-clk-c">V821         FreeRTOS                hal_clk.c</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id9">文档约定</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id11">标志说明</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id13">地址与数据描述方法约定</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数值单位约定</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id17">相关术语介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id19">硬件术语</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#ccu-clock-control-unit">CCU                     Clock Control Unit（时钟控制单元）的简称，用于管理和分配时钟信号</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id21">软件术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#hal-hardware-abstraction-layer">HAL                     Hardware Abstraction Layer，硬件抽象层</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id23">模块功能</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id25">模块配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#menuconfig">menuconfig 配置说明</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id28">源码结构</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id30">软件框架</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id32">模块接口说明</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id34">数据结构</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#hal-clk-type-t">hal_clk_type_t</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#hal-clk-status-t">hal_clk_status_t</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-get">hal_clock_get</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-put">hal_clock_put</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-init">hal_clock_init</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-is-enabled">hal_clock_is_enabled</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-enable">hal_clock_enable</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-disable">hal_clock_disable</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-recalc-rate">hal_clk_recalc_rate</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-round-rate">hal_clk_round_rate</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-get-rate">hal_clk_get_rate</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-set-rate">hal_clk_set_rate</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-set-parent">hal_clk_set_parent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-get-parent">hal_clk_get_parent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clock-get-hosc-freq">hal_clock_get_hosc_freq</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-ccu-aon-set-freq-trim">hal_clk_ccu_aon_set_freq_trim</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hal-clk-ccu-aon-get-freq-trim">hal_clk_ccu_aon_get_freq_trim</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id53">功能开发</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id55">功能概述</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id57">开发流程</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#typeid">查找某个时钟的type和id</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id60">开关某个时钟</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id62">获取某个时钟的频率</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id64">设置某个时钟的频率</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id66">获取某个时钟的时钟源（父时钟）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id68">设置某个时钟的时钟源（父时钟）</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id70">编程示例</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id72">调试方法</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id74">调试信息</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id77">一号通FAQ列表</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">RTOS_UART_开发指南</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">rtos</a></li>
+      <li class="breadcrumb-item active">RTOS_CCU_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rtos-ccu">
+<h1>RTOS_CCU_开发指南<a class="headerlink" href="#rtos-ccu" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文档介绍RTOS平台CCU驱动的接口及使用方法。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>RTOS CCU驱动开发工程师</p></li>
+<li><p>RTOS CCU驱动使用工程师</p></li>
+</ul>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Table:适用产品列表</p>
+<hr class="docutils" />
+<p><strong>产品名称</strong> <strong>内核版本</strong>            <strong>驱动文件</strong></p>
+<hr class="docutils" />
+<p>V459         Melis                   hal_clk.c</p>
+<p>F133         Melis                   hal_clk.c</p>
+<p>R328         FreeRTOS                hal_clk.c</p>
+<p>R329-DSP     FreeRTOS                hal_clk.c</p>
+<p>R128         FreeRTOS                hal_clk.c</p>
+<p>XR875        FreeRTOS                hal_clk.c</p>
+<p>MR527        FreeRTOS                hal_clk.c</p>
+</section>
+</section>
+<section id="v821-freertos-hal-clk-c">
+<h2>V821         FreeRTOS                hal_clk.c<a class="headerlink" href="#v821-freertos-hal-clk-c" title="此标题的永久链接"></a></h2>
+<section id="id9">
+<span id="id10"></span><h3>文档约定<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h3>
+<section id="id11">
+<span id="id12"></span><h4>标志说明<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h4>
+<div class="warning docutils">
+<ul class="simple">
+<li><p>提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。</p></li>
+</ul>
+</div>
+<div class="note docutils">
+<p>为准确理解文中指令、正确实施操作而提供的补充或强调信息。</p>
+</div>
+<div class="tip docutils">
+<p>一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。</p>
+</div>
+</section>
+<section id="id13">
+<span id="id14"></span><h4>地址与数据描述方法约定<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h4>
+<p>本文档在描述地址、数据时遵循如下约定：</p>
+<p>Table:地址与数据描述方法约定</p>
+<hr class="docutils" />
+<p><strong>符号</strong>   <strong>例子</strong>                <strong>说明</strong></p>
+<hr class="docutils" />
+<p>0x         0x0200，0x79            地址或数据以16进制表示。</p>
+<p>0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。</p>
+<p>X          00X，XX1                数据描述中，X代表 0或1。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                               例如，00X代表000或001；XX1代表001，011，101或111。
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+<section id="id15">
+<span id="id16"></span><h4>数值单位约定<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<p>本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：</p>
+<p>Table:数值单位约定</p>
+<hr class="docutils" />
+<p><strong>类型</strong>                <strong>符号</strong>    <strong>对应数值</strong></p>
+<hr class="docutils" />
+<p>数据容量（如NAND容量）   1 K        1024</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 048 576
+
+                     1 G        1 073 741 824
+</pre></div>
+</div>
+<p>频率，数据速率等         1 k        1000</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                     1 M        1 000 000
+
+                     1 G        1 000 000 000
+</pre></div>
+</div>
+<hr class="docutils" />
+</section>
+</section>
+<section id="id17">
+<span id="id18"></span><h3>相关术语介绍<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h3>
+<section id="id19">
+<span id="id20"></span><h4>硬件术语<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>Table:硬件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>晶振                     晶体振荡器，晶振具有固定振荡频率，如32K/24MHz等，是芯片所有时钟的源头</p>
+<p>PLL                     锁相环，利用输入信号和反馈信号的差异提升频率输出</p>
+</section>
+</section>
+</section>
+<section id="ccu-clock-control-unit">
+<h2>CCU                     Clock Control Unit（时钟控制单元）的简称，用于管理和分配时钟信号<a class="headerlink" href="#ccu-clock-control-unit" title="此标题的永久链接"></a></h2>
+<section id="id21">
+<span id="id22"></span><h3>软件术语<a class="headerlink" href="#id21" title="此标题的永久链接"></a></h3>
+<p>Table:软件术语</p>
+<hr class="docutils" />
+<p><strong>术语</strong>                <strong>解释说明</strong></p>
+<hr class="docutils" />
+<p>CLK                     Clock（时钟）的简称，表示时钟信号或时钟源</p>
+</section>
+</section>
+<section id="hal-hardware-abstraction-layer">
+<h2>HAL                     Hardware Abstraction Layer，硬件抽象层<a class="headerlink" href="#hal-hardware-abstraction-layer" title="此标题的永久链接"></a></h2>
+<p>##2. 模块介绍</p>
+<section id="id23">
+<span id="id24"></span><h3>模块功能<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h3>
+<p>CCU（Clock Control Unit，时钟控制单元）模块负责管理和控制SOC系统的时钟信号，确保各个模块在正确的频率下工作，从而优化性能、功耗和稳定性。</p>
+<p>主要作用和功能：</p>
+<ol class="arabic simple">
+<li><p>时钟生成</p></li>
+</ol>
+<p>主时钟源：CCU 通常会生成系统的主时钟信号，这个信号是整个系统的基础时钟。主时钟源可以来自外部晶振、PLL（Phase-Locked Loop，锁相环）或其他时钟源。</p>
+<p>内部时钟源：CCU 还可以生成内部时钟信号，这些信号可能用于特定的子系统或模块。</p>
+<ol class="arabic simple" start="2">
+<li><p>时钟分频</p></li>
+</ol>
+<p>分频器：CCU 可以通过分频器将主时钟信号分频，生成不同频率的时钟信号。这使得不同的模块可以根据需要运行在不同的频率下，从而优化性能和功耗。</p>
+<p>动态调整：在某些情况下，CCU 可以动态调整分频比，以适应系统负载的变化，进一步优化功耗和性能。</p>
+<ol class="arabic simple" start="3">
+<li><p>时钟门控</p></li>
+</ol>
+<p>时钟门控：CCU 可以通过时钟门控技术关闭某些模块的时钟信号，从而在不需要时节省功耗。这对于低功耗设计尤为重要。</p>
+<p>按需启用：当模块需要工作时，CCU 可以重新启用时钟信号，确保模块正常运行。</p>
+<ol class="arabic simple" start="4">
+<li><p>时钟配置和管理</p></li>
+</ol>
+<p>通过寄存器来配置和管理时钟信号。</p>
+</section>
+<section id="id25">
+<span id="id26"></span><h3>模块配置<a class="headerlink" href="#id25" title="此标题的永久链接"></a></h3>
+<section id="menuconfig">
+<span id="id27"></span><h4>menuconfig 配置说明<a class="headerlink" href="#menuconfig" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>普通SDK环境</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> ccmu driver
+         <span class="o">[</span>*<span class="o">]</span>   <span class="nb">enable</span> sunxi-ng ccmu driver
+         <span class="o">[</span> <span class="o">]</span> <span class="nb">enable</span> sunxi-ng ccmu hal APIs <span class="nb">test</span> <span class="nb">command</span>
+         <span class="o">[</span> <span class="o">]</span> donot disable parent when clk disable
+</pre></div>
+</div>
+<div class="note docutils">
+<p>sun8iw18p1/sun8iw19p1/sun8iw21p1 平台不需要配置”enable sunxi-ng ccmu driver”，其它平台默认配置。</p>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>R128/XR875 SDK</p></li>
+</ol>
+<p>配置条目大同小异</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> ccmu driver
+         <span class="o">[</span> <span class="o">]</span>   <span class="nb">enable</span> sunxi ccmu driver
+         <span class="o">[</span>*<span class="o">]</span>   <span class="nb">enable</span> sunxi-ng ccmu driver
+         <span class="o">[</span> <span class="o">]</span> <span class="nb">enable</span> sunxi-ng ccmu hal APIs <span class="nb">test</span> <span class="nb">command</span>
+         <span class="o">[</span> <span class="o">]</span> donot disable parent when clk disable
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id28">
+<span id="id29"></span><h3>源码结构<a class="headerlink" href="#id28" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>驱动源码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/source/ccmu/
+├── common_ccmu.h
+├── hal_clk.c
+├── hal_reset.c
+├── Kconfig
+├── Makefile
+├── platform_ccmu.h
+├── platform_rst.h
+├── sunxi    <span class="c1">#旧版本驱动，sun8iw18p1/sun8iw19p1/sun8iw21p1 平台使用</span>
+│   ├── clk.c
+│   ├── clk_factors.c
+│   ├── clk_factors.h
+│   ├── clk.h
+│   ├── clk_periph.c
+│   ├── clk_periph.h
+│   ├── Makefile
+│   ├── platform_clk.h
+│   ├── sun8iw18p1
+│   │   ├── clk_sun8iw18.c
+│   │   ├── clk_sun8iw18.h
+│   │   └── Makefile
+│   ├── sun8iw19p1
+│   │   ├── clk_sun8iw19.c
+│   │   ├── clk_sun8iw19.h
+│   │   └── Makefile
+│   └── sun8iw21p1
+│       ├── clk_sun8iw21.c
+│       ├── clk_sun8iw21.h
+│       └── Makefile
+└── sunxi-ng  <span class="c1">#新版本驱动，新平台一般使用该驱动</span>
+    ├── ccu.c
+    ├── ccu_common.c
+    ├── ccu_common.h
+    ├── ccu_div.c
+    ├── ccu_div.h
+    ├── ccu_frac.c
+    ├── ccu_frac.h
+    ├── ccu_gate.c
+    ├── ccu_gate.h
+    ├── ccu.h
+    ├── ccu_mp.c
+    ....
+    ├── ccu_slab.h
+    ├── ccu-sun20iw2-aon.c
+    ├── ccu-sun20iw2-aon.h
+    ├── ccu-sun20iw2.c
+    ├── ccu-sun20iw2.h
+    ├── ccu-sun20iw2-r.c
+    ├── ccu-sun20iw2-r.h
+    ├── ccu-sun300iw1-aon.c
+    ├── ccu-sun300iw1-aon.h
+    ├── ccu-sun300iw1-app.c
+    ├── ccu-sun300iw1-app.h
+    ├── ccu-sun300iw1.c
+    ├── ccu-sun55iw3-rtc.h
+    ├── ccu-sun55iw6.c
+    ├── ccu-sun55iw6.h
+    ├── ccu-sun55iw6-r.c
+    ├── ccu-sun55iw6-r.h
+    ├── ccu-sun55iw6-rtc.c
+    ├── ccu-sun55iw6-rtc.h
+....
+....
+</pre></div>
+</div>
+<p>sunxi-ng目录中，因为各平台设计差异，会有不同的平台源文件，例如：</p>
+<ul class="simple">
+<li><p>sun20iw2 有 ccu-sun20iw2-aon.c/ccu-sun20iw2.c/ccu-sun20iw2-r.c</p></li>
+<li><p>sun55iw6 有 ccu-sun55iw6.c/ccu-sun55iw6-r.c/ccu-sun55iw6-rtc.c</p></li>
+<li><p>sun300iw1 有ccu-sun300iw1-aon.c/ccu-sun300iw1-app.c/ccu-sun300iw1.c</p></li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p>驱动APIs声明头文件</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>include/hal/
+└── hal_clk.h
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>驱动APIs测试代码</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>hal/test/ccmu/ ---- 旧驱动APIs测试代码
+├── Makefile
+├── test_ccmu.c
+└── test_conf.h
+
+hal/test/ccmu-ng/ ---- sunxi-ng驱动APIs测试代码
+├── Makefile
+└── test_ng_ccmu.c
+</pre></div>
+</div>
+</section>
+<section id="id30">
+<span id="id31"></span><h3>软件框架<a class="headerlink" href="#id30" title="此标题的永久链接"></a></h3>
+<p><img alt="RTOS CCU驱动框架" src="../../../_images/ccmu-hal.png" /></p>
+</section>
+</section>
+<section id="id32">
+<span id="id33"></span><h2>模块接口说明<a class="headerlink" href="#id32" title="此标题的永久链接"></a></h2>
+<p>Table:模块接口列表</p>
+<p>+————————————+—————————————–+
+| API                                |    解释说明                       |
++====================================+========================================+
+| hal_clock_init                     | 初始化CCU驱动               |
++————————————+—————————————–+
+| hal_clock_is_enabled               | 判断指定时钟是否已经打开    |
++————————————+—————————————–+
+| hal_clock_enable                   | 打开指定时钟              |
++————————————+—————————————–+
+| hal_clock_disable                  | 关闭指定时钟              |
++————————————+—————————————–+
+| hal_clk_recalc_rate                | 重新计算指定时钟的频率              |
++————————————+—————————————–+
+| hal_clk_round_rate                 | 设置一个跟指定频率最接近的时钟频率     |
++————————————+—————————————–+
+| hal_clk_get_rate                   | 获取指定时钟频率（可能不是实时的）       |
++————————————+—————————————–+
+| hal_clk_set_rate                   | 设置指定时钟的频率          |
++————————————+—————————————–+
+| hal_clk_set_parent                 | 设置指定时钟的父时钟             |
++————————————+—————————————–+
+| hal_clk_get_parent                 | 获取指定时钟的父时钟              |
++————————————+—————————————–+
+| hal_clock_get                 | 获取指定时钟句柄              |
++————————————+—————————————–+
+| hal_clock_put                 | 释放指定时钟句柄              |
++————————————+—————————————–+
+| hal_clock_get_hosc_freq            | 获取hosc时钟频率              |
++————————————+—————————————–+</p>
+<section id="id34">
+<span id="id35"></span><h3>数据结构<a class="headerlink" href="#id34" title="此标题的永久链接"></a></h3>
+<section id="hal-clk-type-t">
+<span id="id36"></span><h4>hal_clk_type_t<a class="headerlink" href="#hal-clk-type-t" title="此标题的永久链接"></a></h4>
+<p>描述时钟类型，用于获取时钟。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_FIXED_CCU</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_RTC_CCU</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_CCU</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_AON_CCU</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_R_CCU</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_DSP</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_SUNXI_CCU_NUMBER</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">hal_clk_type_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="hal-clk-status-t">
+<span id="id37"></span><h4>hal_clk_status_t<a class="headerlink" href="#hal-clk-status-t" title="此标题的永久链接"></a></h4>
+<p>描述函数运行状态。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">enum</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_DISABLED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ENABLED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_FACTOR_REFUSED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-11</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_NEED_DISABLED</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">-10</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_PARENT_DISABLED</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">-9</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_ENABLED_FAILED</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">-8</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_ROUND_FAILED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-7</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_SET_RATE_REFUSED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-6</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR_CLK_NOT_FOUND</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">-5</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROT_CLK_UNDEFINED</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">-4</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_UNINITIALIZED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-3</span><span class="p">,</span><span class="w">        </span><span class="cm">/**&lt; Uninitialized clock driver. */</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_INVALID_PARAMETER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-2</span><span class="p">,</span><span class="w">    </span><span class="cm">/**&lt; Invalid parameter. */</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_ERROR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w">                </span><span class="cm">/**&lt; Unknown error. */</span><span class="w"></span>
+<span class="w">    </span><span class="n">HAL_CLK_STATUS_OK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                    </span><span class="cm">/**&lt; Successful. */</span><span class="w"></span>
+<span class="p">}</span><span class="w"> </span><span class="n">hal_clk_status_t</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="hal-clock-get">
+<span id="id38"></span><h3>hal_clock_get<a class="headerlink" href="#hal-clock-get" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定时钟句柄</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>type：时钟类型，具体查看hal_clk_type_t结构体介绍</p></li>
+<li><p>id：时钟ID</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>hal_clk_t：获取到的时钟句柄</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clock-put">
+<span id="id39"></span><h3>hal_clock_put<a class="headerlink" href="#hal-clock-put" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：释放指定时钟句柄</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk：要操作的时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>hal_clk_status_t：函数运行状态</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clock-init">
+<span id="id40"></span><h3>hal_clock_init<a class="headerlink" href="#hal-clock-init" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：初始化CCU驱动</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clock-is-enabled">
+<span id="id41"></span><h3>hal_clock_is_enabled<a class="headerlink" href="#hal-clock-is-enabled" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：判断指定时钟是否已经打开</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_STATUS_ENABLED:时钟已打开</p></li>
+<li><p>HAL_CLK_STATUS_DISABLED:时钟已关闭</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clock-enable">
+<span id="id42"></span><h3>hal_clock_enable<a class="headerlink" href="#hal-clock-enable" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：打开指定时钟</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_STATUS_ERROR_CLK_UNDEFINED:clock id未定义</p></li>
+<li><p>HAL_CLK_STATUS_ENABLED:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clock-disable">
+<span id="id43"></span><h3>hal_clock_disable<a class="headerlink" href="#hal-clock-disable" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：关闭指定时钟</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_STATUS_ERROR_CLK_UNDEFINED:clock id未定义</p></li>
+<li><p>HAL_CLK_STATUS_DISABLED:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-recalc-rate">
+<span id="id44"></span><h3>hal_clk_recalc_rate<a class="headerlink" href="#hal-clk-recalc-rate" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：重新计算指定时钟的频率</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>recalc_rate：计算过后的时钟频率</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-round-rate">
+<span id="id45"></span><h3>hal_clk_round_rate<a class="headerlink" href="#hal-clk-round-rate" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：调整时钟频率</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+<li><p>rate:指定的频率</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>round_rate：返回跟指定频率最接近的频率</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-get-rate">
+<span id="id46"></span><h3>hal_clk_get_rate<a class="headerlink" href="#hal-clk-get-rate" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定时钟频率（可能不是实时的）</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_RATE_UNINITIALIZED:设置失败</p></li>
+<li><p>rate:指定时钟的频率</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-set-rate">
+<span id="id47"></span><h3>hal_clk_set_rate<a class="headerlink" href="#hal-clk-set-rate" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定时钟的频率</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+<li><p>rate:设置的频率</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_STATUS_ERROR_CLK_SET_RATE_REFUSED:拒绝设置</p></li>
+<li><p>HAL_CLK_STATUS_ERROR_CLK_UNDEFINED:clock id未定义</p></li>
+<li><p>HAL_CLK_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-set-parent">
+<span id="id48"></span><h3>hal_clk_set_parent<a class="headerlink" href="#hal-clk-set-parent" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：设置指定时钟的父时钟</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+<li><p>parent:父时钟的时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_STATUS_ERROR_CLK_SET_RATE_REFUSED:拒绝设置</p></li>
+<li><p>HAL_CLK_STATUS_ERROR_CLK_UNDEFINED:clock id未定义</p></li>
+<li><p>HAL_CLK_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-get-parent">
+<span id="id49"></span><h3>hal_clk_get_parent<a class="headerlink" href="#hal-clk-get-parent" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取指定时钟的父时钟</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>clk:时钟句柄</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_UNINITIALIZED:时钟未初始化</p></li>
+<li><p>parent clk:父时钟时钟句柄</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clock-get-hosc-freq">
+<span id="id50"></span><h3>hal_clock_get_hosc_freq<a class="headerlink" href="#hal-clock-get-hosc-freq" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：动态获取hosc的频率</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>rate:hosc时钟频率</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-ccu-aon-set-freq-trim">
+<span id="id51"></span><h3>hal_clk_ccu_aon_set_freq_trim<a class="headerlink" href="#hal-clk-ccu-aon-set-freq-trim" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：配置ccu_aon dcxo 频偏值，无线模块使用</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>value:设置的dcxo频偏</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>HAL_CLK_STATUS_INVALID_PARAMETER:参数非法</p></li>
+<li><p>HAL_CLK_RATE_UNINITIALIZED:设置失败</p></li>
+<li><p>HAL_CLK_STATUS_OK:成功</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="hal-clk-ccu-aon-get-freq-trim">
+<span id="id52"></span><h3>hal_clk_ccu_aon_get_freq_trim<a class="headerlink" href="#hal-clk-ccu-aon-get-freq-trim" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>作用：获取ccu_aon dcxo 频偏值，无线模块使用</p></li>
+<li><p>参数：</p>
+<ul>
+<li><p>void</p></li>
+</ul>
+</li>
+<li><p>返回：</p>
+<ul>
+<li><p>rate:dcxo频偏</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="id53">
+<span id="id54"></span><h2>功能开发<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h2>
+<section id="id55">
+<span id="id56"></span><h3>功能概述<a class="headerlink" href="#id55" title="此标题的永久链接"></a></h3>
+<p>CCU 驱动提供了以下核心功能：</p>
+<ul class="simple">
+<li><p>设置时钟源；</p></li>
+<li><p>获取时钟频率；</p></li>
+<li><p>获取时钟源：</p></li>
+<li><p>设置时钟频率；</p></li>
+</ul>
+</section>
+<section id="id57">
+<span id="id58"></span><h3>开发流程<a class="headerlink" href="#id57" title="此标题的永久链接"></a></h3>
+<section id="typeid">
+<span id="id59"></span><h4>查找某个时钟的type和id<a class="headerlink" href="#typeid" title="此标题的永久链接"></a></h4>
+<div class="tip docutils">
+<p>方法1 和 方法2 不是完全独立的，建议用户先直接用方法2，如果未查出来，再结合方法1</p>
+</div>
+<p>1.方法1</p>
+<p>查询对应型号的User manual 时钟相关章节，确认想要操作的时钟在哪个域，再找到对应的代码文件，时钟域与文件的对应关系参考如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>时钟所在域</th>
+<th>时钟文件名</th>
+<th>type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CCMU</td>
+<td>ccu-sunXXiwX.c</td>
+<td>HAL_SUNXI_CCU</td>
+</tr>
+<tr>
+<td>CCMU_APP</td>
+<td>ccu-sunXXiwX-app.c</td>
+<td>HAL_SUNXI_CCU</td>
+</tr>
+<tr>
+<td>CCMU_AON</td>
+<td>ccu-sunXXiwX-aon.c</td>
+<td>HAL_SUNXI_AON_CCU</td>
+</tr>
+<tr>
+<td>PRCM</td>
+<td>ccu-sunXXiwX-r.c</td>
+<td>HAL_SUNXI_R_CCU</td>
+</tr>
+<tr>
+<td>DSP_PRCM</td>
+<td>sunXXiwX-dsp.c</td>
+<td>HAL_SUNXI_DSP</td>
+</tr>
+<tr>
+<td>SYSRTC</td>
+<td>sunXXiwX-rtc.c</td>
+<td>HAL_SUNXI_RTC_CCU</td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="2">
+<li><p>方法2</p></li>
+</ol>
+<p>直接到对应平台时钟文件下搜索，以R128/XR875平台为例，查找UART2。</p>
+<p>（1）R128/XR875平台对应sun20iw2，到sunxi-ng目录下找到ccu_sun20iw2_xx.h几个头文件，在里面查找UART2字样。</p>
+<p><img alt="ccu_sun20iw2头文件" src="../../../_images/r128_ccu_type_id.png" /></p>
+<p>（2）在ccu_sun20iw2.h 中看到CLK_BUS_UART2，这个对应clk id，再查看对应的ccu_sun20iw2.c，搜索.clk_type，如下图所示：</p>
+<p><img alt="ccu_sun20iw2源码" src="../../../_images/r128_ccu_type.png" /></p>
+<p>可以看出clk type是 HAL_SUNXI_CCU。</p>
+<p>（3）因此UART2时钟的 clk type是 HAL_SUNXI_CCU，clk id 是 CLK_BUS_UART2。</p>
+</section>
+<section id="id60">
+<span id="id61"></span><h4>开关某个时钟<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  确定时钟的clk type 和 clk id。</p>
+<p><strong>步骤2</strong>  调用hal_clock_get(clk_type, clk_id)，根据clk_type和clk_id获取时钟句柄。</p>
+<p><strong>步骤3</strong>  调用hal_clock_enable 打开时钟。</p>
+<p><strong>步骤4</strong>  调用hal_clock_disable 关闭时钟。</p>
+<p><strong>步骤5</strong>  调用hal_clock_put 释放时钟句柄。</p>
+</section>
+<section id="id62">
+<span id="id63"></span><h4>获取某个时钟的频率<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  确定时钟的clk type 和 clk id。</p>
+<p><strong>步骤2</strong>  调用hal_clock_get(clk_type, clk_id)，根据clk_type和clk_id获取时钟句柄。</p>
+<p><strong>步骤3</strong>  调用hal_clk_get_rate，根据时钟句柄获取到时钟频率。</p>
+<p><strong>步骤4</strong>  调用hal_clock_put 释放时钟句柄。</p>
+</section>
+<section id="id64">
+<span id="id65"></span><h4>设置某个时钟的频率<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  确定时钟的clk type 和 clk id。</p>
+<p><strong>步骤2</strong>  调用hal_clock_get(clk_type, clk_id)，根据clk_type和clk_id获取时钟句柄。</p>
+<p><strong>步骤3</strong>  调用hal_clk_set_rate，根据时钟句柄设置时钟频率。</p>
+<p><strong>步骤4</strong>  调用hal_clock_put 释放时钟句柄。</p>
+</section>
+<section id="id66">
+<span id="id67"></span><h4>获取某个时钟的时钟源（父时钟）<a class="headerlink" href="#id66" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  确定时钟的clk type 和 clk id。</p>
+<p><strong>步骤2</strong>  调用hal_clock_get(clk_type, clk_id)，根据clk_type和clk_id获取时钟句柄。</p>
+<p><strong>步骤3</strong>  调用hal_clk_get_parent，获得时钟源的时钟句柄。</p>
+<p><strong>步骤4</strong>  调用hal_clock_put 释放时钟句柄。</p>
+</section>
+<section id="id68">
+<span id="id69"></span><h4>设置某个时钟的时钟源（父时钟）<a class="headerlink" href="#id68" title="此标题的永久链接"></a></h4>
+<p><strong>步骤1</strong>  确定时钟的clk type 和 clk id。</p>
+<p><strong>步骤2</strong>  调用hal_clock_get(clk_type, clk_id)，根据clk_type和clk_id获取时钟句柄。</p>
+<p><strong>步骤3</strong>  调用hal_clk_set_parent 重新设置时钟源。</p>
+<p><strong>步骤4</strong>  调用hal_clock_put 释放时钟句柄。</p>
+</section>
+</section>
+<section id="id70">
+<span id="id71"></span><h3>编程示例<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>使能时钟</p></li>
+</ol>
+<p>参考hal_uart.c使用，截取部分关键代码</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">uart_clk_init</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">enable</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_type_t</span><span class="w"> </span><span class="n">clk_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HAL_SUNXI_CCU</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_id_t</span><span class="w"> </span><span class="n">clk_id</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_t</span><span class="w"> </span><span class="n">clk</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_status_t</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="n">clk_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">uart_msg</span><span class="p">[</span><span class="n">bus</span><span class="p">].</span><span class="n">clk_id</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="c1">//根据clk_type和clk_id获取时钟句柄</span>
+<span class="w">	</span><span class="n">clk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clock_get</span><span class="p">(</span><span class="n">clk_type</span><span class="p">,</span><span class="w"> </span><span class="n">clk_id</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">clk</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">UART_ERR</span><span class="p">(</span><span class="s">&quot;uart%d fail to get bus clk</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bus</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="c1">//使能时钟</span>
+<span class="w">	</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clock_enable</span><span class="p">(</span><span class="n">clk</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">UART_ERR</span><span class="p">(</span><span class="s">&quot;[uart%d] couldn&#39;t enable clk!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bus</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>设置时钟频率</p></li>
+</ol>
+<p>参考 cpufreq.c，截取部分关键代码。</p>
+<p>路径：lichee/rtos/arch/risc-v/sun20iw2p1/cpufreq.c</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">set_first_div_freq</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">target_freq</span><span class="p">,</span><span class="w"> </span><span class="n">hal_clk_t</span><span class="w"> </span><span class="n">next_clk</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_t</span><span class="w"> </span><span class="n">clk_dpll1_rv_div</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">	</span><span class="c1">//获取时钟句柄</span>
+<span class="w">	</span><span class="n">clk_dpll1_rv_div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clock_get</span><span class="p">(</span><span class="n">HAL_SUNXI_AON_CCU</span><span class="p">,</span><span class="w"> </span><span class="n">CLK_CK1_C906</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">clk_dpll1_rv_div</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="k">goto</span><span class="w"> </span><span class="n">err_get_clk_dpll3_div</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+
+<span class="w">	</span><span class="c1">//设置时钟频率</span>
+<span class="w">	</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clk_set_rate</span><span class="p">(</span><span class="n">clk_dpll1_rv_div</span><span class="p">,</span><span class="w"> </span><span class="n">target_freq</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">HAL_CLK_STATUS_OK</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">ret</span><span class="p">)</span><span class="w"></span>
+<span class="w">	</span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-2</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="k">goto</span><span class="w"> </span><span class="n">err_set_dpll3_div_rate</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="p">....</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>设置父时钟</p></li>
+</ol>
+<p>参考hal_uart.c使用，截取部分关键代码</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">uart_clk_init</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">enable</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_t</span><span class="w"> </span><span class="n">pclk</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="n">hal_clk_status_t</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="w">	</span><span class="c1">//获取当前时钟句柄</span>
+<span class="w">	</span><span class="n">clk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clock_get</span><span class="p">(</span><span class="n">HAL_SUNXI_CCU</span><span class="p">,</span><span class="w"> </span><span class="n">UART_SCLK</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">clk</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">UART_ERR</span><span class="p">(</span><span class="s">&quot;uart%d fail to get SCLK</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bus</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="c1">//获取父时钟时钟句柄</span>
+<span class="w">	</span><span class="n">pclk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clock_get</span><span class="p">(</span><span class="n">HAL_SUNXI_AON_CCU</span><span class="p">,</span><span class="w"> </span><span class="n">UART_PCLK</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">pclk</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">UART_ERR</span><span class="p">(</span><span class="s">&quot;uart%d fail to get PCLK</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bus</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="c1">//设置UART_SCLK的父时钟为UART_PCLK</span>
+<span class="w">	</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal_clk_set_parent</span><span class="p">(</span><span class="n">clk</span><span class="p">,</span><span class="w"> </span><span class="n">pclk</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HAL_CLK_STATUS_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="n">UART_ERR</span><span class="p">(</span><span class="s">&quot;uart%d fail to setparent</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">bus</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id72">
+<span id="id73"></span><h2>调试方法<a class="headerlink" href="#id72" title="此标题的永久链接"></a></h2>
+<section id="id74">
+<span id="id75"></span><h3>调试信息<a class="headerlink" href="#id74" title="此标题的永久链接"></a></h3>
+<p>CCU 驱动主要是管理和配置时钟，调试主要是检查时钟是否能够正确设置和获取时钟信息。</p>
+<ol class="arabic simple">
+<li><p>查阅User manual，查找相应时钟寄存器，通过p 命令读取寄存器确认时钟是否符合预期。</p></li>
+<li><p>配置CONFIG_HAL_TEST_CCU</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Drivers Options  ---&gt;
+    soc related device drivers  ---&gt;
+         <span class="o">[</span>*<span class="o">]</span> <span class="nb">enable</span> sunxi-ng ccmu hal APIs <span class="nb">test</span> <span class="nb">command</span>
+</pre></div>
+</div>
+<p>可以通过hal_ccmu 命令查看时钟树信息：</p>
+<p><img alt="时钟树信息" src="../../../_images/hal_ccmu_info.png" /></p>
+</section>
+</section>
+<section id="faq">
+<span id="id76"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="id77">
+<span id="id78"></span><h3>一号通FAQ列表<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h3>
+<p>暂无</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../index.html" class="btn btn-neutral float-left" title="rtos" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/RTOS_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="RTOS_DMAC_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

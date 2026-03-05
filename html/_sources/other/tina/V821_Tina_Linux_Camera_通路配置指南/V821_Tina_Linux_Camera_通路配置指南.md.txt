@@ -1,0 +1,2549 @@
+---
+title: V821 Tina Linux Camera 通路
+subtitle: 配置指南
+author: AWA1606
+changelog:
+- ver: 1.0
+  date: 2024.10.24
+  author: AWA1606
+  desc: |
+        初始版本
+
+
+---
+
+
+# V821_Tina_Linux_Camera_通路配置指南
+
+
+(前  言)=
+## 前  言
+
+
+(文档简介)=
+### 文档简介
+
+本指南主要介绍 V821 平台 Camera 通路结构，说明典型工作场景的通路配置（board.dts）。
+
+
+
+
+(目标读者)=
+### 目标读者
+
+本文档（本指南）主要适用于以下工程师：
+
+* 技术支持工程师
+
+* 软件开发工程师
+
+
+
+
+(适用范围)=
+### 适用范围
+
+适用的SOC平台：
+
+- 适用于 V821 平台
+- SDK版本：V821_TINA_1.0
+
+
+(V821 图像输入规格描述)=
+## V821 图像输入规格描述
+
+
+(CSI 规格描述)=
+### CSI 规格描述
+- 支持 1MIPI+1MIPI，或者1MIPI+1DVP
+- 最大支持1路 MIPI（2lane）或者 2路 MIPI（1lane）
+
+
+(ISP 规格描述)=
+### ISP 规格描述
+
+- 数据位宽支持 8/10/12bit
+- V821 不支持WDR宽动态模式
+- 输入图像宽度需要8对齐，输入高度需要2对齐
+- （在线模式）最大分辨率为 1936x1936，最大处理能力为 2M@38fps
+- （离线模式）最大处理能力为 3M@20fps，（双目场景）2M@19fps
+- 最小分辨率为320*192，若关闭PLTM、D3D、D2D、MSC，则最小分辨率为 64x48
+- 一个ISP实体，在线模式可以处理1路线性数据，离线模式可分时复用为两个虚体，支持分时复用处理2路线性数据
+
+
+(TDM 规格描述)=
+### TDM 规格描述
+- TDM 为 ISP 数据输入端，控制 ISP 处理数据的分时复用
+- 支持两路TDM_RX，分别对应两路ISP虚体，TDM_RX0连接ISP00、TDM_RX1连接ISP01
+
+
+(VIPP 和 DMA 规格描述)=
+### VIPP 和 DMA 规格描述
+
+（1）总共有两个VIPP和DMA实体，最大缩小比例为1x~16x，每路最多可支持16个orl
+
+（2）两个VIPP和DMA的实体均支持VE在线编码
+
+（3）只有  VIPP00（DMA00） 支持 LBC 压缩格式，最大压缩倍率为2.5x
+
+（4）离线模式下，通路连接关系：
+
+- ISP00固定连接VIPP00、VIPP10
+- ISP01固定连接VIPP01、VIPP11
+
+（5）离线模式分时复用说明：
+
+- 离线模式下，实体VIPP0可分时复用为VIPP00、VIPP01，实体DMA0可分时复用为DMA00、DMA01，分别对应 video0、video1
+- 离线模式下，实体VIPP1可分时复用为VIPP10、VIPP11，实体DMA1可分时复用为DMA10、DMA11，分别对应 video4、video5
+
+![V821_VIPP_DMA_对应关系](figures/V821_VIPP_DMA_duiyingguanxi.png)
+
+
+(V821 Camera 板级配置说明)=
+## V821 Camera 板级配置说明
+
+
+(板级配置目录)=
+### 板级配置目录
+
+board.dts：device/config/chips/v821/configs/xxx（具体板型）/linux-5.4-ansc/board.dts，在执行 source build/envsetup.sh 脚本且选择板级之后，可以直接执行 cconfigs 命令进入对应的板级目录。
+
+```
+以 v821-perf2 板级为例，board.dts 目录如下：
+device/config/chips/v821/configs/perf2/linux-5.4-ansc/board.dts
+```
+
+
+(board.dts vind（camera） 节点描述)=
+### board.dts vind（camera） 节点描述
+
+```
+
+(csi_top 理论频率参考公式，单位为MHz，实际配置需要大于该理论数据)=
+## csi_top 理论频率参考公式，单位为MHz，实际配置需要大于该理论数据
+csi_top = ceil(帧率 x (vts) x (hts) x 1 x 数据位宽 / 8 / 1 / 1000000)
+```
+
+```
+vind0 {
+	// CSI & ISP 时钟频率，一般保持板型默认值
+	csi_top = <200000000>;
+	status = "okay";
+
+	csi1: csi@45821000 {	// 并口（DVP）配置开关
+		pinctrl-names = "default","sleep";
+		pinctrl-0 = <&ncsi_bt656_pins_a>;
+		pinctrl-1 = <&ncsi_bt656_pins_b>;
+		status = "disabled";
+	};
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x0>;		// TDM工作模式配置，0：在线模式，1：离线模式，以下同理
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x0>;		// ISP工作模式配置
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "disabled";
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {
+		work_mode = <0x0>;		// VIPP0工作模式配置
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "disabled";
+	};
+
+	scaler10:scaler@45910400 {
+		work_mode = <0x0>;		// VIPP1工作模式配置
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;
+		status = "disabled";
+	};
+
+
+	sensor0: sensor@5812000 {			// Sensor0节点配置
+		device_type = "sensor0";
+		sensor0_mname = "gc1084_mipi";	// Sensor驱动ko命名
+		sensor0_twi_cci_id = <0>;		// 连接的TWI组号，比如使用的是 TWI1，那么填1
+		sensor0_twi_addr = <0x6e>;		// IIC地址
+		sensor0_mclk_id = <0>;			// 连接的MCLK组号，比如使用的是 MCLK0，那么填0
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;			// 开启ISP，RAW Sensor 需要，YUV Sensor 不需要，
+		sensor0_fmt = <1>;				// Sensor输入数据类型，YUV：0，RAW：1
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;			// VIPP图像垂直翻转
+		sensor0_hflip = <0>;			// VIPP图像水平翻转
+		sensor0_iovdd-supply = <>;		// 电源参考原理图配置
+		sensor0_iovdd_vol = <>;			// 电压标准参考规格书
+		sensor0_avdd-supply = <>;		// 电源参考原理图配置
+		sensor0_avdd_vol = <>;			// 电压标准参考规格书
+		sensor0_dvdd-supply = <>;		// 电源参考原理图配置
+		sensor0_dvdd_vol = <>;			// 电压标准参考规格书
+		sensor0_power_en = <>;			// POWER_EN 引脚，除非硬件设计上有用到，否则不需要配置
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;	// GPIO引脚参考原理图配置，无使用不要填写
+		sensor0_pwdn = <>;				// GPIO引脚参考原理图配置，无使用不要填写
+		status = "okay";				// Sensor节点使能开关
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "disabled";
+	};
+
+/* 一个 vinc 代表一个 /dev/video 设备：
+	vinc@00 - video0,
+	vinc@01 - video1,
+	vinc@10 - video4，
+	vinc@11 - video5，
+*/
+	vinc00:vinc@45830000 {
+		vinc0_csi_sel = <0>;	// 代表选择的 csi 接口，MIPI0 - 0，MIPI1 - 1，DVP - 2
+		vinc0_mipi_sel = <0>;	// 代表选择的 mipi 接口，V85x 有 MIPI0 - 0 ，MIPI1 - 1，DVP 接口则配置 0xff
+		vinc0_isp_sel = <0>;	//  ISP通道号【0，1，4】，【0，1】分别为 Sensor 输入 RAW 数据的场景，当 Sensor 输入 YUV 数据时，需要配置为4
+		vinc0_isp_tx_ch = <0>;
+		vinc0_tdm_rx_sel = <0>;	// TDM_RX 通道，与 isp_sel 保持一致即可,如果 Sensor 输入 YUV 数据，则配置 0xff
+		vinc0_rear_sensor_sel = <0>;	// 选择哪个sensor接收图像，如上述的 sensor0、sensor1
+		vinc0_front_sensor_sel = <0>;	// 选择哪个sensor接收图像，如上述的 sensor0、sensor1
+		vinc0_sensor_list = <0>;		// sensor list自适应功能使能开关
+		work_mode = <0x0>;		// DMA工作模式，0：在线，1：离线，需要与上述 TDM 、VIPP、ISP 保持一致，只有 vinc@00 和 vinc@10 可以配置，其它均不需要配置
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {
+		vinc1_csi_sel = <1>;
+		vinc1_mipi_sel = <1>;
+		vinc1_isp_sel = <1>;
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;
+		vinc1_rear_sensor_sel = <0>;
+		vinc1_front_sensor_sel = <0>;
+		vinc1_sensor_list = <0>;
+		status = "disabled";
+	};
+
+	vinc10:vinc@45831000 {
+		vinc4_csi_sel = <0>;
+		vinc4_mipi_sel = <0>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x0>;
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {
+		vinc5_csi_sel = <1>;
+		vinc5_mipi_sel = <1>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <0>;
+		vinc5_front_sensor_sel = <0>;
+		vinc5_sensor_list = <0>;
+		status = "disabled";
+	};
+```
+
+
+(V821 TDM 驱动配置)=
+## V821 TDM 驱动配置
+
+
+(Linux 内核 TDM 驱动配置)=
+### Linux 内核 TDM 驱动配置
+
+通路在配置离线模式时，除了配置 board.dts 的 tdm@0、isp@0，scaler@00、scaler@10，vinc@00，vinc@10 等节点的 work_mode 之外，还需要使能 linux 内核 TDM 驱动。
+
+【注意】V821平台 TDM 不支持 LBC 压缩模式，请不要打开 TDM_LBC_EN！
+
+```
+执行 m kernel_menuconfig
+选中  Allwinner BSP → Device Drivers → VIN (camera) Drivers → use isp for time sharing multiplex
+[*]     use isp for time sharing multiplex
+```
+![TDM驱动配置](figures/TDMqudongpeizhi.png)
+
+
+(Pipeline典型场景)=
+## Pipeline典型场景
+
+
+(单目典型场景)=
+### 单目典型场景
+
+
+(【在线模式】MIPI（RAW）1路输入 2路输出)=
+#### 【在线模式】MIPI（RAW）1路输入 2路输出
+
+此场景为典型IPC场景，1路MIPI输入（RAW）2路输出，其中 ISP0、VIPP00 和 DMA00、VIPP10 和 DMA10 都需要配置在线模式。
+
+PS：不需要打开 TDM 驱动。
+
+- Sensor0 ->MIPI0 ->PARSER0 ->ISP00：video0、video4
+
+![单目MIPI_在线](figures/danmuMIPI_zaixian.png)
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭保持默认值）】
+PS：vinc@00/10 work_mode 需要配置为0（在线模式，与 tdm0、isp00、scaler00/10 保持一致）
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x0>;		// TDM工作模式配置：在线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x0>;		// ISP工作模式配置：在线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "disabled";	// 在线模式，需要关闭
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {
+		work_mode = <0x0>;		// VIPP0工作模式配置：在线模式
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "disabled";	// 在线模式，需要关闭
+	};
+
+	scaler10:scaler@45910400 {	// VIPP1工作模式配置：在线模式
+		work_mode = <0x0>;
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;
+		status = "disabled";	// 在线模式，需要关闭
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "gc1084_mipi";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x6e>;
+		sensor0_mclk_id = <0>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "disabled";
+	};
+
+	vinc00:vinc@45830000 {		// vinc@00/10 配置一致
+		vinc0_csi_sel = <0>;	// 选择 CSI0 通道
+		vinc0_mipi_sel = <0>;	// 选择 MIPI0 通道
+		vinc0_isp_sel = <0>;	// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;	// 表示 ISP 的通道数，MIPI接口只需要配置为0
+		vinc0_tdm_rx_sel = <0xff>;	// 关闭 TDM 通道
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x0>;		// 配置在线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {		// 在线模式，无法分时复用
+		vinc1_csi_sel = <1>;
+		vinc1_mipi_sel = <1>;
+		vinc1_isp_sel = <1>;
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;
+		vinc1_rear_sensor_sel = <0>;
+		vinc1_front_sensor_sel = <0>;
+		vinc1_sensor_list = <0>;
+		status = "disabled";
+	};
+
+	vinc10:vinc@45831000 {		// 对应软件上的 video4 结点
+		vinc4_csi_sel = <0>;
+		vinc4_mipi_sel = <0>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0xff>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x0>;
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {		// 在线模式，无法分时复用
+		vinc5_csi_sel = <1>;
+		vinc5_mipi_sel = <1>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <0>;
+		vinc5_front_sensor_sel = <0>;
+		vinc5_sensor_list = <0>;
+		status = "disabled";
+	};
+```
+
+
+
+
+(【在线模式】DVP（AHD）2路（解交织）输入2路输出)=
+#### 【在线模式】DVP（AHD）2路（解交织）输入2路输出
+
+此场景为CDR典型场景之一，1路DVP YUV Sensor 2路（解交织）输入，2路输出。
+
+此场景  ISP0、VIPP00 和 DMA00、VIPP10 和 DMA10 都需要配置在线模式。
+
+PS：不需要打开 TDM 驱动。
+
+- Sensor0 ->NCSI ->PARSER1 ->ISP4：video0
+- Sensor0 ->NCSI ->PARSER1 ->ISP4：video4
+
+PS：不需要打开 TDM 驱动。
+
+![DVP(AHD)解交织](figures/DVP(AHD)jiejiaozhi.png)
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭】
+PS：vinc@00/10 work_mode 需要配置为0（在线模式，与 tdm0、isp00、scaler00/10 保持一致）
+
+	csi_top = <240000000>;
+	status = "okay";
+
+	csi1: csi@45821000 {
+		pinctrl-names = "default","sleep";
+		pinctrl-0 = <&ncsi_bt656_pins_a>;
+		pinctrl-1 = <&ncsi_bt656_pins_b>;
+		status = "okay";
+	};
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x0>;
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x0>;
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "disabled";
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "okay";		// 使能 ISP4 通道，用于接收 YUV 数据
+	};
+
+	scaler00:scaler@45910000 {
+		work_mode = <0x0>;		// VIPP0工作模式配置：在线模式
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "disabled";
+	};
+
+	scaler10:scaler@45910400 {
+		work_mode = <0x0>;		// VIPP1工作模式配置：在线模式
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;
+		status = "disabled";
+	};
+
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "nvp6158";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x64>;
+		sensor0_mclk_id = <1>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <0>;
+		sensor0_fmt = <0>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 17 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "disabled";
+	};
+
+	vinc00:vinc@45830000 {				// vinc@00/10 配置一致
+		vinc0_csi_sel = <1>;			// 选择 CSI1 通道
+		vinc0_mipi_sel = <0xff>;		// 关闭 MIPI 通道
+		vinc0_isp_sel = <4>;			// 选择 ISP4 通道
+		vinc0_isp_tx_ch = <0>;			// 选择第1路解交织数据输入
+		vinc0_tdm_rx_sel = <0xff>;		// 关闭 TDM 通道
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x0>;				// 配置在线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {				// 在线模式，无法分时复用
+		vinc1_csi_sel = <0>;
+		vinc1_mipi_sel = <0>;
+		vinc1_isp_sel = <1>;
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;
+		vinc1_rear_sensor_sel = <1>;
+		vinc1_front_sensor_sel = <1>;
+		vinc1_sensor_list = <0>;
+		status = "disabled";
+	};
+
+	vinc10:vinc@45831000 {				// 对应软件上的 video4 结点
+		vinc4_csi_sel = <1>;
+		vinc4_mipi_sel = <0xff>;
+		vinc4_isp_sel = <4>;
+		vinc4_isp_tx_ch = <1>;			// 选择第2路解交织数据输入
+		vinc4_tdm_rx_sel = <0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x0>;
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {				// 在线模式，无法分时复用
+		vinc5_csi_sel = <0>;
+		vinc5_mipi_sel = <0>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <1>;
+		vinc5_front_sensor_sel = <1>;
+		vinc5_sensor_list = <0>;
+		status = "disabled";
+	};
+```
+
+
+
+
+(【离线模式】MIPI（RAW）1路输入2路输出)=
+#### 【离线模式】MIPI（RAW）1路输入2路输出
+
+此场景主要服务于“在线调试ISP效果+获取RAW图”的场景，1路MIPI输入（RAW）2路输出，其中 ISP0、VIPP00 和 DMA00、VIPP10 和 DMA10 都需要配置离线模式。
+
+“在线调试ISP效果 + 获取RAW图”场景：多媒体应用正常出图，连接 Tiger ISP 调试 ISP 效果并支持在线获取RAW图。
+
+PS：需要打开 TDM 驱动，并选上 TDM_OFFLINE_HANDLE_RAW
+
+![单目MIPI_离线](figures/danmuMIPI_lixian.png)
+
+```
+Allwinner BSP → Device Drivers → VIN (camera) Drivers → use isp for time sharing multiplex → TDM_OFFLINE_HANDLE_RAW
+[*]     use isp for time sharing multiplex
+[*]     tdm receive raw data to user and than get it from user, finally return to isp (NEW)
+```
+
+- Sensor0 ->MIPI0 ->PARSER0 -> TDM RX0 -> ISP00：video0
+- Sensor0 ->MIPI0 ->PARSER0 -> TDM RX0 -> ISP00：video4
+
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭保持默认值）】
+PS：vinc@00/10 work_mode 需要配置为1（离线模式，与 tdm0、isp00、scaler00/10 保持一致）
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x1>;		// TDM工作模式配置：离线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x1>;		// ISP工作模式配置：离线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "disabled";
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {
+		work_mode = <0x1>;		// VIPP0工作模式配置：离线模式
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "disabled";
+	};
+
+	scaler10:scaler@45910400 {	// VIPP1工作模式配置：离线模式
+		work_mode = <0x1>;
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;
+		status = "disabled";
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "gc1084_mipi";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x6e>;
+		sensor0_mclk_id = <0>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "disabled";
+	};
+
+	vinc00:vinc@45830000 {		// vinc@00/10 配置一致
+		vinc0_csi_sel = <0>;	// 选择 CSI0 通道
+		vinc0_mipi_sel = <0>;	// 选择 MIPI0 通道
+		vinc0_isp_sel = <0>;	// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;	// 表示 ISP 的通道数，MIPI接口只需要配置为0
+		vinc0_tdm_rx_sel = <0x0>;	// 选择 TDM RX0 通道
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x1>;		// 配置离线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {
+		vinc1_csi_sel = <1>;
+		vinc1_mipi_sel = <1>;
+		vinc1_isp_sel = <1>;
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;
+		vinc1_rear_sensor_sel = <0>;
+		vinc1_front_sensor_sel = <0>;
+		vinc1_sensor_list = <0>;
+		status = "disabled";
+	};
+
+	vinc10:vinc@45831000 {		// 对应软件上的 video4 结点
+		vinc4_csi_sel = <0>;
+		vinc4_mipi_sel = <0>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0x0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x1>;		// 配置离线模式
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {
+		vinc5_csi_sel = <1>;
+		vinc5_mipi_sel = <1>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <0>;
+		vinc5_front_sensor_sel = <0>;
+		vinc5_sensor_list = <0>;
+		status = "disabled";
+	};
+```
+
+
+
+
+
+
+(双目典型场景)=
+### 双目典型场景
+
+
+(【在线模式】MIPI（RAW）+ 1DVP（YUV）2路输入，2路输出)=
+#### 【在线模式】MIPI（RAW）+ 1DVP（YUV）2路输入，2路输出
+
+此场景为CDR典型场景之一，1路 MIPI RAW Sensor 输入，1路 DVP YUV Sensor 输入。
+
+此场景 ISP0、VIPP00 和 DMA00、VIPP10 和 DMA10 都需要配置在线模式。
+
+PS：不需要打开 TDM 驱动。
+
+![双目(MIPI+DVP)-在线模式](figures/shuangmu(MIPI+DVP)-zaixianmoshi.png)
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭】
+PS：vinc@00/10 work_mode 需要配置为0（在线模式，与 tdm0、isp00、scaler00/10 保持一致）
+
+	csi_top = <200000000>;
+	status = "okay";
+
+	csi1: csi@45821000 {
+		pinctrl-names = "default","sleep";
+		pinctrl-0 = <&ncsi_bt656_pins_a>;	// 配置 NCSI、DVP 引脚
+		pinctrl-1 = <&ncsi_bt656_pins_b>;	// 配置 NCSI、DVP 引脚
+		status = "okay";	// 使能 NCSI、DVP 接口
+	};
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x0>;	// TDM工作模式配置：在线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x0>;	// ISP工作模式配置：在线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "disabled";	// 在线模式，需要关闭
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "okay";	//使能ISP4通道
+	};
+
+	scaler00:scaler@45910000 {	// VIPP0工作模式配置：在线模式
+		work_mode = <0x0>;
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "disabled";	// 在线模式，需要关闭
+	};
+
+	scaler10:scaler@45910400 {
+		work_mode = <0x0>;		// VIPP1工作模式配置：在线模式
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;
+		status = "disabled";	// 在线模式，需要关闭
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "gc1084_mipi";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x6e>;
+		sensor0_mclk_id = <0>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "tp9950";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <0>;
+		sensor1_fmt = <0>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "okay";
+	};
+
+	vinc00:vinc@45830000 {
+		vinc0_csi_sel = <0>;	// 选择 CSI0 通道
+		vinc0_mipi_sel = <0>;	// 选择 MIPI0 通道
+		vinc0_isp_sel = <0>;	// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;
+		vinc0_tdm_rx_sel = <0xff>;		// 关闭 TDM 通道
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x0>;		// vinc00 配置在线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {		// 在线模式，无法分时复用
+		vinc1_csi_sel = <1>;
+		vinc1_mipi_sel = <1>;
+		vinc1_isp_sel = <1>;
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;
+		vinc1_rear_sensor_sel = <1>;
+		vinc1_front_sensor_sel = <1>;
+		vinc1_sensor_list = <0>;
+		status = "disabled";
+	};
+
+	vinc10:vinc@45831000 {
+		vinc4_csi_sel = <1>;		// 选择 CSI2 通道，代表 NCSI、DVP 接口
+		vinc4_mipi_sel = <0xff>;	// 关闭 MIPI 通道
+		vinc4_isp_sel = <4>;		// 选择 ISP4 通道
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0xff>;	// 关闭 TDM 通道
+		vinc4_rear_sensor_sel = <1>;
+		vinc4_front_sensor_sel = <1>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x0>;		// vinc10 配置在线模式
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {		// 在线模式，无法分时复用
+		vinc5_csi_sel = <1>;
+		vinc5_mipi_sel = <1>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <1>;
+		vinc5_front_sensor_sel = <1>;
+		vinc5_sensor_list = <0>;
+		status = "disabled";
+	};
+```
+
+
+
+
+(【离线 模式】MIPI（RAW）+  MIPI（RAW）2路输入 4 路输出)=
+#### 【离线 模式】MIPI（RAW）+  MIPI（RAW）2路输入 4 路输出
+
+此场景为典型的双目场景，有2路 MIPI RAW Sensor 输入，TDM、ISP0、VIPP00 和 DMA00、VIPP10 和 DMA10，都需要配置离线模式，每路MIPI输入都有2路输出。
+
+- Sensor0 -> MIPI0 -> PARSER0 -> TDM_RX0 -> ISP00：video0、video4
+
+- Sensor1 -> MIPI1 -> PARSER1 -> TDM_RX1 -> ISP01：video1、video5
+
+PS：需要打开 TDM 驱动
+
+![双目MIPI_离线](figures/shuangmuMIPI_lixian.png)
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭】
+PS：双目输入（离线模式）场景，配置 vinc@00/10 和 vinc@01/11，vinc@00/10 的 work_mode 需要配置为1（离线模式，与上述ISP、TDM、VIPP一致）
+
+	csi_top = <200000000>;
+	status = "okay";
+
+	csi1: csi@45821000 {
+		pinctrl-names = "default","sleep";
+		pinctrl-0 = <>;		// 置空
+		pinctrl-1 = <>;		// 置空
+		status = "okay";
+	};
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x1>;	// TDM工作模式配置：离线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x1>;	// ISP工作模式配置：离线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "okay";	// 使能ISP1通道
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {	// VIPP0工作模式配置：离线模式
+		work_mode = <0x1>;
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "okay";		// 使能 VIPP0 分时复用出来的 VIPP01
+	};
+
+	scaler10:scaler@45910400 {
+		work_mode = <0x1>;		// VIPP1工作模式配置：离线模式
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;		// 使能 VIPP1 分时复用出来的 VIPP11
+		status = "okay";
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "gc1084_mipi";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x6e>;
+		sensor0_mclk_id = <0>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "okay";
+	};
+
+	vinc00:vinc@45830000 {		// vinc@00/10 配置一致
+		vinc0_csi_sel = <0>;	// 选择 CSI0 通道
+		vinc0_mipi_sel = <0>;	// 选择 MIPI0 通道
+		vinc0_isp_sel = <0>;	// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;
+		vinc0_tdm_rx_sel = <0>;	// 选择 tdm_rx0
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x1>;		// vinc00 配置离线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {		// vinc@01/11 配置一致
+		vinc1_csi_sel = <1>;	// 选择 CSI1 通道
+		vinc1_mipi_sel = <1>;	// 选择 MIPI1 通道
+		vinc1_isp_sel = <1>;	// 选择 ISP1 通道
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;	// 选择 tdm_rx1
+		vinc1_rear_sensor_sel = <1>;	// 选择 Sensor1 作为数据来源
+		vinc1_front_sensor_sel = <1>;	// 选择 Sensor1 作为数据来源
+		vinc1_sensor_list = <0>;
+		status = "okay";
+	};
+
+	vinc10:vinc@45831000 {
+		vinc4_csi_sel = <0>;
+		vinc4_mipi_sel = <0>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x1>;		// vinc10 配置离线模式
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {
+		vinc5_csi_sel = <1>;
+		vinc5_mipi_sel = <1>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <1>;
+		vinc5_front_sensor_sel = <1>;
+		vinc5_sensor_list = <0>;
+		status = "okay";
+	};
+```
+
+
+
+
+(【离线模式】MIPI（RAW）+ DVP（RAW）2路输入4路输出)=
+#### 【离线模式】MIPI（RAW）+ DVP（RAW）2路输入4路输出
+
+此场景为典型的双目场景，1路 MIPI RAW Sensor 输入，1路 DVP RAW Sensor 输入，TDM、ISP0、VIPP00 和 DMA00、VIPP10 和 DMA10，都需要配置离线模式，每路输入都有2路输出。
+
+- Sensor0 -> MIPI0 -> PARSER0 -> TDM_RX0 -> ISP00：video0、video4
+- Sensor1 -> NCSI ->  PARSER1 -> TDM_RX1 -> ISP01：video1、video5
+
+PS：需要打开 TDM 驱动
+
+![双目MIPI+DVP_离线](figures/shuangmuMIPI+DVP_lixian.png)
+
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭】
+PS：配置 vinc@00/10 work_mode 需要配置为1（离线模式，与ISP、TDM、VIPP一致）
+
+	csi_top = <240000000>;
+	status = "okay";
+
+	csi1: csi@45821000 {
+		pinctrl-names = "default","sleep";
+		pinctrl-0 = <&ncsi_bt656_pins_a>;	// 配置 NCSI、DVP 引脚
+		pinctrl-1 = <&ncsi_bt656_pins_b>;	// 配置 NCSI、DVP 引脚
+		status = "okay";	// 使能 NCSI、DVP 接口
+	};
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x1>;	// TDM工作模式配置：离线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x1>;	// ISP工作模式配置：离线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "okay";	// 使能ISP1通道
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {	// VIPP0工作模式配置：离线模式
+		work_mode = <0x1>;
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "okay";		// 使能 VIPP0 分时复用出来的 VIPP01
+	};
+
+	scaler10:scaler@45910400 {
+		work_mode = <0x1>;		// VIPP1工作模式配置：离线模式
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;		// 使能 VIPP1 分时复用出来的 VIPP11
+		status = "okay";
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "os02g10_dvp";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x78>;
+		sensor0_mclk_id = <1>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 17 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc2083_mipi";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x6e>;
+		sensor1_mclk_id = <0>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <>;
+		status = "okay";
+	};
+
+	vinc00:vinc@45830000 {			// vinc@00/10 配置一致
+		vinc0_csi_sel = <1>;		// 选择 CSI1 通道，代表 NCSI、DVP 接口
+		vinc0_mipi_sel = <0xff>;	// 关闭 MIPI 通道
+		vinc0_isp_sel = <0>;		// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;
+		vinc0_tdm_rx_sel = <0>;			// 选择 tdm_rx0
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x1>;			// vinc00 配置离线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {			// vinc@01/11 配置一致
+		vinc1_csi_sel = <0>;		// 选择 CSI0 通道
+		vinc1_mipi_sel = <0>;		// 选择 MIPI0 通道
+		vinc1_isp_sel = <1>;		// 选择 ISP1 通道
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;			// 选择 tdm rx1 通道
+		vinc1_rear_sensor_sel = <1>;	// 选择 Sensor1 作为数据来源
+		vinc1_front_sensor_sel = <1>;	// 选择 Sensor1 作为数据来源
+		vinc1_sensor_list = <0>;
+		status = "okay";
+	};
+
+	vinc10:vinc@45831000 {
+		vinc4_csi_sel = <1>;
+		vinc4_mipi_sel = <0xff>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x1>;
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {
+		vinc5_csi_sel = <0>;
+		vinc5_mipi_sel = <0>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <1>;
+		vinc5_front_sensor_sel = <1>;
+		vinc5_sensor_list = <0>;
+		status = "okay";
+```
+
+
+
+
+(VI 拼接模式典型场景)=
+### VI 拼接模式典型场景
+
+
+(VI  拼接模式介绍)=
+#### VI  拼接模式介绍
+
+
+(单目2in1模式)=
+#### 单目2in1模式
+
+V821 2in1 模式：支持（3M、4M）像素等图像输入，SOC在通路中将大图拆分为小图分别处理后，最终拼接回源尺寸图像输出。如下图所示，原图分辨率：2304x1296，ISP0/ISP1分别处理左右半图（分辨率：1320x1296），其中蓝色区域为中间缝合区（分辨率：168x1296，用于ISP处理中间图像效果，改善中间区域的拼接痕迹）。
+
+PS：V821 ISP能处理的最大分辨率为 1936x1936，所以高于这个分辨率的图像均需要开启2in1模式来进行处理。
+
+- CSI接收源尺寸图像
+- 按照比例原图拆分为左右部分，分别送给ISP0/1通道
+- ISP0/1进行图像处理，VIPP以源尺寸输出图像
+
+![单目2in1](figures/danmu2in1.png)
+
+
+
+
+(双目左右拼接)=
+#### 双目左右拼接
+
+V821双目左右拼接模式：支持将两路摄像头画面按照左右顺序拼接为一副画面（仅完成拼接，中间区域拼接痕迹不做融合处理）直接输出。如下图所示，SensorA/B分辨率为1920x1080，经过SOC左右拼接后以3840x1080的分辨率来输出一帧图像。
+
+- 双目摄像头（SensorA/B）输入
+- SensorA、SensorB，高度需保持一致
+
+![双目左右拼接](figures/shuangmuzuoyoupinjie.png)
+
+
+
+
+(双目上下拼接)=
+#### 双目上下拼接
+
+V821双目上下拼接模式：支持将两路摄像头画面按照上下顺序拼接为一副画面直接输出。如下图所示，SensorA/B分辨率为1920x1080，经过SOC上下拼接后以1920x2160的分辨率来输出一帧图像。
+
+- 双目摄像头（SensorA/B）输入
+- SensorA、SensorB，宽度需保持一致
+
+![双目上下拼接](figures/shuangmushangxiapinjie.png)
+
+
+
+
+(双目上中下拼接（中间为Logo）)=
+#### 双目上中下拼接（中间为Logo）
+
+V821双目上中下拼接模式：支持将两路摄像头画面按照上下顺序拼接，中间插入用户自定义的Logo图像（YUV），最终与Sensor画面一起拼接成一帧图像输出。如下图所示，SensorA/B分辨率为1920x1080，Logo分辨率为1920x128，经过SOC上中下拼接后以1920x2288的分辨率输出一帧图像。
+
+- 双目摄像头（SensorA/B）输入
+- SensorA、SensorB，Logo，宽度需保持一致
+- 需要用户传入自定义Logo YUV数据
+
+![双目上中下拼接](figures/shuangmushangzhongxiapinjie.png)
+
+
+
+
+(VI 拼接模式配置)=
+#### VI 拼接模式配置
+
+
+(配置 TDM 驱动)=
+#### 配置 TDM 驱动
+
+VI拼接模式需要将通路配置为离线模式，需要将内核配置中 TDM 驱动使能。
+
+```
+执行 m kernel_menuconfig
+选中 Allwinner BSP → Device Drivers → VIN (camera) Drivers → use isp for time sharing multiplex
+[*]     use isp for time sharing multiplex
+```
+
+![TDM驱动配置](figures/TDMqudongpeizhi.png)
+
+
+(板级配置-单目2in1模式)=
+#### 板级配置-单目2in1模式
+
+单目2in1模式，需要将 vinc01/11 都打开并配置为Sensor0输入，这意味此模式下，用户态需要从 video1/5 这两个结点获取图像数据，不能从 video0/4 结点获取，具体配置如下。
+
+```
+【vinc配置示例（仅展示需要配置的结点，没有展示的默认关闭保持默认值）】
+PS：vinc@00/10 work_mode 需要配置为1（离线模式，与 tdm0、isp00、scaler00/10 保持一致），使能 vinc01/11 结点，此模式下图像将由这两个结点来输出，不在 vinc00/10 输出！
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x1>;		// TDM工作模式配置：离线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x1>;		// ISP工作模式配置：离线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "okay";		// 使能 ISP1 通道
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {
+		work_mode = <0x1>;		// VIPP0工作模式配置：离线模式
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "okay";		// 使能 VIPP0 分时复用出来的 VIPP01
+	};
+
+	scaler10:scaler@45910400 {	// VIPP1工作模式配置：离线模式
+		work_mode = <0x1>;
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;
+		status = "okay";		// 使能 VIPP1 分时复用出来的 VIPP11
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "sc3336_mipi;
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x60>;
+		sensor0_mclk_id = <0>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "disabled";
+	};
+
+	vinc00:vinc@45830000 {		// vinc@00/10 配置一致
+		vinc0_csi_sel = <0>;	// 选择 CSI0 通道
+		vinc0_mipi_sel = <0>;	// 选择 MIPI0 通道
+		vinc0_isp_sel = <0>;	// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;	// 表示 ISP 的通道数，MIPI接口只需要配置为0
+		vinc0_tdm_rx_sel = <0x0>;	// 选择 TDM RX0 通道
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x1>;		// 配置离线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {
+		vinc1_csi_sel = <0>;
+		vinc1_mipi_sel = <0>;
+		vinc1_isp_sel = <1>;	// 选择 ISP1 通道
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;
+		vinc1_rear_sensor_sel = <0>;
+		vinc1_front_sensor_sel = <0>;
+		vinc1_sensor_list = <0>;
+		status = "okay";		// 使能 vinc01 结点
+	};
+
+	vinc10:vinc@45831000 {
+		vinc4_csi_sel = <0>;
+		vinc4_mipi_sel = <0>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0x0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x1>;		// 配置离线模式
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {
+		vinc5_csi_sel = <0>;
+		vinc5_mipi_sel = <0>;
+		vinc5_isp_sel = <0>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <0>;
+		vinc5_front_sensor_sel = <0>;
+		vinc5_sensor_list = <0>;
+		status = "okay";		// 使能 vinc11 结点
+	};
+```
+
+
+
+
+(板级配置-双目左右/上下/上中下拼接模式)=
+#### 板级配置-双目左右/上下/上中下拼接模式
+
+双目左右、双目上下、双目上中下，这三种拼接模式的板级配置与“双目典型场景——【离线模式】”一致，请按照双目板级配置即可。
+
+双目拼接模式的应用场景为典型的双目场景，有2路 MIPI 输入（RAW），其中 TDM 开启、ISP0、VIPP0 和 DMA0、VIPP1 和 DMA1 都配置离线模式，每路MIPI输入都有2路输出。
+
+- Sensor0 -> MIPI0 -> PARSER0 -> TDM_RX0 -> ISP00：video0、video4
+- Sensor1 -> MIPI1 -> PARSER1 -> TDM_RX1 -> ISP01：video1、video5
+
+```
+
+(与上述“【离线 模式】MIPI（RAW）+  MIPI（RAW）2路输入 4 路输出”一致)=
+## 与上述“【离线 模式】MIPI（RAW）+  MIPI（RAW）2路输入 4 路输出”一致
+PS：双目输入（离线模式）场景，配置 vinc@0/4 和 vinc@1/5/9/13，vinc@0/4/8/12的 work_mode 需要配置为1（离线模式，与上述ISP、TDM、VIPP一致）
+
+	csi_top = <200000000>;
+	status = "okay";
+
+	csi1: csi@45821000 {
+		pinctrl-names = "default","sleep";
+		pinctrl-0 = <>;		// 置空
+		pinctrl-1 = <>;		// 置空
+		status = "okay";
+	};
+
+	tdm0: tdm@45908000 {
+		work_mode = <0x1>;	// TDM工作模式配置：离线模式
+	};
+
+	isp00:isp@45900000 {
+		work_mode = <0x1>;	// ISP工作模式配置：离线模式
+		ldci_select = <0x1>;
+	};
+
+	isp01:isp@458ffffc {
+		status = "okay";	// 使能ISP1通道
+		ldci_select = <0x1>;
+	};
+
+	isp10:isp@4 {
+		status = "disabled";
+	};
+
+	scaler00:scaler@45910000 {	// VIPP0工作模式配置：离线模式
+		work_mode = <0x1>;
+	};
+
+	scaler01:scaler@4590fffc {
+		work_mode = <0xff>;
+		status = "okay";		// 使能 VIPP0 分时复用出来的 VIPP01
+	};
+
+	scaler10:scaler@45910400 {
+		work_mode = <0x1>;		// VIPP1工作模式配置：离线模式
+		status = "okay";
+	};
+
+	scaler11:scaler@459103fc {
+		work_mode = <0xff>;		// 使能 VIPP1 分时复用出来的 VIPP11
+		status = "okay";
+	};
+
+	// 以下 sensor 节点仅供参考，请按实际情况配置
+	sensor0: sensor@5812000 {
+		device_type = "sensor0";
+		sensor0_mname = "gc1084_mipi";
+		sensor0_twi_cci_id = <0>;
+		sensor0_twi_addr = <0x6e>;
+		sensor0_mclk_id = <0>;
+		sensor0_pos = "rear";
+		sensor0_isp_used = <1>;
+		sensor0_fmt = <1>;
+		sensor0_stby_mode = <0>;
+		sensor0_vflip = <0>;
+		sensor0_hflip = <0>;
+		sensor0_iovdd-supply = <>;
+		sensor0_iovdd_vol = <>;
+		sensor0_avdd-supply = <>;
+		sensor0_avdd_vol = <>;
+		sensor0_dvdd-supply = <>;
+		sensor0_dvdd_vol = <>;
+		sensor0_power_en = <>;
+		sensor0_reset = <&pio PD 12 GPIO_ACTIVE_LOW>;
+		sensor0_pwdn = <>;
+		status = "okay";
+	};
+
+	sensor1: sensor@5812010 {
+		device_type = "sensor1";
+		sensor1_mname = "gc1084_mipi_2";
+		sensor1_twi_cci_id = <0>;
+		sensor1_twi_addr = <0x7e>;
+		sensor1_mclk_id = <1>;
+		sensor1_pos = "front";
+		sensor1_isp_used = <1>;
+		sensor1_fmt = <1>;
+		sensor1_stby_mode = <0>;
+		sensor1_vflip = <0>;
+		sensor1_hflip = <0>;
+		sensor1_iovdd-supply = <>;
+		sensor1_iovdd_vol = <>;
+		sensor1_avdd-supply = <>;
+		sensor1_avdd_vol = <>;
+		sensor1_dvdd-supply = <>;
+		sensor1_dvdd_vol = <>;
+		sensor1_power_en = <>;
+		sensor1_reset = <&pio PD 13 GPIO_ACTIVE_LOW>;
+		status = "okay";
+	};
+
+	vinc00:vinc@45830000 {		// vinc@00/10 配置一致
+		vinc0_csi_sel = <0>;	// 选择 CSI0 通道
+		vinc0_mipi_sel = <0>;	// 选择 MIPI0 通道
+		vinc0_isp_sel = <0>;	// 选择 ISP0 通道
+		vinc0_isp_tx_ch = <0>;
+		vinc0_tdm_rx_sel = <0>;	// 选择 tdm_rx0
+		vinc0_rear_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_front_sensor_sel = <0>;	// 选择 Sensor0 作为数据来源
+		vinc0_sensor_list = <0>;
+		work_mode = <0x1>;		// vinc00 配置离线模式
+		status = "okay";
+	};
+
+	vinc01:vinc@4582fffc {		// vinc@01/11 配置一致
+		vinc1_csi_sel = <1>;	// 选择 CSI1 通道
+		vinc1_mipi_sel = <1>;	// 选择 MIPI1 通道
+		vinc1_isp_sel = <1>;	// 选择 ISP1 通道
+		vinc1_isp_tx_ch = <0>;
+		vinc1_tdm_rx_sel = <1>;	// 选择 tdm_rx1
+		vinc1_rear_sensor_sel = <1>;	// 选择 Sensor1 作为数据来源
+		vinc1_front_sensor_sel = <1>;	// 选择 Sensor1 作为数据来源
+		vinc1_sensor_list = <0>;
+		status = "okay";
+	};
+
+	vinc10:vinc@45831000 {
+		vinc4_csi_sel = <0>;
+		vinc4_mipi_sel = <0>;
+		vinc4_isp_sel = <0>;
+		vinc4_isp_tx_ch = <0>;
+		vinc4_tdm_rx_sel = <0>;
+		vinc4_rear_sensor_sel = <0>;
+		vinc4_front_sensor_sel = <0>;
+		vinc4_sensor_list = <0>;
+		work_mode = <0x1>;		// vinc10 配置离线模式
+		status = "okay";
+	};
+
+	vinc11:vinc@45830ffc {
+		vinc5_csi_sel = <1>;
+		vinc5_mipi_sel = <1>;
+		vinc5_isp_sel = <1>;
+		vinc5_isp_tx_ch = <0>;
+		vinc5_tdm_rx_sel = <1>;
+		vinc5_rear_sensor_sel = <1>;
+		vinc5_front_sensor_sel = <1>;
+		vinc5_sensor_list = <0>;
+		status = "okay";
+	};
+```
+
+
+
+
+(VI 拼接模式使用方法)=
+#### VI 拼接模式使用方法
+
+
+(MPP)=
+#### MPP
+
+
+(数据结构)=
+##### 数据结构
+
+MPP **VI_ATTR_S结构体** 的 **large_dma_merge_en** 成员变量用于配置拼接模式，dma_overlay_ctx 成员变量用于配置“双目上中下拼接模式”Logo内容，vi_dma_stitch_mode_t 枚举表示上文中三种拼接模式。
+
+sunxi_camera_v2.h文件目录：
+
+platform/allwinner/eyesee-mpp/middleware/sun300iw1/media/LIBRARY/libisp/include/V4l2Camera/sunxi_camera_v2.h
+
+```
+// 拼接模式枚举类型
+enum vi_dma_stitch_mode_t {
+	DMA_STITCH_NONE = 0,	// 非拼接
+	DMA_STITCH_2IN1_LINNER,	// 单目2in1拼接
+	DMA_STITCH_HORIZONTAL,	// 双目左右（水平）拼接
+	DMA_STITCH_VERTICAL,	// 双目左右（上下）拼接
+	DMA_STITCH_MODE_MAX,
+};
+```
+
+mm_comm_vi.h文件目录：
+
+platform/allwinner/eyesee-mpp/middleware/sun8iw21/include/media/mm_comm_vi.h
+
+```
+// VI_ATTR_S结构体
+typedef struct awVI_ATTR_S {
+    enum v4l2_buf_type type;
+    enum v4l2_memory memtype;
+    struct v4l2_pix_format_mplane format;
+    unsigned int nbufs;
+    unsigned int nplanes;
+    unsigned int fps;
+	...
+    unsigned char large_dma_merge_en; /* 0: dma not to merge, 1: 2in1 switch mode, 2: dma horizontal merge , 3: dma vertical merge */
+	...
+    struct dma_overlay_para dma_overlay_ctx;	// Logo配置
+    struct dma_merge_scaler_cfg mStitchModeSensorScalerCfg;	// 双目拼接，Sensor缩放配置
+} VI_ATTR_S;
+```
+
+
+(Sample示例)=
+##### Sample示例
+
+MPP VI 拼接模式Sample示例请参考 SDK sample_virvi.c：
+目录：platform/allwinner/eyesee-mpp/middleware/sun8iw21/sample/sample_virvi.c
+
+
+
+
+(单目2in1模式)=
+##### 单目2in1模式
+
+**须知：拼接后的图像从 video1/5/9/13 节点来获取，单目拼接模式下调用 MPI_ISP_xxx API 设置ISP功能时，请统一传入ISP1通道号！拼接模式下无法使用LBC压缩格式输出，只能使用YUV420格式！**
+
+配置（VI_ATTR_S）结构体 large_dma_merge_en 为 DMA_STITCH_2IN1_LINNER，开启单目2in1模式，下面是代码段示例，更多详细代码请参考 sample_virvi.c。
+
+```
+static void configViAttr(VI_ATTR_S *pViAttr, SampleVirViConfig *pConfig)
+{
+    pViAttr->type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+    pViAttr->memtype = V4L2_MEMORY_MMAP;
+    pViAttr->format.pixelformat = map_PIXEL_FORMAT_E_to_V4L2_PIX_FMT(pConfig->PicFormat);
+    pViAttr->format.field = V4L2_FIELD_NONE;
+    pViAttr->format.colorspace = pConfig->mColorSpace;
+    pViAttr->format.width = pConfig->PicWidth;
+    pViAttr->format.height = pConfig->PicHeight;
+    pViAttr->nbufs = 3;
+    pViAttr->nplanes = 2;
+    pViAttr->fps = pConfig->FrameRate;
+    pViAttr->use_current_win = 0;
+    pViAttr->wdr_mode = pConfig->mEnableWDRMode;
+    pViAttr->capturemode = V4L2_MODE_VIDEO; /* V4L2_MODE_VIDEO; V4L2_MODE_IMAGE; V4L2_MODE_PREVIEW */
+    pViAttr->drop_frame_num = pConfig->mViDropFrmCnt; // drop 2 second video data, default=0
+    if (pConfig->mViStitchMode < DMA_STITCH_NONE || pConfig->mViStitchMode > DMA_STITCH_MODE_MAX) {
+        aloge("stitch_mode =%d, but it should be set to [0, 3], it will set it by default:0\n", pConfig->mViStitchMode);
+        pConfig->mViStitchMode = DMA_STITCH_NONE;
+    }
+    pViAttr->large_dma_merge_en = DMA_STITCH_2IN1_LINNER;	// 配置单目2in1模式
+    configViDmaOverlay(pViAttr, pConfig);
+}
+```
+
+单目2in1模式，需要调用 AW_MPI_ISP_SetStitchMode，AW_MPI_ISP_AWB_SetStatsSyncMode，配置 ISP 为统计值拼接模式，并且需要执行两次 AW_MPI_ISP_Run，分别传入ISP0和ISP1通道号，在通路关闭时要调用两次 AW_MPI_ISP_Stop 关闭。
+
+PS：AW_MPI_ISP_SetStitchMode、AW_MPI_ISP_AWB_SetStatsSyncMode，双目拼接模式场景不需要调用！下面是代码段示例，更多详细代码请参考 sample_virvi.c。
+
+```
+	if (stVIAttr.large_dma_merge_en == DMA_STITCH_2IN1_LINNER)
+	{
+		/* It must be set StitchMode and StatsSyncMode for DMA_STITCH_2IN1_LINNER */
+		AW_MPI_ISP_SetStitchMode(pCap->mIspDev, STITCH_2IN1_LINNER);	// 配置 ISP 为拼接模式
+		AW_MPI_ISP_AWB_SetStatsSyncMode(pCap->mIspDev, ISP0_ISP1_COMBINE);	// 配置统计值拼接模式
+	}
+	eRet = AW_MPI_ISP_Run(0);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[0] start fail!");
+	}
+	eRet = AW_MPI_ISP_Run(pCap->mIspDev);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[%d] start fail!", pCap->mIspDev);
+	}
+```
+
+以sample_virvi.conf配置文件为示例，配置单目2in1模式，输出2304x1296分辨率图像。
+
+```
+[parameter]
+dev_num_0 = 1			# 从 video1 获取拼接后的图像
+isp_dev_num_0 = 1		# 配置 ISP1 通道号
+pic_width_0 = 2304
+pic_height_0 = 1296
+frame_rate_0 = 20
+pic_format_0 = "nv21"	# 拼接模式图像不能使用LBC压缩格式
+color_space_0 = "rec709_part_range"
+enable_wdr_mode_0 = 0
+drop_frm_num_0 = 0
+tdm_spdn_en_0 = 1	  # 0: default, disable, 1: enable tdm speed down, must be enable CONFIG_SUPPORT_ISP_TDM for kernel
+
+(stitch_mode_0 配置 1（选择 DMA_STITCH_2IN1_LINNER 模式）)=
+## stitch_mode_0 配置 1（选择 DMA_STITCH_2IN1_LINNER 模式）
+stitch_mode_0 = 1     # 0: DMA_STITCH_NONE, 1: DMA_STITCH_2IN1_LINNER, 2: DMA_STITCH_HORIZONTAL, 3: DMA_STITCH_VERTICAL
+dma_overlay_en_0 = 0  # only DMA_STITCH_VERTICAL can do it and pic_format should set nv21 or nv12
+dma_overlay_width_0 = 640
+dma_overlay_height_0 = 128
+dma_merge_scaler_en_0 = 0
+sensorA_width_0 = 640
+sensorA_height_0 = 360
+sensorB_width_0 = 640
+sensorB_height_0 = 360
+isp_test_enable_0 = 0
+isp_test_interv_ms_0 = 2000
+
+...
+save_pic_dev = 1	# 选择保存 video1 通道图像
+...
+```
+
+
+
+
+(双目左右拼接)=
+##### 双目左右拼接
+
+**须知：拼接后的图像从 video1/5 结点来获取，如果需要单独获取SensorA或者SensorB的图像，则还是从对应的 video 节点获取即可，具体以设备树配置为准！**
+
+例如 SensorA、SensorB分辨率均为1280x720 以下是所有 video 结点能够输出的分辨率示例。
+
+| video结点 |       图像数据来源       |
+| :-------: | :----------------------: |
+|  video0   |       SensorA 图像       |
+|  video1   | SensorA & B 拼接后的图像 |
+|  video4   |       SensorB 图像       |
+|  video5   | SensorA & B 拼接后的图像 |
+
+配置（VI_ATTR_S）结构体 large_dma_merge_en 为 DMA_STITCH_HORIZONTAL，开启双目左右拼接模式。下面是代码段示例，更多详细代码请参考 sample_virvi.c。
+
+```
+static void configViAttr(VI_ATTR_S *pViAttr, SampleVirViConfig *pConfig)
+{
+    pViAttr->type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+    pViAttr->memtype = V4L2_MEMORY_MMAP;
+    pViAttr->format.pixelformat = map_PIXEL_FORMAT_E_to_V4L2_PIX_FMT(pConfig->PicFormat);
+    pViAttr->format.field = V4L2_FIELD_NONE;
+    pViAttr->format.colorspace = pConfig->mColorSpace;
+    pViAttr->format.width = pConfig->PicWidth;
+    pViAttr->format.height = pConfig->PicHeight;
+    pViAttr->nbufs = 3;
+    pViAttr->nplanes = 2;
+    pViAttr->fps = pConfig->FrameRate;
+    pViAttr->use_current_win = 0;
+    pViAttr->wdr_mode = pConfig->mEnableWDRMode;
+    pViAttr->capturemode = V4L2_MODE_VIDEO; /* V4L2_MODE_VIDEO; V4L2_MODE_IMAGE; V4L2_MODE_PREVIEW */
+    pViAttr->drop_frame_num = pConfig->mViDropFrmCnt; // drop 2 second video data, default=0
+    if (pConfig->mViStitchMode < DMA_STITCH_NONE || pConfig->mViStitchMode > DMA_STITCH_MODE_MAX) {
+        aloge("stitch_mode =%d, but it should be set to [0, 3], it will set it by default:0\n", pConfig->mViStitchMode);
+        pConfig->mViStitchMode = DMA_STITCH_NONE;
+    }
+    pViAttr->large_dma_merge_en = DMA_STITCH_HORIZONTAL;	// 配置双目左右拼接模式
+    configViDmaOverlay(pViAttr, pConfig);
+}
+```
+
+双目左右拼接，需要执行两次 AW_MPI_ISP_Run，分别传入ISP0和ISP1通道号，在通路关闭时要调用两次 AW_MPI_ISP_Stop 关闭。
+
+**PS：AW_MPI_ISP_SetStitchMode、AW_MPI_ISP_AWB_SetStatsSyncMode，双目拼接模式场景不需要调用！**
+
+```
+	if (stVIAttr.large_dma_merge_en == DMA_STITCH_2IN1_LINNER)
+	{
+		/* It must be set StitchMode and StatsSyncMode for DMA_STITCH_2IN1_LINNER */
+		AW_MPI_ISP_SetStitchMode(pCap->mIspDev, STITCH_2IN1_LINNER);	// 配置 ISP 为拼接模式
+		AW_MPI_ISP_AWB_SetStatsSyncMode(pCap->mIspDev, ISP0_ISP1_COMBINE);	// 配置统计值拼接模式
+	}
+	eRet = AW_MPI_ISP_Run(0);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[0] start fail!");
+	}
+	eRet = AW_MPI_ISP_Run(pCap->mIspDev);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[%d] start fail!", pCap->mIspDev);
+	}
+```
+
+以sample_virvi.conf配置文件为示例，配置双目左右拼接模式。
+
+假设SensorA、SensorB分辨率均为1280x720，左右拼接后分辨率为 2560x720，下面配置从 video1 输出拼接后的图像。
+
+```
+[parameter]
+dev_num_0 = 1			# 从 video1 获取拼接后的图像
+isp_dev_num_0 = 1		# 配置 ISP1 通道号
+pic_width_0 = 2560
+pic_height_0 = 720
+frame_rate_0 = 20
+pic_format_0 = "nv21"	# 拼接模式图像不能使用LBC压缩格式
+color_space_0 = "rec709_part_range"
+enable_wdr_mode_0 = 0
+drop_frm_num_0 = 0
+tdm_spdn_en_0 = 0	  # 0: default, disable, 1: enable tdm speed down, must be enable CONFIG_SUPPORT_ISP_TDM for kernel
+
+(stitch_mode_0 配置 2（选择 DMA_STITCH_HORIZONTAL 模式）)=
+## stitch_mode_0 配置 2（选择 DMA_STITCH_HORIZONTAL 模式）
+stitch_mode_0 = 2     # 0: DMA_STITCH_NONE, 1: DMA_STITCH_2IN1_LINNER, 2: DMA_STITCH_HORIZONTAL, 3: DMA_STITCH_VERTICAL
+dma_overlay_en_0 = 0  # only DMA_STITCH_VERTICAL can do it and pic_format should set nv21 or nv12
+dma_overlay_width_0 = 640
+dma_overlay_height_0 = 128
+dma_merge_scaler_en_0 = 0
+sensorA_width_0 = 640
+sensorA_height_0 = 360
+sensorB_width_0 = 640
+sensorB_height_0 = 360
+isp_test_enable_0 = 0
+isp_test_interv_ms_0 = 2000
+...
+save_pic_dev = 1	# 选择保存 video1 通道图像
+...
+```
+
+
+
+
+(双目上下拼接)=
+##### 双目上下拼接
+
+**须知：拼接后的图像从 video1/5 结点来获取，如果需要单独获取SensorA或者SensorB的图像，则还是从对应的 video 节点获取即可！**
+
+配置（VI_ATTR_S）结构体 large_dma_merge_en 为 DMA_STITCH_VERTICAL，开启双目上下拼接模式。
+
+```
+static void configViAttr(VI_ATTR_S *pViAttr, SampleVirViConfig *pConfig)
+{
+    pViAttr->type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+    pViAttr->memtype = V4L2_MEMORY_MMAP;
+    pViAttr->format.pixelformat = map_PIXEL_FORMAT_E_to_V4L2_PIX_FMT(pConfig->PicFormat);
+    pViAttr->format.field = V4L2_FIELD_NONE;
+    pViAttr->format.colorspace = pConfig->mColorSpace;
+    pViAttr->format.width = pConfig->PicWidth;
+    pViAttr->format.height = pConfig->PicHeight;
+    pViAttr->nbufs = 3;
+    pViAttr->nplanes = 2;
+    pViAttr->fps = pConfig->FrameRate;
+    pViAttr->use_current_win = 0;
+    pViAttr->wdr_mode = pConfig->mEnableWDRMode;
+    pViAttr->capturemode = V4L2_MODE_VIDEO; /* V4L2_MODE_VIDEO; V4L2_MODE_IMAGE; V4L2_MODE_PREVIEW */
+    pViAttr->drop_frame_num = pConfig->mViDropFrmCnt; // drop 2 second video data, default=0
+    if (pConfig->mViStitchMode < DMA_STITCH_NONE || pConfig->mViStitchMode > DMA_STITCH_MODE_MAX) {
+        aloge("stitch_mode =%d, but it should be set to [0, 3], it will set it by default:0\n", pConfig->mViStitchMode);
+        pConfig->mViStitchMode = DMA_STITCH_NONE;
+    }
+    pViAttr->large_dma_merge_en = DMA_STITCH_VERTICAL;	// 配置双目上下拼接模式
+    configViDmaOverlay(pViAttr, pConfig);
+}
+```
+
+双目上下拼接，需要执行两次 AW_MPI_ISP_Run，分别传入ISP0和ISP1通道号，在通路关闭时要调用两次 AW_MPI_ISP_Stop 关闭。
+
+**PS：AW_MPI_ISP_SetStitchMode、AW_MPI_ISP_AWB_SetStatsSyncMode，双目拼接模式场景不需要调用！**
+
+```
+	if (stVIAttr.large_dma_merge_en == DMA_STITCH_2IN1_LINNER)
+	{
+		/* It must be set StitchMode and StatsSyncMode for DMA_STITCH_2IN1_LINNER */
+		AW_MPI_ISP_SetStitchMode(pCap->mIspDev, STITCH_2IN1_LINNER);	// 配置 ISP 为拼接模式
+		AW_MPI_ISP_AWB_SetStatsSyncMode(pCap->mIspDev, ISP0_ISP1_COMBINE);	// 配置统计值拼接模式
+	}
+	eRet = AW_MPI_ISP_Run(0);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[0] start fail!");
+	}
+	eRet = AW_MPI_ISP_Run(pCap->mIspDev);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[%d] start fail!", pCap->mIspDev);
+	}
+```
+
+以sample_virvi.conf配置文件为示例，配置双目上下拼接模式。
+
+假设SensorA、SensorB分辨率均为和 1280x720，上下拼接后分辨率为1280x1440，下面配置从 video1 输出拼接后的图像。
+
+```
+[parameter]
+dev_num_0 = 1			# 从 video1 获取拼接后的图像
+isp_dev_num_0 = 1		# 配置 ISP1 通道号
+pic_width_0 = 1280
+pic_height_0 = 1440
+frame_rate_0 = 20
+pic_format_0 = "nv21"	# 拼接模式图像不能使用LBC压缩格式
+color_space_0 = "rec709_part_range"
+enable_wdr_mode_0 = 0
+drop_frm_num_0 = 0
+tdm_spdn_en_0 = 0	  # 0: default, disable, 1: enable tdm speed down, must be enable CONFIG_SUPPORT_ISP_TDM for kernel
+
+(stitch_mode_0 配置 3（选择 DMA_STITCH_VERTICAL 模式）)=
+## stitch_mode_0 配置 3（选择 DMA_STITCH_VERTICAL 模式）
+stitch_mode_0 = 3     # 0: DMA_STITCH_NONE, 1: DMA_STITCH_2IN1_LINNER, 2: DMA_STITCH_HORIZONTAL, 3: DMA_STITCH_VERTICAL
+dma_overlay_en_0 = 0  # only DMA_STITCH_VERTICAL can do it and pic_format should set nv21 or nv12
+dma_overlay_width_0 = 640
+dma_overlay_height_0 = 128
+dma_merge_scaler_en_0 = 0
+sensorA_width_0 = 640
+sensorA_height_0 = 360
+sensorB_width_0 = 640
+sensorB_height_0 = 360
+isp_test_enable_0 = 0
+isp_test_interv_ms_0 = 2000
+...
+save_pic_dev = 1	# 选择保存 video1 通道图像
+...
+```
+
+
+
+
+(双目上中下拼接（中间为Logo）)=
+##### 双目上中下拼接（中间为Logo）
+
+**须知：拼接后的图像从 video1/5 结点来获取，如果需要单独获取SensorA或者SensorB的图像，则还是从对应的 video 节点获取即可！**
+
+配置（VI_ATTR_S）结构体 large_dma_merge_en 为 DMA_STITCH_VERTICAL，开启双目上中下拼接模式。
+
+```
+static void configViAttr(VI_ATTR_S *pViAttr, SampleVirViConfig *pConfig)
+{
+    pViAttr->type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+    pViAttr->memtype = V4L2_MEMORY_MMAP;
+    pViAttr->format.pixelformat = map_PIXEL_FORMAT_E_to_V4L2_PIX_FMT(pConfig->PicFormat);
+    pViAttr->format.field = V4L2_FIELD_NONE;
+    pViAttr->format.colorspace = pConfig->mColorSpace;
+    pViAttr->format.width = pConfig->PicWidth;
+    pViAttr->format.height = pConfig->PicHeight;
+    pViAttr->nbufs = 3;
+    pViAttr->nplanes = 2;
+    pViAttr->fps = pConfig->FrameRate;
+    pViAttr->use_current_win = 0;
+    pViAttr->wdr_mode = pConfig->mEnableWDRMode;
+    pViAttr->capturemode = V4L2_MODE_VIDEO; /* V4L2_MODE_VIDEO; V4L2_MODE_IMAGE; V4L2_MODE_PREVIEW */
+    pViAttr->drop_frame_num = pConfig->mViDropFrmCnt; // drop 2 second video data, default=0
+    if (pConfig->mViStitchMode < DMA_STITCH_NONE || pConfig->mViStitchMode > DMA_STITCH_MODE_MAX) {
+        aloge("stitch_mode =%d, but it should be set to [0, 3], it will set it by default:0\n", pConfig->mViStitchMode);
+        pConfig->mViStitchMode = DMA_STITCH_NONE;
+    }
+    pViAttr->large_dma_merge_en = DMA_STITCH_VERTICAL;	// 配置双目上下拼接模式
+    configViDmaOverlay(pViAttr, pConfig);
+}
+```
+
+配置 dma_overlay_ctx 成员变量。
+
+```
+// Logo数据结构
+struct dma_overlay_para {
+	unsigned char dma_overlay_en;	// Logo使能位
+	unsigned int overlay_width;		// Logo宽度
+	unsigned int overlay_height;	// Logo高度
+	unsigned int length;		    // Logo数据长度
+	unsigned char *overlay_data;	// Logo YUV 数据
+};
+```
+
+```
+static void configViDmaOverlay(VI_ATTR_S *pViAttr, SampleVirViConfig *pConfig)
+{
+	// 目前仅有双目上下拼接模式支持插入Logo
+    if (pViAttr->large_dma_merge_en == DMA_STITCH_VERTICAL) {
+        if (pConfig->mViDmaOverlayEn) {
+        	// 开启插入Logo功能
+            pViAttr->dma_overlay_ctx.dma_overlay_en = 1;
+            // 配置 Logo 宽度，需要与SensorA/B宽度保持一致
+            pViAttr->dma_overlay_ctx.overlay_width = pConfig->mViDmaOverlayWidth;
+            // 配置 Logo 高度
+            pViAttr->dma_overlay_ctx.overlay_height = pConfig->mViDmaOverlayHeight;
+            // 配置 Logo 数据长度 = 宽度x高度x1.5
+            pViAttr->dma_overlay_ctx.length = pViAttr->dma_overlay_ctx.overlay_width * pViAttr->dma_overlay_ctx.overlay_height * 3 / 2;
+            // 申请 Logo 内存
+            pViAttr->dma_overlay_ctx.overlay_data = (unsigned char *)malloc(pViAttr->dma_overlay_ctx.length);
+            if (pViAttr->dma_overlay_ctx.overlay_data) {
+                alogd("Ready to set dma_overlay %d*%d\n", pViAttr->dma_overlay_ctx.overlay_width, pViAttr->dma_overlay_ctx.overlay_height);
+                // 填充 Logo YUV 数据
+                create_yuv_for_test_dma_overlay(&pViAttr->dma_overlay_ctx);
+            } else {
+                aloge("overlay_data malloc failed, it will disable dma_overlay_en\n");
+                pViAttr->dma_overlay_ctx.dma_overlay_en = 0;
+            }
+        }
+    }
+}
+
+// 填充 Logo YUV 数据
+static int create_yuv_for_test_dma_overlay(struct dma_overlay_para *dma_overlay_ctx)
+{
+    int i;
+    int ySize;
+    int uvSize;
+
+    if (!dma_overlay_ctx) {
+        aloge("dma_overlay_ctx is NULL!\n");
+        return -1;
+    }
+
+    alogd("ready to do create_yuv_for_test_dma_overlay\n");
+    ySize = dma_overlay_ctx->overlay_width * dma_overlay_ctx->overlay_height;
+    uvSize = ySize >> 1;
+    /* set gray for image */
+    // 将 Logo YUV 填充为灰图，仅供测试参考
+    memset(dma_overlay_ctx->overlay_data, 128, dma_overlay_ctx->length);
+
+    return 0;
+}
+```
+
+双目上下拼接，需要执行两次 AW_MPI_ISP_Run，分别传入ISP0和ISP1通道号，在通路关闭时要调用两次 AW_MPI_ISP_Stop 关闭。
+
+**PS：AW_MPI_ISP_SetStitchMode、AW_MPI_ISP_AWB_SetStatsSyncMode，双目拼接模式场景不需要调用！**
+
+```
+	if (stVIAttr.large_dma_merge_en == DMA_STITCH_2IN1_LINNER)
+	{
+		/* It must be set StitchMode and StatsSyncMode for DMA_STITCH_2IN1_LINNER */
+		AW_MPI_ISP_SetStitchMode(pCap->mIspDev, STITCH_2IN1_LINNER);	// 配置 ISP 为拼接模式
+		AW_MPI_ISP_AWB_SetStatsSyncMode(pCap->mIspDev, ISP0_ISP1_COMBINE);	// 配置统计值拼接模式
+	}
+	eRet = AW_MPI_ISP_Run(0);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[0] start fail!");
+	}
+	eRet = AW_MPI_ISP_Run(pCap->mIspDev);
+	if (eRet)
+	{
+		pCap->mIspDev = MM_INVALID_DEV;
+		aloge("fatal error! isp[%d] start fail!", pCap->mIspDev);
+	}
+```
+
+以sample_virvi.conf配置文件为示例，配置双目上中下拼接模式，中间插入Logo。
+
+假设SensorA、SensorB分辨率均为 1280x720，Logo分辨率为1280x128，上中下拼接后分辨率为1280x1568，下面配置从 video1 输出拼接后的图像。
+
+```
+[parameter]
+dev_num_0 = 1			# 从 video1 获取拼接后的图像
+isp_dev_num_0 = 1		# 配置 ISP1 通道号
+pic_width_0 = 1280
+pic_height_0 = 1568
+frame_rate_0 = 20
+pic_format_0 = "nv21"	# 拼接模式图像不能使用LBC压缩格式
+color_space_0 = "rec709_part_range"
+enable_wdr_mode_0 = 0
+drop_frm_num_0 = 0
+tdm_spdn_en_0 = 0	  # 0: default, disable, 1: enable tdm speed down, must be enable CONFIG_SUPPORT_ISP_TDM for kernel
+
+(stitch_mode_0 配置 3（选择 DMA_STITCH_VERTICAL 模式）)=
+## stitch_mode_0 配置 3（选择 DMA_STITCH_VERTICAL 模式）
+stitch_mode_0 = 3     # 0: DMA_STITCH_NONE, 1: DMA_STITCH_2IN1_LINNER, 2: DMA_STITCH_HORIZONTAL, 3: DMA_STITCH_VERTICAL
+
+(开启 LOGO 填充功能，配置 LOGO 分辨率)=
+## 开启 LOGO 填充功能，配置 LOGO 分辨率
+dma_overlay_en_0 = 1  # only DMA_STITCH_VERTICAL can do it and pic_format should set nv21 or nv12
+dma_overlay_width_0 = 1280
+dma_overlay_height_0 = 128
+dma_merge_scaler_en_0 = 0
+sensorA_width_0 = 640
+sensorA_height_0 = 360
+sensorB_width_0 = 640
+sensorB_height_0 = 360
+isp_test_enable_0 = 0
+isp_test_interv_ms_0 = 2000
+...
+save_pic_dev = 1	# 选择保存 video1 通道图像
+...
+```
+
+
+
+
+(双目缩放拼接模式)=
+##### 双目缩放拼接模式
+
+双目拼接（左右、上下、上中下）的图像分辨率一般按照 Sensor 输出的源尺寸分辨率进行拼接组成，但也必然有希望能拿到拼接后小分辨率的需求。
+
+![双目上中下-缩放拼接](figures/shuangmushangzhongxia-suofangpinjie.png)
+
+如上图所示，SensorA和SensorB分辨率为1920x1080，Logo分辨率为1920x128，如果按照原尺寸拼接，输出的分辨率为3840x2288，则无法满足缩放后拼接的分辨率要求（1280x1504），所以需要通过配置Sensor缩放分辨率来实现，具体配置代码如下。
+
+```
+// VI_ATTR_S结构体
+typedef struct awVI_ATTR_S {
+    enum v4l2_buf_type type;
+    enum v4l2_memory memtype;
+    struct v4l2_pix_format_mplane format;
+    unsigned int nbufs;
+    unsigned int nplanes;
+    unsigned int fps;
+	...
+    unsigned char large_dma_merge_en; /* 0: dma not to merge, 1: 2in1 switch mode, 2: dma horizontal merge , 3: dma vertical merge */
+	...
+    struct dma_overlay_para dma_overlay_ctx;
+    struct dma_merge_scaler_cfg mStitchModeSensorScalerCfg;	// 双目拼接，Sensor缩放配置
+} VI_ATTR_S;
+
+// 双目拼接，Sensor缩放配置结构体
+struct dma_merge_scaler_cfg {
+	unsigned char scaler_en;			// 双目拼接模式，Sensor缩放使能开关
+	struct v4l2_rect sensorA_scaler_cfg; // SensorA缩放后的分辨率
+	struct v4l2_rect sensorB_scaler_cfg; // SensorB缩放后的分辨率
+};
+```
+
+以sample_virvi.c示例，使能双目拼接场景，Sensor缩放功能。
+
+```
+static void configViAttr(VI_ATTR_S *pViAttr, SampleVirViConfig *pConfig)
+{
+    pViAttr->type = V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
+    pViAttr->memtype = V4L2_MEMORY_MMAP;
+    pViAttr->format.pixelformat = map_PIXEL_FORMAT_E_to_V4L2_PIX_FMT(pConfig->PicFormat);
+    pViAttr->format.field = V4L2_FIELD_NONE;
+    pViAttr->format.colorspace = pConfig->mColorSpace;
+    pViAttr->format.width = pConfig->PicWidth;
+    pViAttr->format.height = pConfig->PicHeight;
+    pViAttr->nbufs = 3;
+    pViAttr->nplanes = 2;
+    pViAttr->fps = pConfig->FrameRate;
+    pViAttr->use_current_win = 0;
+    pViAttr->wdr_mode = pConfig->mEnableWDRMode;
+    pViAttr->capturemode = V4L2_MODE_VIDEO; /* V4L2_MODE_VIDEO; V4L2_MODE_IMAGE; V4L2_MODE_PREVIEW */
+    pViAttr->drop_frame_num = pConfig->mViDropFrmCnt; // drop 2 second video data, default=0
+    if (pConfig->mViStitchMode < DMA_STITCH_NONE || pConfig->mViStitchMode > DMA_STITCH_MODE_MAX) {
+        aloge("stitch_mode =%d, but it should be set to [0, 3], it will set it by default:0\n", pConfig->mViStitchMode);
+        pConfig->mViStitchMode = DMA_STITCH_NONE;
+    }
+    pViAttr->large_dma_merge_en = pConfig->mViStitchMode;
+    pViAttr->mStitchModeSensorScalerCfg.scaler_en = 1;	// 使能双目拼接场景，Sensor缩放功能
+    configViDmaOverlay(pViAttr, pConfig);
+    configViDmaMergeModeSensorSclaerCfg(pViAttr, pConfig);
+}
+```
+
+按照最终的输出分辨率，配置指定Sensor缩放后的分辨率。
+
+```
+pViAttr->mStitchModeSensorScalerCfg.sensorA_scaler_cfg.width = 1280;
+pViAttr->mStitchModeSensorScalerCfg.sensorA_scaler_cfg.height = 720;
+pViAttr->mStitchModeSensorScalerCfg.sensorB_scaler_cfg.width = 1280;
+pViAttr->mStitchModeSensorScalerCfg.sensorB_scaler_cfg.height = 720;
+```
+
+以sample_virvi.conf配置文件为示例，配置双目上中下拼接模式，中间插入Logo，缩放后输出1280x1504分辨率图像。
+
+```
+[parameter]
+dev_num_0 = 1			# 从 video1 获取拼接后的图像
+isp_dev_num_0 = 1		# 配置 ISP1 通道号
+pic_width_0 = 1280
+pic_height_0 = 1504
+frame_rate_0 = 20
+pic_format_0 = "nv21"	# 拼接模式图像不能使用LBC压缩格式
+color_space_0 = "rec709_part_range"
+enable_wdr_mode_0 = 0
+drop_frm_num_0 = 0
+tdm_spdn_en_0 = 0	  # 0: default, disable, 1: enable tdm speed down, must be enable CONFIG_SUPPORT_ISP_TDM for kernel
+
+(stitch_mode_0 配置 3（选择 DMA_STITCH_VERTICAL 模式）)=
+## stitch_mode_0 配置 3（选择 DMA_STITCH_VERTICAL 模式）
+stitch_mode_0 = 3     # 0: DMA_STITCH_NONE, 1: DMA_STITCH_2IN1_LINNER, 2: DMA_STITCH_HORIZONTAL, 3: DMA_STITCH_VERTICAL
+
+(开启 LOGO 填充功能，配置 LOGO 分辨率)=
+## 开启 LOGO 填充功能，配置 LOGO 分辨率
+dma_overlay_en_0 = 1  # only DMA_STITCH_VERTICAL can do it and pic_format should set nv21 or nv12
+dma_overlay_width_0 = 1280	# 配置Logo宽度，与SensorA/B宽度保持一致
+dma_overlay_height_0 = 64	# 配置Logo高度
+dma_merge_scaler_en_0 = 1	# 使能Sensor缩放
+sensorA_width_0 = 1280		# 配置SensorA缩放后的宽度
+sensorA_height_0 = 720		# 配置SensorA缩放后的高度
+sensorB_width_0 = 1280		# 配置SensorB缩放后的宽度
+sensorB_height_0 = 720		# 配置SensorB缩放后的高度
+isp_test_enable_0 = 0
+isp_test_interv_ms_0 = 2000
+```
+
+
+
+
+(Rt-media)=
+#### Rt-media
+
+
+(数据结构)=
+##### 数据结构
+
+rt-media rt_media_config_s 结构体的 dma_merge_mode 成员变量用于配置拼接模式，dma_overlay_ctx 成员变量用于配置“双目上中下拼接模式”Logo内容，RTViDmaStitcMode 枚举表示上文中三种拼接模式，目前 Rt-media 仅支持双目拼接模式。
+
+目录：bsp/include/uapi/rt-media/uapi_rt_media.h
+
+```
+enum vi_dma_stitch_mode_t {
+	DMA_STITCH_NONE = 0,
+	DMA_STITCH_2IN1_LINNER,
+	DMA_STITCH_HORIZONTAL,
+	DMA_STITCH_VERTICAL,
+	DMA_STITCH_MODE_MAX,
+};
+```
+
+```
+typedef struct rt_media_config_s {
+	int channelId;				// 码流通道, channel ID. equivalent to vipp number, scope[0,15].
+	RT_VENC_CODEC_TYPE encodeType; 			//编码类型:0)h264 1)mjpeg 2)h265
+	int width;	// resolution width
+	int height;// resolution height
+	int dst_width; ///< operate venc. encode output size.
+	int dst_height;
+	int fps;					///< operate isp. fps:1~30
+	...
+	unsigned int dma_merge_mode;	// 拼接模式配置
+    RTViDmaOverlayPara dma_overlay_ctx;
+    RTViDmaMergeScalerCfg dma_merge_scaler_cfg;
+} rt_media_config_s;
+```
+
+
+(Demo示例)=
+##### Demo示例
+
+Rt-media VI 拼接模式Sample示例请参考 SDK demo_get_yuv.c 或者 demo_video_in.c：
+目录：openwrt/package/allwinner/multimedia/rt_media/demo/demo_get_yuv.c、demo_video_in.c
+
+
+
+
+(双目左右拼接)=
+##### 双目左右拼接
+
+**须知：拼接后的图像从 video1/5/9/13 节点来获取，如果需要单独获取SensorA或者SensorB的图像，则还是从对应的 video 节点获取即可！**
+
+配置（rt_media_config_s）结构体 dma_merge_mode 为 RTVI_DMA_STITCH_HORIZONTAL，开启双目左右拼接模式，配置拼接后的分辨率。
+
+假设SensorA、SensorB分辨率均为 1280x720，左右拼接后分辨率为 2560x720，下面配置从 video1 输出拼接后的图像。
+
+```
+VideoInputConfig config_0;
+config_0.dma_merge_mode = RTVI_DMA_STITCH_HORIZONTAL;
+config_0.channelId = 1;		// video1/5
+config_0.width      = 2560;
+config_0.height     = 720;
+```
+
+rt-media不需要用户手动运行ISP，所以只需要按照原有的初始化流程即可。
+
+```
+	AWVideoInput_Init()
+	AWVideoInput_Configure()
+	AWVideoInput_Start()
+```
+
+
+
+
+(双目上下拼接)=
+##### 双目上下拼接
+
+**须知：拼接后的图像从 video1/5 节点来获取，如果需要单独获取SensorA或者SensorB的图像，则还是从对应的 video 节点获取即可！**
+
+配置（rt_media_config_s）结构体 dma_merge_mode 为 RTVI_DMA_STITCH_VERTICAL，开启双目上下拼接模式，配置拼接后的分辨率。
+
+假设SensorA、SensorB分辨率均为 1280x720，上下拼接后分辨率为 1280x1440，下面配置从 video1 输出拼接后的图像。
+
+```
+VideoInputConfig config_0;
+config_0.dma_merge_mode = RTVI_DMA_STITCH_VERTICAL;
+config_0.channelId = 1;		// video1/5/9/13
+config_0.width      = 1280;
+config_0.height     = 1440;
+```
+
+rt-media不需要用户手动运行ISP，所以只需要按照原有的初始化流程即可。
+
+```
+	AWVideoInput_Init()
+	AWVideoInput_Configure()
+	AWVideoInput_Start()
+```
+
+
+
+
+(双目上中下拼接（中间为Logo）)=
+##### 双目上中下拼接（中间为Logo）
+
+**须知：拼接后的图像从 video1/5 节点来获取，如果需要单独获取SensorA或者SensorB的图像，则还是从对应的 video 节点获取即可！**
+
+配置（rt_media_config_s）结构体 dma_merge_mode 为 RTVI_DMA_STITCH_VERTICAL，开启双目上下拼接模式，配置拼接后的分辨率。
+
+假设SensorA、SensorB分辨率均为 1280x720，Logo分辨率为 1280x128，上中下拼接后分辨率为1280x1568，下面配置从 video1 输出拼接后的图像。
+
+```
+VideoInputConfig config_0;
+config_0.dma_merge_mode = RTVI_DMA_STITCH_VERTICAL;
+config_0.channelId = 1;		// video1/5
+config_0.width      = 1280;
+config_0.height     = 1568;
+// 开启插入Logo功能
+config_0.dma_overlay_ctx.enable = 1;
+// 配置 Logo 宽度，需要与SensorA/B宽度保持一致
+config_0.dma_overlay_ctx.width = 1280;
+// 配置 Logo 高度
+config_0.dma_overlay_ctx.height = 128;
+/ 配置 Logo 数据长度 = 宽度x高度x1.5
+config_0.dma_overlay_ctx.length = config_0.dma_overlay_ctx.width * config_0.dma_overlay_ctx.height * 3 / 2;
+// 申请 Logo 内存
+config_0.dma_overlay_ctx.overlay_data = (unsigned char *)malloc(config_0.dma_overlay_ctx.length);
+// 填充 Logo YUV 数据
+....
+```
+
+rt-media不需要用户手动运行ISP，所以只需要按照原有的初始化流程即可。
+
+```
+	AWVideoInput_Init()
+	AWVideoInput_Configure()
+	AWVideoInput_Start()
+```
+
+
+
+
+(双目缩放拼接模式)=
+##### 双目缩放拼接模式
+
+SensorA和SensorB分辨率为1920x1080，Logo分辨率为1280x64，最终图像输出 1280x1504 分辨率，需要通过配置Sensor缩放分辨率来实现，具体配置代码如下。
+
+```
+VideoInputConfig config_0;
+config_0.dma_merge_mode = RTVI_DMA_STITCH_VERTICAL;
+config_0.channelId = 1;		// video1/5
+config_0.width      = 1280;
+config_0.height     = 1504;
+// 开启插入Logo功能
+config_0.dma_overlay_ctx.enable = 1;
+// 配置 Logo 宽度，需要与SensorA/B宽度保持一致
+config_0.dma_overlay_ctx.width = 1280;
+// 配置 Logo 高度
+config_0.dma_overlay_ctx.height = 64;
+/ 配置 Logo 数据长度 = 宽度x高度x1.5
+config_0.dma_overlay_ctx.length = config_0.dma_overlay_ctx.width * config_0.dma_overlay_ctx.height * 3 / 2;
+// 申请 Logo 内存
+config_0.dma_overlay_ctx.overlay_data = (unsigned char *)malloc(config_0.dma_overlay_ctx.length);
+// 填充 Logo YUV 数据
+....
+// 开启 Sensor 缩放功能
+config_0.dma_merge_scaler_cfg.scaler_en = 1;		config_0.dma_merge_scaler_cfg.sensorA_scaler_cfg.width = 1280;	// 配置SensorA缩放后的宽度
+config_0.dma_merge_scaler_cfg.sensorA_scaler_cfg.height = 720;	// 配置SensorA缩放后的高度
+config_0.dma_merge_scaler_cfg.sensorB_scaler_cfg.width = 1280;	// 配置SensorB缩放后的宽度
+config_0.dma_merge_scaler_cfg.sensorB_scaler_cfg.height = 720;	// 配置SensorB缩放后的高度
+```
+
+
+
+
+(VI 拼接模式常见问题)=
+#### VI 拼接模式常见问题
+
+
+(单目2in1模式，VI不出图)=
+#### 单目2in1模式，VI不出图
+
+【现象】
+
+单目2in1模式报错，提示[VIN_ERR]tdm rx0/1 frame error....VI不出图或者只出了几帧。
+
+![tdm报错](figures/tdmbaocuo.png)
+
+【解决方法】
+
+在满足帧率的情况下，尽可能降低MIPI速率、并使用2lane配置进行传输（高分辨率数据量大，使用2lane传输能尽可能降低每根lane的负载，对传输稳定性也有帮助）；
+
+配置（VI_ATTR_S）结构体 的 tdm_speed_down_en 成员变量，TDM 驱动会开启 tdm speed down为通路降速，维持通路稳定性；
+
+
+
+
+(单目2in1模式，图像出现分层)=
+#### 单目2in1模式，图像出现分层
+
+【现象一】
+
+如下图所示，图像出现分层，画面左右两部分白平衡表现不一致。
+
+![图像左右边白平衡不一致](figures/tuxiangzuoyoubianbaipinghengbuyizhi1.png)
+
+![图像左右边白平衡不一致](figures/tuxiangzuoyoubianbaipinghengbuyizhi2.png)
+
+【解决方法】
+
+以下调用动作在执行 AW_MPI_ISP_RUN(ISP0) 之前完成：
+
+执行AW_MPI_ISP_SetStitchMode 并配置为 STITCH_2IN1_LINNER，ISP以拼接模式工作，保证左右图像效果一致性；
+
+执行 AW_MPI_ISP_AWB_SetStatsSyncMode 并配置为 ISP0_ISP1_COMBINE，合并 ISP0/1 通道 3A 统计值，在原尺寸图像上进行统计和计算；
+
+
+
+【现象二】
+
+如下图所示，图像出现分层，左右画面亮度表现不一致。
+
+![图像左右边亮度不一致](figures/tuxiangzuoyoubianliangdubuyizhi.png)
+
+【解决方法】
+
+保证【现象一】的解决方法已集成；
+
+如果镜头阴影不严重，可以考虑关闭MSC/LSC模块；
+
+如果需要校正镜头阴影，一定要完成基础的标定（BLC、AWB、MSC、CCM）；

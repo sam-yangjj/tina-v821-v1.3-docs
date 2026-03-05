@@ -1,0 +1,681 @@
+---
+title: Tina Linux MPP
+subtitle: 调试指南
+author: AWA1771
+changelog:
+- ver: 1.0
+  date: 2022.01.23
+  author: AWA1771
+  desc: |
+		初始版本。
+
+- ver: 1.1
+  date: 2022.02.09
+  author: AWA1771
+  desc: |
+		增加VENC模块调试信息、参数说明。
+
+- ver: 1.2
+  date: 2022.08.17
+  author: AWA1980
+  desc: |
+		更新VENC模块调试信息、参数说明。
+
+- ver: 1.3
+  date: 2022.08.23
+  author: AWA1771
+  desc: |
+		增加ISP模块调试信息、参数说明。
+
+- ver: 1.4
+  date: 2022.08.29
+  author: AWA1771
+  desc: |
+		增加MPP 打印开启方法和MPP 版本查询方法。
+
+- ver: 1.5
+  date: 2024.01.29
+  author: AWA1685
+  desc: |
+		更新VENC模块调试信息、参数说明。
+		增加MIPI模块调试信息、参数说明。
+
+- ver: 1.6
+  date: 2024.11.06
+  author: AWA0099
+  desc: |
+		增加MPP平台打印等级调整。
+---
+
+# Tina_Linux_MPP_调试指南
+
+
+(前言)=
+## 前言
+
+
+(概述)=
+### 概述
+
+该文档主要介绍MPP常用的调试方法，以供开发人员进行调试。
+
+**当前仅支持Linux Tina SDK**。
+
+
+(读者对象)=
+### 读者对象
+
+本文档（本指南）主要适用于以下人员：
+
+- 技术支持工程师
+- 软件开发工程师
+
+
+(简介)=
+## 简介
+
+本文档主要介绍mpp相关各调试节点的使用方法，包括调试信息参数说明和常见问题调试方法等。
+
+
+(MPP常用的调试方法)=
+## MPP常用的调试方法
+
+
+(VI 模块)=
+### VI 模块
+
+【调试信息】
+
+```
+cat /sys/kernel/debug/mpp/vi
+
+*****************************************************
+VIN hardware feature list:
+mcsi 2, ncsi 1, parser 2, isp 1, vipp 2, dma 2
+CSI_VERSION: CSI300_600, ISP_VERSION: ISP603_100
+CSI_CLK: 200000000, ISP_CLK: 0
+*****************************************************
+vi0:
+gc1084_mipi => mipi0 => csi0 => isp0 => vipp0
+input => hoff: 0, voff: 0, w: 1280, h: 720, fmt: GRBG10
+output => width: 1280, height: 720, fmt: LBC_1X
+interface: MIPI, isp_mode: NORMAL, hflip: 0, vflip: 0
+prs_in => x: 1280, y: 720, hb: 2432, hs: 6451
+bkuf => cnt: 4 size: 1429504 rest: 4, work_mode: online
+frame => cnt: 306, lost_cnt: 7, error_cnt: 0
+internal => avg: 34(ms), max: 34(ms), min: 33(ms)
+CSI Bandwidth: 0
+*****************************************************
+vi4:
+(efault) => mipi0 => csi0 => isp0 => vipp4
+input => hoff: 0, voff: 0, w: 0, h: 0, fmt: NULL
+output => width: 0, height: 0, fmt: NULL
+interface: NULL, isp_mode: NORMAL, hflip: 0, vflip: 0
+prs_in => x: 0, y: 0, hb: 0, hs: 0
+bkuf => cnt: 0 size: 0 rest: 0, work_mode: online
+frame => cnt: 0, lost_cnt: 0, error_cnt: 0
+internal => avg: 0(ms), max: 0(ms), min: 0(ms)
+CSI Bandwidth: 0
+*****************************************************
+
+```
+
+【参数说明】
+
+| 参数                | 描述                                                 |
+| ------------------- | ---------------------------------------------------- |
+| mcsi                | MIPI通道号，0/1                                      |
+| ncsi                | DVP通道号，0                                         |
+| parser              | 图像数据解析通道号，0/1/2/3                          |
+| isp                 | ISP通道号，0/1                                       |
+| vipp                | VI通道号，0~12                                       |
+| input => hoff       | 输入图像水平偏移                                     |
+| input => voff       | 输入图像垂直偏移                                     |
+| input => w          | 输入图像宽度                                         |
+| input => h          | 输入图像高度                                         |
+| input => fmt        | 输入图像格式，RAW：RGGB/BGGR/GRBG/GBRG，YUV：        |
+| output => width     | 输出图像宽度                                         |
+| output => height    | 输出图像高度                                         |
+| output => fmt       | 输出图像格式：RAW8/10/12，YUV420等，LBC_1/1.5/2/2.5X |
+| interface           | 接口类型：PARALLEL/MIPI/BT656/SUBLVDS/HISPI          |
+| isp_mode            | ISP模式：NORMAL/DOL_WDR/CMD_WDR/SEHDR                |
+| hflip               | 输出图像水平（镜像）翻转：0/1                        |
+| vflip               | 输出图像垂直翻转：0/1                                |
+| prs_in => x         | parser输入数据宽度                                   |
+| prs_in => y         | parser输入数据高度                                   |
+| prs_in => hb        | 行消隐时间                                           |
+| prs_in => hs        | 行同步时间                                           |
+| bkbuf => cnt        | 图像buffer个数                                       |
+| bkbuf => size       | 图像buffer大小                                       |
+| bkbuf => rest       | 空闲图像buffer个数                                   |
+| bkbuf => work_mode  | 图像编码模式：offline/online                         |
+| tdmbuf => cnt       | TDM buffer个数                                       |
+| tdmbuf => size      | TDM buffer大小                                       |
+| tdmbuf => cmp_ratio | TDM LBC 压缩系数                                     |
+| ispbuf => cnt       | ISP 3DNR buffer个数                                  |
+| ispbuf => size      | ISP 3DNR buffer大小                                  |
+| ispbuf => cmp_ratio | ISP 3DNR 压缩系数                                    |
+| frame => cnt        | 图像帧计数                                           |
+| frame => lost_cnt   | 图像丢帧计数                                         |
+| frame => error_cnt  | 图像异常帧计数                                       |
+| internal => avg     | 图像帧间隔平均值（ms）                               |
+| internal => max     | 图像帧间隔最大值（ms）                               |
+| internal => min     | 图像帧间隔最小值（ms）                               |
+
+
+(VENC 模块)=
+### VENC 模块
+
+【调试信息】
+
+```
+cat /sys/kernel/debug/mpp/ve_base
+
+**********Ch[0] H264 F240 BaseInfo Start**********
+Version: 4a182bd42c931bea2f77b0ff9a531d233df8541e
+Link: Isp2Ve:1 Ve2Isp:0, Sharp:1
+Online: Mode:1, Chan:0, BufNum:1, Overwrite:0
+Input: LBC1.0X BT709Full 1280(1280)x720->1280x720, Rot:0
+BaseSpec: 1048576bps, 30fps, 100Key
+RateCtrl: StaticIPC, VBR(new,BalanceQuality), NormalP, IpcCase, Colour
+Qp: Limit:1, Init:37, I[25,45,45], P[25,45,45]
+BitRate(Kbps): Avg:863, Act:136
+FrameRate(fps): Avg:29, Act:30
+VBV(Byte): Total:1445888, Unused:1445568, Valid:320, FrmNum:1, Th:921600
+Ref(Byte): LBC1.5X, Reduce:1, Lbc:61440+1314816, Qsub:6144+118784
+CurrPic: PQp:27, Bits:23631->2304
+Drop: User:0, Lib:0
+HwTime(us): Enc{Cur:4914, Avg:4945, Max:0}, Empty{Cur:29115, Avg:29098, Max:29404}
+SwTime(us): Num:241, Enc{Cur:1730, Avg:2684, Max:6105}, Empty{Cur:32304, Avg:31212, Max:44385}, Mb:1069, Bin:0, Sei:0,Pskip:0
+**********Ch[0] H264 F240 BaseInfo End**********
+
+```
+
+【参数说明】
+
+--------------------------------------------------------------------------------------------
+类别            描述
+--------------- ----------------------------------------------------------------------------
+标题信息        Ch: 编码通道号，0/1/2/3 \
+                H265: 编码类型，H264/H265/MJPEG \
+                F240: 编码输出的总帧数。F代表Frame，240表示截止目前输出总帧数为240帧
+    
+Version         编码库版本，对应的commit ID
+    
+Link            联动锐化配置信息: \
+                Isp2Ve: 获取ISP->VE的信息 \
+                Ve2Isp: VE的滤波信息反馈给ISP，ISP调节滤波参数 \
+                Sharp: 编码锐化使能，0：不使能，1：使能
+    
+Online          在线编码参数: \
+                Mode: 不支持应用配置，当前默认Mode为1。1：轮询编码（默认），0：非轮询编码
+                （每个编码通道一个线程） \
+                Chan: 编码通道在线（1）/离线（0） \
+                BufNum: 在线编码CSI与VE共享buffer个数，0/1/2。 \
+                Overwrite: 在线编码模式下，发生数据覆盖次数
+    
+Input           编码输入配置，分别为: \
+                InputFormat: 编码像素格式，支持YUV格式和LBC压缩格式。例如YUV420SP。 \
+                ColorSpace: 颜色空间。例如BT709Full。 \
+                PicSize: 编码输入分辨率（编码输入VI buffer的实际宽度）->（编码输入裁剪水平坐
+                标，编码输入裁剪垂直坐标）编码输入裁剪分辨率->编码输出分辨率。例如
+                1280(1280)x720->(320,160)640x360->1280x720 \
+                Rot: 编码旋转角度，0°/90°/180°/270°。
+    
+BaseSpec        用户设置的编码基础信息。 \
+                bitrate: 用户设置的码率，单位bps。例如1048576bps。 \
+                framerate: 用户设置的帧率，单位fps。例如30fps。 \
+                I帧帧间隔: 例如100Key表示I帧帧间隔是100。即每100个视频帧包含一个I帧。
+    
+RateCtrl        码率控制参数: \
+                ProductMode: 编码预设设备模型默认参数。支持StaticIPC（固定类IPC设备）、
+                MovingIPC（移动类IPC设备）、Doorbell（门锁类设备）、CDR（行车记录仪）、SDV
+                （运动相机）、Projection（投影类设备）、UAV（无人机类图传设备）、Others（其
+                他设备）。本例中是StaticIPC。 \
+                RcMode: 码控模式，CBR/VBR/FixQp。本例中`VBR(new,BalanceQuality)`表示VBR新码
+                控。\
+                GopMode: NormalP: 正常连续单个参考帧结构，DoubleP: 双参考帧，SmartP: 跳帧参
+                考。\
+                编码库判断的编码场景: 例如IpcCase表示编码库判断是ipc场景。 \
+                彩色/灰度图: Colour表示彩色图。
+
+Qp              Limit: MB级QP受限制使能，1：MB级QP也限制在帧级QP允许范围内波动，0：不使能 \
+                Init: 初始QP，取值范围[1,50] \
+                IQp: 最小/最大I帧QP/初始I帧QP，取值范围[1,50]。例如`I[25,45,45]`。 \
+                PQp: 最小/最大P帧QP/初始P帧QP，取值范围[1,50]。例如`P[25,45,45]`。
+
+BitRate(Kbps)   编码输出实际码率信息: \
+                Avg: 到目前为止的平均码率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一次，
+                单位:Kbps。例如109表示109Kbps。 \
+                Act: 实际最近一秒内的瞬时码率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一
+                次，单位：Kbps。例如49表示49Kbps。
+
+FrameRate(fps)  编码输出实际帧率信息: \
+                Avg: 到目前为止的平均帧率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一次，
+                单位: fps。例如29表示29fps。 \
+                Act: 实际最近一秒内的瞬时帧率，按编码器拿到的VI Buffer的时间戳每隔一秒更新一
+                次，单位：fps。例如30表示30fps。
+
+VBV(Byte)       编码输出VBV buffer信息: \
+                Total: VBV buffe总长度。 \
+                Unused: VBV buffer剩余可用空间。 \
+                Valid: VBV buffer已占用空间。 \
+                ValidFrmNum: 占用VBV buffer未归还的帧数量。 \
+                Th: Vbv buffer设定的阈值。剩余空间超过阈值才允许编码。
+
+Ref(Byte)       编码库内部参考帧信息: \
+                RecFormat: 参考帧压缩格式。支持LBC1.5X（默认）、LBC2.0X、LBC2.5X、no lsssy
+                （无损格式）。本例为LBC1.5X。 \
+                Reduce: 1:启用参考帧省内存，即参考帧与重建帧共用buffer。0:不启用。 \
+                Lbc:主参考+重建图索引信息消耗字节数，本例为61440字节。主参考+重建图压缩数据
+                消耗字节数，本例为1314816字节。 \
+                Qsub: 1/4参考+重建图索引信息消耗字节数，本例为6144字节。1/4参考+重建图压缩数
+                据消耗字节数，本例为118784字节。
+
+CurrPic         编码当前帧的信息: \
+                当前帧的QP: PQp表示当前帧是P帧，SliceQp值是28。 \
+                Bits: 当前帧的目标比特数和实际比特数。本例中，希望编码为27642比特，实际编码
+                出2368比特。
+
+Drop            编码丢帧信息: \
+                User: 用户设置的主动丢帧数量。 \
+                Lib: 编码过程中的异常丢帧数量。
+
+HwTime(us)      硬件线程统计时间: Enc{Cur:硬件处理当前帧耗时，本例为4973微秒, Avg:硬件处理每
+                帧平均耗时，本例为4982微秒, Max:硬件处理一帧最大耗时，本例为0（可能有统计错
+                误）}, \
+                硬件线程处理相邻两帧间隔耗时: Empty{Cur:硬件处理当前帧间隔耗时，本例为28048
+                微秒, Avg:硬件处理每帧间隔平均耗时，本例为29061微秒, Max:硬件处理间隔最大耗
+                时，本例为30170微秒}
+
+SwTime(us)      软件线程统计时间: Num:软件处理累计帧数，本例为241帧, Enc{Cur:软件处理当前帧
+                耗时，本例为1679微秒, Avg:软件处理每帧平均耗时，本例为1992微秒, Max:软件处理
+                一帧最大耗时，本例为5744微秒}, \
+                软件线程处理相邻两帧间隔耗时: Empty{Cur:软件处理当前帧间隔耗时，本例为33299
+                微秒, Avg:软件处理每帧间隔平均耗时，本例为31901微秒, Max:软件处理间隔最大耗
+                时，本例为41669微秒}, \
+                Mb:统计宏块信息的耗时。本例为1055微秒。 \
+                Bin:移动侦测耗时。单位：微秒。本例因为没有开启移动侦测，所以为0。 \
+                Sei:是否开启SEI功能。1:开启。0:关闭。 \
+                Pskip:是否开启PSkip插空帧功能。1:开启。0:关闭。
+
+--------------------------------------------------------------------------------------------
+
+
+(ISP 模块)=
+### ISP 模块
+
+【调试信息】
+
+```
+cat /sys/kernel/debug/mpp/isp
+*****************************************************
+VIN hardware feature list:                           
+CSI_VERSION: CSI300_600, ISP_VERSION: ISP603_100     
+CSI_CLK: 200000000, ISP_CLK: 0                       
+vipp0, isp_dode: NORMAL                              
+*****************************************************
+ISP0 debug param list:                                
+===> exp: 12000, gain: 24, lum_idx: 185, coms_temp: 45
+===> color_temp: 6577, rgain: 504, bgain: 435         
+===> contrast: 256, sharp: 256, bright: 256           
+===> satur: 256, tdnf: 256, bdnf: 256, pltm: 0        
+*****************************************************    
+[ISP Colorspace]                                         
+====> REC709_FULL                                        
+[ISP Cfg Version Name]                                   
+====> gc1084_mipi_isp603_20240828_190004_clean_rgb_30fps 
+[ISP Libs Commit Version]                                
+====> commit: 2ea5bec2fbfd8d5018938eb9ddf0f950986bb43f
+*****************************************************
+```
+
+【参数说明】
+
+| 类别        | 参数                    | 描述                                    |
+| :---------- | :---------------------- | :-------------------------------------- |
+| VIN硬件功能 | CSI_VERSION             | CSI的版本                               |
+|             | ISP_VERSION             | ISP的版本                               |
+|             | CSI_CLK                 | CSI的时钟频率，单位：Hz                 |
+|             | ISP_CLK                 | ISP的时钟频率，单位：Hz                 |
+|             | vipp                    | VIPP设备号                              |
+|             | isp_mode                | 当前ISP功能模式，NORMAL为线性模式，     |
+|             |                         | DOL_WDR为WDR模式                        |
+| ISP调试参数 | exp                     | 曝光行                                  |
+|             | gain                    | 增益（16为一倍）                        |
+|             | lum_idx                 | AE亮度索引                              |
+|             | coms_temp               | sensor 温度（需要 sensor 驱动实现回调） |
+|             | color_temp              | 色温                                    |
+|             | rgain                   | 白平衡R分量增益                         |
+|             | bgain                   | 白平衡B分量增益                         |
+|             | contrast                | ISP特效接口结点--对比度                 |
+|             | sharp                   | ISP特效接口结点--锐度                   |
+|             | bright                  | ISP特效接口结点--亮度                   |
+|             | satur                   | ISP特效接口结点--饱和度                 |
+|             | tdnf                    | ISP特效接口结点--3D降噪强度             |
+|             | bdnf                    | ISP特效接口结点--2D降噪强度             |
+|             | pltm                    | ISP特效接口结点--数字宽动态强度         |
+| ISP版本参数 | ISP Colorspace          | 颜色空间类型                            |
+|             | ISP Cfg Version Name    | ISP效果文件版本信息                     |
+|             | ISP Libs Commit Version | ISP库的版本commit信息                   |
+
+
+(MIPI 模块)=
+### MIPI 模块
+
+【调试信息】
+
+```
+cat /sys/kernel/debug/mpp/mipi
+*************** MIPI Register Status List **************
+------------------ PHY COMMON Register -----------------
+phy_link_mode:	 0x0 (unrecognized link mode)
+
+-------------- PHY Digital Layer Register --------------
+[mipi0]
+phy_en:		 enabled
+data_lane_en:	 0x1 (lane0 enabled)
+clk_lane_en:	 enabled
+deskew:		 0x2
+settle_time:	 0x28
+mipi_bps:	 396 Mbps
+data_lane0:	 0x5 (HS_S, ok)
+data_lane1:	 0x0 (error)
+clk_lane:	 0x5 (HS_S, ok)
+
+[mipi1]
+phy_en:		 disabled
+
+-------------- PORT Payload Layer Register -------------
+[mipi0]
+port_en:	 enabled
+lane_num:	 1 lane
+channel_num:	 1 channel
+out_data_num:	 1 data
+wdr_mode:	 normal
+unpack_en:	 enabled
+yuv_seq:	 YUYV
+ch_field:	 progressive
+int_pending:	 0xf (ok)
+cur_data_type:	 0x2b (RAW10)
+vir_ch:		 0
+
+[mipi1]
+port_en:	 disabled
+
+********************************************************
+```
+
+【参数说明】
+
+--------------------------------------------------------------------------------------------
+类别            参数            描述
+--------------- --------------- ------------------------------------------------------------
+PHY Common      phy_link_mode   当前mipi所配置的连接模式（2x2-lane或者1x4-lane）
+
+PHY Digital     phy_en          mipi dphy使能位
+
+                data_lane_en    数据lane使能位
+
+                clk_lane_en     时钟lane使能位
+
+                deskew          PHY clock lane0 delay，软件设定的延时值
+
+                settle_time     PHY clock lane和data lane从接收到高速RX（LP11-LP01-LP00）请
+                                求到开启高速比较器的延时，单位为cmb_clk_cycle
+
+                mipi_bps        MIPI当前数据传输速率（bps），单位为Mbps
+
+                data_lane0      mipi数据lane0的状态（正常状态：在0x03（LP11S低功耗模式）
+                                和0x05（HS_S高速模式）两个状态之间来回翻转）
+
+                data_lane1      mipi数据lane1的状态（正常状态：在0x03（LP11S低功耗模式）
+                                和0x05（HS_S高速模式）两个状态之间来回翻转）
+
+                clk_lane        mipi时钟lane0的状态（正常状态：在0x03（LP11S低功耗模式）
+                                和0x05（HS_S高速模式）两个状态之间来回翻转）
+
+PORT Payload    port_en         PORT通道使能位
+
+                lane_num        当前mipi配置的lane数（取值范围：1~4 lane，其中PORT0最高支持
+                                4lane，PORT1最高2lane）
+
+                channel_num     当前mipi配置的通道个数（取值范围：1~4 channels）
+
+                out_data_num    每次输出的数据个数（取值范围：1 data 或 2 data）
+
+                wdr_mode        0x0：Normal模式（无WDR/MIPI VC/MIPI DT），0x2：Pixel Data模
+                                式，通过每行的第1个Pixel data区分多路WDR图像
+
+                unpack_en       MIPI CSI2协议解包使能开关
+
+                yuv_seq         MIPI YUV格式传输顺序
+
+                ch_field        MIPI输入源类型配置状态（0：progressive，输入源配置为逐行扫描
+                                数据，1：interlaced，输入源配置为隔行扫描数据）
+
+                int_pending     中断pending寄存器状态（正常状态为：0x0f 或 0x4f 或 0x3f）
+
+                cur_data_type   MIPI根据收到的包头信息获取到的数据格式类型
+
+                vir_ch          MIPI当前的虚拟通道编号
+
+--------------------------------------------------------------------------------------------
+
+mipi_bps计算公式为：
+
+```
+mipi_bps = 1000 * dphy_clk * 8 / phy_freq_cnt
+phy_freq_cnt为PHY_FREQ_CNT寄存器值（0x0034[31:16]），表示1000个PHY byte clk cycle时间内的cmb_clk_cycle个数，用于换算PHY0
+或PHY1的byte clk频率，其中dphy_clk为VIN_TOP_CLK，即csi频率，单位为M；
+```
+
+
+(MPP 打印开启方法)=
+## MPP 打印开启方法
+
+
+(编码库打印等级调整)=
+### 编码库打印等级调整
+
+编码库打印等级支持运行时动态调整。
+
+* 开始编码前，通过以下命令调整编码库打印等级。
+
+    ```
+    echo 3 > /tmp/libcedarc_dynamic_log_level
+    
+    其中，3为logd等级。
+    设置logd等级后，logd、logi、logw、loge都可打印。
+    ```
+    
+    等级定义：
+    
+    ```
+    loge：6
+    logw：5
+    logi：4
+    logd：3
+    logv：2
+    ```
+
+* 也可以修改`/etc/cedarc.conf`中的`cdc_log_level`配置项改变打印等级，打印等级的定义如下：
+
+    ```
+    # #VERBOSE = 2,
+    # #DEBUG = 3,
+    # #INFO = 4,
+    # #WARNING = 5,
+    # #ERROR = 6,
+    ```
+    
+    默认为`cdc_log_level = 5`。
+
+
+(MPP平台打印等级调整)=
+### MPP平台打印等级调整
+
+
+(静态配置)=
+#### 静态配置
+
+先`make menuconfig`中配置，编译时就生效。MPP打印等级的数值越低表示等级越高。高于等于打印等级的打印编译进固件。低于打印等
+级的打印不编译。
+
+```c
+##define OPTION_LOG_LEVEL_CLOSE      0
+##define OPTION_LOG_LEVEL_ERROR      1
+##define OPTION_LOG_LEVEL_WARN       2
+##define OPTION_LOG_LEVEL_DEBUG      3
+##define OPTION_LOG_LEVEL_VERBOSE    4
+```
+
+```
+Allwinner
+  -> eyesee-mpp
+    -> select log level for compile (debug)  --->
+
+        ( ) close
+        ( ) error
+        ( ) warn
+        (X) debug
+        ( ) verbose
+
+```
+
+
+(动态配置)=
+#### 动态配置
+
+MPP支持动态配置打印等级，但打印语句必须被编译进固件才能真正打印出来。所以`make menuconfig`菜单中的打印等级选项是允许的最
+低打印等级。
+
+
+(串口终端指令配置)=
+##### 串口终端指令配置
+
+MPP平台默认的打印等级为`OPTION_LOG_LEVEL_DEBUG`。允许用户在运行时动态改变打印等级，在串口终端输入指令:
+
+```shell
+echo 3 > /tmp/mpp_log_level
+```
+
+就表示动态设置打印等级为3(debug等级)，mpp内部的环境变量监控线程会检测并读取/tmp/mpp_log_level的值，并设置给内部全局变量
+`MPP_GLOBAL_LOG_LEVEL`。当打印语句执行时，打印等级高于debug等级的打印语句会调用打印函数输出。`MPP_GLOBAL_LOG_LEVEL`默认
+为`OPTION_LOG_LEVEL_DEBUG`。
+
+
+(app配置)=
+##### app配置
+
+MPP平台的log框架是基于tina软件包libglogCWrapper开发的。libglogCWrapper提供了初始化和反初始化API：
+
+```c
+void log_init(const char *program, GLogConfig *pConfig);
+void log_quit();
+```
+
+这两个api均需要app在main()函数起始处配置，app可以在log_init()中指定打印等级、是否输出到文件等，实例如下：
+
+```c
+GLogConfig stGLogConfig =
+{
+    .FLAGS_logtostderr = 1, //1表示通过串口输出，0表示输出到文件。
+    .FLAGS_colorlogtostderr = 1, //1表示支持彩色输出，warn为黄色，error为红色。
+    .FLAGS_stderrthreshold = _GLOG_WARN, //在FLAGS_logtostderr = 0的情况下，从串口输出的打印等级。
+    .FLAGS_minloglevel = _GLOG_INFO, //输出的最低打印等级，低于该等级的打印不输出。
+    .FLAGS_logbuflevel = -1,
+    .FLAGS_logbufsecs = 0,
+    .FLAGS_max_log_size = 1, //如果输出到文件，文件的最大体积，超过该体积，就切换文件，单位MB。
+    .FLAGS_stop_logging_if_full_disk = 1, //1表示磁盘满就停止log。
+};
+strcpy(stGLogConfig.LogDir, "/tmp/log"); //配置存放log的目录。
+strcpy(stGLogConfig.InfoLogFileNameBase, "LOG-");//配置log文件名的前缀
+strcpy(stGLogConfig.LogFileNameExtension, "IPC-"); //配置log文件名的第二个前缀
+log_init(argv[0], &stGLogConfig);
+
+......
+
+log_quit();
+```
+
+app可以通过设置`FLAGS_minloglevel`来控制MPP平台输出的最低打印等级。例如`FLAGS_minloglevel = _GLOG_WARN`，则MPP平台只输出
+高于或等于warn等级的打印信息。
+
+如果app没有调用`log_init()`，那么默认打印等级为_GLOG_INFO，并且通过串口输出。
+
+如果app配置`FLAGS_logtostderr=0`，则表示log输出到文件，那么app需要配置存放log的目录，和log文件名的前缀。目录可以指定为SD
+卡目录，也可以指定为/tmp下的目录。如果是SD卡目录，要注意需要保证修复卡后再写log日志。如果边修复卡边写log日志，修复卡后更
+新FAT表，将导致修复期间写的log日志文件的FAT表空白。
+
+
+(MPP版本查询方法)=
+## MPP版本查询方法
+
+
+(编码库版本)=
+### 编码库版本
+
+1. 日志打印
+
+    编码库的打印等级降为LOG_LEVEL_DEBUG时，在启动时会打印版本信息。编码库初始化时从`/etc/cedarc.conf`读取配置，配置中包
+    含`cdc_log_level`指定打印等级。默认的打印等级为`cdc_log_level = 5`，就是LOG_LEVEL_WARNING。修改为`cdc_log_level = 3`
+    后，启动编码库查看编码库版本的打印信息如下：
+
+    ```
+    >>>>>>>>>>>>>>>>>>>>>>>>>>>>> Cedar Codec <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    tag   : 
+    branch: master
+    commit: 4a182bd42c931bea2f77b0ff9a531d233df8541e
+    date  : Thu May 25 15:34:03 2017 +0800
+    author: none
+    change-id : none
+    release_author : jenkins8080
+    patch : 
+    ----------------------------------------------------------------------
+    ```
+
+2. VE调试节点
+
+    测试过程中，通过查看VE节点的调试信息可以查询编码版本信息。
+    
+    ```
+    cat /sys/kernel/debug/mpp/ve_base
+    
+    **********Ch[0] H265 F239 BaseInfo Start**********
+    CommitVersion:   6d05da88d956f3b7b9327f240303e7067f8eabf2
+    ...
+    ...
+    **********Ch[0] H265 F239 BaseInfo End**********
+    ```
+
+
+
+(ISP库版本)=
+### ISP库版本
+
+1. 日志打印
+
+    测试时，ISP初始化时会打印版本信息。
+
+    ```
+    [ISP]>>>>>>>>>>>>>>>>>>>> ISP VERSION INFO <<<<<<<<<<<<<<<<<<<
+    IPCORE: ISP603
+    branch: libisp-dev
+    commit: 2ea5bec2fbfd8d5018938eb9ddf0f950986bb43f
+    date  : Thu Oct 17 11:18:04 2024 +0800
+    author: <mayifei@allwinnertech.com>
+    --------------------------------------------------------
+    ```
+
+2. ISP调试节点
+
+    测试过程中，通过查看ISP节点的调试信息可以查询ISP版本信息。
+
+    ```
+    cat /sys/kernel/debug/mpp/isp 
+    
+    ...
+    ====> commit: 14df8348718d093707641fea73eba7db962885f5
+    *****************************************************
+    ```

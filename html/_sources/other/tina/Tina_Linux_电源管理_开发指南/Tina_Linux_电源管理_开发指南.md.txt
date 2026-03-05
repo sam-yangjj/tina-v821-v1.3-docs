@@ -1,0 +1,2930 @@
+---
+title: Tina Linux 电源管理
+subtitle: 开发指南
+author: Allwinner
+changelog:
+- ver: 1.0
+  date: 2021.11.25
+  author: AWA1611
+  desc: |
+                1.初始版本。
+
+                2.添加AXP717说明。
+- ver: 1.1
+  date: 2022.07.12
+  author: AWA1611
+  desc: |
+                1.添加Tina电源管理应用相关说明。
+
+                2.添加AXP2101说明。
+
+                3.添加FAQ章节。
+- ver: 1.2
+  date: 2023.04.25
+  author: AWA1611
+  desc: |
+                **第一章\ 前言**          
+                1.3小节 适用范围添加MR527平台。
+
+                **第二章\ 模块介绍**          
+                2.4小节 添加Linux-5.15内核配置说明。
+
+- ver: 1.3
+  date: 2024.04.17
+  author: AWA1611
+  desc: |        
+                1.3小节 适用范围添加MR536平台。
+
+                2.添加关机重启与pmu-charging-reset相关描述。     
+                
+                3.添加healthd关于Tina5.0的描述。
+
+- ver: 1.4
+  date: 2024.10.25
+  author: AWA1812
+  desc: |
+                适配新的文档模板      
+
+---
+
+# Tina_Linux_电源管理_开发指南
+
+
+(前言)=
+## 前言
+
+
+(文档简介)=
+### 文档简介
+
+介绍使用Tina系统全志AXP平台进行电源管理的使用方法。
+
+
+(目标读者)=
+### 目标读者
+
+适用于开发全志AXP平台驱动和电源管理应用功能的开发人员。
+
+
+(适用范围)=
+### 适用范围
+
+Table:适用SOC平台及AXP对应表
+
+-------------------------------------------------------------------------------------
+**产品名称**               **内核版本**                **AXP型号**
+-------------------------- --------------------------- ------------------------------
+R818                       Linux-4.9                   AXP717
+
+R853                       Linux-4.9                   AXP2101
+
+V85X                       Linux-4.9                   AXP2101
+
+MR527                      Linux-5.15                  AXP717B
+
+V837S                      Linux-4.9                   AXP2101
+
+AI985                      Linux-5.15                  AXP717C
+
+MR536                      Linux-5.15                  AXP717D
+
+V821                       Linux-5.4                   AXP2601
+
+-------------------------------------------------------------------------------------
+
+
+(文档约定)=
+### 文档约定
+
+
+(标志说明)=
+#### 标志说明
+
+:::warning
+* 提醒操作中应注意的事项。不当的操作可能会损坏器件，影响可靠性、降低性能等。
+:::
+
+
+:::note
+为准确理解文中指令、正确实施操作而提供的补充或强调信息。
+:::
+
+:::tip
+一些容易忽视的小功能、技巧。了解这些功能或技巧能帮助解决特定问题或者节省操作时间。
+:::
+
+
+(地址与数据描述方法约定)=
+#### 地址与数据描述方法约定
+本文档在描述地址、数据时遵循如下约定：
+
+Table:地址与数据描述方法约定
+
+-------------------------------------------------------------------------------------
+**符号**   **例子**                **说明**
+---------- ----------------------- --------------------------------------------------
+0x         0x0200，0x79            地址或数据以16进制表示。
+
+0b         0b010，0b00 000 111     数据采用二进制表示(寄存器描述除外)。
+
+X          00X，XX1                数据描述中，X代表 0或1。
+
+                                   例如，00X代表000或001；XX1代表001，011，101或111。
+-------------------------------------------------------------------------------------
+
+
+
+(数值单位约定)=
+#### 数值单位约定
+
+本文档在描述数据容量（如NAND容量）时，单位词头代表的是1024的倍数；描述频率、数据速率等时则代表的是1000的倍数。具体如下：
+
+Table:数值单位约定
+
+-------------------------------------------------------------------------------------
+**类型**                **符号**    **对应数值**
+----------------------- ----------- -------------------------------------------------
+数据容量（如NAND容量）   1 K        1024                                          
+
+                         1 M        1 048 576
+
+                         1 G        1 073 741 824
+
+频率，数据速率等         1 k        1000
+
+                         1 M        1 000 000
+
+                         1 G        1 000 000 000
+-------------------------------------------------------------------------------------
+
+
+(相关术语介绍)=
+### 相关术语介绍
+
+Table:术语简介
+
+--------------------------------------------------------------------------------------------------
+术语                 说明
+-------------------- -----------------------------------------------------------------------------
+PMU                  电源管理单元，主要包括regulator、power supply、gpio、power key这四个子功能部分。
+
+AXP                  全志PMU平台的系列名称，如AXP2101、AXP717等。
+
+LDO                  是low dropout regulator，意为低压差线性稳压器。线性稳压器使用在其线性区域内运行的晶体管或 FET，从应用的输入电压中减去超额的电压，产生经过调节的输出电压。
+
+DC-DC                是直流变直流，即不同直流电源值之间的转换，只要符合这个定义都可以叫DC-DC转换器，也包括LDO。但是一般的说法是把直流变直流由开关方式实现的器件叫DCDC。
+
+regulator            Linux内核对LDO、DC-DC的管理核心。
+
+USB-Power-Supply     USB接口对系统的供电。
+
+ACIN-Power-Supply    适配器ACIN对系统的供电。
+
+BAT-Power-Supply     电池BAT对系统的供电。
+
+Power-Supply         Linux内核对USB、ACIN、BAT供电的管理核心。
+
+MFD                  Multi Function Device，Linux内核对多功能设备PMU的管理核心
+
+regmap               Linux内核用于管理片外模块寄存器的方法。
+
+--------------------------------------------------------------------------------------------------
+
+
+(模块介绍)=
+## 模块介绍
+
+
+(模块功能)=
+### 模块功能
+
+PMU：负责系统各个模块供电、按键开关机、电池充放电管理。
+
+电源管理应用：负责充电管理应用和管理电池异常情况处理。
+
+
+(AXP模块框架)=
+### AXP模块框架
+
+AXP的多功能设备驱动采用i2c总线跟主控进行交互，使用regmap方式注册访问接口。将AXP按照功能抽象出数个子设备模块，共同使用父设备axp mfd的资源（bus、irq）。基本的软件结构图如下图所示。
+
+![AXP框架图](figures/axp-frame.png)
+
+将axp按照功能划分为几个子设备，分别是regulator、charger、powe key、gpio。每个子设备作为一个cell，使用父设备的资源（bus，irq），与不同的内核子系统交互，实现完整的电源管理功能。
+
+![AXP软件框架图](figures/axp-software-frame.png)
+
+不同款的AXP型号功能框架也会是不一致的，详情各个型号的功能列表如下表所示。
+
+-------------------------------------------------------------------------------------
+产品名称         regulator        charger           power key       gpio
+---------------- ---------------- ----------------- --------------- -----------------
+AXP717&AXP717B   有               有                有              无
+
+AXP2101          有               有                有              无
+
+AXP2601          无               有                无              无
+
+-------------------------------------------------------------------------------------
+
+
+(源码结构)=
+### 源码结构
+
+- AXP2101
+
+```
+${ROOT_DIR}/lichee/{KERNEL_VERSION}/
+drivers/mfd/axp2101.c
+drivers/mfd/axp2101-i2c.c
+drivers/regulator/axp2101-regulator.c
+drivers/input/misc/axp2101-pek.c
+drivers/power/supply/axp2101_battery.c
+drivers/power/supply/axp2101_charger.c
+drivers/power/supply/axp2101_usb_power.c
+```
+
+- AXP717
+
+```
+${ROOT_DIR}/lichee/{KERNEL_VERSION}/
+drivers/mfd/axp2101.c
+drivers/mfd/axp2101-i2c.c
+drivers/regulator/axp2101-regulator.c
+drivers/input/misc/axp2101-pek.c
+drivers/power/supply/axp2202_battery.c
+drivers/power/supply/axp2202_charger.c
+drivers/power/supply/axp2202_gpio_power.c
+drivers/power/supply/axp2202_usb_power.c
+```
+
+- AXP717 on Linux-5.15
+
+```
+${ROOT_DIR}/bsp/
+drivers/power/mfd/axp2101.c
+drivers/power/mfd/axp2101-i2c.c
+drivers/power/mfd/pmu-ext-core.c
+drivers/power/mfd/pmu-ext-i2c.c
+drivers/power/regulator/axp2101-regulator.c
+drivers/power/regulator/pmu-ext-regulator.c
+drivers/power/power_key/axp2101-pek.c
+drivers/power/supply/axp2202_battery.c
+drivers/power/supply/axp2202_gpio_power.c
+drivers/power/supply/axp2202_usb_power.c
+```
+
+- AXP2601 on linux-5.4
+
+```
+${ROOT_DIR}/bsp/
+drivers/power/mfd/bmu-ext-core.c
+drivers/power/mfd/bmu-ext-i2c.c
+drivers/power/regulator/bmu-ext-regulator.c
+drivers/power/regulator/sunxi-soc-regulator.c
+drivers/power/supply/axp2601_battery.o
+drivers/power/supply/sunxi_gpio_vbus_power.o
+```
+
+
+(模块配置)=
+### 模块配置
+
+
+(dts_para_desc)=
+#### Device Tree 配置说明
+
+在Tina系统中，有两种dts文件。一是用于保存芯片所有平台的模块配置${CHIP}.dtsi，二是保存每一个板级平台的设备信息的board.dts。两者的区别主要是：前者主要保存芯片相关的配置，不管芯片外围连接的硬件模块，芯片配置还是保持不变的。而后者是用于保存不同版型之间差异化的配置，跟外围连接的硬件模块是挂钩的。
+
+PMU模块的dts配置是在board.dts中，dtsi中无用户可用配置。
+
+board.dts路径为：`${ROOT_DIR}/device/config/chips/${IC}/configs/${TARGET}/board.dts`
+
+::: note
+${ROOT_DIR}：是tina SDK根目录。
+
+${IC}：是芯片型号，如r818，r853等。
+
+${TARGET}：是版级型号，如evb1，perf1等。
+:::
+
+::: tip
+board.dts所在在版级配置目录，tina SDK环境中，在source build/envsetup.sh后，可通过“cconfigs”命令直接跳转过去配置目录，即可找到board.dts。
+
+若方案的内核为Linux-4.9，则board.dts就在版本配置目录的上一级，再通过“cd ..”即可到达board.dts所在的目录。
+:::
+
+PMU一共包含了regulator，power supply，power key，PMU在内核中的设备是多个设备同时存在，并存在层次对应关系。
+
+```
+PMU主设备(MFD)
+|
++------> regulator device
+|
++------> power key device
+|
++------> power supply device
+|
++------> wdt device
+```
+
+
+(AXP717 board.dts配置)=
+##### AXP717 board.dts配置
+
+::: note
+*AXP717在内核中使用的是名为axp2202的软件框架，因此在dts文件中。型号采用软件框架的名字，而不配置为axp717。同理，在sysconfig.fex和kernel menuconfig中也一样。*
+:::
+
+```
+pmu0: pmu@34 {
+        compatible = "x-powers,axp2202";
+        reg = <0x34>;
+        interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+        interrupt-parent = <&nmi_intc>;
+        x-powers,drive-vbus-en;
+        pmu_reset = <0>;
+        pmu_irq_wakeup = <1>;
+        pmu_hot_shutdown = <1>;
+
+        wakeup-source;
+
+        //interrupt-controller;
+        //#interrupt-cells = <1>;
+
+        usb_power_supply: usb_power_supply {
+                compatible = "x-powers,axp2202-usb-power-supply";
+
+                pmu_usbpc_vol = <4600>;
+                pmu_usbpc_cur = <500>;
+                pmu_usbad_vol = <4000>;
+                pmu_usbad_cur = <2500>;
+
+                pmu_boost_vol = <5126>;
+                pmu_bc12_en;
+                pmu_cc_logic_en = <1>;
+                /* pmu_boost_en; */
+
+                pmu_usb_typec_used = <1>;
+                wakeup_usb_in;
+                wakeup_usb_out;
+
+                status = "okay";
+        };
+
+        /* cvin */
+        gpio_power_supply: gpio_power_supply {
+                compatible = "x-powers,gpio-supply";
+                status = "disabled";
+
+                wakeup_gpio;
+        };
+        bat_power_supply: bat-power-supply {
+                compatible = "x-powers,axp2202-bat-power-supply";
+                param = <&axp2202_parameter>;
+                status = "okay";
+
+                pmu_chg_ic_temp = <1>;
+
+                pmu_battery_rdc= <147>;
+                pmu_battery_cap = <1771>;
+                pmu_runtime_chgcur = <1000>;
+                pmu_suspend_chgcur = <1500>;
+                pmu_shutdown_chgcur = <1500>;
+                pmu_terminal_chgcur = <128>;
+                pmu_init_chgvol = <4200>;
+                pmu_battery_warning_level1 = <15>;
+                pmu_battery_warning_level2 = <0>;
+                pmu_chgled_func = <0>;
+                pmu_chgled_type = <0>;
+                pmu_bat_para1 = <0>;
+                pmu_bat_para2 = <0>;
+                pmu_bat_para3 = <0>;
+                pmu_bat_para4 = <0>;
+                pmu_bat_para5 = <0>;
+                pmu_bat_para6 = <0>;
+                pmu_bat_para7 = <2>;
+                pmu_bat_para8 = <3>;
+                pmu_bat_para9 = <4>;
+                pmu_bat_para10 = <6>;
+                pmu_bat_para11 = <9>;
+                pmu_bat_para12 = <14>;
+                pmu_bat_para13 = <26>;
+                pmu_bat_para14 = <38>;
+                pmu_bat_para15 = <49>;
+                pmu_bat_para16 = <52>;
+                pmu_bat_para17 = <56>;
+                pmu_bat_para18 = <60>;
+                pmu_bat_para19 = <64>;
+                pmu_bat_para20 = <70>;
+                pmu_bat_para21 = <77>;
+                pmu_bat_para22 = <83>;
+                pmu_bat_para23 = <87>;
+                pmu_bat_para24 = <90>;
+                pmu_bat_para25 = <95>;
+                pmu_bat_para26 = <99>;
+                pmu_bat_para27 = <99>;
+                pmu_bat_para28 = <100>;
+                pmu_bat_para29 = <100>;
+                pmu_bat_para30 = <100>;
+                pmu_bat_para31 = <100>;
+                pmu_bat_para32 = <100>;
+                pmu_bat_temp_enable = <0>;
+                pmu_bat_charge_ltf = <1105>;
+                pmu_bat_charge_htf = <121>;
+                pmu_bat_shutdown_ltf = <1381>;
+                pmu_bat_shutdown_htf = <89>;
+                pmu_bat_temp_para1 = <2814>;
+                pmu_bat_temp_para2 = <2202>;
+                pmu_bat_temp_para3 = <1737>;
+                pmu_bat_temp_para4 = <1381>;
+                pmu_bat_temp_para5 = <1105>;
+                pmu_bat_temp_para6 = <890>;
+                pmu_bat_temp_para7 = <722>;
+                pmu_bat_temp_para8 = <484>;
+                pmu_bat_temp_para9 = <332>;
+                pmu_bat_temp_para10 = <233>;
+                pmu_bat_temp_para11 = <196>;
+                pmu_bat_temp_para12 = <166>;
+                pmu_bat_temp_para13 = <141>;
+                pmu_bat_temp_para14 = <121>;
+                pmu_bat_temp_para15 = <89>;
+                pmu_bat_temp_para16 = <66>;
+
+                wakeup_bat_out;
+                /* wakeup_bat_in; */
+                /* wakeup_bat_charging; */
+                /* wakeup_bat_charge_over; */
+                /* wakeup_low_warning1; */
+                /* wakeup_low_warning2; */
+                /* wakeup_bat_untemp_work; */
+                /* wakeup_bat_ovtemp_work; */
+                /* wakeup_bat_untemp_chg; */
+                /* wakeup_bat_ovtemp_chg; */
+        };
+
+        powerkey0: powerkey@0 {
+                compatible = "x-powers,axp2101-pek";
+                pmu_powkey_off_time = <6000>;
+                pmu_powkey_off_func = <0>;
+                pmu_powkey_off_en = <1>;
+                pmu_powkey_long_time = <1500>;
+                pmu_powkey_on_time = <512>;
+                wakeup_rising;
+                wakeup_falling;
+                status = "okay";
+        };
+
+        regulator0: regulators@0 {
+                reg_dcdc1: dcdc1 {
+                        regulator-name = "axp2202-dcdc1";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <1540000>;
+                        regulator-ramp-delay = <2500>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-boot-on;
+                        regulator-always-on;
+                };
+                reg_dcdc2: dcdc2 {
+                        regulator-name = "axp2202-dcdc2";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3400000>;
+                        regulator-ramp-delay = <2500>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-boot-on;
+                        regulator-always-on;
+                };
+                reg_dcdc3: dcdc3 {
+                        regulator-name = "axp2202-dcdc3";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <1840000>;
+                        regulator-ramp-delay = <2500>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-always-on;
+                };
+                reg_dcdc4: dcdc4 {
+                        regulator-name = "axp2202-dcdc4";
+                        regulator-min-microvolt = <1000000>;
+                        regulator-max-microvolt = <3700000>;
+                        regulator-ramp-delay = <2500>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_rtcldo: rtcldo {
+                        /* RTC_LDO is a fixed, always-on regulator */
+                        regulator-name = "axp2202-rtcldo";
+                        regulator-min-microvolt = <1800000>;
+                        regulator-max-microvolt = <1800000>;
+                        regulator-boot-on;
+                        regulator-always-on;
+                };
+                reg_aldo1: aldo1 {
+                        regulator-name = "axp2202-aldo1";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_aldo2: aldo2 {
+                        regulator-name = "axp2202-aldo2";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_aldo3: aldo3 {
+                        regulator-name = "axp2202-aldo3";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-always-on;
+                        regulator-boot-on;
+                };
+                reg_aldo4: aldo4 {
+                        regulator-name = "axp2202-aldo4";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-always-on;
+                        regulator-boot-on;
+                };
+                reg_bldo1: bldo1 {
+                        regulator-name = "axp2202-bldo1";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_bldo2: bldo2 {
+                        regulator-name = "axp2202-bldo2";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-boot-on;
+                        regulator-always-on;
+                };
+                reg_bldo3: bldo3 {
+                        regulator-name = "axp2202-bldo3";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_bldo4: bldo4 {
+                        regulator-name = "axp2202-bldo4";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_cldo1: cldo1 {
+                        regulator-name = "axp2202-cldo1";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_cldo2: cldo2 {
+                        regulator-name = "axp2202-cldo2";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_cldo3: cldo3 {
+                        regulator-name = "axp2202-cldo3";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-ramp-delay = <2500>;
+                        regulator-enable-ramp-delay = <1000>;
+                        regulator-boot-on;
+                };
+                reg_cldo4: cldo4 {
+                        regulator-name = "axp2202-cldo4";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <3500000>;
+                        regulator-enable-ramp-delay = <1000>;
+                };
+                reg_cpusldo: cpusldo {
+                        /* cpus */
+                        regulator-name = "axp2202-cpusldo";
+                        regulator-min-microvolt = <500000>;
+                        regulator-max-microvolt = <1400000>;
+                        regulator-boot-on;
+                        regulator-always-on;
+                };
+                reg_drivevbus: drivevbus {
+                        regulator-name = "axp2202-drivevbus";
+                        regulator-enable-ramp-delay = <1000>;
+                };
+
+        };
+
+        virtual-dcdc1 {
+                compatible = "xpower-vregulator,dcdc1";
+                dcdc1-supply = <&reg_dcdc1>;
+        };
+        virtual-dcdc2 {
+                compatible = "xpower-vregulator,dcdc2";
+                dcdc2-supply = <&reg_dcdc2>;
+        };
+        virtual-dcdc3 {
+                compatible = "xpower-vregulator,dcdc3";
+                dcdc3-supply = <&reg_dcdc3>;
+        };
+        virtual-dcdc4 {
+                compatible = "xpower-vregulator,dcdc4";
+                dcdc4-supply = <&reg_dcdc4>;
+        };
+        virtual-rtcldo {
+                compatible = "xpower-vregulator,rtcldo";
+                rtcldo-supply = <&reg_rtcldo>;
+        };
+        virtual-aldo1 {
+                compatible = "xpower-vregulator,aldo1";
+                aldo1-supply = <&reg_aldo1>;
+        };
+        virtual-aldo2 {
+                compatible = "xpower-vregulator,aldo2";
+                aldo2-supply = <&reg_aldo2>;
+        };
+        virtual-aldo3 {
+                compatible = "xpower-vregulator,aldo3";
+                aldo3-supply = <&reg_aldo3>;
+        };
+        virtual-aldo4 {
+                compatible = "xpower-vregulator,aldo4";
+                aldo4-supply = <&reg_aldo4>;
+        };
+        virtual-bldo1 {
+                compatible = "xpower-vregulator,bldo1";
+                bldo1-supply = <&reg_bldo1>;
+        };
+        virtual-bldo2 {
+                compatible = "xpower-vregulator,bldo2";
+                bldo2-supply = <&reg_bldo2>;
+        };
+        virtual-bldo3 {
+                compatible = "xpower-vregulator,bldo3";
+                bldo3-supply = <&reg_bldo3>;
+        };
+        virtual-bldo4 {
+                compatible = "xpower-vregulator,bldo4";
+                bldo4-supply = <&reg_bldo4>;
+        };
+        virtual-cldo1 {
+                compatible = "xpower-vregulator,cldo1";
+                cldo1-supply = <&reg_cldo1>;
+        };
+        virtual-cldo2 {
+                compatible = "xpower-vregulator,cldo2";
+                cldo2-supply = <&reg_cldo2>;
+        };
+        virtual-cldo3 {
+                compatible = "xpower-vregulator,cldo3";
+                cldo3-supply = <&reg_cldo3>;
+        };
+        virtual-cldo4 {
+                compatible = "xpower-vregulator,cldo4";
+                cldo4-supply = <&reg_cldo4>;
+        };
+        virtual-cpusldo {
+                compatible = "xpower-vregulator,cpusldo";
+                cpusldo-supply = <&reg_cpusldo>;
+        };
+        virtual-drivevbus {
+                compatible = "xpower-vregulator,drivevbus";
+                drivevbus-supply = <&reg_drivevbus>;
+        };
+        axp_gpio0: axp_gpio@0 {
+                gpio-controller;
+                #size-cells = <0>;
+                #gpio-cells = <6>;
+                status = "okay";
+        };
+};
+
+/{
+        axp2202_parameter:axp2202-parameter {
+                select = "battery-model";
+                battery-model {
+                        parameter = /bits/ 8 <0x01 0xf5 0x40 0x00 0x1b 0x1e 0x28 0x0f
+                        0x0c 0x1e 0x32 0x02 0x14 0x05 0x0a 0x04
+                        0x74 0xfb 0xc8 0x0d 0x43 0x10 0x36 0xfb
+                        0x46 0x01 0xea 0x0d 0x2a 0x06 0x36 0x05
+                        0xf4 0x0a 0xb5 0x0f 0x42 0x0e 0xe6 0x09
+                        0x9a 0x0e 0x42 0x0e 0x3b 0x04 0x2d 0x04
+                        0x23 0x09 0x18 0x0e 0x09 0x0e 0x04 0x08
+                        0xf7 0x0d 0xda 0x0d 0xd0 0x03 0xbb 0x03
+                        0x9d 0x08 0x7f 0x0d 0x6a 0x0d 0x55 0x07
+                        0xc2 0x57 0x2b 0x27 0x1e 0x0d 0x14 0x08
+                        0xc5 0x98 0x7e 0x66 0x4e 0x44 0x38 0x1a
+                        0x12 0x0a 0xf6 0x00 0x00 0xf6 0x00 0xf6
+                        0x00 0xfb 0x00 0x00 0xfb 0x00 0x00 0xfb
+                        0x00 0x00 0xf6 0x00 0x00 0xf6 0x00 0xf6
+                        0x00 0xfb 0x00 0x00 0xfb 0x00 0x00 0xfb
+                        0x00 0x00 0xf6 0x00 0x00 0xf6 0x00 0xf6>;
+                };
+        };
+};
+
+```
+
+
+(AXP2101 board.dts配置)=
+##### AXP2101 board.dts配置
+
+```
+pmu0: pmu@0 {
+	compatible = "x-powers,axp2101";
+	reg = <0x34>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+	interrupt-parent = <&nmi_intc>;
+	pmu_hot_shutdown = <1>;
+	pmu_hot_shutdown_value = <125>;
+	pmu_over_current = <1>;
+	status = "okay";
+	wakeup-source;
+
+	usb_power_supply: usb_power_supply {
+		compatible = "x-powers,axp2101-usb-power-supply";
+		status = "okay";
+
+		pmu_usbpc_vol = <4600>;
+		pmu_usbpc_cur = <500>;
+		pmu_usbad_vol = <4000>;
+		pmu_usbad_cur = <2500>;
+
+		wakeup_usb_in;
+		wakeup_usb_out;
+	};
+
+	bat_power_supply: bat-power-supply {
+		compatible = "x-powers,axp2101-bat-power-supply";
+		param = <&axp2101_parameter>;
+		status = "okay";
+
+		pmu_iterm_limit = <125>;
+		pmu_pre_chg = <100>;
+		pmu_chg_ic_temp = <0>;
+		pmu_battery_cap = <888>;
+		pmu_runtime_chgcur = <500>;
+		pmu_suspend_chgcur = <1000>;
+		pmu_shutdown_chgcur = <1000>;
+		pmu_init_chgvol = <4200>;
+		pmu_battery_warning_level1 = <15>;
+		pmu_battery_warning_level2 = <5>;
+		pmu_chgled_type = <0x0>;
+
+		pmu_bat_temp_enable = <1>;
+		pmu_bat_ts_current  = <50>;
+		pmu_jetia_en        = <1>;
+		pmu_bat_charge_ltf = <1350>;
+		pmu_bat_charge_htf = <150>;
+		pmu_bat_shutdown_ltf = <2100>;
+		pmu_bat_shutdown_htf = <111>;
+		pmu_jetia_cool = <725>;
+		pmu_jetia_warm = <290>;
+		pmu_jcool_ifall = <1>;
+		pmu_jwarm_ifall = <1>;
+		pmu_bat_temp_para1 = <4350>;
+		pmu_bat_temp_para2 = <2650>;
+		pmu_bat_temp_para3 = <2100>;
+		pmu_bat_temp_para4 = <1650>;
+		pmu_bat_temp_para5 = <1350>;
+		pmu_bat_temp_para6 = <1100>;
+		pmu_bat_temp_para7 = <850>;
+		pmu_bat_temp_para8 = <600>;
+		pmu_bat_temp_para9 = <456>;
+		pmu_bat_temp_para10 = <290>;
+		pmu_bat_temp_para11 = <245>;
+		pmu_bat_temp_para12 = <208>;
+		pmu_bat_temp_para13 = <175>;
+		pmu_bat_temp_para14 = <150>;
+		pmu_bat_temp_para15 = <111>;
+		pmu_bat_temp_para16 = <83>;
+
+		wakeup_bat_out;
+		/* wakeup_bat_in; */
+		/* wakeup_bat_charging; */
+		/* wakeup_bat_charge_over; */
+		/* wakeup_low_warning1; */
+		/* wakeup_low_warning2; */
+		/* wakeup_bat_untemp_work; */
+		/* wakeup_bat_ovtemp_work; */
+		/* wakeup_bat_untemp_chg; */
+		/* wakeup_bat_ovtemp_chg; */
+	};
+
+
+	powerkey0: powerkey@0 {
+		status = "okay";
+		compatible = "x-powers,axp2101-pek";
+		pmu_powkey_off_time = <6000>;
+		pmu_powkey_off_func = <0>;
+		pmu_powkey_off_en = <1>;
+		pmu_powkey_long_time = <1500>;
+		pmu_powkey_on_time = <512>;
+		wakeup_rising;
+		wakeup_falling;
+
+	};
+
+	regulator0: regulators@0 {
+		reg_dcdc1: dcdc1 {
+			regulator-name = "axp2101-dcdc1";
+			regulator-min-microvolt = <1500000>;
+			regulator-max-microvolt = <3400000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+		reg_dcdc2: dcdc2 {
+			regulator-name = "axp2101-dcdc2";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <1540000>;
+		};
+		reg_dcdc3: dcdc3 {
+			regulator-name = "axp2101-dcdc3";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3400000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+		reg_dcdc4: dcdc4 {
+			regulator-name = "axp2101-dcdc4";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <1840000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+		reg_dcdc5: dcdc5 {
+			regulator-name = "axp2101-dcdc5";
+			regulator-min-microvolt = <1400000>;
+			regulator-max-microvolt = <3700000>;
+		};
+		reg_rtcldo: rtcldo {
+			/* RTC_LDO is a fixed, always-on regulator */
+			regulator-name = "axp2101-rtcldo";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+		reg_rtcldo1: rtcldo1 {
+			regulator-name = "axp2101-rtcldo1";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+		};
+		reg_aldo1: aldo1 {
+			regulator-name = "axp2101-aldo1";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+		reg_aldo2: aldo2 {
+			regulator-name = "axp2101-aldo2";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+		};
+		reg_aldo3: aldo3 {
+			regulator-name = "axp2101-aldo3";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+		};
+		reg_aldo4: aldo4 {
+			regulator-name = "axp2101-aldo4";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+		};
+		reg_bldo1: bldo1 {
+			regulator-name = "axp2101-bldo1";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+			regulator-boot-on;
+			regulator-always-on;
+		};
+		reg_bldo2: bldo2 {
+			regulator-name = "axp2101-bldo2";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+		};
+		reg_dldo1: dldo1 {
+			regulator-name = "axp2101-dldo1";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <3500000>;
+		};
+		reg_dldo2: dldo2 {
+			regulator-name = "axp2101-dldo2";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <1400000>;
+		};
+		reg_cpusldo: cpusldo {
+			regulator-name = "axp2101-cpusldo";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <1400000>;
+		};
+
+
+	};
+	virtual-dcdc1 {
+		compatible = "xpower-vregulator,dcdc1";
+		dcdc1-supply = <&reg_dcdc1>;
+	};
+	virtual-dcdc2 {
+		compatible = "xpower-vregulator,dcdc2";
+		dcdc2-supply = <&reg_dcdc2>;
+	};
+	virtual-dcdc3 {
+		compatible = "xpower-vregulator,dcdc3";
+		dcdc3-supply = <&reg_dcdc3>;
+	};
+
+	virtual-dcdc4 {
+		compatible = "xpower-vregulator,dcdc4";
+		dcdc4-supply = <&reg_dcdc4>;
+	};
+	virtual-dcdc5 {
+		compatible = "xpower-vregulator,dcdc5";
+		dcdc5-supply = <&reg_dcdc5>;
+	};
+
+	virtual-aldo1 {
+		compatible = "xpower-vregulator,aldo1";
+		aldo1-supply = <&reg_aldo1>;
+	};
+	virtual-aldo2 {
+		compatible = "xpower-vregulator,aldo2";
+		aldo2-supply = <&reg_aldo2>;
+	};
+	virtual-aldo3 {
+		compatible = "xpower-vregulator,aldo3";
+		aldo3-supply = <&reg_aldo3>;
+	};
+	virtual-aldo4 {
+		compatible = "xpower-vregulator,aldo4";
+		aldo4-supply = <&reg_aldo4>;
+	};
+
+	virtual-bldo1 {
+		compatible = "xpower-vregulator,bldo1";
+		bldo1-supply = <&reg_bldo1>;
+	};
+	virtual-bldo2 {
+		compatible = "xpower-vregulator,bldo2";
+		bldo2-supply = <&reg_bldo2>;
+	};
+
+	virtual-dldo1 {
+		compatible = "xpower-vregulator,dldo1";
+		dldo1-supply = <&reg_dldo1>;
+	};
+	virtual-dldo2 {
+		compatible = "xpower-vregulator,dldo2";
+		dldo2-supply = <&reg_dldo2>;
+	};
+
+	axp_gpio0: axp_gpio@0 {
+		gpio-controller;
+		#size-cells = <0>;
+		#gpio-cells = <6>;
+		status = "okay";
+	};
+
+};
+/{
+	axp2101_parameter:axp2101-parameter {
+		select = "battery-model";
+
+		battery-model {
+			parameter = /bits/ 8 <0x01 0xF5 0x00 0x00 0xFB 0x00 0x00 0xFB
+				0x00 0x1E 0x32 0x01 0x14 0x04 0xD8 0x04
+				0x74 0xFD 0x58 0x0B 0xB3 0x10 0x3F 0xFB
+				0xC8 0x00 0xBE 0x03 0x4E 0x06 0x3F 0x06
+				0x02 0x0A 0xD3 0x0F 0x74 0x0F 0x31 0x09
+				0xE5 0x0E 0xB9 0x0E 0xC0 0x04 0xBE 0x04
+				0xBB 0x09 0xB4 0x0E 0xA0 0x0E 0x92 0x09
+				0x79 0x0E 0x4C 0x0E 0x27 0x03 0xFC 0x03
+				0xD5 0x08 0xBC 0x0D 0x9C 0x0D 0x55 0x06
+				0xB8 0x2E 0x24 0x2E 0x2E 0x24 0x2E 0x24
+				0xC5 0x98 0x7E 0x66 0x4E 0x44 0x38 0x1A
+				0x12 0x0A 0xF6 0x00 0x00 0xF6 0x00 0xF6
+				0x00 0xFB 0x00 0x00 0xFB 0x00 0x00 0xFB
+				0x00 0x00 0xF6 0x00 0x00 0xF6 0x00 0xF6
+				0x00 0xFB 0x00 0x00 0xFB 0x00 0x00 0xFB
+				0x00 0x00 0xF6 0x00 0x00 0xF6 0x00 0xF6>;
+		};
+			  };
+};
+
+```
+
+
+(AXP2601 board.dts配置)=
+##### AXP2601 board.dts配置
+
+```
+	pmu0: pmu@62 {
+		compatible = "x-powers-ext,axp2601";
+		reg = <0x62>;
+		status = "okay";
+
+		bat_power_supply: bat-power-supply {
+			compatible = "x-powers-ext,axp2601-bat-power-supply";
+			param = <&axp2202_parameter>;
+			status = "okay";
+			gpio_vbus_det_supply = <&usb_power_supply>;
+			pmu_init_chgvol = <4350>;
+			pmu_battery_cap = <5000>;
+		};
+	};
+};
+
+/{
+	axp2202_parameter:axp2202-parameter {
+		select = "battery-model";
+
+		battery-model {
+			parameter = /bits/ 8 <0x01 0xf5 0x00 0x00 0xfb 0x00 0x00 0xfb
+				0x00 0x1e 0x32 0x02 0x14 0x05 0x0a 0x04
+				0x74 0xfd 0xbc 0x0c 0xdf 0x10 0xcc 0xfb
+				0x80 0x00 0xdc 0x18 0xe4 0x06 0xcc 0x06
+				0x94 0x0b 0x4f 0x0f 0xcf 0x0f 0x6d 0x0a
+				0x05 0x0e 0xcb 0x0e 0xc8 0x04 0xbb 0x04
+				0xaa 0x09 0x98 0x0e 0x79 0x0e 0x67 0x09
+				0x62 0x0e 0x08 0x0c 0x3e 0x02 0x0c 0x01
+				0xda 0x06 0xa8 0x0b 0x71 0x0b 0x44 0x06
+				0x12 0x72 0x3c 0x33 0x27 0x14 0x1a 0x0e>;
+		};
+	};
+};
+```
+
+
+(dts配置项说明)=
+##### dts配置项说明
+
+:::note
+PMU为I2C设备，PMU设备配置需要写在i2c节点内。
+:::
+
+- PMU属性配置
+
+```
+reg <u32>
+	i2c寄存器地址
+
+interrupts <args>
+	中断配置，参考内核中断配置文档
+
+interrupt-parent <phandler>
+	上级中断控制器结点
+
+wakeup-source <bool>
+	是否作为唤醒源
+	0:disable
+	1:enable
+
+x-powers,drive-vbus-en <bool>
+	set N_VBUSEN pin as an output pin to control an external regulator to drive VBus
+
+pmu_reset <bool>
+	when power key press longer than 16s, PMU reset or not.
+	0: not reset
+	1: reset
+
+pmu_irq_wakeup
+	press irq wakeup or not when sleep or power down.
+	0: not wakeup
+	1: wakeup
+
+pmu_hot_shutdown
+	when PMU over temperature protect or not.
+	0: disable
+	1: enable
+```
+
+- power_supply配置
+
+power supply 属性配置，包括 usb_power_supply 、gpio_power_supply和 battery_power_supply。
+
+对于 usb_power_supply 属性配置如下:
+```
+pmu_usbpc_vol <u32>
+	usb pc输入电压限制值，单位为mV
+
+pmu_usbpc_cur <u32>
+	usb pc输入电流限制值，单位为mA
+
+pmu_usbad_vol <u32>
+	usb adaptor输入电压限制值(vimdpm)，单位为mV
+
+pmu_usbad_cur <u32>
+	usb adaptor输入电流限制值，单位为mA
+
+pmu_boost_vol <u32>
+	打开boost给usb口供电的电压值，单位为mV
+
+pmu_bc12_en <bool>
+	是否打开BC1.2协议功能
+
+pmu_cc_logic_en <bool>
+	是否使能cc协议功能
+
+pmu_boost_en <bool>
+	是否在初始化时打开boost功能
+
+pmu_usb_typec_used <bool>
+	usb接口为type-c，使用type-c模式
+
+wakeup_usb_in <bool>
+	usb插入唤醒使能
+
+wakeup_usb_out <bool>
+	usb拔出唤醒使能
+
+```
+
+::: note
+在使用 type-c 时，还需将 usb 驱动中的 “usb_detect_type” 节点同步配置成 2，才能使用typec识别usb设备的功能。
+:::
+
+对于gpio_power_supply：
+是控制ac in的配置，在AXP717和AXP2101上默认不使用。
+
+对于 battery_power_supply 属性配置如下：
+```
+param <phandler>
+	指定电池充电结点
+	电池参数由多个字节组成,在param指定的phandler结点里面添加电池结点，然后通过select选择参数结点名字用来指定哪个结点。
+	参考实例：
+	根据前面的axp2202-parameter结点。
+	**电池参数根据使用的电池不同，通过仪器测量出来。**
+	**视具体的board.dts属性节点而定，部分型号PMU驱动暂未支持该功能**
+
+pmu_chg_ic_temp <u32>
+	1: TS current source always on
+	0: TS current source off
+
+pmu_battery_rdc <u32>
+	电池内阻，单位为mΩ
+
+pmu_battery_cap <u32>
+	电池容量，单位为mAh
+
+pmu_runtime_chgcur <u32>
+	运行时constant充电电流限制，单位为mA
+
+pmu_suspend_chgcur <u32>
+	休眠时constant充电电流限制，单位为mA
+
+pmu_shutdown_chgcur <u32>
+	关机时constant充电电流限制，单位为mA
+
+pmu_terminal_chgcur <u32>
+	截止电流，停止充电的标志位之一，单位为mA
+
+pmu_init_chgvol <u32>
+	电池满充电压，单位为mV
+
+pmu_battery_warning_level1 <u32>
+	5-20 5% - 20% warning level1
+	电池低电量警告，当芯片检测电池电量从高到低跌到了设置的level1的值，capacity < warning_level1，就会触发warning_level1中断，从而再进行对应操作。
+	如果capacity ≥ warning_level1则会清掉该中断。
+	如AXP717，当触发warning1中断时，默认是不发生操作，需要修改对应代码进行定制化操作。
+
+pmu_battery_warning_level2 <u32>
+	0-15 0% - 15% warning level2
+	意义同level1，当电池电量从从高到低跌落，capacity < warning_level2，就会触发warning_level2中断。
+	当电池电量 warning_level2 ≤ capacity < warning_level1 则会清掉 level2中断。
+
+pmu_chgled_func <u32>;
+	CHGKED pin control
+	0: controlled by pmu
+	1: controlled by Charger
+
+pmu_chgled_type <u32>
+	CHGLED Type select when pmu_chgled_func is 0
+	0: display with type A function
+	1: display with type B function
+	3: output controlled by the register of chgled_out_ctrl
+
+pmu_bat_para1 <u32>
+pmu_bat_para2 <u32>
+...
+pmu_bat_para32 <u32>
+	电池曲线参数
+	**电池参数根据使用的电池不同，通过仪器测量出来**
+
+pmu_bat_temp_enable <u32>
+	设置电池温度检测、ntc是否使能
+
+pmu_bat_charge_ltf <u32>
+	触发电池低温停充的TS pin电压阈值，单位：mV
+	默认：1105mV
+	范围：0-8160mV
+
+pmu_bat_charge_htf <u32>
+	触发电池高温停充的TS pin电压阈值，单位：mV
+	默认：121mV
+	范围：0-510mV
+
+pmu_bat_shutdown_ltf <u32>
+	非充电模式下，触发电池低温中断的TS pin电压阈值，单位：mV
+	默认：1381mV
+
+pmu_bat_shutdown_htf <u32>
+	默认：89mV
+	范围：0-510mV
+
+pmu_bat_temp_para1 <u32>
+	电池包-25度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para2 <u32>
+	电池包-15度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para3 <u32>
+	电池包-10度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para4 <u32>
+	电池包-5度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para5 <u32>
+	电池包0度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para6 <u32>
+	电池包5度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para7 <u32>
+	电池包10度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para8 <u32>
+	电池包20度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para9 <u32>
+	电池包30度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para10 <u32>
+	电池包40度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para11 <u32>
+	电池包45度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para12 <u32>
+	电池包50度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para13 <u32>
+	电池包55度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para14 <u32>
+	电池包60度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para15 <u32>
+	电池包70度对应的TS pin电压，单位：mV
+
+pmu_bat_temp_para16 <u32>
+	电池包80度对应的TS pin电压，单位：mV
+	**不同电池包的温敏电阻特性不一样，根据电池包的TS温敏电阻手册，找到pmu_bat_temp_para[1-16]对应温度点的电阻阻值，将阻值除以20得到的电压数值（单位：mV），将电压数值填进pmu_bat_temp_para[1-16]的节点中即可**
+
+wakeup_bat_out <bool>
+	电池拔出唤醒使能
+
+wakeup_bat_charging <bool>
+	电池充电唤醒使能
+
+wakeup_bat_charge_over <bool>
+	电池充电结束唤醒使能
+
+wakeup_low_warning1 <bool>
+	电池低电量告警唤醒使能
+
+wakeup_low_warning2 <bool>
+	电池低电量告警2唤醒使能
+
+wakeup_bat_untemp_chg <bool>
+	电池低温充电唤醒使能
+
+wakeup_bat_ovtemp_chg <bool>
+	电池超温充电唤醒使能
+
+wakeup_bat_untemp_work <bool>
+	电池低温工作唤醒使能
+
+wakeup_bat_ovtemp_work <bool>
+	电池高温工作唤醒使能
+```
+
+- power key 属性配置
+
+power key 设备为电源按键设备。power key 属性配置如下：
+
+```
+pmu_powkey_off_time <u32>
+	控制按下多长时间响应poweroff事件
+	可选的值为：
+	4000 4s
+	6000 6s
+	8000 8s
+	10000 10s
+
+pmu_powkey_off_func <u32>
+	控制power_off事件功能,如果不配置，默认为power-off
+	0：power_off
+	1：复位系统
+
+pmu_powkey_off_en <bool>
+	控制按键关机使能
+	1：PWRON > OFFLEVEL AS poweroff source enable
+	0：PWRON > OFFLEVEL as poweroff source disable
+
+pmu_powkey_long_time <u32>
+	控制ponlevel 寄存器0x27[5:4]
+	1000 1s
+	1500 1.5s
+	2000 2s
+	2500 2.5s
+
+pmu_powkey_on_time <u32>
+	控制按钮按下多长时间开机
+	128 0.128s
+	512 0.512s
+	1000 1s
+	2000 2s
+
+wakeup_rising <bool>
+	控制是否弹起按钮唤醒系统
+
+wakeup_falling <bool>
+	控制是否按下按钮唤醒系统
+```
+
+::: note
+X-POWERS 电池参数更新说明：
+
+axp717 使用 axp2202_parameter 下的 128 个参数来设置电池充电属性、关机电压和电池容量等电池属性。
+
+若要更新该参数，可参考 1 号通上的文档《X-POWERS 电池参数测试系统使用说明_V1.4.pdf》来进行电池参数测试。
+
+支持该参数的AXP可如下表所示。
+:::
+
+Table: 支持axp-parameter的AXP型号列表
+
++--------+
+| AXP型号|
++========+
+| AXP717 |
++--------+
+| AXP2101|
++--------+
+| AXP2601|
++--------+
+
+- regulator 属性配置
+
+regulator 为系统 regulator_dev 设备，每个 regulator_dev 代表一路电源，设备通过对 regulator_dev 的引用建立 regulator，用来实现对电源的电压设置等功能。regulator 属性配置，
+参考内核原生 regulator 使用文档：Documentation/devicetree/bindings/regulator/regulator.txt。
+
+regulator配置如下：
+```
+reg_aldo1: aldo1{
+	regulator-name = "axp2101-dcdc1";
+		为电源设备的名称
+
+	regulator-min-microvolt = <1500000>;
+		电源的最小值，单位：uV
+
+	regulator-max-microvolt = <3400000>;
+		电源的最大值，单位：uV
+
+	regulator-ramp-delay = <2500>;
+		电源的调压延时，单位：us
+
+	regulator-enable-ramp-delay = <1000>;
+		电源从关闭到开启的使能延时，单位：us
+
+	regulator-boot-on;
+		电源从启动时开启，在内核启动时，就按照dts配置加载了该路regulator。同时，进入系统后通过软件读取也能获知该路regulator被加载了。
+
+	regulator-always-on;
+		电源保持常开，不会由于调用regulator等API接口而关闭。
+};
+```
+
+
+(sys_config.fex 配置说明)=
+#### sys_config.fex 配置说明
+
+在 sysconfig 中定义了 PMU 的 regulator 输出信息及板型 PMU 类型，在 boot0 和 uboot 会通过解析这部分属性来执行调压等操作。
+
+
+(AXP717 sys_config.fex 配置)=
+##### AXP717 sys_config.fex 配置
+
+```
+;----------------------------------------------------------------------------------
+;[target]  system bootup configuration
+;boot_clock     = CPU boot frequency, Unit: MHz
+;storage_type   = boot medium, 0-nand, 1-card0, 2-card2, -1(defualt)auto scan
+;advert_enable  = 0-close advert logo    1-open advert logo     (只有多核启动下有效)
+;power_mode     = axp_type,   0:axp81X, 1:dummy, 2:axp806, 3:axp2202, 4:axp858
+;----------------------------------------------------------------------------------
+[target]
+boot_clock      = 1008
+storage_type    = -1
+advert_enable   = 0
+burn_key        = 1
+dragonboard_test= 0
+power_mode      = 3
+
+;----------------------------------------------------------------------------------
+;   system configuration
+;   ?
+;dcdc1_vol                                                      ---set dcdc1 voltage,mV,500-1200,10mV/step
+;                                                                                       1220-3400,20mV/step
+;dcdc2_vol                                                      ---set dcdc2 voltage,mV,500-1200,10mV/step
+;                                                                                       1220-1540,20mV/step
+;aldo1_vol                                                      ---set aldo1 voltage,mV,500-3500,100mV/step
+;dldo1_vol                                                      ---set dldo1 voltage,mV,500-3500,100mV/step
+;----------------------------------------------------------------------------------
+[power_sply]
+dcdc3_vol                  = 1001200
+aldo3_vol                  = 1003300
+aldo4_vol                  = 1001800
+bldo2_vol                  = 1002500
+cldo1_vol                  = 1001800
+cldo3_vol                  = 1003300
+cpusldo_vol                = 100900
+dcdc1_mode                 = 1
+dcdc2_mode                 = 1
+
+;----------------------------------------------------------------------------------
+; gpio_bias
+; set gpio group withstand voltage
+; pc_bias = 1800 is emmc
+; pc_bias = 3300 is nand
+;----------------------------------------------------------------------------------
+[gpio_bias]
+device_type                = "gpio_bias"
+pl_bias                    = 3300
+pl_supply                  = "aldo3_vol"
+pc_bias                    = 1800
+pc_supply                  = "cldo1_vol"
+;pc_bias                    = 3300
+;pc_supply                  = "cldo3_vol"
+
+[power_delay]
+device_type                = "power_delay"
+aldo3_vol_delay            = 20000
+```
+
+
+(AXP2101 sys_config.fex 配置)=
+##### AXP2101 sys_config.fex 配置
+```
+;----------------------------------------------------------------------------------
+;   system configuration
+;   ?
+;dcdc1_vol							---set dcdc1 voltage,mV,1600-3400,100mV/step
+;dcdc2_vol							---set dcdc2 voltage,mV,600-1540,20mV/step
+;dcdc3_vol							---set dcdc3 voltage,mV,600-1860,20mV/step
+;dcdc4_vol							---set dcdc4 voltage,mV,600-1540,20mV/step
+;dcdc5_vol							---set dcdc5 voltage,mV,1000-2550,50mV/step
+;aldo2_vol							---set aldo2 voltage,mV,700-3300,100mV/step
+;aldo3_vol							---set aldo3 voltage,mV,700-3300,100mV/step
+;----------------------------------------------------------------------------------
+[power_sply]
+dcdc1_vol                  = 3000
+dcdc2_vol                  = 1200
+dcdc3_vol                  = 1200
+dcdc4_vol                  = 1200
+dcdc5_vol                  = 1500
+aldo2_vol                  = 1800
+aldo3_vol                  = 3000
+;----------------------------------------------------------------------------------
+;   startup configuration
+;   ?
+;pmu_safe_vol							startup vol
+;pmu_safe_ratio							startup ratio
+;----------------------------------------------------------------------------------
+[charger0]
+pmu_safe_vol               = 3400
+pmu_safe_ratio             = 4
+```
+
+
+(sys_config配置项说明)=
+##### sys_config配置项说明
+
+下面将按照不同模块来解析sys_config中各个模块的配置含义。
+
+- target属性配置
+
+在此配置下，与PMU相关的主要是power_mode。power mode 这个节点就是为了告诉平台当前使用的是哪个 PMU 的哪种方案（有时在同一 SOC平台同一 PMU 也可能出现电源树配置不一样的情况），在 boot0 阶段就会解析出该属性并调用调压接口进行调压。
+
+```
+power mode <u32>
+	属性决定了当前SOC板型使用哪个PMU，需boot0代码支持解析，目前仅R818/MR813方案支持解析该节点。后续别的平台需支持时应根据boot0代码更新sysconfig中的版型选择说明。
+	0:axp81X,
+	1: dummy
+	2: axp806
+	3: axp2202
+	4: axp858
+```
+
+::: note
+AXP717与其他PMU使用同一套代码框架，使用AXP717则选上`3: axp2202`即可。
+:::
+
+- power_sply属性配置
+
+```
+xxxx_vol <u32>
+	uboot阶段xxxx这路电是否开关及输出电压配置，其中xxxx为供电输出名。属性由前缀(100/000)和后缀组成。未配置的电在uboot阶段不会进行开关电和调压操作。
+	前缀： 100，这路电在uboot阶段打开
+	前缀： 110，这路电在uboot阶段打开，但是烧写时会关闭
+	前缀： 000，这路电在uboot阶段关闭
+	后缀： 3300，这路电输出电压设置为3300 mV
+
+dcdcx_mode <u32>
+	uboot阶段强制将dcdcx设置为fpwm开关模式，提高这路抗负载扰动能力。该属性不配置默认为0。目前仅AXP806/AXP305/AXP81X/AXP803/AXP2202/AXP717支持该功能。
+	0： pfm-pwm模式自由切换
+	1： 强制pwm模式
+
+battery_exist <u32>
+	强制电池存在状态，uboot阶段根据该属性决定是否做电池状态的相关判断。如果该属性不进行配置，默认为1。适用于部分无电持方案或factory_mode的无电池场景的调试
+	0： 强制认为无电池存在，uboot阶段不做电池相关状态判断
+	1： 认为电池存在，uboot阶段正常进行电池状态的相关判断
+
+charge_mode <u32>
+	配置充电页面，根据该属性决定是否进入关机充电页面。
+	如果该属性不进行配置，默认为1。
+	适用于不需要充电页面，或者适配器唤醒直接开机的需求。
+	0： 不进入充电页面，适配器唤醒直接进入开机流程
+	1： 适配器唤醒进入充电流程
+```
+
+- power_delay属性配置
+
+```
+xxxx_vol_delay <u32>
+	uboot阶段xxxx这路电调压后的延时时间，单位us。用于部分调压后需等电压稳定才能操作的模块。
+	如：twi，在上电时twi的电压不是3.3V，在uboot阶段需要将其升至3.3V，在电压抬升阶段是不能允许twi进行通信，不然就会产生错误。因此需要在调整电压的时候停止twi的功能。
+	该属性需与**power_sply**中的xxx_vol属性一块使用，当输出需要开关或调压时才需要进行延时。
+```
+
+- gpio_bias属性配置
+
+```
+xx_bias <u32>
+	GPIOx口的耐压值设置，单位：mV。用于调整GPIOx口的耐压值，使其与GPIOx模块挂载的电压匹配，避免IO口损坏，提升信号质量。
+
+xx_supply <char>
+	GPIOx模块挂载的输出电压名，名字格式需与**power_sply**中的xxx_vol一致。该属性如果配上，在GPIOx挂载的输出改编后，会将对应的GPIOx bias耐压值修改过来。
+```
+
+- charger0属性配置
+
+```
+pmu_safe_vol <u32>
+	电池安全电压，uboot里面会判断电池的电压值，电池电压值需要大于这个配置的电压值，才可以正常开机。配置示例：pmu_safe_vol = 3400，代表电压需要大于3400mV才可以开机。
+	
+pmu_safe_ratio <u32>
+	电池安全电量，uboot里面会判断电池的电量百分比，电池电量需要大于这个配置的电量，才可以正常开机。配置示例：pmu_safe_vol = 4，代表电量需要大于4%才可以开机。
+```
+
+
+(uboot-board.dts配置说明)=
+#### uboot-board.dts配置说明
+在Tina系统的Linux-5.4内核版本及以后，取消了sys_config.fex配置，因此原先放在sysconfig.fex的配置迁移到uboot-board.dts中。在Linux-4.9中，部分平台也采用了这种方式。
+
+:::note
+如果方式配置目录下，同时存在sys_config.fex文件和uboot-board.dts文件。那么，Uboot是只会调用到uboot-board.dts的。
+:::
+
+
+(AXP2101 uboot-board.dts配置)=
+##### AXP2101 uboot-board.dts配置
+
+该示例是以R853 + AXP2101作为例子的，运用在Uboot-2018。其他采用AXP2101 + Uboot-2018的平台可以进行参考。
+
+```
+&power_sply {
+	dcdc1_vol = <1003300>;
+	dcdc2_vol = <1000900>;
+	dcdc5_vol = <1200>;
+	aldo1_vol = <1001800>;
+	aldo2_vol = <1001800>;
+	aldo3_vol = <1003300>;
+	aldo4_vol = <1003300>;
+	bldo1_vol = <1001800>;
+	bldo2_vol = <1002800>;
+	dldo1_vol = <1003300>;
+	dldo2_vol = <1001200>;
+	ntc_status = <1>;
+};
+
+&charger0 {
+	pmu_safe_vol = <3400>;
+	ntc_cur = <50>;
+	safe_temp_H = <600>;
+	safe_temp_L = <0xFFFFFFF6>;
+	pmu_bat_temp_para1 = <4350>;
+	pmu_bat_temp_para2 = <2650>;
+	pmu_bat_temp_para3 = <2100>;
+	pmu_bat_temp_para4 = <1650>;
+	pmu_bat_temp_para5 = <1350>;
+	pmu_bat_temp_para6 = <1100>;
+	pmu_bat_temp_para7 = <850>;
+	pmu_bat_temp_para8 = <600>;
+	pmu_bat_temp_para9 = <456>;
+	pmu_bat_temp_para10 = <290>;
+	pmu_bat_temp_para11 = <245>;
+	pmu_bat_temp_para12 = <208>;
+	pmu_bat_temp_para13 = <175>;
+	pmu_bat_temp_para14 = <150>;
+	pmu_bat_temp_para15 = <111>;
+	pmu_bat_temp_para16 = <83>;
+};
+
+&gpio_bias {  /* Avoid dtc compiling warnings. @TODO: Developer should modify this to the actual value */
+	device_type = "gpio_bias";
+	pc_bias = <1800>;
+	pi_bias = <1800>;
+};
+
+&twi4 {
+        clock-frequency = <200000>;
+        pinctrl-0 = <&twi4_pins_a>;
+        pinctrl-1 = <&twi4_pins_b>;
+        no_suspend = <1>;
+        twi_drv_used = <1>;
+        status = "okay";
+        pmu0: pmu@34 {
+                compatible = "x-powers,axp2101";
+                status = "okay";
+                /* interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+                 * interrupt-parent = <&gic>; */
+                x-powers,drive-vbus-en;
+
+                wakeup-source;
+
+                regulator0: regulators@0 {
+                        reg_dcdc1: dcdc1 {
+                                regulator-name = "axp2101-dcdc1";
+                        };
+                        reg_dcdc2: dcdc2 {
+                                regulator-name = "axp2101-dcdc2";
+                        };
+                        reg_dcdc3: dcdc3 {
+                                regulator-name = "axp2101-dcdc3";
+                        };
+                        reg_dcdc4: dcdc4 {
+                                regulator-name = "axp2101-dcdc4";
+                        };
+                        reg_dcdc5: dcdc5 {
+                                regulator-name = "axp2101-dcdc5";
+                        };
+                        reg_dc4ldo2:dc4ldo2 {
+                                regulator-name = "axp2101-dc4ldo2";
+                        };
+                        reg_dldo1: dldo1 {
+                                regulator-name = "axp2101-dldo1";
+                        };
+                        reg_dldo2: dldo2 {
+                                regulator-name = "axp2101-dldo2";
+                        };
+                        reg_aldo1: aldo1 {
+                                regulator-name = "axp2101-aldo1";
+                        };
+                        reg_aldo2: aldo2 {
+                                regulator-name = "axp2101-aldo2";
+                        };
+                        reg_aldo3: aldo3 {
+                                regulator-name = "axp2101-aldo3";
+                        };
+                        reg_aldo4: aldo4 {
+                                regulator-name = "axp2101-aldo4";
+                        };
+                        reg_bldo1: bldo1 {
+                                regulator-name = "axp2101-bldo1";
+                        };
+                        reg_bldo2: bldo2 {
+                                regulator-name = "axp2101-bldo2";
+                        };
+                };
+        };
+};
+```
+
+
+(AXP717 uboot-board.dts配置)=
+##### AXP717 uboot-board.dts配置
+
+这里是采用AXP717 + Uboot-2018的平台的配置。
+
+```
+&power_sply {
+        bldo1_vol = <1800>;
+        bldo2_vol = <1001800>;
+        cldo4_vol = <1103300>;
+        dcdc1_mode = <1>;
+        ext_dcdc0_mode = <1>;
+        dcdc2_mode = <1>;
+        bc12_mode = <0>;
+        ntc_status = <2>;
+};
+
+&charger0 {
+        pmu_safe_vol = <3400>;
+        ntc_cur = <50>;
+        safe_temp_H = <600>;//60
+        safe_temp_L = <0xFFFFFFCE>;//-5
+        pmu_bat_temp_para1 = <4592>;
+        pmu_bat_temp_para2 = <2781>;
+        pmu_bat_temp_para3 = <2125>;
+        pmu_bat_temp_para4 = <1738>;
+        pmu_bat_temp_para5 = <1390>;
+        pmu_bat_temp_para6 = <1118>;
+        pmu_bat_temp_para7 = <906>;
+        pmu_bat_temp_para8 = <606>;
+        pmu_bat_temp_para9 = <415>;
+        pmu_bat_temp_para10 = <290>;
+        pmu_bat_temp_para11 = <244>;
+        pmu_bat_temp_para12 = <206>;
+        pmu_bat_temp_para13 = <175>;
+        pmu_bat_temp_para14 = <150>;
+        pmu_bat_temp_para15 = <110>;
+        pmu_bat_temp_para16 = <83>;
+};
+
+&twi6 {
+        clock-frequency = <200000>;
+        pinctrl-0 = <&s_twi0_pins_a>;
+        pinctrl-1 = <&s_twi0_pins_b>;
+        twi-supply = <&reg_aldo3>;
+        no_suspend = <1>;
+        twi_drv_used = <1>;
+        status = "okay";
+        pmu0: pmu@34 {
+                compatible = "x-powers,axp2202";
+                status = "okay";
+                /* interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+                 * interrupt-parent = <&gic>; */
+                x-powers,drive-vbus-en;
+
+                wakeup-source;
+
+                regulator0: regulators@0 {
+                        reg_dcdc1: dcdc1 {
+                                regulator-name = "axp2202-dcdc1";
+                        };
+                        reg_dcdc2: dcdc2 {
+                                regulator-name = "axp2202-dcdc2";
+                        };
+                        reg_dcdc3: dcdc3 {
+                                regulator-name = "axp2202-dcdc3";
+                        };
+                        reg_rtcldo: rtcldo {
+                                /* RTC_LDO is a fixed, always-on regulator */
+                                regulator-name = "axp2202-rtcldo";
+                        };
+                        reg_aldo1: aldo1 {
+                                regulator-name = "axp2202-aldo1";
+                        };
+                        reg_aldo2: aldo2 {
+                                regulator-name = "axp2202-aldo2";
+                        };
+                        reg_aldo3: aldo3 {
+                                regulator-name = "axp2202-aldo3";
+                        };
+                        reg_aldo4: aldo4 {
+                                regulator-name = "axp2202-aldo4";
+                        };
+                        reg_bldo1: bldo1 {
+                                regulator-name = "axp2202-bldo1";
+                        };
+                        reg_bldo2: bldo2 {
+                                regulator-name = "axp2202-bldo2";
+                        };
+                        reg_bldo3: bldo3 {
+                                regulator-name = "axp2202-bldo3";
+                        };
+                        reg_bldo4: bldo4 {
+                                regulator-name = "axp2202-bldo4";
+                        };
+                        reg_cldo1: cldo1 {
+                                regulator-name = "axp2202-cldo1";
+                        };
+                        reg_cldo2: cldo2 {
+                                regulator-name = "axp2202-cldo2";
+                        };
+                        reg_cldo3: cldo3 {
+                                regulator-name = "axp2202-cldo3";
+                        };
+                        reg_cldo4: cldo4 {
+                                regulator-name = "axp2202-cldo4";
+                        };
+                        reg_cpusldo: cpusldo {
+                                regulator-name = "axp2202-cpusldo";
+                        };
+                };
+        };
+};
+
+&gpio_bias {  /* Avoid dtc compiling warnings. @TODO: Developer should modify this to the actual value */
+        device_type = "gpio_bias";
+        pc_bias = <1800>;
+        pl_supply = "aldo3_vol";
+};
+
+&power_delay {
+        device_type = "power_delay";
+        aldo3_vol_delay = <20000>;
+};
+
+```
+
+
+(Uboot.dts配置项说明)=
+##### uboot-board.dts配置项说明
+
+- power_sply属性配置
+
+```
+xxxx_vol <u32>
+	uboot阶段xxxx这路电是否开关及输出电压配置，其中xxxx为供电输出名。属性由前缀(100/000)和后缀组成。未配
+	置的电在uboot阶段不会进行开关电和调压操作。
+	前缀： 100，这路电在uboot阶段打开
+	前缀： 110，这路电在uboot阶段打开，但是烧写时会关闭
+	前缀： 000，这路电在uboot阶段关闭
+	后缀： 3300，这路电输出电压设置为3300 mV
+
+ntc_status <0/1>
+	配置是否开启电池温度检测，如果配置为1，则在进入uboot时会检测电池的温度，若温度不在配置的范围内，则会立马自动关机。反则，开机不会受到电池温度的影响。与配置safe_temp_H和safe_temp_L配合使用。
+
+bc12_mode <0/1>
+	配置是否开启BC1.2功能，自动检测接入PC从而限流输入电流。
+
+dcdcx_mode <0/1>
+	配置该路DCDC输出模式。0为自动选择；1为固定PWM模式。固定为PWM模式的话，可以使得电压波形更加稳定。
+```
+::: note
+与sys_config.fex功能一致，如果存在sys_config.fex的话，sys_config.fex的配置会将uboot.dts的配置给覆盖，即优先级更高。
+:::
+
+- charger0属性配置
+
+```
+pmu_safe_vol <u32>
+	电池安全电压，uboot里面会判断电池的电压值，电池电压值需要大于这个配置的电压值，才可以正常开机。配置示例：pmu_safe_vol = 3400，代表电压需要大于3400mV才可以开机。
+	
+ntc_cur <u32>
+	这个是测量电池温度时，芯片从测试温度引脚输出的电流。是用于适应不同的NTC电阻，可以配置成20uA/40uA/50uA/60uA，当NTC电阻选10Kohm类型时需要把电流设为50uA。
+	
+safe_temp_H <u32>
+	允许开机的最高安全电池温度，当电池温度高于设定的温度，则会立马关机。配置示例：safe_temp_H = <600>，这里表示电池温度允许最高60度。
+	
+safe_temp_L <u32>
+	允许开机的最低安全电池温度，当电池温度低于设定的温度，则会立马关机。配置示例：safe_temp_H = <0xFFFFFFF6>，这里表示电池温度允许最低-10度。
+	
+pmu_bat_temp_para <u32>
+	与board.dts的一致，直接复制boatd.dts中的配置到此处就可以使用。这里配置在uboot中加载电池温度参数，主要是为了能读取电池的温度。
+```
+
+- gpio_bias属性配置
+
+```
+px_bias <u32>
+	GPIOx口的耐压值设置，单位：mV。用于调整GPIOx口的耐压值，使其与GPIOx模块挂载的电压匹配，避免IO口损坏，提升信号质量。
+
+px_supply <string>
+	配置某一组GPIO口的供电regulator，使得在Uboot阶段，就打开对应的regulator，给对应的GPIO口供电。否则GPIO口无电的话，连接的外设也无法工作。
+
+```
+
+- power_delay属性配置
+
+```
+xxxx_vol_delay <u32>
+	uboot阶段xxxx这路电调压后的延时时间，单位us。用于部分调压后需要等电压稳定才能操作的模块，如twi。
+	该属性需要与power_sply中的xxxx_vol配合使用，当输出需要开关或者调压时，才需要用到本配置去进行延时。
+```
+
+- twi属性配置
+
+主要用于配置当前pmu有多少regulator以及对应的regulator名称，配置方法与Device Tree一致，可以参考章节[《Device Tree配置说明》](#dts_para_desc)。
+
+
+(kernel menuconfig 配置说明)=
+#### kernel menuconfig 配置说明
+
+在Tina SDK 根目录运行make kernel\_menuconfig，进行内核配置修改，进入配置界面按以下步骤进行修改。
+
+
+(AXP2101配置)=
+##### AXP2101配置
+
+- PMU控制器
+
+```
+-> Device Drivers
+	-> Multifunction device drivers
+		<*> X-Powers AXP2101 PMICs with I2C
+```
+
+![axp2101-pmu-control-config](figures/pmu-control-config.png)
+
+- regulator
+
+```
+-> Device Drivers
+	-> Voltage and Current Regulator Support
+		<*> X-POWERS AXP2101 PMIC Regulators
+```
+
+![axp2101-regularot-config](figures/regularot-config.png)
+
+- charger
+
+```
+-> Device Drivers
+	-> Power supply class support
+		<*> AXP2101 power supply driver - ext
+```
+
+![axp2101-charger-config](figures/axp2101-charger-config.png)
+
+- power key
+
+```
+-> Device Drivers
+	-> Input device support
+		-> Miscellaneous devices
+			<*> X-Powers AXP2101 power button driver
+```
+
+![axp2101-power-key-config](figures/power-key-config.png)
+
+- virtual regulator
+
+```
+-> Device Drivers
+	-> Voltage and Current Regulator Support
+		<*> Virtual regulator consumer support
+```
+
+![axp2101-virtuaal-config](figures/virtual-config.png)
+
+
+(AXP717配置)=
+##### AXP717配置
+
+AXP717与AXP2101公用同一份控制器、按键以及regularotr的代码，因此在kernel_menuconfig里选的是AXP2101的选项。
+
+- PMU控制器
+
+与AXP2101一致。
+
+- regulator
+
+与AXP2101一致。
+
+- charger
+
+```
+-> Device Drivers
+	-> Power supply class support
+		<*> AXP2202 power supply driver
+```
+
+![axp717-charger-config](figures/axp717-charger-config.png)
+
+- power key
+
+与AXP2101一致。
+
+- virtual regulator
+
+与AXP2101一致。
+
+- acin
+
+```
+-> Device Drivers
+	-> Power supply class support
+		< > AXP2202 power virtual acin
+```
+
+![axp717-acin-config](figures/axp717-acin-config.png)
+
+
+(AXP717配置 on Linux-5.15)=
+##### AXP717配置 on Linux-5.15
+
+::: note
+Linux-5.15内核目前只有在Tina V5.0系统上使用到。
+:::
+
+另外由于Linux-5.15的外设驱动采用了单独的BSP仓库，因此kernel_menuconfig的配置方法与上一个章节不一样。
+
+- PMU控制器
+
+```
+-> Allwinner BSP
+	-> Device Drivers
+		-> PMIC Drivers
+			<*> X-POWERS AXP2101 PMICs with I2Ca
+			<*> PMU_EXT PMICs with I2C
+```
+
+- regulator
+
+```
+-> Allwinner BSP
+	-> Device Drivers
+		-> PMIC Drivers
+			<*> X-POWERS AXP2101 PMIC Regulators
+			<*> PMU_EXT Power regulator
+```
+
+- charger
+
+```
+-> Allwinner BSP
+	-> Device Drivers
+		-> PMIC Drivers
+			<*> AXP2202 Power Supply Driver
+```
+
+- power key
+
+```
+-> Allwinner BSP
+	-> Device Drivers
+		-> PMIC Drivers
+			<*> X-POWERS AXP2101 Power Button Driver
+```
+
+上述四项配置全部都在一个页面内，配置图如下图所示：
+
+![axp717-config-on-linux-5.15](figures/axp717-menuconfig-linux515.png)
+
+
+(功能开发)=
+## 功能开发
+
+
+(外部sysfs节点)=
+### 外部sysfs节点
+
+AXP注册了许多外部sysfs节点可供调试使用。
+
+
+(header_id1)=
+#### Regulator
+
+有关于regulator调试节点，主要调整各路电压输出的。
+
+在路径 `/sys/class/regulator/` 下，有关于单路regulator属性的节点可以读取数值。
+
+--------------------------------------------------------------------------------
+文件路径                    功能                    属性  设置值
+--------------------------- ----------------------- ----- ------------------------
+regulator.X/name            各路输出名字            r     对应的输出的名字
+
+regulator.X/max_microvolts  各路输出最大电压        r     对应的最大电压值，单位uV
+
+regulator.X/min_microvolts  各路输出最小电压        r     对应的最小电压值，单位uV
+
+regulator.X/state           各路输出状态            r     对应的输出状态，enabled/disabled:开启\\关闭
+
+regulator.X/num_users       各路输出对应的设备个数  r     0\\1\\2\\……
+
+--------------------------------------------------------------------------------
+
+::: wanring
+因为不同AXP型号regulator对应的节点不一样，因此下面将分开不同AXP进行介绍。
+:::
+
+
+(AXP717)=
+##### AXP717
+
+电源名称对应表如下：
+
+|节点名字 | 原理图名称|
+|:-----------------|:----------------|
+|regulator.0|dummy|
+|regulator.1|usb0-vbus|
+|regulator.2|usb1-vbus|
+|regulator.3|dcdc1|
+|regulator.4|dcdc2|
+|regulator.5|dcdc3|
+|regulator.6|dcdc4|
+|regulator.7|aldo1|
+|regulator.8|aldo2|
+|regulator.9|aldo3|
+|regulator.10|aldo4|
+|regulator.11|bldo1|
+|regulator.12|bldo2|
+|regulator.13|bldo3|
+|regulator.14|bldo4|
+|regulator.15|cldo1|
+|regulator.16|cldo2|
+|regulator.17|cldo3|
+|regulator.18|cldo4|
+|regulator.19|rtcldo|
+|regulator.20|cpusldo|
+|regulator.21|drivevbus|
+
+
+(AXP2101)=
+##### AXP2101
+
+|节点名字 | 原理图名称|
+|:-----------------|:----------------|
+|regulator.0|dummy|
+|regulator.1|usb-vbus|
+|regulator.2|dcdc1|
+|regulator.3|dcdc2|
+|regulator.4|dcdc3|
+|regulator.5|dcdc4|
+|regulator.6|dcdc5|
+|regulator.7|rtcldo|
+|regulator.8|rtcldo1|
+|regulator.9|aldo1|
+|regulator.10|aldo2|
+|regulator.11|aldo3|
+|regulator.12|aldo4|
+|regulator.13|bldo1|
+|regulator.14|bldo2|
+|regulator.15|dldo1|
+|regulator.16|dldo2|
+|regulator.17|cpusldo|
+
+
+(header_id2)=
+#### Virtual-consumer
+
+在路径 `/sys/devices/platform/soc/7081400.s_twi/i2c-6/6-0034/` 下则有修改regulator输出电压的节点。
+
+--------------------------------------------------------------------------------
+文件路径                            功能            属性  设置值
+---------------------------------- ---------------- ----- -----------------------
+reg-virt-consumer.X/max\_microvolts 设置输出最大电压 rw    对应的最大电压值，单位uV
+
+reg-virt-consumer.X/min\_microvolts 设置输出最小电压 rw    对应的最小电压值，单位uV
+
+of\_node/name                       各路输出名字     r     无
+
+--------------------------------------------------------------------------------
+
+::: wanring
+因为不同AXP型号Virtual-consumer对应的节点不一样，因此下面将分开不同AXP进行介绍。
+:::
+
+
+(AXP717)=
+##### AXP717
+
+virt-consumer对应的电路的对应表如下：
+
+|节点名字 | 原理图名称|
+|:-----------------|:----------------|
+|reg-virt-consumer.1|dcdc1|
+|reg-virt-consumer.2|dcdc2|
+|reg-virt-consumer.3|dcdc3|
+|reg-virt-consumer.4|dcdc4|
+|reg-virt-consumer.5|aldo1|
+|reg-virt-consumer.6|aldo2|
+|reg-virt-consumer.7|aldo3|
+|reg-virt-consumer.8|aldo4|
+|reg-virt-consumer.9|bldo1|
+|reg-virt-consumer.10|bldo2|
+|reg-virt-consumer.11|bldo3|
+|reg-virt-consumer.12|bldo4|
+|reg-virt-consumer.13|cldo1|
+|reg-virt-consumer.14|cldo2|
+|reg-virt-consumer.15|cldo3|
+|reg-virt-consumer.16|cldo4|
+|reg-virt-consumer.17|rtcldo|
+|reg-virt-consumer.18|cpusldo|
+
+
+(AXP2101)=
+##### AXP2101
+
+virt-consumer对应的电路的对应表如下：
+
+|节点名字 | 原理图名称|
+|:-----------------|:----------------|
+|reg-virt-consumer.1|dcdc1|
+|reg-virt-consumer.2|dcdc2|
+|reg-virt-consumer.3|dcdc3|
+|reg-virt-consumer.4|dcdc4|
+|reg-virt-consumer.5|aldo1|
+|reg-virt-consumer.8|aldo1|
+|reg-virt-consumer.9|aldo2|
+|reg-virt-consumer.10|aldo3|
+|reg-virt-consumer.11|aldo4|
+|reg-virt-consumer.12|bldo1|
+|reg-virt-consumer.13|bldo2|
+|reg-virt-consumer.14|dldo1|
+|reg-virt-consumer.15|dldo2|
+
+
+(Power_supply)=
+#### Power_supply
+
+在路径 `/sys/class/power_supply/` 下有power\_supply相关的调试节点，可以读出电池以及供电当前状态和设置属性。
+
+下表是电池相关的调试节点，路径为：`/sys/class/power_supply/*battery/`。
+
+---------------------------------------------------------------------------------
+文件路径                   功能            属性  设置值
+------------------------- ---------------- ----- --------------------------------
+capacity                  电池剩余电量     r     百分比，0\\1\\2\\……\\100
+
+capacity_alert_min        低电量警告阈值   r     百分比
+
+capacity_level            当前充电等级     r     "UNKNOWN"未知，"Critical"接近没电，"LOW"低电量，"NORMAL"正常电量，"HIGH"高电量，"FULL"满电
+
+charge_counter            当前电池容量     r     单位mAh
+
+charge_full               充满电的电池容量 r     单位mAh
+
+constant_charge_current   恒定充电电流     r     单位mA
+
+energy_full_design        充满电的电池容量 r     单位mAh
+
+health                    电池状况         r     "Unknown"未知, "Good"好, "Overheat"过温, "Dead"坏掉, "Over voltage"过压,"Unspecified failure"错误, "Cold"冷
+
+present                   电池存在         r     0\\1：存在\\不存在
+
+serial_number             pmu型号          r     string
+
+status                    电池当前状态     r     "Unknown"未知, "Charging"正在充电, "Discharging"放电, "Not charging"未在充电, "Full"满
+
+temp                      电池温度         r     单位°C
+
+temp_alert_min            电池高温预警阈值 r     单位°C
+
+time_to_empty_now         放电剩余时间     r     单位min
+
+time_to_full_now          充电剩余时间     r     单位min
+
+type                      设备类别         r     "battery"电池,"Mains"火牛,"USB"USB
+
+voltage_now               当前电压         r     单位uA
+
+---------------------------------------------------------------------------------
+
+下表则是供电相关的节点，路径为：`/sys/class/power_supply/*usb`
+
+--------------------------------------------------------------------------------
+文件路径                       功能                属性  设置值
+------------------------------ ------------------- ----- -----------------------
+input_current_limit            输入电流限流值      r     单位mA
+
+online                         USB是否在使用       r     0\\1：未使用\\正在使用
+
+present                        USB是否接上         r     0\\1：插上\\没插上
+
+serial_number                  pmu型号             r     string
+
+type                           设备类别            r     "battery"电池,"Mains"火牛,"USB"USB
+
+voltage_min_design             DC供电最小设计电压  r     单位uV
+
+voltage_now                    DC供电时的电压大小  r     单位uV
+
+---------------------------------------------------------------------------------
+
+::: note
+AXP717没有使用acin，因此接入usb或者适配器都是使用usb-power-supply的驱动，节点也是公用的。
+:::
+
+
+(Regulator使用方法)=
+### Regulator使用方法
+
+
+(内核代码调用regulator示例)=
+#### 内核代码调用regulator示例
+
+以DCDC1为例，需要设置DCDC1最大输出电压值为3.4V，需要设置目标电压值为3V。
+
+```
+##include <linux/regulator/consumer.h>
+
+struct regulator *regu= NULL;
+	int ret = 0;
+	regu= regulator_get(NULL, "axp2202_dcdc1");
+	if (IS_ERR(regu)) {
+		pr_err("%s: some error happen, fail to get regulator \n", __func__);
+		goto exit;
+	}
+
+	//set output voltage to 3V
+	ret = regulator_set_voltage(regu, 3000000, 3400000);
+	if (0 != ret) {
+		pr_err("%s: some error happen, fail to set regulator voltage!\n", __func__);
+		goto exit;
+	}
+
+	//enalbe regulator
+	ret = regulator_enable(regu);
+	if (0 != ret) {
+		pr_err("%s: some error happen, fail to enable regulator!\n", __func__);
+		goto exit;
+	}
+
+	//disalbe regulator
+	ret = regulator_disable(regu);
+	if (0 != ret) {
+		pr_err("%s: some error happen, fail to disable regulator!\n", __func__);
+		goto exit;
+	}
+
+	//put regulater, when module exit
+	regulator_put(regu);
+```
+
+::: tip
+regulator_get调用有两种方法：
+
+第一种就是直接获取dts中regulator的句柄，比如说`axp2202\_dcdc1`。调用regulator_get时第一个参数不需要配置设备，直接写NULL。
+
+第二种是在dts的设备里配置regulator的节点，比如说dts某个设备里配置 `regulator0 = "axp2202\_dcdc1";`，该设备调用时写法为：`regulator_get(dev, "regulator0");`。
+:::
+
+
+(Regulator shell 命令使用示例)=
+#### Regulator shell 命令使用示例
+
+AXP regulator可以通过shell命令控制和设置其开关以及输出电压，各路文件节点建立在在/sys/devices/platform目录下。
+
+可控的节点可参考上面virtual章节 [Virtual-consumer](#header_id2)。
+
+以设置DCDC1输出最大电压为3.3V，设置AXP717的目标电压为3.0V为例做说明。
+
+```
+cd /sys/devices/platform/soc/7081400.s_twi/i2c-6/6-0034/reg-virt-consumer.1
+cat of_node/name //确认是否为DCDC1
+
+//设置输出电压为3.0V
+echo 3300000 > max_microvolts
+echo 3000000 > min_microvolts
+
+//关闭输出
+echo 3300000 > max_microvolts
+echo 3000000 > min_microvolts
+echo 0 > min_microvolts
+```
+
+
+(use_count查看)=
+#### use_count查看
+根据上面Regulator章节 [Regulator](#header_id1) 找到对应的regulator节点，这里以dcdc1为例，其节点名称为regulator.3，则在/sys/class/regulator目录下就有个regulator.3目录，regulator.3目录有个num_users节点，cat此节点就可以获得当前use_count值。
+
+```
+cat /sys/class/regulator/regulator.3/num_users
+```
+num_uesrs代表当前有多少设备使用了regulator节点用来控制输出电压。
+
+
+(电源管理应用)=
+### 电源管理应用
+Tina使用的电源管理应用为healthd，主要实现的功能是：        
+1.充电管理应用。在关机时，插入充电的usb线；或者是连接着充电usb线进行关机。两种情况下，不会使得系统直接开机，而是进入充电管理应用。屏幕上显示着充电的动画，显示一段时间后会息屏。如果短按按键的话，就会进行开屏/息屏的操作。如果长按按键的话，就会进行开机的操作。           
+2.电源管理应用：在系统正常开机时，在后台跑的一个应用。主要用于检测电池或者是芯片的一个状态，如果电池电量低，就会发送低电量报警信息；如果发生了异常状态，比如说温度过高/过低，电压过低等等现象，就会使得系统进行关机起到保护的作用。
+
+代码路径为：`${ROOT_DIR}/package/allwinner/healthd`。
+
+Tina healthd代码结构：
+```
+src/BatteryMonitor.cpp			//获取电池状态的一些api实现
+src/healthd.cpp					//healthd主函数
+src/healthd_mode_charger.cpp	//带动画显示的充电管理应用
+src/healthd_mode_charger_without_animation.cpp  //不带动画显示的充电管理应用
+src/healthd_mode_tina.cpp		//系统运行中的电池管理应用
+src/images						//存放充电时动画的文件
+src/include						//头文件
+files/healthd					//电池管理应用配置文件
+files/healthd.init				//healthd自启动文件
+libbatinfo/						//获取电池参数的一些api实现
+demo/							//一个使用广播获取healthd信息的应用
+```
+
+如何选上该应用，在tina根目录下，运行make menuconfig，配置该软件包即可。软件包在menuconfig中的路径如下：
+
+- Tina4.0 SDK配置方法
+
+```
+make menuconfig
+-> Allwinner
+         -> healthd
+                ->[*]Broadcast battery information
+                ->[ ]Healthd Demo for test broadcast battery info function
+                ->[*]battery shutdown-charger
+                ->[ ]battery shutdown-charger with animation
+```
+
+![healthd_menuconfig1_tina4.0](figures/healthd_menuconfig1.png)
+
+![healthd_menuconfig2_tina5.0](figures/healthd_menuconfig2.png)
+
+- Tina5.0 SDK配置方法
+
+```
+make menuconfig
+-> Allwinner
+        -> Power
+                <*> healthd
+                        ->[*]Broadcast battery information
+                        ->[ ]Healthd Demo for test broadcast battery info function
+                        ->[*]battery shutdown-charger
+                        ->[ ]battery shutdown-charger with animation
+```
+
+![healthd_menuconfig1_tina5.0](figures/healthd_menuconfig1_tina5.png)
+
+![healthd_menuconfig2_tina5.0](figures/healthd_menuconfig2_tina5.png)
+
+
+(healthd机制)=
+#### healthd机制
+在加载完内核，启动系统时，由于Makefile将healthd.init放到了小机端的/etc/init.d/目录下，healthd会自动加载，然后就会此次系统上电方式进行识别。如果判断上电方式为充电的话，则会启用充电管理应用healthd_mode_charger，如果是其他方式的话，则启用普通的电池管理应用healthd_mode_tina。
+
+在healthd的main函数中，是通过结构体healthd_mode_ops去控制跑哪个应用的，代码中分别有两个已经初始化好的结构体可以对healthd_mode_ops进行赋值的，分别是：tina_ops， charger_ops。分别对应的功能是：普通的电池管理应用，充电管理应用。
+
+![healthd_mode_ops](figures/healthd_mode_ops.png)
+
+识别上电方式是通过cmdline中的一个参数bootreason，bootreason是从uboot中识别完成后传递过来的。bootreason总共有以下几种方式：             
+1.按键长按上电。bootreason为button。       
+2.IRQ引脚拉低一段时间。bootreason为irq_low。       
+3.关机时插入usb充电线。带电池的情况下bootreason为charge，不带电池bootreason为usb。        
+4.充电时电池电压从3.3V以下上升至3.3V。bootreason为charge。         
+5.电池插入且电池电量健康。bootreason为battery。
+
+当bootreason为charge时，会将变量is_charger置1，然后才会进入充电管理应用。
+
+![is_charger](figures/is_charger.png)
+
+如果是进入充电管理应用的话，就不用启动系统正常的一些应用了。相关的实现代码为：      
+1.procd启动方式：\${ROOT_DIR}/package/system/procd/patches/002-add_chager_mo-de_support.patch。         
+2.busybox启动方式：\${ROOT_DIR}/package/busybox-init-base-files/files/etc/init.d/rcS的rc_charge_mode函数。
+
+
+(充电管理应用)=
+#### 充电管理应用
+充电管理应用代码为：healthd_mode_charger.cpp
+
+在进入healthd.cpp的main函数，等待资源初始化好之后，就会进入mainloop函数。mainloop中会有一个while (1)的循环，循环会通过epoll机制阻塞住，等待内核uevent事件上报了，就会调用到heartbeat函数。
+
+![heartbeat](figures/heartbeat.png)
+
+AXP驱动内部注册了一些uevent事件，比如说按键的input事件，或者是power_supply事件等。当有按键按下，或者电池、电源状态发生变化时，就会上报uevent事件。
+
+充电管理应用中的heartbeat函数：        
+1.首先会检测按键的状态，查看按键是否按下，按下的时间多长，然后所根据不同按键状态做不同的处理。
+
+![process_key](figures/process_key.png)
+
+2.然后再检测power_supply电源和电池相关的状态，检查是否还在充电，电池是否存在等等状态。
+
+![power_supply_state](figures/power_supply_state.png)
+
+3.最后，根据先前两种状态，执行屏幕显示的功能。
+
+![update_screen_state](figures/update_screen_state.png)
+
+屏幕显示功能用到的是libminiui的功能，此代码的路径为：`${ROOT_DIR}/package/allwinner/libminiui`，这里就不对该代码展开阐述了。
+
+整个充电管理应用的流程简单可如下方流程图所示。
+
+![charger_flow_chart](figures/charger_flow_chart.png)
+
+
+(电源管理应用)=
+#### 电源管理应用
+电源管理应用的代码为：healthd_mode_tina.cpp。
+
+电源管理应用不同于充电管理应用，前者是不经过heartbeat去处理信息，而是直接通过获取uevent上报的事件，然后触发uevent的event处理函数uevent_event()。函数中继而调用healthd_battery_update() >> gBatteryMonitor->update() >> BatteryMonitor::update()。
+
+在BatteryMonitor::update()函数中，会获取到电池的各种信息，收集完成后最终调用healthd_mode_ops->battery_update() >> healthd_mode_tina_battery_update() 根据参数做不同的处理。
+
+其中，电源管理应用主要是依靠读取power_supply不同的节点来实现的，power_supply中详细有哪些可以读取的节点，可以参考章节[Power_supply](#Power_supply)。
+
+电源管理应用的大致流程可以如下流程图所示。
+
+![power_manager_flow_chart](figures/power_manager_flow_chart.png)
+
+下面将分别讲述电源管理应用中，有什么管理功能。
+
+
+(低电量警告)=
+##### 低电量警告
+判断电池是否存在，且在没有充电的情况下，判断电池电量是否掉落到了设置的界限以下。一共有两个level的警报，默认设置为15%和5%。
+
+如果掉落到15%了，那就发生了level1的警报，如果掉落到5%，就发生level2的报警。如下方代码所示。
+
+![low_capacity_warning](figures/low_capacity_warning.png)
+
+
+(低电压关机)=
+##### 低电压关机
+判断电池是否存在，且在没有充电的情况下，判断电池电压是否掉落到了设置的界限以下。电池电压界限默认设置为3.4V。可通过文件`./healthd/files/healthd`中的bat_vol_low去设置，单位为uV。
+
+如果电池电压掉落到设置的电压以下，就会调用perform_shutdown(props)进行关机。
+
+![low_voltage_shutdown](figures/low_voltage_shutdown.png)
+
+
+(低电量关机)=
+##### 低电量关机
+判断电池是否存在，且在没有充电的情况下，判断电池电量是否掉落到了设置的界限以下。电池电量界限默认设置为4%。可通过文件`./healthd/files/healthd`中的bat_cap_low去自定义设置。
+
+如果电池电量掉落到设置的电量以下，就会调用perform_shutdown(props)进行关机。
+
+![low_capacity_shutdown](figures/low_capacity_shutdown.png)
+
+
+(电池过高/过低温关机保护)=
+##### 电池过高/过低温关机保护
+如果有电池存在，且不管是否在充电，都会判断电池的NTC温度，如果温度变得过高/过低，都会导致程序执行异常温度关机。默认高温界限为60度，低温界限为-10度。可通过文件`./healthd/files/healthd`中的bat_temp_over和bat_temp_low两个变量去自定义高低温界限。
+
+![over_ntc_shutdown](figures/over_ntc_shutdown.png)
+
+
+(芯片高温警报和关机保护)=
+##### 芯片高温警报和关机保护
+不管有没有电池和充电的存在，每次都会判断的条件，就是芯片是否存在过高温的情况。如果有的话，温度达到了警报界限，则会发出警报（代码中默认是打印警报信息）；温度达到了关机界限，则会进行关机保护。默认的警报界限为105度，默认的关机界限为120度。可通过文件`./healthd/files/healthd`中ic_high_temp_warning和ic_high_temp_shutdown去自定义数值。
+
+![over_tdie_shutdown](figures/over_tdie_shutdown.png)
+
+
+(调试方法)=
+## 调试方法
+在设备进行开发过程中，难免需要对各路电源进行调试，控制电源各路电压等操作，内核中提供了对电源调试的方式。
+
+
+
+(power key调试方式)=
+### power key调试方式
+
+在用户空间调用 `getevent` 命令，通过标准input系统上报的input事件，可以确认power key是否能正常工作，是否能正常上报input事件。
+
+
+```
+add device 2: /dev/input/event1
+  name:     "axp2202-pek"
+poll 4, returned 1
+/dev/input/event1: 0001 0074 00000001
+poll 4, returned 1
+/dev/input/event1: 0000 0000 00000000
+poll 4, returned 1
+/dev/input/event1: 0001 0074 00000000
+poll 4, returned 1
+/dev/input/event1: 0000 0000 00000000
+poll 4, returned 1
+/dev/input/event1: 0001 0074 00000001
+poll 4, returned 1
+/dev/input/event1: 0000 0000 00000000
+poll 4, returned 1
+/dev/input/event1: 0001 0074 00000000
+poll 4, returned 1
+/dev/input/event1: 0000 0000 00000000
+
+```
+
+按下按钮为 1，弹起为 0。0074为power事件。
+
+
+(调试节点)=
+### 调试节点
+
+
+(regulator_summary)=
+#### regulator_summary 节点
+
+regulator_summary节点的详细路径为：
+```
+/sys/kernel/debug/regulator/regulator_summary
+```
+
+通过cat的shell命令可查询regulator的状态。
+
+kernel 提供调试结点供电源进行调试进行，我们可以通过 kernel 的调试结点获取各路电源的各个详细状态。以 AXP717 的设备举例，首先需要 mount debugfs 文件系统。
+
+```
+mount -t debugfs none /sys/kernel/debug
+
+cat /sys/kernel/debug/regulator/regulator_summary
+
+ regulator                      use open bypass voltage current     min     max
+-------------------------------------------------------------------------------
+ regulator-dummy                  0    8      0     0mV     0mA     0mV     0mV
+    dmic                                                            0mV     0mV
+    uart2                                                           0mV     0mV
+    uart1                                                           0mV     0mV
+    twi3                                                            0mV     0mV
+    twi2                                                            0mV     0mV
+    twi1                                                            0mV     0mV
+    twi0                                                            0mV     0mV
+    twi6                                                            0mV     0mV
+ usb0-vbus                        0    0      0  5000mV     0mA  5000mV  5000mV
+ usb1-vbus                        1    2      0  5000mV     0mA  5000mV  5000mV
+    5200000.ohci1-controller                                        0mV     0mV
+    5200000.ehci1-controller                                        0mV     0mV
+ axp2202-dcdc1                    0    2      0   900mV     0mA   500mV  1540mV
+    cpu0                                                          900mV   900mV
+    reg-virt-consumer.1                                             0mV     0mV
+ axp2202-dcdc2                    0    1      0   950mV     0mA   500mV  3400mV
+    reg-virt-consumer.2                                             0mV     0mV
+ axp2202-dcdc3                    0    1      0  1200mV     0mA   500mV  1840mV
+    reg-virt-consumer.3                                             0mV     0mV
+ axp2202-dcdc4                    0    1      0  1000mV     0mA  1000mV  3700mV
+    reg-virt-consumer.4                                             0mV     0mV
+ axp2202-aldo1                    0    3      0  2800mV     0mA   500mV  3500mV
+    sensor1                                                      2800mV  3300mV
+    sensor0                                                      2800mV  3300mV
+    reg-virt-consumer.5                                             0mV     0mV
+ axp2202-aldo2                    1    4      0  1800mV     0mA   500mV  3500mV
+    sensor1                                                      1800mV  3300mV
+    sensor0                                                      1800mV  3300mV
+    sensor0                                                      1800mV  3300mV
+    reg-virt-consumer.6                                             0mV     0mV
+ axp2202-aldo3                    0    1      0  3300mV     0mA   500mV  3500mV
+    reg-virt-consumer.7                                             0mV     0mV
+ axp2202-aldo4                    0    2      0  1800mV     0mA   500mV  3500mV
+    codec                                                        1800mV  1800mV
+    reg-virt-consumer.8                                             0mV     0mV
+ axp2202-bldo1                    2    3      0  3300mV     0mA   500mV  3500mV
+    soc@03000000:wlan@0                                          3300mV  3300mV
+    soc@03000000:wlan@0                                          3300mV  3300mV
+    reg-virt-consumer.9                                             0mV     0mV
+ axp2202-bldo2                    0    1      0  2500mV     0mA   500mV  3500mV
+    reg-virt-consumer.10                                            0mV     0mV
+ axp2202-bldo3                    1    1      0  2800mV     0mA   500mV  3500mV
+    reg-virt-consumer.11                                            0mV     0mV
+ axp2202-bldo4                    0    3      0  1500mV     0mA   500mV  3500mV
+    sensor1                                                      1500mV  1800mV
+    sensor0                                                      1200mV  1800mV
+    reg-virt-consumer.12                                            0mV     0mV
+ axp2202-cldo1                    3    3      0  1800mV     0mA   500mV  3500mV
+    codec                                                        1800mV  1800mV
+    1-0036                                                       1800mV  1800mV
+    reg-virt-consumer.13                                            0mV     0mV
+ axp2202-cldo2                    0    1      0  3300mV     0mA   500mV  3500mV
+    reg-virt-consumer.14                                            0mV     0mV
+ axp2202-cldo3                    3    4      0  3300mV     0mA   500mV  3500mV
+    1-0036                                                       3300mV  3300mV
+    sdc2                                                            0mV     0mV
+    uart0                                                           0mV     0mV
+    reg-virt-consumer.15                                            0mV     0mV
+ axp2202-cldo4                    0    1      0  3300mV     0mA   500mV  3500mV
+    reg-virt-consumer.16                                            0mV     0mV
+ axp2202-rtcldo                   0    1      0  1800mV     0mA  1800mV  1800mV
+    reg-virt-consumer.17                                            0mV     0mV
+ axp2202-cpusldo                  0    1      0   900mV     0mA   500mV  1400mV
+    reg-virt-consumer.18                                            0mV     0mV
+ axp2202-drivevbus                0    0      0     0mV     0mA     0mV     0mV
+
+```
+
+节点打印含义解析如下：        
+1.regulator：各个ldo名称以及有何模块引用了该ldo。       
+2.use：有多少个模块已经使用了该ldo。          
+3.open：有多少个模块申请了该ldo。申请和上一条use是不一样，申请指的是软件中有绑定了该句柄，不一定会调用输出电压。       
+4.bypass：指的是是否将电路引出到其他旁边，若为1，则不输出电压，为0则是正常工作状态。       
+5.voltage：当前设置的电压。          
+6.current：当前设置的电流。         
+7.min：设置可输出最小的电压。             
+8.max：设置可输出最大的电压。
+
+
+(regmap registers 节点)=
+#### regmap registers 节点
+
+shell 命令读写寄存器。
+
+寄存器调试是指直接对 PMIC 的寄存器进行读写操作，此操作应该对寄存器有了解的情况下进行操作，不正确的操作方式将会导致芯片烧毁。在终端中，对抛出的调试结点进行读写操作，即可对寄存器进行读写操作。无论是读还是写寄存器，都应该首先挂载 debugfs 文件系统。
+
+由于 PMIC 是通过 regmap 进行读写操作，应该可以使用 regmap 的调试结点进行对 PMIC 的读写访问操作。regmap 的调试结点在 debugfs 文件系统下面，通过对 regmap 调试结点的操作可以对 PMIC 的寄存器进行读写访问操作。
+
+- 写操作
+
+```
+寄存器调试挂载在debugfs文件系统。
+mount -t debugfs none /sys/kernel/debug
+echo ${reg} ${value} > /sys/kernel/debug/regmap/${dev-name}/registers
+
+实例：
+echo 0xff 0x01 > /sys/kernel/debug/regmap/4-0034/registers
+写0xff寄存器值为0x01
+```
+
+- 读操作
+
+```
+寄存器调试挂载在debugfs文件系统。
+mount -t debugfs none /sys/kernel/debug
+cat /sys/kernel/debug/regmap/${dev-name}/registers
+
+实例：
+cat /sys/kernel/debug/regmap/4-0034/registers
+读取pmic所有寄存器
+```
+
+
+(axp_reg节点)=
+#### axp_reg节点
+另外，还支持 axp 驱动自定义节点 axp_reg 读写寄存器。但是这种用法是不推荐的，因为有标准regmap 方式来读写寄存器，根本没必要用私有非标的方式。示例如下：
+
+```
+往axp寄存器0x0f写入值0x55：
+echo 0f55 > /sys/class/axp/axp_reg
+读出axp寄存器0x0f的值：
+echo 0x0f > /sys/class/axp/axp_reg
+cat /sys/class/axp/axp_reg
+```
+
+
+(debug_mask 节点)=
+#### debug_mask 节点
+
+axp 驱动自定义节点 debug_mask 打开和关闭调试信息。相关调试信息参考具体的 PMIC 驱动。示例如下：
+
+```
+系统打印等级设置为8：
+echo 8 > /proc/sys/kernel/printk
+打开所有axp调试信息：
+echo 0xf > /sys/class/axp/debug_mask
+关闭所有axp调试信息：
+echo 0x0 > /sys/class/axp/debug_mask
+```
+
+调试信息一般如下：
+
+```
+[ 712.458412] ic_temp = 45
+[ 712.461311] vbat = 3977
+[ 712.464082] ibat = -779
+[ 712.466280] healthd: battery l=96 v=3977 t=30.0 h=2 st=3 c=-779 fc=5066880 chg=
+[ 712.475174] charge_ibat = 0
+[ 712.478448] dis_ibat = 779
+[ 712.481545] ocv = 4073
+[ 712.484239] rest_vol = 96
+[ 712.487182] rdc = 123
+[ 712.489862] batt_max_cap = 5066
+[ 712.493472] coulumb_counter = 4857
+[ 712.497583] AXP803_COULOMB_CTL = 0xe0
+[ 712.501803] ocv_percentage = 86
+[ 712.505436] col_percentage = 96
+[ 712.509061] bat_current_direction = 0
+[ 712.513386] ext_valid = 0
+```
+
+
+(FAQ)=
+## FAQ
+
+(如何调整充电电流大小)=
+### 如何调整充电电流大小
+参考上述章节dts配置项说明的章节 [dts配置项说明](#dts配置项说明)。
+
+修改dts中的pmu_runtime_chgcur，pmu_suspend_chgcur和pmu_shutdown_chgcur分别是修改系统运行时，休眠和关机时的充电电流大小。
+
+::: warning
+需要注意的是，不同款AXP芯片可承受的最大电流不一样，因此支持的最大充电电流都不一样，需要根据AXP芯片的datasheet去设计。
+:::
+
+
+(如何在用户空间获取电池电量等power_supply参数)=
+### 如何在用户空间获取电池电量等power_supply参数
+在用户空间中有一些节点在/sys/class/power_supply/battery下，比如说获取电池电量就可以cat /sys/class/power_supply/battery/capacity。
+
+详情其余节点可以参考：上述章节[Power_supply](#Power_supply)。
+
+
+(如何查看是否已经在烧录时更新了电池曲线参数)=
+### 如何查看是否已经在烧录时更新了电池曲线参数
+使用AXP2101作为例子，查看名为rom_sel寄存器。在AXP2101上，rom_sel的寄存器地址为0xa2的bit4。如果该bit为1，证明是已经更新了电池曲线参数。如果该bit为0，则是没有更新。通过使用i2ctools或者axp_reg节点都可以获取AXP2101的寄存器数据。axp_reg节点的用法可以参考章节[axp_reg节点](#axp_reg节点)。
+
+
+(修改开机时pmu限制条件)=
+### 修改开机时pmu限制条件
+比如说，如果pmu或者bmu不达到设置的温度或者电压范围之内，就不允许系统进行开机。这里通过修改uboot.dts中的参数即可实现功能，配置方法参考章节[《uboot-board.dts配置项说明》](#Uboot.dts配置项说明)。
+
+
+(ldo实际电压与regulator_summary的不符)=
+### ldo实际电压与regulator_summary的不符
+
+regulator_summary节点示意图可以参考章节 [regulator_summary 节点](#regulator_summary)。
+
+实际测量中，发现某一路ldo或者dcdc的电压值，与cat regulator_summary节点得出的current电压值不符。如实际测量的dcdc2是1.1V，但是cat电压中显示的是0V。
+
+其实这是正常的现象，因为在boot0或者uboot中，也会修改ldo或者dcdc的电压值。regulator_summary是内核中生成的节点，生成该节点时并没有获取真实的电压值，而是默认为0V。只要内核的模块不通过标准的regulator接口去申请ldo，并且设置电压值。那么regulator_summary节点就会默认ldo是没有被申请，且没有被使能，电压值为0V。
+
+
+(多个模块都请求同一个regulator并设置不同的电压，regulator以哪个模块设置的为准)=
+### 多个模块都请求同一个regulator并设置不同的电压，regulator以哪个模块设置的为准
+
+在 Linux 的 regulator 框架中，如果多个模块都请求同一个 regulator 并设置不同的电压，那么 regulator 将会使用最后一个设置的电压值。
+
+regulator框架的全局共享的，当多个模块都需要申请同一路时，需要注意避免互相干扰。
+
+
+(带电池方案，运行poweroff之后不想系统重启，如何修改)=
+### 带电池方案，运行poweroff之后不想系统重启，如何修改
+
+带电池的方案，在Linux控制台运行poweroff之后，系统默认是重启，而不是直接关机的。这样做其实是为了做“关机充电”的功能，关机之后系统重新启动，然后运行关机充电应用，从而可以实现关机后充电，屏幕可以显示充电图标的功能。
+
+若是不想要poweroff之后系统重启，而是想系统直接关机，可以参照以下修改：
+
+在board.dts中，添加：
+
+```
+aliases {
+        arisc-config = &arisc_config;
+};
+arisc_config: arisc_config {
+        ...
+        /* pmu-charging-poweroff: 0-reset,1-poweroff
+         * configure shutdown or reset system in charging mode
+         * when run poweroff in console
+         */
+        pmu-charging-poweroff = <1>;
+        ...
+};
+```
+
+- 当pmu-charging-poweroff配置成0，在带电池的情况下，运行poweroff则是按照原来的方式，系统重启，并进入关机充电模式
+- 当pmu-charging-poweroff配置成1，系统直接关机(shutdown)
+- 当不配置pmu-charging-poweroff，系统重启
+
+:::note
+若是不带电池的方案，运行poweroff系统不会重启，只会直接关机。
+:::
+
+目前只有MR536方案上是支持识别该配置的，以MR536为例，“poweroff之后系统重启”的功能是在arisc上实现的。在linux关机完成后会调用到arisc中的相关函数，然后再调用`pmu_charging_reset()`函数来判断，当电池正在充电的情况下，就执行重启操作，否则就执行关机操作。          
+pmu-charging-poweroff配置，主要是用来指定是否需要运行`pmu_charging_reset()`函数。
+
+若是SDK中所使用的方案没有支持该功能，可以参考以下补丁进行修改：
+
+```
+diff --git a/ar100s/service/standby/standby-sun55iw6p1/plat_standby.c b/ar100s/service/standby/standby-sun55iw6p1/plat_standby.c
+index decf933..d403a23 100644
+--- a/ar100s/service/standby/standby-sun55iw6p1/plat_standby.c
++++ b/ar100s/service/standby/standby-sun55iw6p1/plat_standby.c
+@@ -959,6 +959,28 @@ static void system_reset(void)
+        pmu_reset();
+ }
+
++static bool pmu_charging_handle(void)
++{
++       int32_t param_node;
++       void *fdt;
++       uint32_t result = 0;
++
++       fdt = (void *)(dtb_base);
++
++       param_node = fdt_path_offset(fdt, "arisc-config");
++       if (param_node < 0) {
++               LOG("no arisc-config:%x fdt:%x\n", param_node, fdt);
++               return FALSE;
++       }
++
++       fdt_getprop_u32(fdt, param_node, "pmu-charging-poweroff", &result);
++       LOG("pmu-charging-poweroff: %d\n", result);
++       if (result > 0)
++               return TRUE;
++       else
++               return FALSE;
++}
++
+ int sys_op(struct message *pmessage)
+ {
+        u32 state = pmessage->paras[0];
+@@ -969,7 +991,8 @@ int sys_op(struct message *pmessage)
+        case arisc_system_shutdown:
+                {
+                        save_state_flag(REC_SHUTDOWN | 0x101);
+-                       pmu_charging_reset();
++                       if (!pmu_charging_handle())
++                               pmu_charging_reset();
+                        system_shutdown();
+                        break;
+                }
+
+```
+
+
+(一号通FAQ列表)=
+### 一号通FAQ列表
+
+更多FAQ请登录Allwinner一号通平台，在常见问题列表中搜索“PMU”、“AXP”、“充放电”等关键词查找。
+
+典型FAQ：
+
+（1）【FAQ2729】接入充电器长时间充电，电量不增加反而减少
+
+（2）【FAQ1716】电池长时间充电无法充到100%，并恒定在某一高电量中
+
+（3）【FAQ1046】R818+AXP305B长按power键关机后可能直接重启

@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tina_Linux_syslog_使用指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Tina_Linux_内存优化_开发指南" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" />
+    <link rel="prev" title="Tina_Linux_Wi-Fi_抓包使用指南" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bsp/index.html">bsp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">tina</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_Ethernet_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_Ethernet_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Key_%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Key_快速配置_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">LEDC brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#gpio-led-brightness">GPIO-LED brightness调节说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#led-trigger">led trigger使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_LED_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html#debugfs">debugfs使用说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_OTA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_OTA_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97/Tina_Linux_SPI_LCD_%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97.html">Tina_Linux_SPI_LCD_调试指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_USB_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_USB_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_Wi-Fi_抓包使用指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Tina_Linux_syslog_使用指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">基本介绍</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#syslog">syslog 守护进程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id4">syslog 函数</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#openlog">openlog()</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#log-pid-id">LOG_PID    在每条日志信息中添加上进程 ID</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id7">syslog()</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#rotate">rotate（转存/轮转）</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id10">syslog 相关软件工具</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#ubox-logd-logread">ubox 的 logd 与 logread</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#logd">logd</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#logread">logread</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#busybox-syslogdklogd-logread">busybox 的 syslogd、klogd 与 logread</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#syslogd">syslogd</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#syslog-conf">syslog.conf</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id18">syslog.conf的格式</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#facility">类型facility：</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#priority">级别priority：</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#action">动作action：</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id23">具体实例：</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#klogd">klogd</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id26">logread</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#syslog-ng">syslog-ng</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#logrotate">logrotate</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#logger">logger</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id31">不同 syslog 方案的对比</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id33">ubox logd + logread</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#busybox-syslogd-klogd">busybox syslogd + klogd</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#syslog-ng-logrotate">syslog-ng + logrotate</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id37">其他一些的注意事项</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#unix-unix-domain-socket">Unix 域套接字（Unix domain socket）是可靠的</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#tina-syslog">在 Tina 中使用 syslog</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id41">ubox 的 logd 与 logread</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id43">busybox 的 syslogd、klogd 与 logread</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id45">syslog-ng</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id47">logrotate</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_内存优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%8A%9F%E8%80%97%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_功耗性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_启动优化_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%9B%BE%E5%BD%A2%E7%B3%BB%E7%BB%9F_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_图形系统_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_存储_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E5%AD%98%E5%82%A8%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_存储性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BC%82%E6%9E%84%E9%80%9A%E4%BF%A1%E6%A1%86%E6%9E%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_异构通信框架_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_快启_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%BF%AB%E5%90%AF%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_快启功耗管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%89%93%E5%8C%85%E6%B5%81%E7%A8%8B_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_打包流程_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E6%B8%A9%E5%BA%A6%E6%8E%A7%E5%88%B6_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_温度控制_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_电源管理_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%A3%81%E5%89%AA_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统裁剪_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%B0%83%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_系统调试_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_系统软件_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97/Tina_Linux_%E7%BD%91%E7%BB%9C%E6%80%A7%E8%83%BD_%E5%8F%82%E8%80%83%E6%8C%87%E5%8D%97.html">Tina_Linux_网络性能_参考指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E8%B0%83%E9%A2%91%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Tina_Linux_调频系统_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配网_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%85%8D%E7%BD%AE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_配置_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_%E9%87%8F%E4%BA%A7%E6%B5%8B%E8%AF%95_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">pintester</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E9%9F%B3%E9%A2%91_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Tina_Linux_音频_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_CDR%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_CDR应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/V821_IPC%E5%BA%94%E7%94%A8_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">V821_IPC应用_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/V821_Tina_Linux_Camera_%E9%80%9A%E8%B7%AF%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97.html">V821_Tina_Linux_Camera_通路配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/V821_Tina_Linux_SDK_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E.html">V821_Tina_Linux_SDK_发布说明</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">tina</a></li>
+      <li class="breadcrumb-item active">Tina_Linux_syslog_使用指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tina-linux-syslog">
+<h1>Tina_Linux_syslog_使用指南<a class="headerlink" href="#tina-linux-syslog" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>基本介绍<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<p>syslog 可以说是一套统一管理系统日志的机制，尤其常用于记录守护进程的输出信息上。因为守护进程不存在控制终端，它的打印不能简单地直接输出到 stdin 或 stderr。</p>
+<p>使用 syslog 时，一般需要关注两部分： <strong>syslog 守护进程</strong> 与 <strong>syslog 函数</strong> 。</p>
+<section id="syslog">
+<span id="id3"></span><h3>syslog 守护进程<a class="headerlink" href="#syslog" title="此标题的永久链接"></a></h3>
+<p>syslog 守护进程用于统一管理日志。它一般会创建一个数据报（ <code class="docutils literal notranslate"><span class="pre">SOCK_DGRAM</span></code> ）类型的 Unix 域套接字（Unix domain socket），将其捆绑到 <code class="docutils literal notranslate"><span class="pre">/dev/log</span></code> （不同的系统可能会有所不同）。如果支持网络功能，它可能还会创建一个 UDP 套接字，并捆绑到端口 514。syslog 守护进程从这些套接字中读取日志信息，然后再输出到设定的目标位置（文件、串口等）。</p>
+<p>后面提到的 ubox 的 <code class="docutils literal notranslate"><span class="pre">logd</span></code> 、busybox 的 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 、 <code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 都是 syslog 守护进程的不同实现。</p>
+</section>
+<section id="id4">
+<span id="id5"></span><h3>syslog 函数<a class="headerlink" href="#id4" title="此标题的永久链接"></a></h3>
+<p>应用程序若想将打印信息发送到 syslog 守护进程，就需要通过 Unix 域套接字将信息输出到 syslog 守护进程绑定的路径，标准的做法是通过调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;syslog.h&gt;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">openlog</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">ident</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">option</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">facility</span><span class="p">);</span><span class="w"></span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">syslog</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">priority</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">format</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span><span class="w"></span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">closelog</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span><span class="w"></span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数被应用程序首次调用时，会创建一个 Unix 域套接字，并连接到 syslog 守护进程的 Unix 域套接字绑定的路径名上。这个套接字会一直保持打开，直到进程终止为止。应用程序也可以显式地调用 <code class="docutils literal notranslate"><span class="pre">openlog</span></code> 和 <code class="docutils literal notranslate"><span class="pre">closelog</span></code> （这两个函数都不是必须要调用的），如果不显式调用，在第一次调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数时会自动隐式地调用 <code class="docutils literal notranslate"><span class="pre">openlog</span></code> ，进程结束后也会自动关闭与 syslog 守护进程通信的文件描述符，相当于隐式调用 <code class="docutils literal notranslate"><span class="pre">closelog</span></code> 。</p>
+<p>以下是一些参数说明，更详细的请参考 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 的 man 手册。</p>
+<section id="openlog">
+<span id="id6"></span><h4>openlog()<a class="headerlink" href="#openlog" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p><em>ident</em> 参数会被添加到每一条日志信息中，一般为程序的名字。</p></li>
+<li><p><em>option</em> 参数支持以下的值，可通过或操作（OR）让其支持多个 <em>option</em> ：</p></li>
+</ul>
+<hr class="docutils" />
+<p><em>option</em>   说明</p>
+<hr class="docutils" />
+<p>LOG_CONS   若日志无法通过 Unix 域套接字送到 syslog 守护进程，则将其输出到 console</p>
+<p>LOG_NDELAY   立即打开至 syslog 守护进程 Unix 域套接字的连接，不要等到第一次调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数时才建立连接（通常情况下会在第一次调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 时才建立连接）</p>
+<p>LOG_NOWAIT   不要等待在将消息计入日志过程中可能已经创建的子进程（GNU C 库中不会创建子进程，因此该选项在 Linux 中不会起作用）</p>
+<p>LOG_ODELAY   LOG_NDELAY 的相反，在第一次调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数前不建立连接（这是默认的行为，可以不显式指定该选项）</p>
+<p>LOG_PERROR   将日志信息也输出到 stderr</p>
+</section>
+</section>
+</section>
+<section id="log-pid-id">
+<h2>LOG_PID    在每条日志信息中添加上进程 ID<a class="headerlink" href="#log-pid-id" title="此标题的永久链接"></a></h2>
+<ul class="simple">
+<li><p><em>facility</em> 参数用于指定当前应用程序的设施类型，为后续的 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 调用指定一个设施的默认值。该参数的存在意义是让 syslog 守护进程可以通过配置文件对不同设施类型的日志信息做区分处理。如果应用程序没有调用 <code class="docutils literal notranslate"><span class="pre">openlog</span></code> ，或是调用时 <em>facility</em> 参数为 0，可在调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 时将 <em>facility</em> 作为 <em>priority</em> 参数的一部分传进去。</p></li>
+</ul>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th><em>facility</em></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOG_AUTH</td>
+<td>安全/授权信息</td>
+</tr>
+<tr>
+<td>LOG_AUTHPRIV</td>
+<td>安全/授权信息（私用）</td>
+</tr>
+<tr>
+<td>LOG_CRON</td>
+<td>定时相关的守护进程（ <code>cron</code> 和 <code>at</code> ）</td>
+</tr>
+<tr>
+<td>LOG_DAEMON</td>
+<td>系统守护进程</td>
+</tr>
+<tr>
+<td>LOG_FTP</td>
+<td>FTP 守护进程</td>
+</tr>
+<tr>
+<td>LOG_KERN</td>
+<td>内核信息（无法通过用户空间的进程产生）</td>
+</tr>
+<tr>
+<td>LOG_LOCAL0 至 LOG_LOCAL7</td>
+<td>保留由本地使用</td>
+</tr>
+<tr>
+<td>LOG_LPT</td>
+<td>行式打印机系统</td>
+</tr>
+<tr>
+<td>LOG_MAIL</td>
+<td>邮件系统</td>
+</tr>
+<tr>
+<td>LOG_NEWS</td>
+<td>USENET 网络新闻系统</td>
+</tr>
+<tr>
+<td>LOG_SYSLOG</td>
+<td>有 syslog 守护进程内部产生的消息</td>
+</tr>
+<tr>
+<td>LOG_USER</td>
+<td>任意的用户级消息（默认）</td>
+</tr>
+<tr>
+<td>LOG_UUCP</td>
+<td>UUCP 系统</td>
+</tr>
+</tbody>
+</table>
+<section id="id7">
+<span id="id8"></span><h3>syslog()<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p><em>priority</em> 参数可以是上面提到的 <em>facility</em> 与下面的 <em>level</em> 的组合。 <em>level</em> 的优先级从高到低依次排序如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th><em>level</em></th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOG_EMERG</td>
+<td>0</td>
+<td>紧急（系统不可用）（最高优先级）</td>
+</tr>
+<tr>
+<td>LOG_ALERT</td>
+<td>1</td>
+<td>必须立即采取行动</td>
+</tr>
+<tr>
+<td>LOG_CRIT</td>
+<td>2</td>
+<td>严重情况（如硬件设备出错）</td>
+</tr>
+<tr>
+<td>LOG_ERR</td>
+<td>3</td>
+<td>出错情况</td>
+</tr>
+<tr>
+<td>LOG_WARNING</td>
+<td>4</td>
+<td>警告情况</td>
+</tr>
+<tr>
+<td>LOG_NOTICE</td>
+<td>5</td>
+<td>正常但重要的情况（默认值）</td>
+</tr>
+<tr>
+<td>LOG_INFO</td>
+<td>6</td>
+<td>通告信息</td>
+</tr>
+<tr>
+<td>LOG_DEBUG</td>
+<td>7</td>
+<td>调试信息（最低优先级）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rotate">
+<span id="id9"></span><h3>rotate（转存/轮转）<a class="headerlink" href="#rotate" title="此标题的永久链接"></a></h3>
+<p>很多时候都会让 syslog 守护进程读取到的日志信息都写入到某个文件中，随着日志的增多，文件大小会不断增大。为了避免日志文件将存储空间占满，需要限制日志文件的大小并删除过去的日志，该操作就称为 rotate（转存/轮转）。</p>
+<p>rotate 的实现一般如下：假设 syslog 守护进程将日志写入到文件 /var/run/messages，当 messages 文件大小超过设定值时，会将 messages 中的日志信息保存到别的文件中（假设名字为 messages.0），然后清空 messages 的内容；当下一次 messages 文件的大小又超过设定值时，会再一次将 messages 中的内容保存为 messages.0，messages.0 中原有的内容则保存为 messages.1。如此类推，若干次之后就会存在 messages、messages.0、messages.1、… 、messages.n 几个文件。一般会设置 n 的最大值，超过该值的历史文件就会被删除，从而限制日志文件整体的大小。</p>
+<p>我们可以自行编写脚本实现 rotate，可以使用专门的工具 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code>，另外有一些 syslog 守护进程的实现自带有 rotate 的功能，如 ubox 的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 、busybox 的 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 。</p>
+</section>
+</section>
+<section id="id10">
+<span id="id11"></span><h2>syslog 相关软件工具<a class="headerlink" href="#id10" title="此标题的永久链接"></a></h2>
+<section id="ubox-logd-logread">
+<span id="id12"></span><h3>ubox 的 logd 与 logread<a class="headerlink" href="#ubox-logd-logread" title="此标题的永久链接"></a></h3>
+<p>ubox 是 OpenWrt 的工具箱，它的 syslog 系统由 <code class="docutils literal notranslate"><span class="pre">logd</span></code> 与 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 两个工具实现（此处的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 是 ubox 自己的实现，与下文 busybox 提供的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 不是同一个工具）。</p>
+<p>因为这两个工具是 OpenWrt 原生自带，它们在使用上有可能会依赖于 <code class="docutils literal notranslate"><span class="pre">procd</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ubus</span></code> ，目前尚未测试过在非 procd init 的环境下是否可用。</p>
+<p>使用 procd init 时，它们通过开机脚本 <code class="docutils literal notranslate"><span class="pre">/etc/init.d/log</span></code> 自启动，具体如下：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1">##!/bin/sh /etc/rc.common</span>
+
+<span class="o">(</span>Copyright <span class="o">(</span>C<span class="o">)</span> <span class="m">2013</span> OpenWrt.org<span class="o">)=</span>
+<span class="c1">## Copyright (C) 2013 OpenWrt.org</span>
+
+
+<span class="o">(</span>start after and stop before networking<span class="o">)=</span>
+<span class="c1">## start after and stop before networking</span>
+<span class="nv">START</span><span class="o">=</span><span class="m">12</span>
+<span class="nv">STOP</span><span class="o">=</span><span class="m">89</span>
+<span class="nv">PIDCOUNT</span><span class="o">=</span><span class="m">0</span>
+
+<span class="nv">USE_PROCD</span><span class="o">=</span><span class="m">1</span>
+<span class="nv">PROG</span><span class="o">=</span>/sbin/logread
+<span class="nv">OOM_ADJ</span><span class="o">=</span>-17
+
+validate_log_section<span class="o">()</span>
+<span class="o">{</span>
+	uci_validate_section system system <span class="s2">&quot;</span><span class="si">${</span><span class="nv">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_file:string&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_size:uinteger&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_ip:ipaddr&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_remote:bool:1&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_port:port:514&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_proto:or(&quot;tcp&quot;, &quot;udp&quot;):udp&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_trailer_null:bool:0&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_prefix:string&#39;</span>
+<span class="o">}</span>
+
+validate_log_daemon<span class="o">()</span>
+<span class="o">{</span>
+	uci_validate_section system system <span class="s2">&quot;</span><span class="si">${</span><span class="nv">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_size:uinteger:0&#39;</span> <span class="se">\</span>
+		<span class="s1">&#39;log_buffer_size:uinteger:0&#39;</span>
+<span class="o">}</span>
+
+start_service_daemon<span class="o">()</span>
+<span class="o">{</span>
+	<span class="nb">local</span> log_buffer_size log_size
+	validate_log_daemon <span class="s2">&quot;</span><span class="si">${</span><span class="nv">1</span><span class="si">}</span><span class="s2">&quot;</span>
+	<span class="o">[</span> <span class="nv">$log_buffer_size</span> -eq <span class="m">0</span> -a <span class="nv">$log_size</span> -gt <span class="m">0</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> <span class="nv">log_buffer_size</span><span class="o">=</span><span class="nv">$log_size</span>
+	<span class="o">[</span> <span class="nv">$log_buffer_size</span> -eq <span class="m">0</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> <span class="nv">log_buffer_size</span><span class="o">=</span><span class="m">16</span>
+	procd_open_instance
+	procd_set_param oom_adj <span class="nv">$OOM_ADJ</span>
+	procd_set_param <span class="nb">command</span> <span class="s2">&quot;/sbin/logd&quot;</span>
+	procd_append_param <span class="nb">command</span> -S <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_buffer_size</span><span class="si">}</span><span class="s2">&quot;</span>
+	procd_set_param respawn
+	procd_close_instance
+<span class="o">}</span>
+
+start_service_file<span class="o">()</span>
+<span class="o">{</span>
+	<span class="nv">PIDCOUNT</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$((</span> <span class="si">${</span><span class="nv">PIDCOUNT</span><span class="si">}</span> <span class="o">+</span> <span class="m">1</span><span class="k">))</span><span class="s2">&quot;</span>
+	<span class="nb">local</span> <span class="nv">pid_file</span><span class="o">=</span><span class="s2">&quot;/var/run/logread.</span><span class="si">${</span><span class="nv">PIDCOUNT</span><span class="si">}</span><span class="s2">.pid&quot;</span>
+	<span class="nb">local</span> log_file log_size
+
+	validate_log_section <span class="s2">&quot;</span><span class="si">${</span><span class="nv">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">||</span> <span class="o">{</span>
+		<span class="nb">echo</span> <span class="s2">&quot;validation failed&quot;</span>
+		<span class="k">return</span> <span class="m">1</span>
+	<span class="o">}</span>
+	<span class="o">[</span> -z <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_file</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> <span class="k">return</span>
+
+	procd_open_instance
+	procd_set_param <span class="nb">command</span> <span class="s2">&quot;</span><span class="nv">$PROG</span><span class="s2">&quot;</span> -f -F <span class="s2">&quot;</span><span class="nv">$log_file</span><span class="s2">&quot;</span> -p <span class="s2">&quot;</span><span class="nv">$pid_file</span><span class="s2">&quot;</span>
+	<span class="o">[</span> -n <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_size</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> procd_append_param <span class="nb">command</span> -S <span class="s2">&quot;</span><span class="nv">$log_size</span><span class="s2">&quot;</span>
+	procd_close_instance
+<span class="o">}</span>
+
+start_service_remote<span class="o">()</span>
+<span class="o">{</span>
+	<span class="nv">PIDCOUNT</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$((</span> <span class="si">${</span><span class="nv">PIDCOUNT</span><span class="si">}</span> <span class="o">+</span> <span class="m">1</span><span class="k">))</span><span class="s2">&quot;</span>
+	<span class="nb">local</span> <span class="nv">pid_file</span><span class="o">=</span><span class="s2">&quot;/var/run/logread.</span><span class="si">${</span><span class="nv">PIDCOUNT</span><span class="si">}</span><span class="s2">.pid&quot;</span>
+	<span class="nb">local</span> log_ip log_port log_proto log_prefix log_remote log_trailer_null
+
+	validate_log_section <span class="s2">&quot;</span><span class="si">${</span><span class="nv">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">||</span> <span class="o">{</span>
+		<span class="nb">echo</span> <span class="s2">&quot;validation failed&quot;</span>
+		<span class="k">return</span> <span class="m">1</span>
+	<span class="o">}</span>
+	<span class="o">[</span> <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_remote</span><span class="si">}</span><span class="s2">&quot;</span> -ne <span class="m">0</span> <span class="o">]</span> <span class="o">||</span> <span class="k">return</span>
+	<span class="o">[</span> -z <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_ip</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> <span class="k">return</span>
+
+	procd_open_instance
+	procd_set_param <span class="nb">command</span> <span class="s2">&quot;</span><span class="nv">$PROG</span><span class="s2">&quot;</span> -f -r <span class="s2">&quot;</span><span class="nv">$log_ip</span><span class="s2">&quot;</span> <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_port</span><span class="si">}</span><span class="s2">&quot;</span> -p <span class="s2">&quot;</span><span class="nv">$pid_file</span><span class="s2">&quot;</span>
+	<span class="k">case</span> <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_proto</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">in</span>
+		<span class="s2">&quot;udp&quot;</span><span class="o">)</span> procd_append_param <span class="nb">command</span> -u<span class="p">;;</span>
+		<span class="s2">&quot;tcp&quot;</span><span class="o">)</span> <span class="o">[</span> <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_trailer_null</span><span class="si">}</span><span class="s2">&quot;</span> -eq <span class="m">1</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> procd_append_param <span class="nb">command</span> -0<span class="p">;;</span>
+	<span class="k">esac</span>
+	<span class="o">[</span> -z <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_prefix</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">]</span> <span class="o">||</span> procd_append_param <span class="nb">command</span> -P <span class="s2">&quot;</span><span class="si">${</span><span class="nv">log_prefix</span><span class="si">}</span><span class="s2">&quot;</span>
+	procd_close_instance
+<span class="o">}</span>
+
+service_triggers<span class="o">()</span>
+<span class="o">{</span>
+	procd_add_reload_trigger <span class="s2">&quot;system&quot;</span>
+	procd_add_validation validate_log_section
+<span class="o">}</span>
+
+start_service<span class="o">()</span>
+<span class="o">{</span>
+	config_load system
+	config_foreach start_service_daemon system
+	config_foreach start_service_file system
+	config_foreach start_service_remote system
+<span class="o">}</span>
+</pre></div>
+</div>
+<p>可见该脚本会通过 <code class="docutils literal notranslate"><span class="pre">config_load</span> <span class="pre">system</span></code> 读取配置，然后将配置作为 <code class="docutils literal notranslate"><span class="pre">logd</span></code> 和 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 的选项参数。具体的配置位于文件 <code class="docutils literal notranslate"><span class="pre">/etc/config/system</span></code> 中。</p>
+<p>更为详细的说明可参考 OpenWrt 的官方文档 <a class="reference external" href="https://openwrt.org/docs/guide-user/base-system/log.essentials">Runtime Logging in OpenWrt</a> 以及 <a class="reference external" href="https://openwrt.org/docs/guide-user/base-system/system_configuration">System configuration /etc/config/system</a> 。</p>
+<section id="logd">
+<span id="id13"></span><h4>logd<a class="headerlink" href="#logd" title="此标题的永久链接"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">logd</span></code> 维护着一个固定大小的 ring buffer（环形缓冲区），用于保存收集到的日志（包括内核的日志）。ring buffer 的大小通过 <code class="docutils literal notranslate"><span class="pre">-S</span></code> 参数指定，可通过配置 <code class="docutils literal notranslate"><span class="pre">/etc/config/system</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">log_buffer_size</span></code> 进行修改，单位为 KB。</p>
+</section>
+<section id="logread">
+<span id="id14"></span><h4>logread<a class="headerlink" href="#logread" title="此标题的永久链接"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">logread</span></code> 用于读取 <code class="docutils literal notranslate"><span class="pre">logd</span></code> 的 ring buffer 的内容，并输出到文件或网络上的远程机器（通过 TCP/UDP 套接字）。它支持的选项有如下：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Usage: logread [options]
+Options:
+    -s &lt;path&gt;		Path to ubus socket
+    -l	&lt;count&gt;		Got only the last &#39;count&#39; messages
+    -e	&lt;pattern&gt;	Filter messages with a regexp
+    -r	&lt;server&gt; &lt;port&gt;	Stream message to a server
+    -F	&lt;file&gt;		Log file
+    -S	&lt;bytes&gt;		Log size
+    -p	&lt;file&gt;		PID file
+    -h	&lt;hostname&gt;	Add hostname to the message
+    -P	&lt;prefix&gt;	Prefix custom text to streamed messages
+    -f			Follow log messages
+    -u			Use UDP as the protocol
+    -0			Use \0 instead of \n as trailer when using TCP
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>直接执行 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 会将当前 ring buffer 中的日志全打印出来（类似于 <code class="docutils literal notranslate"><span class="pre">dmesg</span></code> ）。</p></li>
+<li><p>加上 <code class="docutils literal notranslate"><span class="pre">-f</span></code> 则会持续地运行着，并输出 ring buffer 中新的日志。</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">-F</span> <span class="pre">&quot;$log_file&quot;</span></code> 可指定将日志输出到哪一个文件中， <code class="docutils literal notranslate"><span class="pre">-S</span> <span class="pre">&quot;$log_size&quot;</span></code> 可指定文件的大小，其中 <code class="docutils literal notranslate"><span class="pre">log_file</span></code> 和 <code class="docutils literal notranslate"><span class="pre">log_size</span></code> 都可在 <code class="docutils literal notranslate"><span class="pre">/etc/config/system</span></code> 中进行设置。（实测发现其自带有 rotate 的功能，当 <code class="docutils literal notranslate"><span class="pre">log_file</span></code> 的大小超过 <code class="docutils literal notranslate"><span class="pre">log_size</span></code> 时，会加上 “.0” 后缀转存到同一个目录下，默认只保存一份历史文件。暂未发现是否可配置保存超过一份的历史转存文件。）</p></li>
+</ul>
+</section>
+</section>
+<section id="busybox-syslogdklogd-logread">
+<span id="id15"></span><h3>busybox 的 syslogd、klogd 与 logread<a class="headerlink" href="#busybox-syslogdklogd-logread" title="此标题的永久链接"></a></h3>
+<p>busybox 自带有一些 syslog 工具，一般用到的主要为 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 、 <code class="docutils literal notranslate"><span class="pre">klogd</span></code> 和 <code class="docutils literal notranslate"><span class="pre">logread</span></code> （此处的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 与上文的 ubox 的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 不是同一个工具），均位于它 menuconfig 的 “System Logging Utilities” 下。</p>
+<p>后文 busybox 相关的内容均基于 1.27.2 版本进行阐述。</p>
+<section id="syslogd">
+<span id="id16"></span><h4>syslogd<a class="headerlink" href="#syslogd" title="此标题的永久链接"></a></h4>
+<p>busybox 的 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 用于读取 <code class="docutils literal notranslate"><span class="pre">/dev/log</span></code> 中的日志，并决定将其发送到文件、共享内存中的 circular buffer 或网络等位置，且其自带有简单的 rotate 功能。</p>
+<p>它支持的特性可在 menuconfig 中进行配置，将所有特性都选上后它支持的选项如下：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Usage: syslogd [OPTIONS]
+
+System logging utility
+
+	-n		Run in foreground
+	-R HOST[:PORT]	Log to HOST:PORT (default PORT:514)
+	-L		Log locally and via network (default is network only if -R)
+	-C[size_kb]	Log to shared mem buffer (use logread to read it)
+	-K		Log to kernel printk buffer (use dmesg to read it)
+	-O FILE		Log to FILE (default: /var/log/messages, stdout if -)
+	-s SIZE		Max size (KB) before rotation (default 200KB, 0=off)
+	-b N		N rotated logs to keep (default 1, max 99, 0=purge)
+	-l N		Log only messages more urgent than prio N (1-8)
+	-S		Smaller output
+	-D		Drop duplicates
+	-f FILE		Use FILE as config (default:/etc/syslog.conf)
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>特性 “Rotate message files”（FEATURE_ROTATE_LOGFILE）即为 rotate 功能，对应 <code class="docutils literal notranslate"><span class="pre">-s</span></code> 指定日志文件的限制大小以及 <code class="docutils literal notranslate"><span class="pre">-b</span></code> 指定保存多少份历史的转存文件。</p></li>
+<li><p>特性 “Remote Log support”（FEATURE_REMOTE_LOG）即为网络功能的支持，对应 <code class="docutils literal notranslate"><span class="pre">-R</span></code> 和 <code class="docutils literal notranslate"><span class="pre">-L</span></code> 选项。</p></li>
+<li><p>特性 “Support -D (drop dups) option”（FEATURE_SYSLOGD_DUP）对应 <code class="docutils literal notranslate"><span class="pre">-D</span></code> 选项，会丢弃掉内容相同的重复日志。判断日志是否相同不光看其主体信息，时间戳等附加的信息也会考虑在内，如 “Jan  1 08:00:00 root: foobar” 和 “Jan  1 08:00:01 root: foobar” 会被认为是两条不同的日志，只有完全相同的日志才会被丢弃掉。</p></li>
+<li><p>特性 “Support syslog.conf”（FEATURE_SYSLOGD_CFG）支持使用配置文件，默认为 <code class="docutils literal notranslate"><span class="pre">/etc/syslog.conf</span></code> ，也可通过 <code class="docutils literal notranslate"><span class="pre">-f</span></code> 指定其他的文件。可在配置文件中根据 <em>facility</em> 与 <em>level</em> 将日志输出到不同的目标位置，例子如下：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+<span class="p">(</span><span class="n">将所有日志输出到文件</span> <span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">messages</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## 将所有日志输出到文件 /var/log/messages</span>
+<span class="o">*.*</span> <span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">messages</span>
+
+<span class="p">(</span><span class="n">将所有日志输出到</span> <span class="n">console</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## 将所有日志输出到 console</span>
+<span class="o">*.*</span> <span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">console</span>
+
+<span class="p">(</span><span class="n">将</span> <span class="n">facility</span> <span class="n">为</span> <span class="n">LOG_KERN</span> <span class="n">的日志输出到</span> <span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">kernel</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## 将 facility 为 LOG_KERN 的日志输出到 /var/log/kernel</span>
+<span class="n">kern</span><span class="o">.*</span> <span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">kernel</span>
+
+<span class="p">(</span><span class="n">将</span> <span class="n">facility</span> <span class="n">为</span> <span class="n">LOG_USER</span> <span class="n">且</span> <span class="n">level</span> <span class="n">高于</span> <span class="n">LOG_NOTICE</span> <span class="n">的日志输出到</span> <span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">user</span><span class="p">)</span><span class="o">=</span>
+<span class="c1">## 将 facility 为 LOG_USER 且 level 高于 LOG_NOTICE 的日志输出到 /var/log/user</span>
+<span class="n">user</span><span class="o">.</span><span class="n">notice</span> <span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">user</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>特性 “Read buffer size in bytes”（FEATURE_SYSLOGD_READ_BUFFER_SIZE）用于设置 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 从 <code class="docutils literal notranslate"><span class="pre">/dev/log</span></code> 中读取内容时的 buffer 大小，它规定了单条日志消息的最大长度，超出的部分会被截断丢弃掉。</p></li>
+<li><p>特性 “Circular Buffer support”（FEATURE_IPC_SYSLOG）对应 <code class="docutils literal notranslate"><span class="pre">-C[size_kb]</span></code> 选项，用于将日志送至共享内存的 circular buffer 中，可以通过 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 读取出来。circular buffer 的大小可通过 “Circular buffer size in Kbytes (minimum 4KB)”（FEATURE_IPC_SYSLOG_BUFFER_SIZE）进行设置。</p></li>
+<li><p>特性 “Linux kernel printk buffer support”（FEATURE_KMSG_SYSLOG）对应 <code class="docutils literal notranslate"><span class="pre">-K</span></code> 选项，用于将日志输出到 Linux 内核的 printk buffer 中，可通过 <code class="docutils literal notranslate"><span class="pre">dmesg</span></code> 读取出来。</p></li>
+<li><p>剩余的一些选项： <code class="docutils literal notranslate"><span class="pre">-O</span></code> 用于指定直接将日志输出到哪个文件； <code class="docutils literal notranslate"><span class="pre">-S</span></code> 用于精简日志消息，去除 hostname、facility、level 等内容，只保留时间戳、进程名字以及消息的内容部分。</p></li>
+</ul>
+<p><strong>注意</strong> ：当前版本的 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 中 <code class="docutils literal notranslate"><span class="pre">-f</span></code> 、 <code class="docutils literal notranslate"><span class="pre">-C</span></code> 、 <code class="docutils literal notranslate"><span class="pre">-O</span></code> 几个选项对应的功能是冲突的，无法同时使用。相关部分的代码如下（位于 busybox/sysklogd/syslogd.c 的 <code class="docutils literal notranslate"><span class="pre">timestamp_and_log</span></code> 函数中）：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">	</span><span class="cm">/* Log message locally (to file or shared mem) */</span><span class="w"></span>
+<span class="cp">##if ENABLE_FEATURE_SYSLOGD_CFG</span>
+<span class="w">	</span><span class="p">{</span><span class="w"></span>
+<span class="w">		</span><span class="kt">bool</span><span class="w"> </span><span class="n">match</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="n">logRule_t</span><span class="w"> </span><span class="o">*</span><span class="n">rule</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">facility</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LOG_FAC</span><span class="p">(</span><span class="n">pri</span><span class="p">);</span><span class="w"></span>
+<span class="w">		</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">prio_bit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">LOG_PRI</span><span class="p">(</span><span class="n">pri</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">		</span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">rule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">G</span><span class="p">.</span><span class="n">log_rules</span><span class="p">;</span><span class="w"> </span><span class="n">rule</span><span class="p">;</span><span class="w"> </span><span class="n">rule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rule</span><span class="o">-&gt;</span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rule</span><span class="o">-&gt;</span><span class="n">enabled_facility_priomap</span><span class="p">[</span><span class="n">facility</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">prio_bit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">				</span><span class="n">log_locally</span><span class="p">(</span><span class="n">now</span><span class="p">,</span><span class="w"> </span><span class="n">G</span><span class="p">.</span><span class="n">printbuf</span><span class="p">,</span><span class="w"> </span><span class="n">rule</span><span class="o">-&gt;</span><span class="n">file</span><span class="p">);</span><span class="w"></span>
+<span class="w">				</span><span class="n">match</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">			</span><span class="p">}</span><span class="w"></span>
+<span class="w">		</span><span class="p">}</span><span class="w"></span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">match</span><span class="p">)</span><span class="w"></span>
+<span class="w">			</span><span class="k">return</span><span class="p">;</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+<span class="cp">##endif</span>
+<span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">LOG_PRI</span><span class="p">(</span><span class="n">pri</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">G</span><span class="p">.</span><span class="n">logLevel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="cp">##if ENABLE_FEATURE_IPC_SYSLOG</span>
+<span class="w">		</span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">option_mask32</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">OPT_circularlog</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">G</span><span class="p">.</span><span class="n">shbuf</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">			</span><span class="n">log_to_shmem</span><span class="p">(</span><span class="n">G</span><span class="p">.</span><span class="n">printbuf</span><span class="p">);</span><span class="w"></span>
+<span class="w">			</span><span class="k">return</span><span class="p">;</span><span class="w"></span>
+<span class="w">		</span><span class="p">}</span><span class="w"></span>
+<span class="cp">##endif</span>
+<span class="w">		</span><span class="n">log_locally</span><span class="p">(</span><span class="n">now</span><span class="p">,</span><span class="w"> </span><span class="n">G</span><span class="p">.</span><span class="n">printbuf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">G</span><span class="p">.</span><span class="n">logFile</span><span class="p">);</span><span class="w"></span>
+<span class="w">	</span><span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+<p>可见使能了配置文件的特性后（对应宏 <code class="docutils literal notranslate"><span class="pre">ENABLE_FEATURE_SYSLOGD_CFG</span></code> ），在读取配置文件并将日志写到目标位置后就直接 return 了，不会再执行将日志输出到共享内存区域（对应宏 <code class="docutils literal notranslate"><span class="pre">ENABLE_FEATURE_IPC_SYSLOG</span></code> ）或直接输出到某个文件（最后的那句 <code class="docutils literal notranslate"><span class="pre">log_locally(now,</span> <span class="pre">G.printbuf,</span> <span class="pre">&amp;G.logFile)</span></code> ）的代码。</p>
+</section>
+<section id="syslog-conf">
+<span id="id17"></span><h4>syslog.conf<a class="headerlink" href="#syslog-conf" title="此标题的永久链接"></a></h4>
+<section id="id18">
+<span id="id19"></span><h5>syslog.conf的格式<a class="headerlink" href="#id18" title="此标题的永久链接"></a></h5>
+<p>syslog.conf文件指明syslogd程序纪录日志的行为，该程序在启动时查询配置文件。</p>
+<p><strong>如果没有改配置文件的话，默认的会写到 /var/log/messages 中。</strong></p>
+<p>该文件由不同程序或消息分类的单个条目组成，每个占一行。对每类消息提供<strong>一个选择域和一个动作域</strong>。这些域由<strong>tab隔开</strong>：选择域指明消息的类型和优先级；动作域指明syslogd接收到一个与选择标准相匹配的消息时所执行的动作。</p>
+<p>每个选项是由设备和优先级组成。当指明一个优先级时，syslogd将纪录一个拥有相同或更高优先级的消息。所以如果指明”crit”，那所有标为crit、alert和emerg的消息将被纪录。每行的行动域指明当选择域选择了一个给定消息后应该把他发送到哪儿。</p>
+<p>如下所示：</p>
+<p>类型.级别;类型.级别 [TAB] 动作</p>
+</section>
+<section id="facility">
+<span id="id20"></span><h5>类型facility：<a class="headerlink" href="#facility" title="此标题的永久链接"></a></h5>
+<p>保留字段中的“类型”代表信息产生的源头，可以是：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>    auth    认证系统，即询问用户名和口令
+    cron    系统定时系统执行定时任务时发出的信息
+    daemon  某些系统的守护程序的syslog,如由in.ftpd产生的log
+    kern    内核的syslog信息
+    lpr     打印机的syslog信息
+    mail    邮件系统的syslog信息
+    mark    定时发送消息的时标程序
+    news    新闻系统的syslog信息
+    user    本地用户应用程序的syslog信息
+    uucp    uucp子系统的syslog信息
+    local0..7 种本地类型的syslog信息,这些信息可以又用户来定义
+    \*       代表以上各种设备
+</pre></div>
+</div>
+</section>
+<section id="priority">
+<span id="id21"></span><h5>级别priority：<a class="headerlink" href="#priority" title="此标题的永久链接"></a></h5>
+<p>保留字段中的“级别”代表信息的重要性，可以是：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>    emerg   紧急，处于Panic状态。通常应广播到所有用户； 
+    alert   告警，当前状态必须立即进行纠正。例如，系统数据库崩溃； 
+    crit    关键状态的警告。例如，硬件故障； 
+    err     其它错误； 
+    warning 警告； 
+    notice  注意；非错误状态的报告，但应特别处理； 
+    info    通报信息； 
+    debug   调试程序时的信息； 
+    none    通常调试程序时用，指示带有none级别的类型产生的信息无需送出。如*.debug;mail.none表示调试时除邮件信息外其它信息都送出。
+</pre></div>
+</div>
+</section>
+<section id="action">
+<span id="id22"></span><h5>动作action：<a class="headerlink" href="#action" title="此标题的永久链接"></a></h5>
+<p>“动作”域指示信息发送的目的地。可以是：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>    /filename   日志文件。由绝对路径指出的文件名，此文件必须事先建立； 
+    @host       远程主机； @符号后面可以是ip,也可以是域名，默认在/etc/hosts文件下loghost这个别名已经指定给了本机。
+    user1,user2 指定用户。如果指定用户已登录，那么他们将收到信息； 
+    *           所有用户。所有已登录的用户都将收到信息。
+</pre></div>
+</div>
+</section>
+<section id="id23">
+<span id="id24"></span><h5>具体实例：<a class="headerlink" href="#id23" title="此标题的永久链接"></a></h5>
+<p>我们来看看/etc/syslog.conf文件中的实例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>…… 
+*.err;kern.debug;daemon.notice;mail.crit    [TAB]   /var/adm/messages 
+……
+</pre></div>
+</div>
+<p>这行中的“action”就是我们常关心的那个/var/adm/messages文件，输出到它的信息源头“selector”是：</p>
+<ul class="simple">
+<li><p>*.err - 所有的一般错误信息；</p></li>
+<li><p>kern.debug - 核心产生的调试信息；</p></li>
+<li><p>daemon.notice - 守护进程的注意信息；</p></li>
+<li><p>mail.crit - 邮件系统的关键警告信息</p></li>
+</ul>
+<p>例如，如果想把所有邮件消息纪录到一个文件中，如下：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>##Log all the mail messages in one place
+mail.* /var/log/maillog
+</pre></div>
+</div>
+<p>其他设备也有自己的日志。UUCP和news设备能产生许多外部消息。它把这些消息存到自己的日志（/var/log/spooler）中并把级别限为”err”或更高。例如：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(Save mail and news errors of level err and higher in aspecial file.)=
+## Save mail and news errors of level err and higher in aspecial file.
+uucp,news.crit /var/log/spooler
+</pre></div>
+</div>
+<p>当一个紧急消息到来时，可能想让所有的用户都得到。也可能想让自己的日志接收并保存。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>##Everybody gets emergency messages， plus log them on anther machine
+*.emerg *
+*.emerg @linuxaid.com.cn 
+</pre></div>
+</div>
+<p>alert消息应该写到root和tiger的个人账号中：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##Root and Tiger get alert and higher messages</span>
+<span class="o">*</span><span class="p">.</span><span class="n">alert</span><span class="w"> </span><span class="n">root</span><span class="p">,</span><span class="n">tiger</span><span class="w"></span>
+</pre></div>
+</div>
+<p>有时syslogd将产生大量的消息。例如内核（”kern”设备）可能很冗长。用户可能想把内核消息纪录到/dev/console中。下面的例子表明内核日志纪录被注释掉了：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##Log all kernel messages to the console</span>
+<span class="cp">##Logging much else clutters up the screen</span>
+<span class="cp">##kern.* /dev/console</span>
+</pre></div>
+</div>
+<p>用户可以在一行中指明所有的设备。下面的例子把info或更高级别的消息送到/var/log/messages，除了mail以外。级别”none”禁止一个设备：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>##Log anything（except mail）of level info or higher
+##Don&#39;t log private authentication messages!
+*.info:mail.none;authpriv.none /var/log/messages
+</pre></div>
+</div>
+<p>在有些情况下，可以把日志送到打印机，这样网络入侵者怎么修改日志都没有用了。通常要广泛纪录日志。Syslog设备是一个攻击者的显著目标。一个为其他主机维护日志的系统对于防范服务器攻击特别脆弱，因此要特别注意。
+有个小命令logger为syslog（3）系统日志文件提供一个shell命令接口，使用户能创建日志文件中的条目。</p>
+<p>用法：logger</p>
+<p>例如：logger This is a test！</p>
+<p>它将产生一个如下的syslog纪录：Jan  1 00:08:49 TinaLinux user.notice root: this is a test!</p>
+</section>
+</section>
+<section id="klogd">
+<span id="id25"></span><h4>klogd<a class="headerlink" href="#klogd" title="此标题的永久链接"></a></h4>
+<p>busybox 的 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 无法直接获取到内核的日志信息，该功能需要通过 <code class="docutils literal notranslate"><span class="pre">klogd</span></code> 实现。在运行 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 之后再运行 <code class="docutils literal notranslate"><span class="pre">klogd</span></code> 即可。</p>
+<p><code class="docutils literal notranslate"><span class="pre">klogd</span></code> 获取内核日志的方法有两种：1) 通过 <code class="docutils literal notranslate"><span class="pre">klogctl()</span></code> 接口；2) 通过 <code class="docutils literal notranslate"><span class="pre">/proc</span></code> 或设备节点。选用哪种方法可通过 menuconfig 中的 “Use the klogctl() interface”（FEATURE_KLOGD_KLOGCTL）进行设置。</p>
+<p><code class="docutils literal notranslate"><span class="pre">klogd</span></code> 在获取到内核日志后，再通过 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数将日志发送给 syslog 守护进程。</p>
+<p><strong>注意</strong> ：</p>
+<p>虽然 <code class="docutils literal notranslate"><span class="pre">klogd</span></code> 是使用 <code class="docutils literal notranslate"><span class="pre">openlog(&quot;kernel&quot;,</span> <span class="pre">0,</span> <span class="pre">LOG_KERN)</span></code> ，但从源码中的注释来看，在 glibc 中 <code class="docutils literal notranslate"><span class="pre">LOG_KERN</span></code> 可能会被替换为 <code class="docutils literal notranslate"><span class="pre">LOG_USER</span></code> ，因此在使用 <code class="docutils literal notranslate"><span class="pre">klogd</span></code> 过程中需要注意，<strong>内核日志的 <em>facility</em> 有可能为 user 而非 kern</strong>。</p>
+</section>
+<section id="id26">
+<span id="id27"></span><h4>logread<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h4>
+<p>busybox 的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 用于从 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 共享内存的 circular buffer 中读取日志信息，它需要 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 运行时带上 <code class="docutils literal notranslate"><span class="pre">-C[size_kb]</span></code> 选项，并且需要关闭支持配置文件的特性（FEATURE_SYSLOGD_CFG）。</p>
+</section>
+</section>
+<section id="syslog-ng">
+<span id="id28"></span><h3>syslog-ng<a class="headerlink" href="#syslog-ng" title="此标题的永久链接"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 是 syslog 守护进程的又一种实现，它本身并不依赖于 ubox 或 busybox，是一个独立的应用软件。它支持更为丰富的配置项，可以对日志进行更为灵活的处理。</p>
+<p><code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 的配置文件为 <code class="docutils literal notranslate"><span class="pre">/etc/syslog-ng.conf</span></code> ，详细的语法可参考官方文档 <a class="reference external" href="https://www.syslog-ng.com/technical-documents/list/syslog-ng-open-source-edition">https://www.syslog-ng.com/technical-documents/list/syslog-ng-open-source-edition</a> ，下面是一份配置的例子：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>@version:3.9
+
+options {
+    chain_hostnames(no);
+    create_dirs(yes);
+    flush_lines(0);
+    keep_hostname(yes);
+    log_fifo_size(256);
+    log_msg_size(1024);
+    stats_freq(0);
+    flush_lines(0);
+    use_fqdn(no);
+    time_reopen(1); # 连接断开后等待多少秒后重新建立连接（默认为 60 秒）
+    keep_timestamp(no); # 不保存日志信息自带的时间戳，用 syslog-ng 收到该日志的时间作为时间戳
+};
+
+
+(定义一个 template，可使用 template 对日志的各部分内容进行处理)=
+## 定义一个 template，可使用 template 对日志的各部分内容进行处理
+
+(使用了此处的 template 的日志，会只显示时间戳、日志头部（程序名字等）以及主体信息，)=
+## 使用了此处的 template 的日志，会只显示时间戳、日志头部（程序名字等）以及主体信息，
+
+(相比于默认的日志信息会少了主机名)=
+## 相比于默认的日志信息会少了主机名
+template t_without_hostname {
+    template(&quot;${DATE} ${MSGHDR}${MESSAGE}\n&quot;);
+};
+
+
+(定义日志的 source，即从哪里获取日志)=
+## 定义日志的 source，即从哪里获取日志
+
+(此处表示从 syslog-ng 内部以及通过 Unix 数据报套接字从 /dev/log 获取日志)=
+## 此处表示从 syslog-ng 内部以及通过 Unix 数据报套接字从 /dev/log 获取日志
+source src {
+    internal();
+    unix-dgram(&quot;/dev/log&quot;);
+};
+
+
+(从 /proc/kmsg 中获取内核的日志)=
+## 从 /proc/kmsg 中获取内核的日志
+source kernel {
+    file(&quot;/proc/kmsg&quot; program_override(&quot;kernel&quot;));
+};
+
+
+(定义日志的 destination，即将日志送往哪里)=
+## 定义日志的 destination，即将日志送往哪里
+
+(此处表示将日志输出到文件 /var/log/messages，并使用刚刚定义的 template 去掉主机名)=
+## 此处表示将日志输出到文件 /var/log/messages，并使用刚刚定义的 template 去掉主机名
+destination messages {
+    file(&quot;/var/log/messages&quot; template(t_without_hostname));
+};
+
+
+(将日志输出到 console，并使用刚刚定义的 template 去掉主机名)=
+## 将日志输出到 console，并使用刚刚定义的 template 去掉主机名
+destination console {
+    file(&quot;/dev/console&quot; template(t_without_hostname));
+};
+
+
+(定义 log，用于决定将哪些 source 的日志送往哪些 destination)=
+## 定义 log，用于决定将哪些 source 的日志送往哪些 destination
+log {
+    source(src);
+    source(kernel);
+    destination(messages);
+    destination(console);
+};
+</pre></div>
+</div>
+<p>直接执行命令 <code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 即可运行 syslog-ng，下面是一个 procd 式自启动脚本的例子：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1">##!/bin/sh /etc/rc.common</span>
+
+<span class="o">(</span>Copyright <span class="o">(</span>C<span class="o">)</span> <span class="m">2006</span>-2016 OpenWrt.org<span class="o">)=</span>
+<span class="c1">## Copyright (C) 2006-2016 OpenWrt.org</span>
+
+<span class="nv">START</span><span class="o">=</span><span class="m">50</span>
+<span class="nv">STOP</span><span class="o">=</span><span class="m">99</span>
+
+<span class="nv">USE_PROCD</span><span class="o">=</span><span class="m">1</span>
+
+start_service<span class="o">()</span> <span class="o">{</span>
+    <span class="o">[</span> -f /etc/syslog-ng.conf <span class="o">]</span> <span class="o">||</span> <span class="k">return</span> <span class="m">1</span>
+    procd_open_instance
+    procd_set_param <span class="nb">command</span> /usr/sbin/syslog-ng
+    procd_close_instance
+<span class="o">}</span>
+
+stop_service<span class="o">()</span> <span class="o">{</span>
+    /usr/sbin/syslog-ng-ctl stop
+<span class="o">}</span>
+
+reload_service<span class="o">()</span> <span class="o">{</span>
+    stop
+    start
+<span class="o">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 自身并不具备 rotate 的功能，无法限制日志文件的大小，一般会通过 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 或自行编写脚本实现。</p>
+</section>
+<section id="logrotate">
+<span id="id29"></span><h3>logrotate<a class="headerlink" href="#logrotate" title="此标题的永久链接"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 是专门用于对日志文件进行 rotate 的工具，支持将日志文件进行压缩、转存到不同目录等特性。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 时需要加上配置文件的路径，如 <code class="docutils literal notranslate"><span class="pre">logrotate</span> <span class="pre">/etc/logrotate.conf</span></code> ，配置文件的语法可参考 <a class="reference external" href="https://jlk.fjfi.cvut.cz/arch/manpages/man/logrotate.8">https://jlk.fjfi.cvut.cz/arch/manpages/man/logrotate.8</a> 。</p>
+<p>通常可在配置文件中使用 <code class="docutils literal notranslate"><span class="pre">include</span></code> 命令将某个路径下所有的配置文件都包含进来，如在 <code class="docutils literal notranslate"><span class="pre">/etc/logrotate.conf</span></code> 中加上一句 <code class="docutils literal notranslate"><span class="pre">include</span> <span class="pre">/etc/logrotate.d</span></code> 可包含 <code class="docutils literal notranslate"><span class="pre">/etc/logrotate.d</span></code> 目录下的配置文件，然后该目录下可以按照不同应用、不同日志文件对配置文件进行区分，方便解耦。</p>
+<p>以下是针对某一份日志文件进行单独配置的例子：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>
+(针对文件的 /var/log/messages 的配置，花括号中的配置项可覆盖全局配置)=
+## 针对文件的 /var/log/messages 的配置，花括号中的配置项可覆盖全局配置
+/var/log/messages {
+    hourly    # 每小时均进行转存（实测转存周期小于一小时也可成功运行，
+              # 但如果设为 daily、weekly 等貌似在转存周期太短时会执行失败）
+    size 2M   # 文件在大于 2M 时才会转存
+    rotate 9  # 保存 9 份历史转存日志文件
+    olddir /data  # 被转存的历史日志文件会保存到 /data 目录下
+    createolddir  # 若历史日志文件的目标目录不存在则会自动创建
+    compress  # 对历史日志文件进行压缩（默认使用 gzip）
+    copytruncate  # 在转存时对原始日志文件复制一份后再进行截断，对复制后的文件进行转存；
+                  # 而不是直接将原始日志文件移动到目标路径，避免原始日志文件的 inode 发生变化。
+}
+</pre></div>
+</div>
+<p><strong>注意事项</strong> ：</p>
+<ol class="arabic simple">
+<li><p>配置文件的权限需要为 <strong>0644</strong> 或 <strong>0444</strong> ，否则 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 执行时会有以下报错：</p></li>
+</ol>
+<blockquote>
+<div><p>error: Ignoring XXX because of bad file mode - must be 0644 or 0444.</p>
+</div></blockquote>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 本身属于单次执行后就退出的应用程序，并非守护进程，需要借助其他守护进程（如 <code class="docutils literal notranslate"><span class="pre">crond</span></code> ）定期来执行。下面是 <code class="docutils literal notranslate"><span class="pre">/etc/crontabs/root</span></code> 的一个示例，让 root 用户每隔 3 分钟执行一次 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> ：</p></li>
+</ol>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">*/</span><span class="mi">3</span> <span class="o">*</span> <span class="o">*</span> <span class="o">*</span> <span class="o">*</span> <span class="o">/</span><span class="n">usr</span><span class="o">/</span><span class="n">sbin</span><span class="o">/</span><span class="n">logrotate</span> <span class="o">/</span><span class="n">etc</span><span class="o">/</span><span class="n">logrotate</span><span class="o">.</span><span class="n">conf</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>一般都需要配置为 <code class="docutils literal notranslate"><span class="pre">copytruncate</span></code> ，除非当前使用的 syslog 守护进程支持重新打开日志文件的特性（如 busybox 的 <code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 每秒都会重新打开日志文件），否则默认 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 进行 rotate 时会直接对原始日志文件进行重命名，再创建一个与原始日志文件同名的空白文件，此时日志文件虽然名字相同但 inode 不同，而 syslog 守护进程还是继续操作原本的 inode，导致后续的日志没有正确地写入。</p></li>
+<li><p>配置为 <code class="docutils literal notranslate"><span class="pre">copytruncate</span></code> 时需要确保 rotate 时刻剩余的可用空间大于原始日志文件的大小。因为 <code class="docutils literal notranslate"><span class="pre">copytruncate</span></code> 需要先将日志文件复制一份后再进行 rotate，若剩余空间不足导致复制操作失败，后续的整个 rotate 过程也无法完成。</p></li>
+</ol>
+</section>
+<section id="logger">
+<span id="id30"></span><h3>logger<a class="headerlink" href="#logger" title="此标题的永久链接"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">logger</span></code> 用于在 shell 中向 syslog 守护进程发送消息，使用方法类似于 <code class="docutils literal notranslate"><span class="pre">echo</span></code> 命令：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>logger <span class="s2">&quot;foobar&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id31">
+<span id="id32"></span><h2>不同 syslog 方案的对比<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h2>
+<p>以下针对将本地 syslog 日志写入到本地文件中的这一需求，对不同的 syslog 方案进行对比。</p>
+<section id="id33">
+<span id="id34"></span><h3>ubox logd + logread<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h3>
+<p>优点：</p>
+<ul class="simple">
+<li><p>OpenWrt 原生自带，稍作配置即可使用。</p></li>
+<li><p>自带获取内核日志以及简单的 rotate 功能。</p></li>
+<li><p>不同于 busybox 的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> ，ubox 的 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 可同时支持将日志写入文件和从 ring buffer 中读取日志的功能。</p></li>
+</ul>
+<p>缺点：</p>
+<ul class="simple">
+<li><p>依赖于 <code class="docutils literal notranslate"><span class="pre">procd</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ubus</span></code> 。（未测试过在缺少这两者的情况下是否可用）</p></li>
+<li><p>rotate 功能只支持将日志文件转存到相同目录下，且只保存一份历史文件，无压缩功能。（未发现有配置项可进行相关的设置）</p></li>
+</ul>
+</section>
+<section id="busybox-syslogd-klogd">
+<span id="id35"></span><h3>busybox syslogd + klogd<a class="headerlink" href="#busybox-syslogd-klogd" title="此标题的永久链接"></a></h3>
+<p>优点：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 自带 rotate 功能。在每次往文件写入日志之前，都会先检查文件大小是否已经超过设定的上限值，若是，则执行 rotate 操作。因为文件大小的检查是在写入日志的时候进行，而非按一定的时间间隔进行，可保证进行 rotate 时日志文件不会超出上限值很多。且因为写入日志与 rotate 是在同一进程中实现，对日志文件进行转存时直接重命名即可，不需要再复制一份，在对剩余可用空间的限制上没有 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code>  的 <code class="docutils literal notranslate"><span class="pre">copytruncate</span></code> 那么大。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 会保证每秒都重新打开日志文件，不需要担心文件的 inode 改变，清空日志时可随意删除日志文件，新的日志文件在下一秒就能继续正常地写入日志。</p></li>
+</ul>
+<p>缺点：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 本身不含获取内核日志的功能，需要额外运行 <code class="docutils literal notranslate"><span class="pre">klogd</span></code> 来支持。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">syslogd</span></code> 不支持自定义前缀、rotate 时压缩的功能，且只能将日志文件转存到同一个目录下，无法自定义目标路径。</p></li>
+<li><p>将日志写入到文件的同时无法使用 <code class="docutils literal notranslate"><span class="pre">logread</span></code> 。</p></li>
+</ul>
+</section>
+<section id="syslog-ng-logrotate">
+<span id="id36"></span><h3>syslog-ng + logrotate<a class="headerlink" href="#syslog-ng-logrotate" title="此标题的永久链接"></a></h3>
+<p>优点：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 自身功能比较强大，可更为灵活地对日志进行修改、过滤，且自身带有获取内核日志的功能。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 能实现更为灵活的 rotate 功能，如自定义目标路径、压缩日志文件等。</p></li>
+</ul>
+<p>缺点：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 本身无法监视文件大小，无法通知 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 进行 rotate，只能依赖 <code class="docutils literal notranslate"><span class="pre">crond</span></code> 等守护进程定期地执行 <code class="docutils literal notranslate"><span class="pre">logrotate</span></code> ，需要权衡好日志的增长速度和定期检查的时间间隔，否则存储空间有可能会被日志占满。</p></li>
+<li><p>日志文件的 inode 不能随意地被改变，否则 <code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 可能无法正确地写入日志。因此：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 需要配置为 <code class="docutils literal notranslate"><span class="pre">copytruncate</span></code> ，在 rotate 时存在 “复制文件” 这一过程，对剩余的存储空间有一定的要求，否则 rotate 过程会失败。</p></li>
+<li><p>手动清空日志文件内容时不能直接删除日志文件，需要使用类似下面的命令：</p></li>
+</ul>
+</li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span> &gt; /var/log/messages
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id37">
+<span id="id38"></span><h2>其他一些的注意事项<a class="headerlink" href="#id37" title="此标题的永久链接"></a></h2>
+<section id="unix-unix-domain-socket">
+<span id="id39"></span><h3>Unix 域套接字（Unix domain socket）是可靠的<a class="headerlink" href="#unix-unix-domain-socket" title="此标题的永久链接"></a></h3>
+<p>syslog 是靠 Unix 域套接字实现 IPC（Inter-Process Communication，进程间通信），协议族为 <code class="docutils literal notranslate"><span class="pre">AF_LOCAL</span></code> （或 <code class="docutils literal notranslate"><span class="pre">AF_UNIX</span></code> ），不管套接字的类型为字节流（ <code class="docutils literal notranslate"><span class="pre">SOCK_STREAM</span></code> ）还是数据报（ <code class="docutils literal notranslate"><span class="pre">SOCK_DGRAM</span></code> ），它都是可靠的，在使用 Unix 域套接字通信的过程中，如果读操作一端阻塞且缓冲区满了，写操作的一端也同样会阻塞，在此过程中不会有数据被丢弃。</p>
+<p>因此，当 syslog 守护进程因为某些原因阻塞或运行耗时变长时，若此时缓冲区已经满了，有可能会影响到调用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数的应用程序的性能。应用程序在设计时就需要考虑 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数可能的影响，不能无节制地使用 <code class="docutils literal notranslate"><span class="pre">syslog</span></code> 函数进行打印，也不能认为它总会很快地就执行完。</p>
+<p>关于缓冲区，应该跟内核的套接字设置有关。对于 Unix 域数据报套接字，从测试结果来看 <code class="docutils literal notranslate"><span class="pre">/proc/sys/net/unix/max_dgram_qlen</span></code> 会影响其缓冲区大小，但具体的机制还不清楚。它的默认值为 10，可使用 <code class="docutils literal notranslate"><span class="pre">sysctl</span></code> 进行修改：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sysctl -w net.unix.max_dgram_qlen<span class="o">=</span>XX
+</pre></div>
+</div>
+</section>
+</section>
+<section id="tina-syslog">
+<span id="id40"></span><h2>在 Tina 中使用 syslog<a class="headerlink" href="#tina-syslog" title="此标题的永久链接"></a></h2>
+<section id="id41">
+<span id="id42"></span><h3>ubox 的 logd 与 logread<a class="headerlink" href="#id41" title="此标题的永久链接"></a></h3>
+<p>一般使用 procd init 的方案都会默认选上这两个工具。</p>
+<p><code class="docutils literal notranslate"><span class="pre">logd</span></code> 由 <code class="docutils literal notranslate"><span class="pre">PACKAGE_logd</span></code> 提供，menuconfig 中的位置为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">menuconfig</span> <span class="o">---&gt;</span>
+	<span class="n">Base</span> <span class="n">system</span> <span class="o">---&gt;</span>
+		<span class="o">&lt;*&gt;</span> <span class="n">logd</span>
+</pre></div>
+</div>
+<p><img alt="logd 配置图" src="../../../_images/logd-menuconfig.png" /></p>
+<p><code class="docutils literal notranslate"><span class="pre">logread</span></code> 由 <code class="docutils literal notranslate"><span class="pre">PACKAGE_ubox</span></code> 提供，menuconfig 中的位置为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">menuconfig</span> <span class="o">---&gt;</span>
+	<span class="n">Base</span> <span class="n">system</span> <span class="o">---&gt;</span>
+		<span class="o">&lt;*&gt;</span> <span class="n">ubox</span>
+</pre></div>
+</div>
+<p><img alt="ubox 配置图" src="../../../_images/ubox-menuconfig.png" /></p>
+<p>它们的开机脚本 <code class="docutils literal notranslate"><span class="pre">/etc/init.d/log</span></code> 由 <code class="docutils literal notranslate"><span class="pre">PACKAGE_logd</span></code> 提供；配置项位于文件 <code class="docutils literal notranslate"><span class="pre">/etc/config/system</span></code> 中，默认由 <code class="docutils literal notranslate"><span class="pre">PACKAGE_base-files</span></code> 提供，若想修改默认的配置，可以在 <code class="docutils literal notranslate"><span class="pre">target/allwinner/&lt;方案名字&gt;/base-files/etc/config/</span></code> 目录下放置一份自定义的 <code class="docutils literal notranslate"><span class="pre">system</span></code> 以覆盖默认的文件。</p>
+</section>
+<section id="id43">
+<span id="id44"></span><h3>busybox 的 syslogd、klogd 与 logread<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h3>
+<p>busybox 的 syslog 工具在 menuconfig 中的位置为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">menuconfig</span> <span class="o">---&gt;</span>
+	<span class="n">Base</span> <span class="n">system</span> <span class="o">---&gt;</span>
+		<span class="n">busybox</span> <span class="o">---&gt;</span>
+			<span class="n">System</span> <span class="n">Logging</span> <span class="n">Utilities</span> <span class="o">---&gt;</span>
+				 <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">klogd</span>                                                                                 
+                       <span class="o">***</span> <span class="n">klogd</span> <span class="n">should</span> <span class="ow">not</span> <span class="n">be</span> <span class="n">used</span> <span class="n">together</span> <span class="k">with</span> <span class="n">syslog</span> <span class="n">to</span> <span class="n">kernel</span> <span class="n">printk</span> <span class="n">buffer</span> <span class="o">***</span>      
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Use</span> <span class="n">the</span> <span class="n">klogctl</span><span class="p">()</span> <span class="n">interface</span>                                                        
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">logger</span>                                                                               
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">logread</span>                                                                              
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Double</span> <span class="n">buffering</span>                                                                   
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span> <span class="n">syslogd</span>                                                                              
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Rotate</span> <span class="n">message</span> <span class="n">files</span>                                                               
+                 <span class="p">[</span> <span class="p">]</span>   <span class="n">Remote</span> <span class="n">Log</span> <span class="n">support</span>                                                                 
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Support</span> <span class="o">-</span><span class="n">D</span> <span class="p">(</span><span class="n">drop</span> <span class="n">dups</span><span class="p">)</span> <span class="n">option</span>                                                      
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Support</span> <span class="n">syslog</span><span class="o">.</span><span class="n">conf</span>                                                                
+                 <span class="p">(</span><span class="mi">256</span><span class="p">)</span> <span class="n">Read</span> <span class="n">buffer</span> <span class="n">size</span> <span class="ow">in</span> <span class="nb">bytes</span>                                                          
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Circular</span> <span class="n">Buffer</span> <span class="n">support</span>                                                            
+                 <span class="p">(</span><span class="mi">4</span><span class="p">)</span>     <span class="n">Circular</span> <span class="n">buffer</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">Kbytes</span> <span class="p">(</span><span class="n">minimum</span> <span class="mi">4</span><span class="n">KB</span><span class="p">)</span>                                     
+                 <span class="p">[</span><span class="o">*</span><span class="p">]</span>   <span class="n">Linux</span> <span class="n">kernel</span> <span class="n">printk</span> <span class="n">buffer</span> <span class="n">support</span> 
+</pre></div>
+</div>
+<p>对应配置项的内容请参考前文的章节。</p>
+<p>busybox 的 syslog 工具没有自带开机脚本，若想开机自启需要自行编写,在rc.final增加开机自启动，如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##挂载sd卡</span>
+<span class="n">mount</span><span class="w"> </span><span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">mmcblk0p1</span><span class="w"> </span><span class="o">/</span><span class="n">mnt</span><span class="o">/</span><span class="n">sdcard</span><span class="o">/</span><span class="w"></span>
+<span class="n">mkdir</span><span class="w"> </span><span class="o">/</span><span class="n">mnt</span><span class="o">/</span><span class="n">sdcard</span><span class="o">/</span><span class="n">log</span><span class="w"></span>
+<span class="cp">##开启rotate功能，每个log大小问4M，最多记录10个</span>
+<span class="n">syslogd</span><span class="w"> </span><span class="o">-</span><span class="n">s</span><span class="w"> </span><span class="mi">4096</span><span class="w">  </span><span class="o">-</span><span class="n">b</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">&amp;</span><span class="w"></span>
+<span class="n">sleep</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span>
+<span class="cp">##同时记录kernel的log</span>
+<span class="n">klogd</span><span class="w"> </span><span class="o">&amp;</span><span class="w">    </span>
+<span class="w">    </span>
+</pre></div>
+</div>
+<p>创建/etc/syslog.conf文件，把log文件记录到sd卡中，内容如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="o">/</span><span class="n">mnt</span><span class="o">/</span><span class="n">sdcard</span><span class="o">/</span><span class="n">log</span><span class="o">/</span><span class="n">message</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="id45">
+<span id="id46"></span><h3>syslog-ng<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">syslog-ng</span></code> 在 menuconfig 中的位置为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">menuconfig</span> <span class="o">---&gt;</span>
+	<span class="n">Administration</span> <span class="o">---&gt;</span>
+		<span class="o">&lt;*&gt;</span> <span class="n">syslog</span><span class="o">-</span><span class="n">ng</span>
+</pre></div>
+</div>
+<p><img alt="syslog-ng 配置图" src="../../../_images/syslong-ng-menuconfig.png" /></p>
+<p>它自带有一份 procd 式的开机脚本（会自动拷贝到小机端）以及一份配置文件的范例（不会自动拷贝到小机端），均位于 <code class="docutils literal notranslate"><span class="pre">package/admin/syslog-ng/files</span></code> 目录下。可以参考配置文件范例 <code class="docutils literal notranslate"><span class="pre">syslog-ng.conf_example</span></code> 自定义一份 <code class="docutils literal notranslate"><span class="pre">syslog-ng.conf</span></code> 放到小机端的 <code class="docutils literal notranslate"><span class="pre">/etc</span></code> 目录下。</p>
+</section>
+<section id="id47">
+<span id="id48"></span><h3>logrotate<a class="headerlink" href="#id47" title="此标题的永久链接"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">logrotate</span></code> 在 menuconfig 中的位置为：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">menuconfig</span> <span class="o">---&gt;</span>
+	<span class="n">Utilities</span> <span class="o">---&gt;</span>
+		<span class="o">&lt;*&gt;</span> <span class="n">logrotate</span>
+</pre></div>
+</div>
+<p><img alt="logrotate 配置图" src="../../../_images/logrotate-menuconfig.png" /></p>
+<p>它自带有一份配置文件 <code class="docutils literal notranslate"><span class="pre">logrotate.conf</span></code> ，位于 <code class="docutils literal notranslate"><span class="pre">package/utils/logrotate/files</span></code> 目录下，会自动拷贝到小机端的 <code class="docutils literal notranslate"><span class="pre">/etc</span></code> 目录下。</p>
+<p>配置文件带有一些全局的配置项，并且会 <code class="docutils literal notranslate"><span class="pre">include</span> <span class="pre">/etc/logrotate.d</span></code> ，因此自定义的配置可放置在小机端的 <code class="docutils literal notranslate"><span class="pre">/etc/logrotate.d</span></code> 目录下，执行 <code class="docutils literal notranslate"><span class="pre">logrotate</span> <span class="pre">/etc/logrotate.conf</span></code> 时会被自动调用到（注意文件的权限需要为 <strong>0644</strong> 或 <strong>0444</strong> ）。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Tina_Linux_Wi-Fi_%E6%8A%93%E5%8C%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Tina_Linux_Wi-Fi_抓包使用指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Tina_Linux_%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-right" title="Tina_Linux_内存优化_开发指南" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux_安全_开发指南 &mdash; 全志科技V821项目文档 V1.2 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=92fd9be5" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=b01b2dd9" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=13237357" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js?v=4d97226a"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=4825356b"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=f281be69"></script>
+        <script>let toggleHintShow = 'Click to show';</script>
+        <script>let toggleHintHide = 'Click to hide';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=4a39c7ea"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script src="../../../_static/design-tabs.js?v=36754332"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="rtos" href="../../rtos/index.html" />
+    <link rel="prev" title="Linux_外部RTC_开发指南" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          <a href="../../../index.html" class="icon icon-home" aria-label="Home">全志科技V821项目文档</a>
+            
+          </a>
+              <div class="version">
+                V1.2
+              </div>
+<div role="search">
+  <form id="evas-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../board/index.html">board</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">other</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">bsp</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Audio_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/index.html">Linux_Audio_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CCU_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CCU_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CE_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CE_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUFREQ_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUFREQ_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_CPUHOTPLUG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_CPUHOTPLUG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_DMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_DMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/Linux_Device_Tree_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html">Linux_Device_Tree_使用指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Display_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Display_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_EMAC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_EMAC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPADC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPADC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_GPIO_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_GPIO_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_HWSPINLOCK_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_HWSPINLOCK_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_ISP_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_ISP_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_LCD_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_LCD_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_MSGBOX_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_MSGBOX_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PMIC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PMIC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_PWM_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_PWM_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_RTC_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SID_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SID_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_UBI%E7%A6%BB%E7%BA%BF%E7%83%A7%E5%BD%95_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_UBI离线烧录_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINAND_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINAND_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPINOR_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPINOR_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_SPI_NG_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_SPI_NG_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Standby_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Standby_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TIMER_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TIMER_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_TWI_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_TWI_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_Thermal_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_Thermal_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_UART_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_UART_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_USB2_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_USB2_开发指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html">Linux_外部RTC_开发指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linux_安全_开发指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id1">前言</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id3">文档简介</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id5">目标读者</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id7">适用范围</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">安全系统基础</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id11">安全系统介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id13">密码学基础介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id15">数据加密模型</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id17">加密算法</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id19">签名与证书</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#efuse">efuse</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#trustzone">TrustZone</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#optee">OPTEE</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id24">相关术语</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id26">硬件安全模块</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#secure-boot">secure boot</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id29">基本原理</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id31">基于证书的哈希校验</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id33">防回滚版本号校验</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id35">安全固件配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#dragon-securetool">dragon_securetool签名工具</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id38">签名密钥配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id40">防回滚版本号配置</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#dragonsecboot">dragonsecboot签名工具</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id43">签名密钥配置</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id45">防回滚版本号配置</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id47">安全固件生成</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#rotpk">ROTPK烧写</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id50">注意事项</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#secure-os">secure os</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id53">OPTEE介绍</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#optee-os">OPTEE OS</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#optee-linux-driver">OPTEE linux driver</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#optee-client">OPTEE client</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#ta-ca">TA/CA</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#tee">TEE运行环境配置</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id60">OPTEE OS</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id62">OPTEE linux driver</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id64">OPTEE client</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id66">TEE环境内存配置</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id68">TEE环境的内存使用</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id70">方式1：optee os编译指定</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#uboot-dts">方式2：uboot dts 配置指定</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id75">TEE运行环境的使用</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id77">TA/CA开发指引</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#tee-kit">tee_kit开发环境介绍</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id80">编译</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id82">拷贝</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id84">运行</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#tee-supplicant">运行tee-supplicant</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#demo">运行DEMO</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#demo1-hello-world">DEMO1: hello_world</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#demo2-encrypt-file-storage">DEMO2: encrypt_file_storage</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#demo3-base64-usage">DEMO3: base64-usage</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#id91">二次开发指引</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#ta">TA</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id94">目录结构</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#makefile">Makefile</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#sub-mk">sub.mk</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#user-ta-header-defines-h">user_ta_header_defines.h</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#optee-helloworld-ta-c">optee_helloworld_ta.c</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#ca">CA</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#id101">目录结构</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id103">Makefile</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#optee-helloworld-ca-c">optee_helloworld_ca.c</a></li>
+<li class="toctree-l7"><a class="reference internal" href="#id106">安卓环境下CA编译</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#id108">TA加密功能</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#id110">TA签名-验签功能</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id112">密钥存储</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id114">efuse存储</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#flash">flash存储</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#key-secure-storage">安全key（secure storage）</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="#keybox">keybox</a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="#key-private-storage">私有key(private storage)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id120">TEE环境中数据的掉电保存</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#optee-secure-storage">OPTEE Secure Storage功能框架</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id123">文件操作流程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#optee-secure-storageree">使用OPTEE Secure Storage为REE提供加密文件存储</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#faq">FAQ</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#tee-supplicant-failed-to-find-an-op-tee-supplicant-device">运行tee-supplicant时报错：”failed to find an OP-TEE supplicant device”</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#ca-demo-teec-opensession">运行ca demo时，卡在<code class="docutils literal notranslate"><span class="pre">TEEC_OpenSession()</span></code>里无响应</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id129">运行tee-supplicant时报错：找不到动态库</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#tee-demo-no-avaliable-toolchain-found">编译TEE Demo时报错：no_avaliable_toolchain_found</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id132">签名ta失败</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#id134">参考资料</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#id136">TrustZone</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#globalplatform">GlobalPlatform</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#opte">OPTE</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtos/index.html">rtos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tina/index.html">tina</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">全志科技V821项目文档</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">other</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">bsp</a></li>
+      <li class="breadcrumb-item active">Linux_安全_开发指南</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="linux">
+<h1>Linux_安全_开发指南<a class="headerlink" href="#linux" title="此标题的永久链接"></a></h1>
+<section id="id1">
+<span id="id2"></span><h2>前言<a class="headerlink" href="#id1" title="此标题的永久链接"></a></h2>
+<section id="id3">
+<span id="id4"></span><h3>文档简介<a class="headerlink" href="#id3" title="此标题的永久链接"></a></h3>
+<p>本文主要介绍了Allwinner安全方案的组成与功能。安全完整的方案基于normal方案扩展,覆盖硬件安全、安全启动（Secure Boot）、安全系统（Secure OS）、安全应用（Trusted apps）等方面。
+本文从硬件安全、安全启动（Secure Boot）、安全系统（Secure OS）、安全应用的开发（TA/CA开发指引）、固件密钥存储、安全系统在Flash上的加密保存几个方面进行介绍。</p>
+</section>
+<section id="id5">
+<span id="id6"></span><h3>目标读者<a class="headerlink" href="#id5" title="此标题的永久链接"></a></h3>
+<p>Allwinner软件平台的相关技术人员。</p>
+</section>
+<section id="id7">
+<span id="id8"></span><h3>适用范围<a class="headerlink" href="#id7" title="此标题的永久链接"></a></h3>
+<p>Allwinner软件平台。</p>
+<p>Allwinner 使用4.9或更高版本的kernel的硬件平台。</p>
+</section>
+</section>
+<section id="id9">
+<span id="id10"></span><h2>安全系统基础<a class="headerlink" href="#id9" title="此标题的永久链接"></a></h2>
+<section id="id11">
+<span id="id12"></span><h3>安全系统介绍<a class="headerlink" href="#id11" title="此标题的永久链接"></a></h3>
+<p>安全系统是基于硬件配合软件的安全解决方案。其主要目的是保障系统资源的完整性、保密性、可用性,从而为系统提供一个可信的运行环境。</p>
+</section>
+<section id="id13">
+<span id="id14"></span><h3>密码学基础介绍<a class="headerlink" href="#id13" title="此标题的永久链接"></a></h3>
+<section id="id15">
+<span id="id16"></span><h4>数据加密模型<a class="headerlink" href="#id15" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>明文P。准备加密的文本,称为明文。</p></li>
+<li><p>密文Y。加密后的文本,称为密文。</p></li>
+<li><p>加解密算法E(D)。用于实现从明文到密文或从密文到明文的一种转换关系。</p></li>
+<li><p>密钥K。密钥是加密和解密算法中的关键参数。</p></li>
+</ol>
+<p><img alt="加密交互过程" src="../../../_images/security_E-D_module.png" />{width=12cm, height=5cm}</p>
+</section>
+<section id="id17">
+<span id="id18"></span><h4>加密算法<a class="headerlink" href="#id17" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>对称加密算法:加密、解密用的是同一个密钥。比如AES算法。</p></li>
+<li><p>非对称加密算法:加密、解密用的是不同的密钥,一个密钥“公开”,即公钥,另一个密钥持有,即私钥。其中一把用于加密,另一把用于解密。比如RSA算法。</p></li>
+<li><p>散列（hash）算法:一种摘要算法,把一笔任意长度的数据通过计算得到固定长度的输出,但不能通过这个输出得到原始计算的数据。</p></li>
+</ol>
+<p><img alt="对称及非对称加密" src="../../../_images/alg_sym_and_asym.png" />{width=6cm, height=6cm}</p>
+<p><img alt="摘要计算" src="../../../_images/alg_hash.png" /></p>
+</section>
+<section id="id19">
+<span id="id20"></span><h4>签名与证书<a class="headerlink" href="#id19" title="此标题的永久链接"></a></h4>
+<p>数字签名:数字签名是非对称密钥加密技术与数字摘要技术的应用。数字签名保证信息是由签名者自己签名发送的,签名者不能否认或难以否认；可保证信息自签发后到收到为止未曾作过任何修改,签发的文件是真实文件。</p>
+<p><img alt="数字签名" src="../../../_images/alg_sign.png" />{width=6cm, height=7cm}</p>
+<p><img alt="验证签名" src="../../../_images/alg_verify.png" />{width=6cm, height=7cm}</p>
+<p>数字证书:是一个经证书授权中心数字签名的包含公开密钥拥有者信息以及公开密钥的文件,是一种权威性的电子文档。</p>
+<p><img alt="证书结构" src="../../../_images/alg_cert.png" />{width=6cm, height=7cm}</p>
+</section>
+<section id="efuse">
+<span id="id21"></span><h4>efuse<a class="headerlink" href="#efuse" title="此标题的永久链接"></a></h4>
+<p>efuse:一次性可编程熔丝技术。有些SoC集成了一个efuse电编程熔丝作为OTP（One-Time Programmable,一次性可编程）存储器。efuse内部数据只能从0变成1,不能从1变成0,只能写入一次。</p>
+</section>
+</section>
+<section id="trustzone">
+<span id="id22"></span><h3>TrustZone<a class="headerlink" href="#trustzone" title="此标题的永久链接"></a></h3>
+<p>TrustZone是ARM提出的安全解决方案,旨在提供独立的安全操作系统及硬件虚拟化技术,提供可信的执行环境（Trust Execution Environment）。TrustZone系统模型如下图所示。</p>
+<p><img alt="TurstZone系统模型" src="../../../_images/trust_zone_module.png" />{width=13cm, height=7cm}</p>
+<p>TrustZone技术将软硬件资源隔离成两个环境,分别为安全世界（Secure World）和非安全世界（Normal World）,所有需要保密的操作在安全世界执行,其余操作在非安全世界执行,安全世界与非安全世界通过monitor mode来进行切换。具体可参考《TrustZone security whitepaper.pdf》。</p>
+<section id="optee">
+<span id="id23"></span><h4>OPTEE<a class="headerlink" href="#optee" title="此标题的永久链接"></a></h4>
+<p>很多公司基于TrustZone推出了自己的安全操作系统,各自有各自的实现方式,但是基本都会遵循GP（GlobalPlatform）标准。GlobalPlatform是一个跨行业的国际标准组织,致力于开发、制定并发布安全芯片的技术标准,以促进多应用产业环境的管理及其安全、可互操作的业务部署。</p>
+<p>OPTEE是Linaro联合其他几个公司一起合作开发的基于ARM TrustZone技术实现的TEE方案,遵循GP标准。</p>
+</section>
+</section>
+<section id="id24">
+<span id="id25"></span><h3>相关术语<a class="headerlink" href="#id24" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>SMC：Secure Monitor Call,ARM给出的一条指令,可以让CPU从Linux（非安全）直接跳转到Monitor（安全）模式执行。</p></li>
+<li><p>RPC：Remote Procedure Control Protocol。OPTEE中,用于操作Linux下资源的一种机制。比如,OPTEE中不能读写文件,就通过RPC调用Linux下的文件系统来完成。</p></li>
+<li><p>REE：Rich Execution Environment。顾名思义,是资源丰富的执行环境,比如常见的Linux,Android系统等。</p></li>
+<li><p>TEE：Trusted Execution Environment。可信执行环境,即安全执行环境,在这个区域内,所有的代码,资源都是用户可以信任的。</p></li>
+<li><p>TA：Trusted Apps,在TEE下执行的应用程序,完成用户需要保护的任务,比如对密码的保护。</p></li>
+<li><p>CA：Client Apps,在REE下执行的应用程序,完成普通的,不需要保护的任务,比如看普通视频。</p></li>
+<li><p>UUID：Universally Unique Identifier,通用唯一识别码。由当前日期和时间,时钟序列,机器识别码（如MAC）组成。</p></li>
+</ul>
+</section>
+</section>
+<section id="id26">
+<span id="id27"></span><h2>硬件安全模块<a class="headerlink" href="#id26" title="此标题的永久链接"></a></h2>
+<p>TrustZone技术要求安全非安全使用独立的外设资源。allwinner平台上,安全非安全的资源的隔离通过指定的外设进行控制,具体有下面三个:</p>
+<ul class="simple">
+<li><p>spc(Secure Peripherals Control)</p></li>
+</ul>
+<p>指定外设的安全属性,某外设被设定为安全后,该外设只有在安全世界才能正常访问,非安全世界写无效,读为0。</p>
+<ul class="simple">
+<li><p>sid(Secure ID)</p></li>
+</ul>
+<p>控制efuse的访问。efuse的访问只能通过sid模块进行。sid本身非安全,安全非安全均可访问。但通过sid访问efuse时,安全的efuse只有安全世界才可以访问,非安全世界访问的范围结果固定为0。</p>
+<ul class="simple">
+<li><p>smc(Secure Memory Control)</p></li>
+</ul>
+<p>控制内存地址空间的访问。某地址空间的内存被设定为安全后,该空间内的内存只有安全世界可访问,非安全世界写无效,读为0。</p>
+</section>
+<section id="secure-boot">
+<span id="id28"></span><h2>secure boot<a class="headerlink" href="#secure-boot" title="此标题的永久链接"></a></h2>
+<section id="id29">
+<span id="id30"></span><h3>基本原理<a class="headerlink" href="#id29" title="此标题的永久链接"></a></h3>
+<p>secure boot启动过程中，芯片在启动时会先对系统做安全性检验，检验通过后才引导系统。检查不通过则认为系统已经被修改，拒绝引导系统并进入烧录模式。</p>
+<p>安全性校验主要针对两个项目进行:</p>
+<section id="id31">
+<span id="id32"></span><h4>基于证书的哈希校验<a class="headerlink" href="#id31" title="此标题的永久链接"></a></h4>
+<p>固件中会包含证书，证书记录了固件的哈希值。芯片验证证书有效后，会使用证书记录的固件哈希值，和实际计算得到的固件哈希值对比，两者匹配则认为固件检验OK。固件由多个子固件组成，brom-&gt;sboot-&gt;atf(64位平台，32位平台则跳过)-&gt;OPTEE-&gt;uboot-&gt;boot.img的启动过程中，每个子固件都有对应的证书用于该子固件的哈希校验，确保整个方案的安全启动。</p>
+<p>固件中各子固件的具体验证流程如下:</p>
+<ol class="arabic simple">
+<li><p>使用efuse中的rotpk哈希验证证书记录的rotpk的有效性。</p></li>
+<li><p>使用rotpk验证证书的有效性。</p></li>
+<li><p>使用证书中记录的公钥验证子固件对应证书的有效性。</p></li>
+<li><p>使用子固件对应证书记录的哈希值验证子固件的有效性。</p></li>
+</ol>
+<p><img alt="固件验证过程" src="../../../_images/boot_verify_flow.png" /></p>
+</section>
+<section id="id33">
+<span id="id34"></span><h4>防回滚版本号校验<a class="headerlink" href="#id33" title="此标题的永久链接"></a></h4>
+<p>固件会含有一个用于防回滚检验的版本号，芯片会对比内部存储的版本号与固件的版本号。固件的版本号大于等于芯片记录的版本号时，认为固件的防回滚检验通过。</p>
+<p>芯片会按需更新内部存储的版本号，确保存储的版本号为所有运行过的安全固件中，版本号最大的值。</p>
+<p>下面介绍使用不同签名工具时如何配置两个检验项目并生成安全固件，使能secure boot功能。</p>
+</section>
+</section>
+<section id="id35">
+<span id="id36"></span><h3>安全固件配置<a class="headerlink" href="#id35" title="此标题的永久链接"></a></h3>
+<section id="dragon-securetool">
+<span id="id37"></span><h4>dragon_securetool签名工具<a class="headerlink" href="#dragon-securetool" title="此标题的永久链接"></a></h4>
+<section id="id38">
+<span id="id39"></span><h5>签名密钥配置<a class="headerlink" href="#id38" title="此标题的永久链接"></a></h5>
+<p>根据不同的平台，支持不同算法类型的签名密钥，可根据当前方案中<code class="docutils literal notranslate"><span class="pre">{SDK}/devices/configs/chips/\${chip}/configs/default/dragon_toc.cfg</span></code>配置文件确定具体支持何种签名算法。</p>
+<p><img alt="dragon_securetool对应配置文件说明" src="../../../_images/dragon_securetool_dragon_toc_cfg.png" /></p>
+<p>若当前方案SDK中的<code class="docutils literal notranslate"><span class="pre">dragon_toc.cfg</span></code>配置文件与上图一致，则表示当前方案支持toc0和toc1采用不同算法签名。具体配置如上图所示。</p>
+<p>配置完<code class="docutils literal notranslate"><span class="pre">dragon_toc.cfg</span></code>文件，运行  <code class="docutils literal notranslate"><span class="pre">{SDK}/build/createkeys</span></code>工具，选择对应平台后，会自动生成一组用于签名的密钥，生成的密钥位于 <code class="docutils literal notranslate"><span class="pre">{SDK}/out/$(platform)/common/keys</span></code> 目录下。打包安全固件时，会使用这些密钥分别对相应的镜像进行签名并生成证书。</p>
+<div class="note docutils">
+<p>如果之前已经生成过密钥,将密钥文件放到<code class="docutils literal notranslate"><span class="pre">{SDK}/out/$(platform)/common/keys</span></code>目录下即可。</p>
+</div>
+<p>其中：</p>
+<p>（1）rotpk.bin为烧录到芯片中用于验证根证书的公钥；</p>
+<p>（2）rotpk.bin需要在烧录了安全固件的设备上才能烧录到芯片中, 使用方法后述, 见rotpk烧写；</p>
+<p>（3）其他为打包固件时用于为固件包签名的私钥，一个固件由多个部分组成，每个部分使用单独的密钥对进行签名认证。</p>
+<div class="warning docutils">
+<ol class="arabic simple">
+<li><p>这些密钥都是相互关联的，必须配套使用。生成的密钥请成套妥善保存。</p></li>
+<li><p>密钥的文件数量及名称都是根据平台固件打包的过程做过适配的。A平台生成的密钥不可用于B平台安全固件的打包，否则打包过程可能会因为找不到指定的密钥而失败。</p></li>
+</ol>
+</div>
+</section>
+<section id="id40">
+<span id="id41"></span><h5>防回滚版本号配置<a class="headerlink" href="#id40" title="此标题的永久链接"></a></h5>
+<p>芯片在引导固件的时候,会对比固件的版本号与芯片内存保留的版本号。</p>
+<p>防回滚版本号在 <code class="docutils literal notranslate"><span class="pre">{SDK}/devices/configs/chips/\${chip}/configs/default/dragon_toc.cfg</span></code>中进行配置：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>rollback_ver<span class="o">]</span>
+<span class="nv">ver</span><span class="o">=</span><span class="m">1</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>ver：表示固件的防回滚版本号，可用范围为0-31。</p></li>
+</ul>
+</section>
+</section>
+<section id="dragonsecboot">
+<span id="id42"></span><h4>dragonsecboot签名工具<a class="headerlink" href="#dragonsecboot" title="此标题的永久链接"></a></h4>
+<section id="id43">
+<span id="id44"></span><h5>签名密钥配置<a class="headerlink" href="#id43" title="此标题的永久链接"></a></h5>
+<p>根据不同的平台，支持不同算法类型的签名密钥，可根据当前方案中<code class="docutils literal notranslate"><span class="pre">{SDK}/devices/configs/chips/\${chip}/configs/default/dragon_toc.cfg</span></code>配置文件确定具体支持何种签名算法。</p>
+<p><img alt="dragonsecboot对应配置文件说明" src="../../../_images/dragonsecboot_dragon_toc_cfg.png" /></p>
+<p>若当前方案SDK中的<code class="docutils literal notranslate"><span class="pre">dragon_toc.cfg</span></code>配置文件与上图一致，则表示当前方案仅支持toc0和toc1采用RSA算法签名。具体配置如上图所示。</p>
+<p>配置完<code class="docutils literal notranslate"><span class="pre">dragon_toc.cfg</span></code>文件，运行  <code class="docutils literal notranslate"><span class="pre">{SDK}/build/createkeys</span></code>工具，选择对应平台后，会自动生成一组用于签名的密钥，生成的密钥位于 <code class="docutils literal notranslate"><span class="pre">{SDK}/out/$(platform)/common/keys</span></code> 目录下。打包安全固件时，会使用这些密钥分别对相应的镜像进行签名并生成证书。</p>
+<div class="note docutils">
+<p>如果之前已经生成过密钥,将密钥文件放到<code class="docutils literal notranslate"><span class="pre">{SDK}/out/$(platform)/common/keys</span></code>目录下即可。</p>
+</div>
+<p>其中：</p>
+<p>（1）rotpk.bin为烧录到芯片中用于验证根证书的公钥；</p>
+<p>（2）rotpk.bin需要在烧录了安全固件的设备上才能烧录到芯片中, 使用方法后述, 见rotpk烧写；</p>
+<p>（3）其他为打包固件时用于为固件包签名的私钥，一个固件由多个部分组成，每个部分使用单独的密钥对进行签名认证。</p>
+<div class="warning docutils">
+<ol class="arabic simple">
+<li><p>这些密钥都是相互关联的，必须配套使用。生成的密钥请成套妥善保存。</p></li>
+<li><p>密钥的文件数量及名称都是根据平台固件打包的过程做过适配的。A平台生成的密钥不可用于B平台安全固件的打包，否则打包过程可能会因为找不到指定的密钥而失败。</p></li>
+</ol>
+</div>
+</section>
+<section id="id45">
+<span id="id46"></span><h5>防回滚版本号配置<a class="headerlink" href="#id45" title="此标题的永久链接"></a></h5>
+<p>芯片在引导固件的时候,会对比固件的版本号与芯片内存保留的版本号。</p>
+<p>防回滚版本号在 <code class="docutils literal notranslate"><span class="pre">{SDK}/devices/configs/chips/\${chip}/configs/default/version_base.mk</span></code>中进行配置：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>define the verions of the image<span class="o">)=</span>
+<span class="c1">## define the verions of the image</span>
+
+<span class="o">(</span>format: main<span class="o">)=</span>
+<span class="c1">## format: main</span>
+
+<span class="o">(</span>such as <span class="m">1</span>, <span class="m">2</span><span class="o">)=</span>
+<span class="c1">## such as 1, 2</span>
+
+<span class="o">(</span>NOTICE: the range of main version is from <span class="m">0</span> to <span class="m">31</span>,<span class="o">)=</span>
+<span class="c1">## NOTICE: the range of main version is from 0 to 31,</span>
+
+<span class="o">(</span>when you change the version, you must increase main version, and never reduce the versions.<span class="o">)=</span>
+<span class="c1">## when you change the version, you must increase main version, and never reduce the versions.</span>
+
+<span class="o">(</span>the default version is <span class="m">0</span><span class="o">)=</span>
+<span class="c1">## the default version is 0</span>
+
+<span class="nv">MAIN_VERSION</span> <span class="o">=</span> <span class="m">1</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>MAIN_VERSION：表示固件的防回滚版本号，可用范围为0-31，配置其他值芯片会直接认为固件版本号检验失败。</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="id47">
+<span id="id48"></span><h3>安全固件生成<a class="headerlink" href="#id47" title="此标题的永久链接"></a></h3>
+<p>在{SDK}目录下运行，即可打包安全固件：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">{</span>SDK<span class="o">}</span>$ ./build.sh pack_secure
+</pre></div>
+</div>
+<p>生成的固件在 <code class="docutils literal notranslate"><span class="pre">{SDK}/out/</span></code>目录下，然后使用phoneSuit工具进行烧录。</p>
+</section>
+<section id="rotpk">
+<span id="id49"></span><h3>ROTPK烧写<a class="headerlink" href="#rotpk" title="此标题的永久链接"></a></h3>
+<p>Rotpk通过PC端工具DragonSN进行烧录。DragonSN工具通过usb与设备通信,控制设备烧录指定的rotpk信息，如果未显式配置，按burn_key=0处理。具体烧录步骤如下:</p>
+<ol class="arabic simple">
+<li><p>配置burn_key属性：设置burn_key属性值为1后，设备才会接收DragonSN通过usb传输的信息,进行相应的烧录工作。该属性有三种修改方式。</p></li>
+</ol>
+<blockquote>
+<div><ul class="simple">
+<li><p>方式一：此方式用于uboot与内核共用设备树的情况，v853方案上不支持，在文件<code class="docutils literal notranslate"><span class="pre">devices/config/chips/${chips}/configs/${board}/sys_config.fex</span></code>中,[target]项,如下图。如果未显式配置,按burn_key=0处理。</p></li>
+</ul>
+<p><img alt="配置烧key属性方式一" src="../../../_images/enable_burn_key-sysconfig.png" />{width=12cm, height=8cm}</p>
+<ul class="simple">
+<li><p>方式二：此方式用于uboot有独立设备树的情况，在文件<code class="docutils literal notranslate"><span class="pre">{SDK}/device/config/chips/v853/configs/perf1/uboot-board.dts</span></code>中的&amp;target项,如下图。</p></li>
+</ul>
+<p><img alt="配置烧key属性方式二" src="../../../_images/enable_burn_key-dts.png" />{width=12cm, height=8cm}</p>
+<ul class="simple">
+<li><p>方式三：此方式的优先级最高，在文件<code class="docutils literal notranslate"><span class="pre">{SDK}/device/config/chips/v853/configs/default/env.cfg</span></code>中的burn_key项,如下图。</p></li>
+</ul>
+<p><img alt="配置烧key属性方式三" src="../../../_images/enable_burn_key-env.png" />{width=12cm, height=8cm}</p>
+</div></blockquote>
+<ol class="arabic simple" start="2">
+<li><p>打包安全固件并烧录，打包时使用的密钥必须与烧录的rotpk匹配,具体原因详见rotpk烧录时设备端的处理过程。</p></li>
+<li><p>在PC端配置DragonSN工具后运行。</p></li>
+<li><p>设备通过usb与pc连接后开机。</p></li>
+<li><p>DragonSN显示设备已连接后开始烧录（详见DragonSN工具的使用说明）。</p></li>
+</ol>
+<p>备注：rotpk烧录时设备端的处理过程中，为了保证不会误烧错误的rotpk，烧录时设备端会做额外的处理,具体流程如下：</p>
+<p>（1）pc工具下发的rotpk；</p>
+<p>（2）uboot会在确认与当前固件的rotpk匹配后才请求Monitor烧录该rotpk。（对于64为平台Monitor为ATF，对于32位平台，Monitor为OPTEE）</p>
+<p><img alt="rotpk烧录时设备端处理" src="../../../_images/rotpk_process.png" /></p>
+</section>
+<section id="id50">
+<span id="id51"></span><h3>注意事项<a class="headerlink" href="#id50" title="此标题的永久链接"></a></h3>
+<ol class="arabic simple">
+<li><p>rotpk只能烧录一次,烧录后不可再修改。请妥善保管《配置密钥-a.生成密钥》中生成的密钥文件。</p></li>
+<li><p>烧录过安全固件后,芯片每次上电都会对固件进行安全性检查,这时候烧录普通固件,会因为无法通过检查而不能启动。故安全固件和普通固件不可混合使用。</p></li>
+<li><p>芯片未烧录rotpk时,跳过根证书上公钥的验证,继续进行后续的验证流程。</p></li>
+<li><p>芯片出厂时,芯片内记录的防回滚版本号为0。</p></li>
+</ol>
+</section>
+</section>
+<section id="secure-os">
+<span id="id52"></span><h2>secure os<a class="headerlink" href="#secure-os" title="此标题的永久链接"></a></h2>
+<section id="id53">
+<span id="id54"></span><h3>OPTEE介绍<a class="headerlink" href="#id53" title="此标题的永久链接"></a></h3>
+<p>Allwinner软件平台采用OPTEE作为secure os的实现。OPTEE严格遵循ARM Trust-Zone和TEE/GP等产业标准。加入OPTEE 后，运行时系统的总体构成如下图所示。</p>
+<p><img alt="OPTEE总体架构" src="../../../_images/optee_design.png" /></p>
+<p>目前optee os整体作为闭源代码，以镜像的方式提供给各位客户，命名方式为：<code class="docutils literal notranslate"><span class="pre">optee_xxx.bin</span></code>，存放的位置为：<code class="docutils literal notranslate"><span class="pre">${SDK}/device/config/chips/${chip}/bin/optee_xxx.bin</span></code></p>
+<p>不同的芯片，使用的optee 版本略有差异，可以通过如下方式确认其版本：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>${SDK}/device/config/chips/${chip}/bin$ strings -n3 optee_xxx.bin | head
+optee
+3.7      # 如果是3.7 则表示是opteee-os-3.7版本；反则如果是2.5则表示是opteee-os-2.5版本
+CHKv1.0
+AW_PUBK!|
+BootInfo
+ADs
+        &#39;@
+        7@
+,0@
+p@-
+</pre></div>
+</div>
+<p>下面介绍使用OPTEE OS后，系统中新增的关键构件。</p>
+<section id="optee-os">
+<span id="id55"></span><h4>OPTEE OS<a class="headerlink" href="#optee-os" title="此标题的永久链接"></a></h4>
+<p>运行在TEE环境的os。主要负责:</p>
+<ol class="arabic simple">
+<li><p>TEE下的任务调度。</p></li>
+<li><p>TEE下的资源分配。</p></li>
+<li><p>为TEE下的应用程序提供系统调用，这些系统调用包含GP规定的TEE internal API。</p></li>
+</ol>
+</section>
+<section id="optee-linux-driver">
+<span id="id56"></span><h4>OPTEE linux driver<a class="headerlink" href="#optee-linux-driver" title="此标题的永久链接"></a></h4>
+<p>REE环境下的程序向TEE环境下的程序请求服务时，需要通过TrustZone指定的smc请求的形式进行。OPTEE linux driver封装了这些请求。REE对TEE环境的请求不直接操作硬件,通过对OPTEE linux driver的IO ctrl接口下发。</p>
+</section>
+<section id="optee-client">
+<span id="id57"></span><h4>OPTEE client<a class="headerlink" href="#optee-client" title="此标题的永久链接"></a></h4>
+<p>OPTEE client有两个用途:</p>
+<ul class="simple">
+<li><p>对于REE向TEE发起的请求，GP有规定标准接口，称为TEE client API。OPTEE client实现了这些接口。REE环境下的应用程序只需要针对TEE client API接口进行编程即可完成对TEE的请求。</p></li>
+<li><p>OPTEE OS在运行时需要在请求REE环境协助进行文件操作。OPTEE client接收这些请求并进行处理。如TA（trusted apps，在TEE环境运行的应用程序）的加载。TA存储在REE环境的文件系统，需要运行某个TA时，OPTEE OS请求REE读取TA的数据后进行加载（已有针对REE下TA被窜改的预防措施）。</p></li>
+</ul>
+</section>
+<section id="ta-ca">
+<span id="id58"></span><h4>TA/CA<a class="headerlink" href="#ta-ca" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>TA: Trusted apps，运行在TEE环境的应用程序，敏感信息的直接处理在TA进行。</p></li>
+<li><p>CA: Client apps，也称为NA（Normal apps）。在REE环境下运行的应用程序，即传统的应用程序。</p></li>
+</ul>
+<p>TrustZone技术的使用基本以此形式实现：REE下的应用程序请求TEE下的应用程序执行某些涉及敏感信息的操作。如验证用户密码时，REE提供用户输入的密码，TEE比对用户输入的密码与设置的密码是否一致。返回比对通过/不通过。这样就在REE完全不接触设置的密码的明文的情况下实现了对输入的密码的验证。保证了已保存密码的安全。</p>
+<p>这些功能都需要TA/CA配合实现，CA作为client发起请求，TA处理。</p>
+</section>
+</section>
+<section id="tee">
+<span id="id59"></span><h3>TEE运行环境配置<a class="headerlink" href="#tee" title="此标题的永久链接"></a></h3>
+<p>为了TA/CA能够正常配合工作，需要妥当配置TEE运行环境，包括OPTEE OS、OPTEE linux driver、OPTEE client等。下面逐个说明配置方法。</p>
+<section id="id60">
+<span id="id61"></span><h4>OPTEE OS<a class="headerlink" href="#id60" title="此标题的永久链接"></a></h4>
+<p>安全固件在编译时已经包含OPTEE OS，在secure boot的过程中也会引导OPTEE OS。无需额外配置。</p>
+</section>
+<section id="id62">
+<span id="id63"></span><h4>OPTEE linux driver<a class="headerlink" href="#id62" title="此标题的永久链接"></a></h4>
+<ol class="arabic simple">
+<li><p>在{SDK}目录下输入<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">menuconfig</span></code>进入内核配置界面，</p></li>
+<li><p>使能配置：<code class="docutils literal notranslate"><span class="pre">Device</span> <span class="pre">Drivers</span> <span class="pre">--&gt;</span> <span class="pre">选中Trusted</span> <span class="pre">Execution</span> <span class="pre">Environment</span> <span class="pre">support</span> <span class="pre">--&gt;</span> <span class="pre">TEE</span> <span class="pre">drivers</span> <span class="pre">---&gt;</span> <span class="pre">选中OP-TEE</span> </code>。即打开如下2个基本配置，便可在内核编译时启用OPTEE linux driver：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">CONFIG_TEE</span><span class="w"></span>
+<span class="n">CONFIG_OPTEE</span><span class="w"></span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>正确启用OPTEE linux driver后，在板子上可以看到对应的设备节点：</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># ls /dev/tee*</span>
+/dev/tee0      /dev/teepriv0
+</pre></div>
+</div>
+</section>
+<section id="id64">
+<span id="id65"></span><h4>OPTEE client<a class="headerlink" href="#id64" title="此标题的永久链接"></a></h4>
+<ul class="simple">
+<li><p>集成tee-supplicant及libteec</p></li>
+</ul>
+<p>将下表中的文件拷贝到<code class="docutils literal notranslate"><span class="pre">{SDK}/out/{chip}/{board}/bsp/rootfs_def/</span></code> 文件路径下，或者直接使用 <code class="docutils literal notranslate"><span class="pre">adb</span> <span class="pre">push</span></code>命令将如下文件直接推送到小机端。</p>
+<p>（1）optee_os-3.7：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>文件名</th>
+<th>拷贝到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tee-supplicant</code></td>
+<td><code>/usr/sbin/</code></td>
+</tr>
+<tr>
+<td><code>libteec.so*</code></td>
+<td><code>/usr/lib/</code> 或 <code>/usr/lib64/</code></td>
+</tr>
+</tbody>
+</table>
+<p>（2）optee_os-2.5：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>文件名</th>
+<th>拷贝到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tee-supplicant</code></td>
+<td><code>/bin/</code></td>
+</tr>
+<tr>
+<td><code>libteec.so*</code></td>
+<td><code>/lib/</code></td>
+</tr>
+</tbody>
+</table>
+<div class="warning docutils">
+<p>拷贝到文件系统路径后，要在{SDK}目录下运行<code class="docutils literal notranslate"><span class="pre">./build.sh</span></code>才会将上述文件打包到镜像中，然后重新烧录启动即可。</p>
+</div>
+<ul class="simple">
+<li><p>运行tee-supplicant</p></li>
+</ul>
+<p>（1）方法一：手动启动，在linux环境下执行：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tee</span><span class="o">-</span><span class="n">supplicant</span> <span class="o">&amp;</span>
+</pre></div>
+</div>
+<div class="warning docutils">
+<p><code class="docutils literal notranslate"><span class="pre">tee-supplicant</span></code>运行后会无限循环监听TEE的请求，不会返回。因此请不要漏掉 “<code class="docutils literal notranslate"><span class="pre">&amp;</span></code>”。</p>
+</div>
+<p>（2）方法二：自动启动：修改linux初始化流程，开机时自动启动，具体方式不在此展开。</p>
+</section>
+<section id="id66">
+<span id="id67"></span><h4>TEE环境内存配置<a class="headerlink" href="#id66" title="此标题的永久链接"></a></h4>
+<section id="id68">
+<span id="id69"></span><h5>TEE环境的内存使用<a class="headerlink" href="#id68" title="此标题的永久链接"></a></h5>
+<p>TEE环境使用的内存有3部分:</p>
+<ul class="simple">
+<li><p>optee os内存（TEE_MEM）：optee_os专用的内存。optee_os加载到此处运行。</p></li>
+<li><p>共享内存（SHARED_MEM）：用于REE与TEE的数据交换。由于TrustZone技术中REE与TEE的交互是通过smc指令进行的，但smc只能通过寄存器交换有限的数据，因此需要使用共享内存实现更多的数据交换。</p></li>
+<li><p>TA内存堆（TA_MEM）：用于放置TA程序以及TA的堆和栈的内存空间。由optee_os进行分配。分配给某一个TA的内存只能由TA或optee_os访问，其他TA无法访问。</p></li>
+</ul>
+<p>可通过如下3种方式，来指定上述内存段的地址与大小，<strong>任选其一即可</strong>。</p>
+</section>
+<section id="id70">
+<span id="id71"></span><h5>方式1：optee os编译指定<a class="headerlink" href="#id70" title="此标题的永久链接"></a></h5>
+<p>在编译optee os时指定**，通过optee os的<code class="docutils literal notranslate"><span class="pre">platform_config.h</span></code>里的宏：<code class="docutils literal notranslate"><span class="pre">TEE_SHMEM_START</span></code>，<code class="docutils literal notranslate"><span class="pre">TEE_SHMEM_SIZE</span></code>，<code class="docutils literal notranslate"><span class="pre">TA_RAM_START</span></code>和<code class="docutils literal notranslate"><span class="pre">TA_RAM_SIZE</span></code>来指定TEE使用的内存。</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gh">diff --git a/core/arch/arm/plat-sun50iw12p1/conf.mk b/core/arch/arm/plat-sun50iw12p1/conf.mk</span><span class="w"></span>
+<span class="w"> </span>  index 2ea4602..46192f5 100644<span class="w"></span>
+<span class="w"> </span>  --- a/core/arch/arm/plat-sun50iw12p1/conf.mk<span class="w"></span>
+<span class="w"> </span>  +++ b/core/arch/arm/plat-sun50iw12p1/conf.mk<span class="w"></span>
+<span class="w"> </span>  @@ -35,3 +35,5 @@<span class="w"></span>
+<span class="w"> </span>  CFG_NUM_THREADS = 2<span class="w"></span>
+<span class="w"> </span>  CFG_SUNXI_KL_SUPPORT = y<span class="w"></span>
+<span class="w"> </span>  CFG_SUNXI_MIPS_SETUP = y<span class="w"></span>
+<span class="gi">+   CFG_SUNXI_FDT = y</span><span class="w"></span>
+<span class="gi">+   CFG_EXTERN_DEFINED_MM_LAYOUT = y</span><span class="w"></span>
+<span class="gh">diff --git a/core/arch/arm/plat-sun50iw12p1/main.c b/core/arch/arm/plat-sun50iw12p1/main.c</span><span class="w"></span>
+<span class="w"> </span>  index c182a6b..1683318 100644<span class="w"></span>
+<span class="w"> </span>  --- a/core/arch/arm/plat-sun50iw12p1/main.c<span class="w"></span>
+<span class="w"> </span>  +++ b/core/arch/arm/plat-sun50iw12p1/main.c<span class="w"></span>
+<span class="w"> </span>  @@ -83,7 +83,6 @@<span class="w"></span>
+<span class="w"> </span>    sunxi_hash_install();<span class="w"></span>
+<span class="w"> </span>    /*sboot did not use all sram, clean part of it should be enough*/<span class="w"></span>
+<span class="w"> </span>    memset((void *)sunxi_sram_base, 0, SRAM_SIZE);<span class="w"></span>
+<span class="gi">+    sunxi_smc_config(TA_RAM_START, TA_RAM_SIZE);</span><span class="w"></span>
+<span class="w"> </span> }<span class="w"></span>
+
+<span class="w"> </span> void console_init(void)<span class="w"></span>
+<span class="gh">diff --git a/core/arch/arm/plat-sun50iw12p1/platform_config.h b/core/arch/arm/plat-sun50iw12p1/platform_config.h</span><span class="w"></span>
+<span class="w"> </span> index c58e8b5..80e5358 100644<span class="w"></span>
+<span class="w"> </span> --- a/core/arch/arm/plat-sun50iw12p1/platform_config.h<span class="w"></span>
+<span class="w"> </span> +++ b/core/arch/arm/plat-sun50iw12p1/platform_config.h<span class="w"></span>
+<span class="w"> </span> @@ -71,9 +71,6 @@<span class="w"></span>
+
+<span class="w"> </span> #define CFG_TEE_CORE_NB_CORE    2<span class="w"></span>
+
+<span class="gi">+/* Full GlobalPlatform test suite requires TEE_SHMEM_SIZE to be at least 2MB */</span><span class="w"></span>
+<span class="gi">+#define TEE_SHMEM_SIZE        0x400000</span><span class="w"></span>
+<span class="gi">+#define TEE_SHMEM_START       (TZDRAM_BASE - TEE_SHMEM_SIZE) /* 1M for ATF */</span><span class="w"></span>
+
+<span class="w"> </span>#define HEAP_SIZE        (128 * 1024)<span class="w"></span>
+
+<span class="gu">@@ -94,10 +91,6 @@</span><span class="w"></span>
+<span class="w"> </span>/* TA: 1M */<span class="w"></span>
+<span class="w"> </span>#define TEE_RAM_PH_SIZE    TEE_RAM_VA_SIZE<span class="w"></span>
+<span class="w"> </span>#define TEE_RAM_START    TZDRAM_BASE<span class="w"></span>
+<span class="gi">+#define TA_RAM_START    ROUNDUP((TZDRAM_BASE + TEE_RAM_VA_SIZE), \</span><span class="w"></span>
+<span class="gi">+                                CORE_MMU_PGDIR_SIZE)</span><span class="w"></span>
+
+<span class="gi">+#define TA_RAM_SIZE     ROUNDDOWN((TZDRAM_SIZE - TEE_RAM_VA_SIZE), \</span><span class="w"></span>
+<span class="gi">+                                  CORE_MMU_PGDIR_SIZE)</span><span class="w"></span>
+
+<span class="w"> </span> /*devices area:0x100 0000 ~ 0xA00 0000*/<span class="w"></span>
+<span class="w"> </span> #define DEVICE0_PA_BASE        0x02000000<span class="w"></span>
+</pre></div>
+</div>
+</section>
+<section id="uboot-dts">
+<span id="id72"></span><h5>方式2：uboot dts 配置指定<a class="headerlink" href="#uboot-dts" title="此标题的永久链接"></a></h5>
+<p><strong>通过uboot的fdt指定</strong>：optee_os-3.7支持通过uboot的fdt修改memory layout，从而指定<strong>共享内存</strong>和<strong>TA内存堆</strong>的大小。uboot在运行期间会将设备树里配置的内存信息传递给optee，并传递参数给内核，预留相关的内存。此功能默认关闭，需要uboot的支持方能启用。启用方法如下：</p>
+<ol class="arabic simple">
+<li><p>在UBOOT的defconfig里打开相应的宏：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span>diff --git a/configs/sun50iw12p1_defconfig b/configs/sun50iw12p1_defconfig
+   index 670a2ef..d1d6fc4 100644
+   --- a/configs/sun50iw12p1_defconfig
+   +++ b/configs/sun50iw12p1_defconfig
+   @@ -96,5 +96,6 @@
+   CONFIG_SUNXI_IMAGE_VERIFIER=y
+   CONFIG_SUNXI_KEYBOX=y
+   CONFIG_SUNXI_DRM_SUPPORT=y
++  CONFIG_SUNXI_EXTERN_SECURE_MM_LAYOUT=y
+   CONFIG_SUNXI_MIPS=y
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>在dts中添加相关属性：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* {SDK}/device/config/chips/{chip}/configs/{board}/uboot-board.dts */</span><span class="w"></span>
+<span class="o">/</span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">firmware</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">optee</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">shm_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x48400000</span><span class="o">&gt;</span><span class="p">;</span><span class="w">	  </span><span class="cm">/* 0x48000000: 表示预留地址的起始地址，需根据不同IC的实际情况而定制 */</span><span class="w"></span>
+<span class="w">            </span><span class="n">shm_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x00200000</span><span class="o">&gt;</span><span class="p">;</span><span class="w">      </span><span class="cm">/* 2MB，表示预留地址的大小，需根据不同IC的实际情况而定制 */</span><span class="w"></span>
+<span class="w">            </span><span class="n">ta_ram_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x48700000</span><span class="o">&gt;</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 0x48700000: 表示预留地址的起始地址，需根据不同IC的实际情况而定制 */</span><span class="w"></span>
+<span class="w">            </span><span class="n">ta_ram_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x00500000</span><span class="o">&gt;</span><span class="p">;</span><span class="w">   </span><span class="cm">/* 5MB，表示预留地址的大小，需根据不同IC的实际情况而定制 */</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<div class="note docutils">
+<ol class="arabic">
+<li><p>如果平台的u-boot和kernel使用不同的fdt，那么memory layout的配置需要在u-boot的fdt上进行配置。</p></li>
+<li><p>使用uboot的fdt指定内存时，无法指定optee os的位置及大小，此部分的内存在optee os编译时就确定了。</p>
+<div class="docutils">
+</div>
+</li>
+</ol>
+<h5 class="rubric" id="id74"><span id="id73"></span>方式3：在内核里为TEE预留内存</h5>
+<p>对于共享内存，REE和TEE都有访问权限，但其管理权是归属于TEE的。如果REE内核也调配此内存，会导致内存被误用，从而造成REE与TEE交互异常。而对于TEE管控的其他内存，REE是没有访问权限的，REE对那些内存的访问会始终读到0，从而导致运行异常。因此需要配置内核，让内核将TEE使用的那部分内存作为预留内存来对待，以避免内存访问的冲突，具体的做法是在Linux的dtsi里添加如下内容即可：</p>
+<ul class="simple">
+<li><p>linux-5.4：</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// 0x48000000: 表示预留地址的起始地址，需根据不同IC的实际情况而定制</span>
+<span class="c1">// 0x01000000：表示预留地址的大小，需根据不同IC的实际情况而定制</span>
+
+<span class="n">reserved</span><span class="o">-</span><span class="n">memory</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w"> </span><span class="cp">#address-cells = &lt;2&gt;;</span>
+<span class="w"> </span><span class="cp">#size-cells = &lt;2&gt;;</span>
+<span class="w"> </span><span class="n">ranges</span><span class="p">;</span><span class="w"></span>
+
+<span class="w"> </span><span class="n">bl31</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="cm">/* 新版本的内核里，此节点的名称变成了 optee_reserve */</span><span class="w"></span>
+<span class="w">     </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x48000000</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x01000000</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w"> </span><span class="p">};</span><span class="w"></span>
+<span class="p">};</span><span class="w"></span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>其他版本linux：</p></li>
+</ul>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// 0x48000000: 表示预留地址的起始地址，可根据不同IC的实际情况而定制</span>
+<span class="c1">// 0x01000000：表示预留地址的大小，可根据不同IC的实际情况而定制</span>
+
+<span class="o">/</span><span class="n">memreserve</span><span class="o">/</span><span class="w"> </span><span class="mh">0x48000000</span><span class="w"> </span><span class="mh">0x01000000</span><span class="p">;</span><span class="w"></span>
+</pre></div>
+</div>
+<div class="note docutils">
+<p>（1）SDK里已将上述内容配置就绪，无需再手动配置或修改。</p>
+<p>（2）预留内存的大小一般为 SHARED_MEM + TA_MEM + TEE_MEM 。</p>
+<p>（3）若uboot的设备树已经配置了<code class="docutils literal notranslate"><span class="pre">shm_*</span></code>和<code class="docutils literal notranslate"><span class="pre">ta_ram_*</span></code>属性，那么uboot在运行时会将SHARED_MEM + TA_MEM的预留信息传递给内核，因此内核dts里仅需预留TEE_MEM即可。</p>
+<p>部分linux-4.9平台（如v853）也使用与linux-5.4相同的方式。</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="id75">
+<span id="id76"></span><h3>TEE运行环境的使用<a class="headerlink" href="#id75" title="此标题的永久链接"></a></h3>
+<p>TEE运行环境配置完毕后，即可开发TA和CA，使用TrustZone所提供的强大功能了。</p>
+</section>
+</section>
+<section id="id77">
+<span id="id78"></span><h2>TA/CA开发指引<a class="headerlink" href="#id77" title="此标题的永久链接"></a></h2>
+<section id="tee-kit">
+<span id="id79"></span><h3>tee_kit开发环境介绍<a class="headerlink" href="#tee-kit" title="此标题的永久链接"></a></h3>
+<p>开发环境位于<code class="docutils literal notranslate"><span class="pre">{SDK}/tee_kit/</span></code>，目录结构如下：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th style="text-align: left;">文件（夹）</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">build.sh</td>
+<td style="text-align: left;">编译脚本</td>
+</tr>
+<tr>
+<td style="text-align: left;">dev_kit/</td>
+<td style="text-align: left;">编译依赖（平台相关）</td>
+</tr>
+<tr>
+<td style="text-align: left;">demo/</td>
+<td style="text-align: left;">示例程序</td>
+</tr>
+<tr>
+<td style="text-align: left;">platform_config.mk</td>
+<td style="text-align: left;">平台配置文件</td>
+</tr>
+<tr>
+<td style="text-align: left;">tools/</td>
+<td style="text-align: left;">编译工具链</td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">build.sh</span></code>使用说明：</p></li>
+</ul>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>参数</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-h</td>
+<td>显示帮助消息。</td>
+</tr>
+<tr>
+<td>-t</td>
+<td>解包tools目录中的编译工具链。</td>
+</tr>
+<tr>
+<td>clean</td>
+<td>清除所有demo编译输出。</td>
+</tr>
+<tr>
+<td>config</td>
+<td>选择编译平台。</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id80">
+<span id="id81"></span><h3>编译<a class="headerlink" href="#id80" title="此标题的永久链接"></a></h3>
+<p>a. <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">{SDK}/tee_kit/</span></code>。</p>
+<p>b. 运行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">-t</span></code>，解压编译工具链。</p>
+<p>c. 运行<code class="docutils literal notranslate"><span class="pre">./build.sh</span></code>，编译所有DEMO。</p>
+</section>
+<section id="id82">
+<span id="id83"></span><h3>拷贝<a class="headerlink" href="#id82" title="此标题的永久链接"></a></h3>
+<p>CA/TA运行时依赖如下文件，请将其拷贝到设备端：</p>
+<ul class="simple">
+<li><p>optee_os-3.7：</p></li>
+</ul>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>From（<code>{SDK}/tee_kit/</code>）</th>
+<th>拷贝到（设备端的文件系统）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev_kit/arm-plat-${platform}/export-ca/bin/tee-supplicant</code></td>
+<td><code>/usr/sbin</code></td>
+</tr>
+<tr>
+<td><code>dev_kit/arm-plat-${platform}/export-ca/exportlib/libteec.so*</code></td>
+<td><code>/usr/lib</code> 或 <code>/usr/lib64</code></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>optee_os-2.5：</p></li>
+</ul>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>From（<code>{SDK}/tee_kit/</code>）</th>
+<th>拷贝到（设备端的文件系统）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev_kit/arm-plat-${platform}/export-ca/bin/tee-supplicant</code></td>
+<td>任意位置，如<code>/usr/bin</code></td>
+</tr>
+<tr>
+<td><code>dev_kit/arm-plat-${platform}/export-ca/exportlib/libteec.so*</code></td>
+<td><code>/lib</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id84">
+<span id="id85"></span><h3>运行<a class="headerlink" href="#id84" title="此标题的永久链接"></a></h3>
+<p>在设备端执行如下操作：</p>
+<section id="tee-supplicant">
+<span id="id86"></span><h4>运行tee-supplicant<a class="headerlink" href="#tee-supplicant" title="此标题的永久链接"></a></h4>
+<p>将tee-supplicant作为守护进程运行：</p>
+<ol class="arabic simple">
+<li><p>方式1： <code class="docutils literal notranslate"><span class="pre">tee-supplicant</span> <span class="pre">&amp;</span></code></p></li>
+<li><p>方式2： <code class="docutils literal notranslate"><span class="pre">tee-supplicant</span> <span class="pre">-d</span></code></p></li>
+</ol>
+</section>
+<section id="demo">
+<span id="id87"></span><h4>运行DEMO<a class="headerlink" href="#demo" title="此标题的永久链接"></a></h4>
+<section id="demo1-hello-world">
+<span id="id88"></span><h5>DEMO1: hello_world<a class="headerlink" href="#demo1-hello-world" title="此标题的永久链接"></a></h5>
+<p>本demo展示CA如何调用TA，以及CA如何通过共享内存向TA传输数据。</p>
+<ol class="arabic simple">
+<li><p>拷贝</p></li>
+</ol>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>From（<code>{SDK}/tee_kit/</code>）</th>
+<th>拷贝到（设备端）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>demo/optee_helloworld/out/ca/hello_world_ca</code></td>
+<td>任意位置，如<code>/usr/bin</code></td>
+</tr>
+<tr>
+<td><code>demo/optee_helloworld/out/ta/12345678-4321-8765-9b74f3fc357c7c61.ta</code></td>
+<td><code>/lib/optee_armtz/</code></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="2">
+<li><p>运行</p></li>
+</ol>
+<ul class="simple">
+<li><p>不带参数运行：</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># hello_world_ca</span>
+CA: init context
+CA: open session
+TA: TA_CreateEntryPoint<span class="o">()</span>
+TA: TA_OpenSessionEntryPoint<span class="o">()</span>
+CA: allocate memory
+CA: invoke <span class="nb">command</span> with <span class="nv">MSG</span> <span class="o">=</span> NULL
+TA: TA_InvokeCommandEntryPoint<span class="o">()</span>: <span class="nv">nCommandID</span> <span class="o">=</span> 0x210
+TA: TA_InvokeCommandEntryPoint<span class="o">()</span>: Received <span class="nv">MSG</span> <span class="o">=</span> NULL
+TA: TA_CloseSessionEntryPoint<span class="o">()</span>
+TA: TA_DestroyEntryPoint<span class="o">()</span>
+CA: finish with <span class="m">0</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>带参数运行</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># hello_world_ca 1234</span>
+CA: init context
+CA: open session
+TA: TA_CreateEntryPoint<span class="o">()</span>
+TA: TA_OpenSessionEntryPoint<span class="o">()</span>
+CA: allocate memory
+CA: invoke <span class="nb">command</span> with <span class="nv">MSG</span> <span class="o">=</span> <span class="s1">&#39;1234&#39;</span>
+TA: TA_InvokeCommandEntryPoint<span class="o">()</span>: <span class="nv">nCommandID</span> <span class="o">=</span> 0x210
+TA: TA_InvokeCommandEntryPoint<span class="o">()</span>: Received <span class="nv">MSG</span> <span class="o">=</span> <span class="s1">&#39;1234&#39;</span>
+TA: TA_CloseSessionEntryPoint<span class="o">()</span>
+TA: TA_DestroyEntryPoint<span class="o">()</span>
+CA: finish with <span class="m">0</span>
+</pre></div>
+</div>
+</section>
+<section id="demo2-encrypt-file-storage">
+<span id="id89"></span><h5>DEMO2: encrypt_file_storage<a class="headerlink" href="#demo2-encrypt-file-storage" title="此标题的永久链接"></a></h5>
+<p>本demo展示如何通过TA在REE的文件系统中创建、读、写和删除一个加密文件。</p>
+<ol class="arabic simple">
+<li><p>拷贝</p></li>
+</ol>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>From（<code>{SDK}/tee_kit/</code>）</th>
+<th>拷贝到（设备端）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>demo/encrypt_file_storage/out/ca/ca_storage/ca_storage</code></td>
+<td>任意位置，如<code>/usr/bin</code></td>
+</tr>
+<tr>
+<td><code>demo/encrypt_file_storage/out/ta/2977f028-30d8-478b-975c-beeb3c134c34.ta</code></td>
+<td><code>/lib/optee_armtz</code></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="2">
+<li><p>运行</p></li>
+</ol>
+<ul class="simple">
+<li><p>创建文件</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># ca_storage -c ./test</span>
+E/CA:  main:93 ---- Create file <span class="s1">&#39;./test&#39;</span> begin ----
+E/TA:  ta_storage_cmd_create:54 <span class="nv">file_name</span> <span class="o">=</span> <span class="s1">&#39;./test&#39;</span>
+E/CA:  main:99 ---- Create file <span class="s1">&#39;./test&#39;</span> end ----
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>写文件（写的数据由demo随机生成）</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># ca_storage -c ./test</span>
+E/CA:  main:93 ---- Create file <span class="s1">&#39;./test&#39;</span> begin ----
+E/TA:  ta_storage_cmd_create:54 <span class="nv">file_name</span> <span class="o">=</span> <span class="s1">&#39;./test&#39;</span>
+E/CA:  main:99 ---- Create file <span class="s1">&#39;./test&#39;</span> end ----
+/ <span class="c1"># ca_storage -w ./test</span>
+E/CA:  main:103 ---- Open file <span class="s1">&#39;./test&#39;</span> begin ----
+E/TA:  ta_storage_cmd_open:84 <span class="nv">file_name</span> <span class="o">=</span> <span class="s1">&#39;./test&#39;</span>
+E/CA:  main:109 ---- Open file <span class="s1">&#39;./test&#39;</span> end ----
+E/CA:  main:125 ---- Write file <span class="s1">&#39;./test&#39;</span> with <span class="m">256</span> bytes of data ----
+d5 d2 <span class="m">06</span> <span class="m">65</span> <span class="m">98</span> a4 2b 1e <span class="m">49</span> bb <span class="m">48</span> 8e 4d 9b c3 3e
+fb af 0c f3 6a db <span class="m">91</span> 2c 3c <span class="m">05</span> 4f <span class="m">12</span> b7 6a e3 8e
+3e 6a <span class="m">73</span> <span class="m">56</span> 8e 9e f4 d7 d9 3d <span class="m">66</span> a6 <span class="m">58</span> 2b <span class="m">65</span> d3
+5a f0 c8 c4 cc d9 <span class="m">70</span> <span class="m">09</span> 5e bf 1b <span class="m">17</span> 2b 7f <span class="m">25</span> e8
+<span class="m">69</span> <span class="m">98</span> be f7 b6 b3 cf <span class="m">90</span> <span class="m">71</span> b5 b7 <span class="m">49</span> <span class="m">60</span> 1d 1e ba
+0e <span class="m">66</span> <span class="m">80</span> da bf <span class="m">70</span> <span class="m">64</span> 1e <span class="m">31</span> fe <span class="m">35</span> db 7e d9 <span class="m">44</span> e7
+f1 <span class="m">03</span> 5f a8 <span class="m">37</span> 2f b9 a8 e5 <span class="m">71</span> f1 c5 8e 8f <span class="m">81</span> 9c
+f5 <span class="m">81</span> f6 <span class="m">35</span> f1 5b <span class="m">54</span> a2 5b <span class="m">89</span> fd <span class="m">59</span> e3 <span class="m">42</span> c1 d5
+c5 <span class="m">21</span> 7f <span class="nb">fc</span> d0 b8 <span class="m">25</span> <span class="m">36</span> 2a <span class="m">96</span> fb b8 <span class="m">27</span> 7d d4 9c
+7e 4b d2 <span class="m">71</span> a7 a6 <span class="m">93</span> <span class="m">03</span> <span class="m">30</span> <span class="m">92</span> db <span class="m">93</span> <span class="m">54</span> 9d 6a 1a
+3f <span class="m">69</span> <span class="m">17</span> <span class="m">10</span> <span class="m">22</span> bb <span class="m">46</span> 4c <span class="m">53</span> c1 <span class="m">84</span> f9 <span class="m">40</span> d8 <span class="m">16</span> 3e
+<span class="m">24</span> <span class="m">68</span> 2f cb 0f c3 4e bf d5 2b <span class="m">53</span> 2a <span class="m">48</span> bd <span class="m">45</span> <span class="m">87</span>
+<span class="m">27</span> db <span class="m">17</span> c8 <span class="m">98</span> dc <span class="m">15</span> 6b 9f <span class="m">19</span> <span class="m">65</span> 5f f1 7b 9d <span class="m">17</span>
+<span class="m">64</span> <span class="nb">cd</span> <span class="m">62</span> <span class="m">73</span> <span class="m">11</span> <span class="m">31</span> <span class="m">33</span> e6 5c <span class="m">87</span> <span class="m">11</span> <span class="m">24</span> c4 d5 2c 6c
+b2 <span class="m">43</span> <span class="m">35</span> ca <span class="m">21</span> 4b <span class="m">36</span> c0 <span class="m">64</span> 1b 9f d6 <span class="m">16</span> 3d 6d 7a
+8a cf ee 9b <span class="m">01</span> a1 <span class="m">82</span> dc <span class="m">29</span> <span class="m">94</span> <span class="m">02</span> ee e9 ad 5b 9c
+
+E/TA:  ta_storage_cmd_write:122 Write file
+E/CA:  main:136 ---- Write file <span class="s1">&#39;./test&#39;</span> end ----
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>读文件</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># ca_storage -r ./test</span>
+E/CA:  main:103 ---- Open file <span class="s1">&#39;./test&#39;</span> begin ----
+E/TA:  ta_storage_cmd_open:84 <span class="nv">file_name</span> <span class="o">=</span> <span class="s1">&#39;./test&#39;</span>
+E/CA:  main:109 ---- Open file <span class="s1">&#39;./test&#39;</span> end ----
+E/CA:  main:113 ---- Read file <span class="s1">&#39;./test&#39;</span> with <span class="m">256</span> bytes of data ----
+E/TA:  ta_storage_cmd_read:105 Read file
+E/CA:  main:120 Got <span class="m">256</span> bytes:
+d5 d2 <span class="m">06</span> <span class="m">65</span> <span class="m">98</span> a4 2b 1e <span class="m">49</span> bb <span class="m">48</span> 8e 4d 9b c3 3e
+fb af 0c f3 6a db <span class="m">91</span> 2c 3c <span class="m">05</span> 4f <span class="m">12</span> b7 6a e3 8e
+3e 6a <span class="m">73</span> <span class="m">56</span> 8e 9e f4 d7 d9 3d <span class="m">66</span> a6 <span class="m">58</span> 2b <span class="m">65</span> d3
+5a f0 c8 c4 cc d9 <span class="m">70</span> <span class="m">09</span> 5e bf 1b <span class="m">17</span> 2b 7f <span class="m">25</span> e8
+<span class="m">69</span> <span class="m">98</span> be f7 b6 b3 cf <span class="m">90</span> <span class="m">71</span> b5 b7 <span class="m">49</span> <span class="m">60</span> 1d 1e ba
+0e <span class="m">66</span> <span class="m">80</span> da bf <span class="m">70</span> <span class="m">64</span> 1e <span class="m">31</span> fe <span class="m">35</span> db 7e d9 <span class="m">44</span> e7
+f1 <span class="m">03</span> 5f a8 <span class="m">37</span> 2f b9 a8 e5 <span class="m">71</span> f1 c5 8e 8f <span class="m">81</span> 9c
+f5 <span class="m">81</span> f6 <span class="m">35</span> f1 5b <span class="m">54</span> a2 5b <span class="m">89</span> fd <span class="m">59</span> e3 <span class="m">42</span> c1 d5
+c5 <span class="m">21</span> 7f <span class="nb">fc</span> d0 b8 <span class="m">25</span> <span class="m">36</span> 2a <span class="m">96</span> fb b8 <span class="m">27</span> 7d d4 9c
+7e 4b d2 <span class="m">71</span> a7 a6 <span class="m">93</span> <span class="m">03</span> <span class="m">30</span> <span class="m">92</span> db <span class="m">93</span> <span class="m">54</span> 9d 6a 1a
+3f <span class="m">69</span> <span class="m">17</span> <span class="m">10</span> <span class="m">22</span> bb <span class="m">46</span> 4c <span class="m">53</span> c1 <span class="m">84</span> f9 <span class="m">40</span> d8 <span class="m">16</span> 3e
+<span class="m">24</span> <span class="m">68</span> 2f cb 0f c3 4e bf d5 2b <span class="m">53</span> 2a <span class="m">48</span> bd <span class="m">45</span> <span class="m">87</span>
+<span class="m">27</span> db <span class="m">17</span> c8 <span class="m">98</span> dc <span class="m">15</span> 6b 9f <span class="m">19</span> <span class="m">65</span> 5f f1 7b 9d <span class="m">17</span>
+<span class="m">64</span> <span class="nb">cd</span> <span class="m">62</span> <span class="m">73</span> <span class="m">11</span> <span class="m">31</span> <span class="m">33</span> e6 5c <span class="m">87</span> <span class="m">11</span> <span class="m">24</span> c4 d5 2c 6c
+b2 <span class="m">43</span> <span class="m">35</span> ca <span class="m">21</span> 4b <span class="m">36</span> c0 <span class="m">64</span> 1b 9f d6 <span class="m">16</span> 3d 6d 7a
+8a cf ee 9b <span class="m">01</span> a1 <span class="m">82</span> dc <span class="m">29</span> <span class="m">94</span> <span class="m">02</span> ee e9 ad 5b 9c
+
+E/CA:  main:122 ---- Read file <span class="s1">&#39;./test&#39;</span> end ----
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>删除文件</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># ca_storage -d ./test</span>
+E/CA:  main:103 ---- Open file <span class="s1">&#39;./test&#39;</span> begin ----
+E/TA:  ta_storage_cmd_open:84 <span class="nv">file_name</span> <span class="o">=</span> <span class="s1">&#39;./test&#39;</span>
+E/CA:  main:109 ---- Open file <span class="s1">&#39;./test&#39;</span> end ----
+E/CA:  main:139 ---- Delete file <span class="s1">&#39;./test&#39;</span> begin ----
+E/TA:  ta_storage_cmd_unlink:138 Delete file
+E/CA:  main:145 ---- Delete file <span class="s1">&#39;./test&#39;</span> end ----
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>查看帮助</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># ca_storage -h</span>
+Usage: ca_storage OPTION FILE_NAME
+ OPTION:
+        -c       create a file named FILE_NAME to secure storage
+        -r       <span class="nb">read</span> a file named FILE_NAME from secure storage
+        -w       write a file named FILE_NAME  to secure storage
+                 content is <span class="m">256</span> bytes random number
+        -d       delete a file named FILE_NAME from secure storage
+
+ FILE_NAME: file name
+</pre></div>
+</div>
+</section>
+<section id="demo3-base64-usage">
+<span id="id90"></span><h5>DEMO3: base64-usage<a class="headerlink" href="#demo3-base64-usage" title="此标题的永久链接"></a></h5>
+<p>在本demo中，CA通过调用TA提供的base64功能，实现字符串的编码和解码。</p>
+<ol class="arabic simple">
+<li><p>拷贝</p></li>
+</ol>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>From（<code>{SDK}/tee_kit/</code>）</th>
+<th>拷贝到（设备端）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>demo/base64-usage/out/ca/base64_demo</code></td>
+<td>任意位置，如<code>/usr/bin</code></td>
+</tr>
+<tr>
+<td><code>demo/base64-usage/out/ta/b0e8fef8-b857-4dd4-bfa6088373069255.ta</code></td>
+<td><code>/lib/optee_armtz</code></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="2">
+<li><p>运行</p></li>
+</ol>
+<ul class="simple">
+<li><p>编码</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># base64_demo -e 123456    # -e后跟需要编码的字节串，两个字符对应一个字节</span>
+E/CA:  main:94 Input: 0x12 0x34 0x56
+E/CA:  main:115 Open session
+E/TA:  TA_CreateEntryPoint:14
+E/TA:  TA_OpenSessionEntryPoint:31
+E/CA:  main:121 Allocate input memory
+E/CA:  main:129 Allocate ouput memory
+E/TA:  TA_InvokeCommandEntryPoint:59 <span class="nv">nCommandID</span> <span class="o">=</span> 0x221, <span class="nv">input_size</span> <span class="o">=</span> <span class="m">3</span>
+E/CA:  main:156 Encode output: EjRW
+E/TA:  TA_CloseSessionEntryPoint:39
+E/TA:  TA_DestroyEntryPoint:21
+E/CA:  main:164 Finish with <span class="m">0</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>解码</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># base64_demo -d EjRW     # -d后跟需要解码的字符串</span>
+E/CA:  main:115 Open session
+E/TA:  TA_CreateEntryPoint:14
+E/TA:  TA_OpenSessionEntryPoint:31
+E/CA:  main:121 Allocate input memory
+E/CA:  main:129 Allocate ouput memory
+E/TA:  TA_InvokeCommandEntryPoint:59 <span class="nv">nCommandID</span> <span class="o">=</span> 0x222, <span class="nv">input_size</span> <span class="o">=</span> <span class="m">4</span>
+E/CA:  main:153 Decode output: 0x12 0x34 0x56
+E/TA:  TA_CloseSessionEntryPoint:39
+E/TA:  TA_DestroyEntryPoint:21
+E/CA:  main:164 Finish with <span class="m">0</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="id91">
+<span id="id92"></span><h3>二次开发指引<a class="headerlink" href="#id91" title="此标题的永久链接"></a></h3>
+<p>下面介绍开发新的TA和CA时如何配置依赖，由于篇幅有限，这里只介绍一些关键点，具体请参考demo的源码。</p>
+<section id="ta">
+<span id="id93"></span><h4>TA<a class="headerlink" href="#ta" title="此标题的永久链接"></a></h4>
+<section id="id94">
+<span id="id95"></span><h5>目录结构<a class="headerlink" href="#id94" title="此标题的永久链接"></a></h5>
+<p>以<code class="docutils literal notranslate"><span class="pre">tee_kit/demo/optee_helloworld/ta</span></code>为例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>tina-5.0/tee_kit/demo/optee_helloworld/ta$ tree
+.
+├── include
+│   └── user_ta_header_defines.h
+├── Makefile
+├── optee_helloworld_ta.c
+└── sub.mk
+</pre></div>
+</div>
+</section>
+<section id="makefile">
+<span id="id96"></span><h5>Makefile<a class="headerlink" href="#makefile" title="此标题的永久链接"></a></h5>
+<p>在目标TA源码根目录下创建<code class="docutils literal notranslate"><span class="pre">Makefile</span></code>文件，包含以下内容：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>内容</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BINARY=$(UUID)</code></td>
+<td>$（UUID）表示最终生成的<code>.ta</code>文件的文件名，且<code>$(UUID)</code>必须与TA的UUID一致。</td>
+</tr>
+<tr>
+<td><code>include $(TA_DEV_KIT_DIR)/mk/ta_dev_kit.mk</code></td>
+<td>TA代码编译的二进制需特殊处理，因此使用<code>$(TA_DEV_KIT_DIR)/mk/ta_dev_kit.mk</code>进行编译。这里的<code>$(TA_DEV_KIT_DIR)</code>就是<code>{SDK}/tee_kit/dev_kit/arm-plat-{chip}/export-ta_arm32/</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>例如：</p>
+<div class="highlight-Makefile notranslate"><div class="highlight"><pre><span></span><span class="nv">(Makefile)</span><span class="o">=</span>
+<span class="c">## Makefile</span>
+<span class="nv">BINARY</span> <span class="o">=</span> <span class="m">12345678</span>-4321-8765-9b74f3fc357c7c61
+<span class="cp">include $(TA_DEV_KIT_DIR)/mk/ta_dev_kit.mk</span>
+</pre></div>
+</div>
+</section>
+<section id="sub-mk">
+<span id="id97"></span><h5>sub.mk<a class="headerlink" href="#sub-mk" title="此标题的永久链接"></a></h5>
+<p>在TA源码根目录创建<code class="docutils literal notranslate"><span class="pre">sub.mk</span></code>，提供编译信息：</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>srcs-y += {c_filename}</code></td>
+<td>将C文件<code>c_filename</code>加入编译</td>
+</tr>
+<tr>
+<td><code>subdirs-y += {dirname}</code></td>
+<td>包含<code>{dirname}</code>下的<code>{sub.mk}</code></td>
+</tr>
+<tr>
+<td><code>global-incdirs-y += {dirname}</code></td>
+<td>编译TA时的头文件搜索路径</td>
+</tr>
+<tr>
+<td><code>cflags-{filename}-y +=</code></td>
+<td>c文件的编译flag。<code>{filename}</code>为生效的文件。若是<code>cflags-y</code>，则表示对所有c文件有效</td>
+</tr>
+<tr>
+<td><code>aflags-{filename}-y +=</code></td>
+<td>s文件的编译flag</td>
+</tr>
+<tr>
+<td><code>cppflags-{filename}-y +=</code></td>
+<td>c及s文件的编译flag</td>
+</tr>
+<tr>
+<td><code>TA_PRIVATE_FLAGS +=</code></td>
+<td>链接生成TA的elf时使用的flag</td>
+</tr>
+</tbody>
+</table>
+<p>例如：</p>
+<div class="highlight-makefile notranslate"><div class="highlight"><pre><span></span><span class="nv">(sub.mk)</span><span class="o">=</span>
+<span class="c">## sub.mk</span>
+<span class="nv">global-incdirs-y</span> <span class="o">+=</span> include
+<span class="nv">srcs-y</span> <span class="o">+=</span> optee_helloworld_ta.c
+</pre></div>
+</div>
+</section>
+<section id="user-ta-header-defines-h">
+<span id="id98"></span><h5>user_ta_header_defines.h<a class="headerlink" href="#user-ta-header-defines-h" title="此标题的永久链接"></a></h5>
+<p><code class="docutils literal notranslate"><span class="pre">tee_kit/demo/demo-xxx/ta/include/user_ta_header_defines.h</span></code>文件提供了TA的基本信息。OPTEE OS在加载TA时，会根据这些信息，为TA配置运行环境。</p>
+<p>比如，可以通过调整<code class="docutils literal notranslate"><span class="pre">TA_STACK_SIZE</span></code>、<code class="docutils literal notranslate"><span class="pre">TA_DATA_SIZE</span></code>的值，让OPTEE OS为TA分区更多堆栈空间。</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>宏</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TA_UUID</code></td>
+<td>TA的UUID，与<code>$(BINARY)</code>一致</td>
+</tr>
+<tr>
+<td><code>TA_FLAGS</code></td>
+<td>运行配置。使用demo默认值即可，完整选项见<code>dev_kit/arm-plat-${chip}/export-ta_arm32/include/user_ta_header.h</code></td>
+</tr>
+<tr>
+<td><code>TA_STACK_SIZE</code></td>
+<td>此TA使用的栈大小</td>
+</tr>
+<tr>
+<td><code>TA_DATA_SIZE</code></td>
+<td>此TA使用的堆大小</td>
+</tr>
+</tbody>
+</table>
+<p>例如：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* user_ta_header_defines.h */</span><span class="w"></span>
+<span class="cp">##ifndef USER_TA_HEADER_DEFINES_H</span>
+<span class="cp">##define USER_TA_HEADER_DEFINES_H</span>
+
+<span class="cp">##define TA_UUID { 0x12345678, 0x4321, 0x8765, \</span>
+<span class="cp">        {0x9b,0x74,0xf3,0xfc,0x35,0x7c,0x7c,0x61} }</span>
+
+<span class="cm">/*</span>
+<span class="cm"> * This is important to have TA_FLAG_SINGLE_INSTANCE &amp;&amp; !TA_FLAG_MULTI_SESSION</span>
+<span class="cm"> * as it is used by the ytest</span>
+<span class="cm"> */</span><span class="w"></span>
+<span class="cp">##define TA_FLAGS                (TA_FLAG_USER_MODE | TA_FLAG_EXEC_DDR | \</span>
+<span class="cp">                                TA_FLAG_MULTI_SESSION)</span>
+<span class="cp">##define TA_STACK_SIZE           (2 * 1024)</span>
+<span class="cp">##define TA_DATA_SIZE            (32 * 1024)</span>
+
+<span class="cp">##endif</span>
+</pre></div>
+</div>
+</section>
+<section id="optee-helloworld-ta-c">
+<span id="id99"></span><h5>optee_helloworld_ta.c<a class="headerlink" href="#optee-helloworld-ta-c" title="此标题的永久链接"></a></h5>
+<ol class="arabic simple">
+<li><p>在ta所在的C代码里包含2个必须的头文件：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">##include &lt;tee_ta_api.h&gt;</span>
+<span class="cp">##include &lt;stdio.h&gt;</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>根据具体的业务需求，填充对应的回调函数，实现此头文件里所要求的TEE TA API，已达到对应的差异化功能：</p></li>
+</ol>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>TEE TA API</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TEE_Result TA_CreateEntryPoint(void)</code></td>
+<td>TA启动时的回调函数</td>
+</tr>
+<tr>
+<td><code>void TA_DestroyEntryPoint(void)</code></td>
+<td>TA退出时的回调函数</td>
+</tr>
+<tr>
+<td><code>TEE_Result TA_OpenSessionEntryPoint(uint32_t nParamTypes, TEE_Param pParams[4], void **ppSessionContext)</code></td>
+<td>创建session时的回调函数</td>
+</tr>
+<tr>
+<td><code>void TA_CloseSessionEntryPoint(void *pSessionContext)</code></td>
+<td>关闭session时的回调函数</td>
+</tr>
+<tr>
+<td><code>TEE_Result TA_InvokeCommandEntryPoint(void *pSessionContext, uint32_t nCommandID, uint32_t nParamTypes, TEE_Param pParams[4])</code></td>
+<td>执行命令的回调</td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="3">
+<li><p>示例如下：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* optee_helloworld_ta.c */</span><span class="w"></span>
+<span class="cp">##include &lt;tee_ta_api.h&gt;</span>
+<span class="cp">##include &lt;stdio.h&gt;</span>
+
+<span class="cm">/* Called each time a new instance is created */</span><span class="w"></span>
+<span class="n">TEE_Result</span><span class="w"> </span><span class="nf">TA_CreateEntryPoint</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="cm">/* Called each time an instance is destroyed */</span><span class="w"></span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">TA_DestroyEntryPoint</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="cm">/* Called each time a session is opened */</span><span class="w"></span>
+<span class="n">TEE_Result</span><span class="w"> </span><span class="nf">TA_OpenSessionEntryPoint</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">nParamTypes</span><span class="p">,</span><span class="w"></span>
+<span class="w">		</span><span class="n">TEE_Param</span><span class="w"> </span><span class="n">pParams</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span><span class="w"></span>
+<span class="w">		</span><span class="kt">void</span><span class="w"> </span><span class="o">**</span><span class="n">ppSessionContext</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="cm">/* Called each time a session is closed */</span><span class="w"></span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">TA_CloseSessionEntryPoint</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">pSessionContext</span><span class="p">)</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="cm">/* Called when a command is invoked */</span><span class="w"></span>
+<span class="n">TEE_Result</span><span class="w"> </span><span class="nf">TA_InvokeCommandEntryPoint</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">pSessionContext</span><span class="p">,</span><span class="w"></span>
+<span class="w">				      </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">nCommandID</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">nParamTypes</span><span class="p">,</span><span class="w"></span>
+<span class="w">				      </span><span class="n">TEE_Param</span><span class="w"> </span><span class="n">pParams</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">	</span><span class="p">...</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="ca">
+<span id="id100"></span><h4>CA<a class="headerlink" href="#ca" title="此标题的永久链接"></a></h4>
+<section id="id101">
+<span id="id102"></span><h5>目录结构<a class="headerlink" href="#id101" title="此标题的永久链接"></a></h5>
+<p>以<code class="docutils literal notranslate"><span class="pre">tee_kit/demo/optee_helloworld/ca</span></code>为例：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>tina-5.0/tee_kit/demo/optee_helloworld/ca$ tree
+.
+├── Makefile
+└── optee_helloworld_ca.c
+</pre></div>
+</div>
+</section>
+<section id="id103">
+<span id="id104"></span><h5>Makefile<a class="headerlink" href="#id103" title="此标题的永久链接"></a></h5>
+<ul class="simple">
+<li><p>将<code class="docutils literal notranslate"><span class="pre">optee_helloworld_ca.c</span></code>加入源文件列表</p></li>
+<li><p>将<code class="docutils literal notranslate"><span class="pre">dev_kit/arm-plat-${platform}/export-ca/include</span></code>加入头文件搜索路径</p></li>
+<li><p>将<code class="docutils literal notranslate"><span class="pre">dev_kit/arm-plat-${platform}/export-ca/exportlib</span></code>加入库文件搜索路径</p></li>
+<li><p>使用<code class="docutils literal notranslate"><span class="pre">-lteec</span></code>选项，链接动态库<code class="docutils literal notranslate"><span class="pre">libteec.so</span></code></p></li>
+</ul>
+<div class="highlight-Makefile notranslate"><div class="highlight"><pre><span></span>srcs +=	optee_helloworld_ca.c
+...
+CFLAGS += -I./
+CFLAGS += -I$(OPTEE_CLIENT_EXPORT)/include
+...
+LDFLAGS += -L$(OPTEE_CLIENT_EXPORT)/exportlib -lteec
+...
+</pre></div>
+</div>
+</section>
+<section id="optee-helloworld-ca-c">
+<span id="id105"></span><h5>optee_helloworld_ca.c<a class="headerlink" href="#optee-helloworld-ca-c" title="此标题的永久链接"></a></h5>
+<ol class="arabic simple">
+<li><p>包含TEE client API标准头文件：<code class="docutils literal notranslate"><span class="pre">#include</span> <span class="pre">&lt;tee_client_api.h&gt;</span></code></p></li>
+<li><p>调用TEE client API与TA交互，详见demo。</p></li>
+</ol>
+</section>
+<section id="id106">
+<span id="id107"></span><h5>安卓环境下CA编译<a class="headerlink" href="#id106" title="此标题的永久链接"></a></h5>
+<p>对于安卓固件，ca需要使用安卓的编译环境进行编译，具体操作方法如下：</p>
+<ul class="simple">
+<li><p>手动编译：（1）将<code class="docutils literal notranslate"><span class="pre">demo/</span></code>文件夹拷贝到安卓环境；（2）在安卓环境执行 <code class="docutils literal notranslate"><span class="pre">lunch</span></code>命令；（3）最后在<code class="docutils literal notranslate"><span class="pre">demo/*/ca</span></code>下执行<code class="docutils literal notranslate"><span class="pre">mm</span></code>命令</p></li>
+<li><p>统一编译：（1）将demo ca加入安卓产品mk的<code class="docutils literal notranslate"><span class="pre">PRODUCT_PACKAGES</span></code>，package名字见<code class="docutils literal notranslate"><span class="pre">demo/*/Android.bp</span></code>；（2）执行 <code class="docutils literal notranslate"><span class="pre">make</span> </code> 编译命令即可完成编译</p></li>
+</ul>
+</section>
+</section>
+<section id="id108">
+<span id="id109"></span><h4>TA加密功能<a class="headerlink" href="#id108" title="此标题的永久链接"></a></h4>
+<p><strong>基本概念：<strong>加密功能是为了保证</strong>保密性（Confidentiality）</strong>：加密功能通过对数据进行加密，确保只有授权的用户能够解密和阅读数据。即使数据被未经授权的人访问，也无法理解其内容。</p>
+<p>**使用步骤：**打开/关闭TA加密：对于支持TA加密的平台，在可以通过如下配置打开该功功能，在随后该ta被secure os加载时optee os会自动判断TA是否需要解密，进行相应的处理</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit$ ./build.sh config
+encrypt TA <span class="o">(</span>y/n<span class="o">)</span>: y
+
+
+<span class="o">(</span>其中<span class="sb">`</span>y<span class="sb">`</span>、<span class="sb">`</span>n<span class="sb">`</span>代表是否对TA进行加密<span class="o">)=</span>
+<span class="c1">## 其中`y`、`n`代表是否对TA进行加密</span>
+</pre></div>
+</div>
+<p><strong>修改配置加密秘钥：</strong></p>
+<ol class="arabic simple">
+<li><p>配置加密密钥：TA加密使用通过aes进行，密钥长度为128bit（16字节），存放在<code class="docutils literal notranslate"><span class="pre">${SDK}/dev_kit/arm-plat-${platform}/export-ta_arm32/keys/ta_aes_key.bin</span></code>文件中。如果需要修改TA加密使用的密钥，请修改此bin文件。</p></li>
+<li><p>解密密钥源：目前支持使用两种key解密TA，如下：</p></li>
+</ol>
+<blockquote>
+<div><p>（1）ssk：对应<code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">derive</span> <span class="pre">key</span> <span class="pre">TA(y/n):</span> <span class="pre">n</span></code>，芯片使用efuse中的ssk key对TA进行解密。请确保<code class="docutils literal notranslate"><span class="pre">ta_aes_key.bin</span></code>的内容与芯片的efuse中的ssk key一致。</p>
+<p>（2）rotpk派生的密钥：对应<code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">derive</span> <span class="pre">key</span> <span class="pre">TA(y/n):</span> <span class="pre">y</span></code>芯片使用rotpk派生的key对TA进行解密。请使用以下命令生成aes key bin文件并覆盖<code class="docutils literal notranslate"><span class="pre">ta_aes_key.bin</span></code>： <code class="docutils literal notranslate"><span class="pre">${SDK}/tee_kit/dev_kit/${platform}/export-ta-arm32/scripts/generate_ta_key.py</span> <span class="pre">--rotpk</span> <span class="pre">longan/out/${product}/common/keys/rotpk.bin</span> <span class="pre">--out</span> <span class="pre">${out_put_file}</span></code></p>
+</div></blockquote>
+</section>
+<section id="id110">
+<span id="id111"></span><h4>TA签名-验签功能<a class="headerlink" href="#id110" title="此标题的永久链接"></a></h4>
+<p><strong>基本概念：<strong>验签功能（Digital Signature）是为了保证</strong>完整性（Integrity）和 认证性（Authentication）</strong>：验签功能通过数字签名对数据进行签名，确保数据的完整性和真实性。接收方可以使用签名来验证数据的完整性，以及确认数据的发送方是合法和可信的。</p>
+<p>**使用步骤：**此功能是TA的基础功能，optee os强制打开，故无需额外配置</p>
+<p>**修改配置签名秘钥：**OPTEE在运行TA前会对TA进行验签，可以使用以下工具更新签名TA、验签TA使用的公钥私钥。</p>
+<ol class="arabic simple">
+<li><p>通过openssl或者其他方式生成RSA的密钥对：<code class="docutils literal notranslate"><span class="pre">openssl</span> <span class="pre">genrsa</span> <span class="pre">-out</span> <span class="pre">new_ta_priv_key.pem</span> <span class="pre">2048</span></code></p></li>
+<li><p>生成自己的公钥：<code class="docutils literal notranslate"><span class="pre">openssl</span> <span class="pre">rsa</span> <span class="pre">-in</span> <span class="pre">new_ta_priv_key.pem</span> <span class="pre">-pubout</span> <span class="pre">-out</span> <span class="pre">new_ta_public_key.pem</span></code></p></li>
+<li><p>更新opteeos 固件中的公钥（用于ta加载时的验签）：</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>$ ./tee_kit/dev_kit/arm-plat-<span class="si">${</span><span class="nv">chip</span><span class="si">}</span>/export-ta_arm32/scripts/update_optee_key ./device/config/chips/<span class="si">${</span><span class="nv">chip</span><span class="si">}</span>/bin/optee_xxx.bin new_ta_public_key.pem
+
+
+<span class="o">(</span>./device/config/chips/<span class="si">${</span><span class="nv">chip</span><span class="si">}</span>/bin/optee_xxx.bin 表示SDK中欲重新签名的optee bin文件<span class="o">)=</span>
+<span class="c1">## ./device/config/chips/${chip}/bin/optee_xxx.bin 表示SDK中欲重新签名的optee bin文件</span>
+
+<span class="o">(</span>new_ta_public_key.pem 表示新的RSA公钥<span class="o">)=</span>
+<span class="c1">## new_ta_public_key.pem 表示新的RSA公钥</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="4">
+<li><p>替换tee_kit环境中TA的签名所使用的私钥<code class="docutils literal notranslate"><span class="pre">tee_kit/dev_kit/arm-plat-${chip}/export-ta_arm32/keys/default_ta.pem</span></code>为目标私钥<code class="docutils literal notranslate"><span class="pre">new_ta_priv_key.pem</span></code>，然后在tee_kit环境下重新编译TA CA，然后即可自动使用更换后的新私钥完成签名</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>先清理，保证环境干净<span class="o">)=</span>
+<span class="c1">## 先清理，保证环境干净</span>
+<span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit$ ./build.sh clean 
+
+
+<span class="o">(</span>再次重新编译所有TA CA 即可<span class="o">)=</span>
+<span class="c1">## 再次重新编译所有TA CA 即可</span>
+<span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit$./build.sh
+
+
+<span class="o">(</span>备注：签名成功的标志打印如下：<span class="o">)=</span>
+<span class="c1">## 备注：签名成功的标志打印如下：</span>
+SIGN AND AES ENCRYPT    <span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta
+</pre></div>
+</div>
+<ol class="arabic simple" start="5">
+<li><p>同时我们还支持通过工具一键完成TA的重新签名，而无需再次完整编译TA CA，使用范例如下：</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit$ ./dev_kit/arm-plat-<span class="si">${</span><span class="nv">chip</span><span class="si">}</span>/export-ta_arm32/scripts/resign.py --key new_ta_priv_key.pem --in demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta --out 17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta
+
+
+<span class="o">(</span>new_ta_priv_key.pem 前文中提到的新的私钥<span class="o">)=</span>
+<span class="c1">## new_ta_priv_key.pem 前文中提到的新的私钥</span>
+
+<span class="o">(</span>demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示欲被重新签名的TA<span class="o">)=</span>
+<span class="c1">## demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示欲被重新签名的TA</span>
+
+<span class="o">(</span>17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示重新签名后的新TA<span class="o">)=</span>
+<span class="c1">## 17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta 表示重新签名后的新TA</span>
+</pre></div>
+</div>
+<p><strong>现象说明：</strong></p>
+<ol class="arabic simple">
+<li><p>如果TA验签成功，则可以顺利执行TA中的安全操作逻辑，同时也可以通过下面的反例来反向证明验签成功；</p></li>
+<li><p>如果签名验证的秘钥不一致，导致TA加载失败的标志性打印：</p></li>
+</ol>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="nl">CA</span><span class="p">:</span><span class="w"> </span><span class="n">finish</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">ffff000f</span><span class="w"></span>
+</pre></div>
+</div>
+<p><strong>工具说明：</strong></p>
+<ol class="arabic simple">
+<li><p>工具1：更新optee os固件中公钥的工具</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit/dev_kit/arm-plat-<span class="si">${</span><span class="nv">chip</span><span class="si">}</span>/export-ta_arm32/scripts/update_optee_key
+
+
+<span class="o">(</span>使用办法：<span class="o">)=</span>
+<span class="c1">## 使用办法：</span>
+<span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts$ ./update_optee_key
+
+update optee key <span class="k">for</span> TA verifing
+
+usage:
+    update_optee_key optee_bin new_key
+        optee_bin     optee bin that need update key
+        new_key new   key used to verify TA, pem format
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>工具2：更新TA签名所使用私钥的工具</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/tee_kit/dev_kit/arm-plat-<span class="si">${</span><span class="nv">chip</span><span class="si">}</span>/export-ta_arm32/scripts/resign.py
+
+
+<span class="o">(</span>使用办法：<span class="o">)=</span>
+<span class="c1">## 使用办法：</span>
+<span class="si">${</span><span class="nv">SDK</span><span class="si">}</span>/t-coffer/optee_os/optee_os-3.7/scripts$ ./resign.py -h
+usage: resign.py <span class="o">[</span>-h<span class="o">]</span> --key KEY --in INF --out OUT <span class="o">[</span>--old_aes_key AES_KEYF<span class="o">]</span>
+                 <span class="o">[</span>--new_aes_key AES_KEYF_NEW<span class="o">]</span>
+
+optional arguments:
+  -h, --help            show this <span class="nb">help</span> message and <span class="nb">exit</span>
+  --key KEY             Name of key file
+  --in INF              Name of <span class="k">in</span> file
+  --out OUT             Name of out file
+  --old_aes_key AES_KEYF
+                        Name of aes key file
+  --new_aes_key AES_KEYF_NEW
+                        Name of aes key file
+</pre></div>
+</div>
+<p>注意，安卓固件本身已经含有预编译的TA，如果更新密钥，请同步更新安卓的TA，TA路径为：<code class="docutils literal notranslate"><span class="pre">android/device/softwinner/common/optee_ta/</span></code></p>
+</section>
+</section>
+</section>
+<section id="id112">
+<span id="id113"></span><h2>密钥存储<a class="headerlink" href="#id112" title="此标题的永久链接"></a></h2>
+<p>无论是使用密钥进行加密解密，还是使用哈希校验固件，都涉及到对密钥/哈希的保存。这些信息通过dragonSN工具完成烧录，并以key的形式烧录到设备中。</p>
+<p>key保存的方式有多种，每种方式的特性各不相同。下面按照key存储的分别介绍：</p>
+<section id="id114">
+<span id="id115"></span><h3>efuse存储<a class="headerlink" href="#id114" title="此标题的永久链接"></a></h3>
+<p>保存在芯片内的efuse上，不可擦除。通过sid模块访问。efuse中的内容分成安全和非安全两部分。访问efuse的读取结果视芯片状态而定。具体如下:</p>
+<table border="1" class="docutils">
+<thead>
+<tr>
+<th>芯片状态</th>
+<th>访问非安全efuse</th>
+<th>访问安全efuse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>安全</td>
+<td>正常</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>非安全</td>
+<td>正常</td>
+<td>返回0</td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>烧录配置</p></li>
+</ul>
+<p><img alt="DragonSN烧录安全efuse配置" src="../../../_images/efuse_sn.JPG" /></p>
+<ul class="simple">
+<li><p>efuse map：efuse空间在芯片设计时划分，只能烧录特定名称的key。每个key在每个芯片efuse的存储位置请查阅芯片的efuse map。</p></li>
+</ul>
+</section>
+<section id="flash">
+<span id="id116"></span><h3>flash存储<a class="headerlink" href="#flash" title="此标题的永久链接"></a></h3>
+<p>保存芯片外的flash上，根据保存的flash区域的访问方式，可分为安全key和私有key两种。</p>
+<section id="key-secure-storage">
+<span id="id117"></span><h4>安全key（secure storage）<a class="headerlink" href="#key-secure-storage" title="此标题的永久链接"></a></h4>
+<p>保存在flash上，使用的扇区未映射到逻辑扇区。通常的flash操作无法访问，且正常量产不会被擦除。</p>
+<p>使用烧录工具烧录时，需要按照下图方式进行配置：</p>
+<p><img alt="DragonSN烧录安全key配置" src="../../../_images/secure_key_sn.JPG" /></p>
+<section id="keybox">
+<span id="id118"></span><h5>keybox<a class="headerlink" href="#keybox" title="此标题的永久链接"></a></h5>
+<p>keybox位于secure storage中，用于保存特殊的安全key，且这里保存的key不会保存明文，而是保存由secure os加密过的密文。（请注意，OPTEE OS使用efuse中的SSK key来加密明文数据，为了保证数据安全，请在烧录SSK后进行keybox数据的烧录、使用。）</p>
+<p>dragonSN烧录工具只能指定key烧录到secure storage，而key是否烧录到keybox中，由uboot根据key的名称决定。具体的实现是通过keybox列表。</p>
+<ul class="simple">
+<li><p>keybox列表：uboot通过环境变量<code class="docutils literal notranslate"><span class="pre">keybox_list</span></code>判断当前烧录的key是否为需要保存到keybox的key，若是则在烧录、加载时做相应的处理。<code class="docutils literal notranslate"><span class="pre">keybox_list</span></code>环境变量位于<code class="docutils literal notranslate"><span class="pre">devides/config/chips/${chip}/configs/default/env.cfg</span></code>中，使用逗号分各key。下面的例子中，烧录时名称为<code class="docutils literal notranslate"><span class="pre">rsa_key</span></code>或<code class="docutils literal notranslate"><span class="pre">ecc_key</span></code>或<code class="docutils literal notranslate"><span class="pre">testkey</span></code>的key会保存到keybox供secure os解密使用。</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nv">keybox_list</span><span class="o">=</span>rsa_key, ecc_key, testkey
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>烧录：依旧通过dragonSN工具进行烧录，烧录原理如下所示：</p></li>
+</ul>
+<p><img alt="key烧录到keybox的过程" src="../../../_images/keybox_download.JPG" /></p>
+<ul class="simple">
+<li><p>上电加载：uboot读取key后送到secure os，secure os解密后缓存，供TA通过接口访问。</p></li>
+</ul>
+<p><img alt="key从keybox中加载的过程" src="../../../_images/keybox_usage.JPG" /></p>
+</section>
+</section>
+<section id="key-private-storage">
+<span id="id119"></span><h4>私有key(private storage)<a class="headerlink" href="#key-private-storage" title="此标题的永久链接"></a></h4>
+<p>此部分key保存在private分区。量产时会把此分区内容读取到内存，量产完毕后从内存恢复到flash中，达到量产后分区内容保留的目的。</p>
+<p>添加私有分区需要在sys_partition.fex里添加如下内容：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>partition<span class="o">]</span>
+    <span class="nv">name</span>        <span class="o">=</span> private
+    <span class="nv">size</span>        <span class="o">=</span> <span class="m">1024</span>
+    <span class="nv">user_type</span>   <span class="o">=</span> 0x8000
+</pre></div>
+</div>
+<p>key保存到文件名为key名称的文件中，可以通过文件系统访问到key的内容。</p>
+<ul class="simple">
+<li><p>烧录配置：</p></li>
+</ul>
+<p><img alt="DragonSn烧录私有key配置" src="../../../_images/private_key.JPG" /></p>
+<ul class="simple">
+<li><p>分区格式化：量产后private分区内容保持不变。故private分区无法通过量产进行格式化。对于未格式化的分区，烧key时需要进行分区格式化。</p></li>
+</ul>
+<p><img alt="格式化私有分区" src="../../../_images/private_format.JPG" /></p>
+<ul class="simple">
+<li><p>文件路径：key保存到文件名为key名称的文件中，文件路径可以在烧录时配置。</p></li>
+</ul>
+<p><img alt="私有key烧录路径" src="../../../_images/private_path.JPG" /></p>
+<div class="warning docutils">
+<p>部分平台可能会读取特定私有key，读取时使用的路径为烧录私有key的默认路径。如果修改过key的烧录路径,请注意同步修改涉及到的配置项。</p>
+</div>
+<p>在<code class="docutils literal notranslate"><span class="pre">sys_config.fex</span></code>中使用<code class="docutils literal notranslate"> <span class="pre">$(keyname)_filename=</span> <span class="pre">&quot;$(path_to_key_file)&quot;</span></code> 的形式指定key的读取。</p>
+</section>
+</section>
+</section>
+<section id="id120">
+<span id="id121"></span><h2>TEE环境中数据的掉电保存<a class="headerlink" href="#id120" title="此标题的永久链接"></a></h2>
+<p>TrustZone要求安全与非安全资源在硬件上进行隔离，其安全资源集成到芯片内以应对替换pcb上非芯片元件的攻击。</p>
+<p>但由于成本原因，大部分设备都没有集成到芯片内部的、大容量的掉电不丢失的、可擦写存储介质（如nand），因此TEE中需要掉电保存的数据都需要保存到芯片外的存储介质中。对此TrustZone技术规范也有相应的方案，TEE的中的数据需要保存到芯片外存储介质上时，需要满足指定要求。optee提供了满足该要求的实现，可以用于TEE环境中数据的掉电保存。</p>
+<section id="optee-secure-storage">
+<span id="id122"></span><h3>OPTEE Secure Storage功能框架<a class="headerlink" href="#optee-secure-storage" title="此标题的永久链接"></a></h3>
+<p>OPTEE Secure Storage的软件架构如下:</p>
+<p><img alt="OPTEE Secure Storage 软件架构" src="../../../_images/optee_secure_storage.png" /></p>
+</section>
+<section id="id123">
+<span id="id124"></span><h3>文件操作流程<a class="headerlink" href="#id123" title="此标题的永久链接"></a></h3>
+<p>TA调用GP Trusted Storage API提供的写接口，此接口会调用TEE Trusted Storage Service中的相关syscall，陷入到OPTEE的kernel space中，该syscall会调用一系列的TEE File Operation Interface接口来存储写入的数据。</p>
+<p>TEE文件系统会将写入的数据进行加密，然后通过一系列的RPC消息向TEE supplicant发送REE文件操作命令以及已加密的数据。</p>
+<p>TEE supplicant对这些消息进行解析，按照参数的定义将加密的数据存放到对应的Linux文件系统中（默认是<code class="docutils literal notranslate"><span class="pre">/data/tee</span></code>目录）。</p>
+<p>以上是对写数据的处理，对读数据的处理类似。</p>
+</section>
+<section id="optee-secure-storageree">
+<span id="id125"></span><h3>使用OPTEE Secure Storage为REE提供加密文件存储<a class="headerlink" href="#optee-secure-storageree" title="此标题的永久链接"></a></h3>
+<p>配置TA作为服务端调用OPTEE OS提供的存储接口，可以让REE也使用此接口，完成数据的加密存储。</p>
+<p>具体可参考demo中的<code class="docutils literal notranslate"><span class="pre">encrypt_file_storage</span></code>。</p>
+</section>
+</section>
+<section id="faq">
+<span id="id126"></span><h2>FAQ<a class="headerlink" href="#faq" title="此标题的永久链接"></a></h2>
+<section id="tee-supplicant-failed-to-find-an-op-tee-supplicant-device">
+<span id="id127"></span><h3>运行tee-supplicant时报错：”failed to find an OP-TEE supplicant device”<a class="headerlink" href="#tee-supplicant-failed-to-find-an-op-tee-supplicant-device" title="此标题的永久链接"></a></h3>
+<p>这种情况一般是因为没有启用Linux内核里的optee driver。请参考 “Optee linux driver” 章节，正确启用驱动。</p>
+</section>
+<section id="ca-demo-teec-opensession">
+<span id="id128"></span><h3>运行ca demo时，卡在<code class="docutils literal notranslate"><span class="pre">TEEC_OpenSession()</span></code>里无响应<a class="headerlink" href="#ca-demo-teec-opensession" title="此标题的永久链接"></a></h3>
+<p>这种情况一般是因为<code class="docutils literal notranslate"><span class="pre">tee-supplicant</span></code>没有运行。请运行<code class="docutils literal notranslate"><span class="pre">tee-supplicant</span></code>后重试。</p>
+</section>
+<section id="id129">
+<span id="id130"></span><h3>运行tee-supplicant时报错：找不到动态库<a class="headerlink" href="#id129" title="此标题的永久链接"></a></h3>
+<p>报错如下：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>/ <span class="c1"># /tee-supplicant &amp;</span>
+tee-supplicant: error <span class="k">while</span> loading shared libraries: libteec.so.1: cannot open shared object file: No such file or directory
+</pre></div>
+</div>
+<p>解决办法：请检查动态库<code class="docutils literal notranslate"><span class="pre">libteec.so*</span></code>是否被正确地集成在文件系统中了。动态库的路径一般为<code class="docutils literal notranslate"><span class="pre">/usr/lib</span></code>或<code class="docutils literal notranslate"><span class="pre">/usr/lib64</span></code>或<code class="docutils literal notranslate"><span class="pre">/lib</span></code>或<code class="docutils literal notranslate"><span class="pre">/lib64</span></code>。</p>
+</section>
+<section id="tee-demo-no-avaliable-toolchain-found">
+<span id="id131"></span><h3>编译TEE Demo时报错：no_avaliable_toolchain_found<a class="headerlink" href="#tee-demo-no-avaliable-toolchain-found" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>报错如下：</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Build demo &#39;api_demo&#39; ...
+make: Entering directory &#39;~/tina-5.0/tee_kit/demo/api_demo&#39;
+make[1]: Entering directory &#39;~/tina-5.0/tee_kit/demo/api_demo/ca&#39;
+  LD      ~/tina-5.0/tee_kit/demo/api_demo/out/ca/api_demo_ca
+/bin/sh: 1: no_avaliable_toolchain_found!: not found
+Makefile:57: recipe for target &#39;api_demo_ca&#39; failed
+make[1]: *** [api_demo_ca] Error 127
+make[1]: Leaving directory &#39;~/tina-5.0/tee_kit/demo/api_demo/ca&#39;
+Makefile:61: recipe for target &#39;ca&#39; failed
+make: *** [ca] Error 2
+make: Leaving directory &#39;~/tina-5.0/tee_kit/demo/api_demo&#39;
+
+(make failed to build some targets  ####)=
+##### make failed to build some targets  ####
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>解决办法：请先执行<code class="docutils literal notranslate"><span class="pre">./build.sh</span> <span class="pre">-t</span></code>，安装编译工具链。</p></li>
+</ul>
+</section>
+<section id="id132">
+<span id="id133"></span><h3>签名ta失败<a class="headerlink" href="#id132" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>问题现象：</p></li>
+</ul>
+<div class="highlight-SHELL notranslate"><div class="highlight"><pre><span></span>${SDK}/tee_kit$ ./build.sh demo
+0. api_demo --- show how to do HAMC and AES with TEE API in TA
+
+
+(省略中间编译过程)=
+## 省略中间编译过程
+
+  CPP     ${SDK}tee_kit/demo/api_demo/out/ta/ta.lds
+  LD      ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.elf
+  OBJDUMP ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.dmp
+  OBJCOPY ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.stripped.elf
+  SIGN AND AES ENCRYPT    ${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta
+Traceback (most recent call last):
+  File &quot;${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py&quot;, line 269, in &lt;module&gt;
+    main()
+  File &quot;${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py&quot;, line 253, in main
+    img=pad(img,AES.block_size)
+  File &quot;${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py&quot;, line 132, in pad
+    data = data + chr(pad) * pad
+
+
+(重点是这个报错)=
+## 重点是这个报错
+TypeError: can&#39;t concat str to bytes 
+
+${SDK}tee_kit/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/mk/link.mk:109: recipe for target &#39;${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta&#39; failed
+make[1]: *** [${SDK}tee_kit/demo/api_demo/out/ta/17bce0c9-260c-48e8-b0dd-36c95d3cadba.ta] Error 1
+make[1]: Leaving directory &#39;${SDK}tee_kit/demo/api_demo/ta&#39;
+Makefile:67: recipe for target &#39;ta&#39; failed
+make: *** [ta] Error 2
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>解决办法：此问题是由于在签名的工具 sign.py 中尝试将字符串与字节串进行连接而引起的。而在Python 3中，字符串和字节串是不同的数据类型，不能直接进行连接操作，所以在运行强制指定 sign.py 的Python版本为2.7版本即可：</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>-- a/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py
++++ b/dev_kit/arm-plat-sun8iw20p1/export-ta_arm32/scripts/sign.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/env python2.7
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id134">
+<span id="id135"></span><h2>参考资料<a class="headerlink" href="#id134" title="此标题的永久链接"></a></h2>
+<section id="id136">
+<span id="id137"></span><h3>TrustZone<a class="headerlink" href="#id136" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>PRD29-GENC-009492C_trustzone_security_whitepaper.pdf</p></li>
+</ul>
+</section>
+<section id="globalplatform">
+<span id="id138"></span><h3>GlobalPlatform<a class="headerlink" href="#globalplatform" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>GPD_TEE_SystemArch_v1.1.pdf</p></li>
+<li><p>GPD_TEE_Client_API_v1.0_EP_v1.0.pdf</p></li>
+<li><p>GPD_TEE_Internal_Core_API_Specification_v1.1.pdf</p></li>
+<li><p>GPD_TEE_TA_Debug_Spec_v1.0.pdf</p></li>
+</ul>
+</section>
+<section id="opte">
+<span id="id139"></span><h3>OPTE<a class="headerlink" href="#opte" title="此标题的永久链接"></a></h3>
+<ul class="simple">
+<li><p>https://www.op-tee.org/documentation/</p></li>
+<li><p>optee_os/documentation/secure_storage.md</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
+    <a href="../Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/Linux_%E5%A4%96%E9%83%A8RTC_%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.html" class="btn btn-neutral float-left" title="Linux_外部RTC_开发指南" accesskey="p"
+      rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+    <a href="../../rtos/index.html" class="btn btn-neutral float-right" title="rtos" accesskey="n"
+      rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+
+  <hr />
+
+  <div role="contentinfo">
+    <p>&#169; 版权所有 珠海全志科技有限公司。
+      <span class="lastupdated">最后更新于 2025年6月6日 15:19:03.
+      </span>
+
+      <!-- 
+      <span class="footer-aside">
+        <a href="../../../全志科技V821项目文档.pdf" class="fa fa-file-pdf-o">&nbsp下载 PDF</a>
+      </span>
+       -->
+    </p>
+  </div> 
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
